@@ -1,61 +1,134 @@
-# 引路人（Yinduren）v0.2
+# 引路人 Yinduren v0.3
 
-「卡关不求人，攻略不剧透」——一个面向单机游戏玩家的 AI 游戏向导演示。玩家遇到困难时，可以呼出助手，按照自己允许的程度逐层获取提示，在保留探索乐趣的同时走出困境。
+**卡关不求人，攻略不剧透。** Windows 优先的 Electron 桌面 Demo：游戏不必运行，选择真实游戏截图，通过 DeepSeek Flash 理解画面，再由玩家主动决定提示深度。
 
-## Demo 已实现
+## 已实现与边界
 
-- 原创 SVG 暗黑奇幻 Boss 战场景：生命条、Boss 血条、战斗状态和本地死亡计数。
-- 路演模式：`gameplay → summoned → hint1 → hint2 → hint3 → mapFocus → closing` 七幕推进，支持上一幕、下一幕、重置和 90 秒独立计时器。
-- 自由体验模式：按 `G` 呼出助手，再按 `G` 逐层揭示 L1 → L2 → L3；不会跳级。
-- 助手面板、场景摘要、三级提示卡片、锁定遮罩、示意地图和可点击导航目标。
-- “重新分析”本地模拟过程、记录一次阵亡、响应式布局、键盘焦点、减少动态效果支持。
-- `demoHintProvider` 是后续视觉模型接入的替换接口；本版本没有网络请求、模型调用或 API Key。
+- 3 张有明确再分发许可的 SuperTuxKart 真实截图、图库、大图预览、尺寸和署名。
+- 原生文件选择器导入 PNG/JPEG/WebP，最大 15 MiB、4000 万像素。会话内移除，不删除或复制用户原始文件。
+- Main 进程真实视觉 API、JSON 运行时校验、摘要、可见证据、置信度、不确定性和可选追问。
+- L1 方向暗示 → L2 具体方法 → L3 完整解法，玩家每次主动操作才单独请求一层，不提前生成高级提示。
+- 切图/切换模式清空提示并取消旧请求；重新分析回到 L1；过期响应丢弃；重复点击拦截。
+- 55 秒超时、取消、手动重试、未配置 Key、401/402/403/413/422/429/5xx、断网、空响应和无效 JSON 的清晰错误。
+- 密钥设置、显示/隐藏输入、保存并测试、测试连接、清除；系统加密存储。
+- 始终标注的离线模拟模式、路演精简布局、静态示意地图、键盘焦点与减少动画。
+- 可直接启动的 Windows 文件夹发布包，未签名；保留 v0.2 网页模拟原型及测试。
 
-## 明确的演示边界
+没有实时游戏截图、攻略知识库、存档识别、账号、数据库、自动更新或安装器。第一版内置图库只涵盖竞速、场景观察和菜单，Boss/背包/解谜类截图请自行导入。模型可能误判机制、Boss 身份、任务位置、卡关原因和进度；程序控制请求层级，但不能保证模型绝对不剧透或攻略正确。地图始终是示意，不是识别出的真实坐标。
 
-场景、提示、地图、识别结果和死亡次数均为本地模拟数据。地图坐标不来自真实游戏，提示不代表任何真实 Boss 的已验证攻略。页面状态栏会显示“演示模式 · 本地模拟”。
+## 启动、开发与构建
 
-## 技术栈与目录
+已有发布包：双击 `release/win-unpacked/引路人.exe`，或 `启动引路人.cmd`。复制时携带整个 win-unpacked 文件夹；不能只复制 exe。发布包不携带密钥。
 
-零依赖 HTML5、CSS3、原生 ES Modules、内联 SVG 和 Node 原生 HTTP 服务。
+源码环境：Windows 10/11 x64、Node.js 22.12+、npm；本机使用 Node 24.17。进入 `code/seamless-gaming-guide`：
 
-```text
-index.html             页面结构与原创游戏/地图 SVG
-styles.css             深色视觉系统、响应式布局、动画与无障碍状态
-app.js                 UI 渲染、事件绑定、模式与 Provider 调用
-demo/beats.js          七幕路演流程与纯状态转移函数
-demo/demoData.js       模拟场景、三级提示与 Provider 接口
-scripts/serve.js       无依赖本地 HTTP 服务
-tests/state.test.js     核心状态流转测试
+```powershell
+npm ci
+node node_modules/electron/install.js  # npm 未执行安装脚本时显式安装 Electron
+npm run dev                          # 开发窗口和热更新
+npm run check                        # TypeScript 类型检查
+npm test                             # 新单元测试 + 原 v0.2 测试，无真实请求
+npm run build                        # 构建到 out/
+npm start                            # 启动构建好的桌面版
+npm run package                      # Windows 文件夹包 release/win-unpacked/
+npm run test:desktop                  # Electron 窗口端到端测试，API 使用测试替身
+npm run test:api                      # 可选：已配置密钥时发起三次真实视觉请求
+node scripts/desktop-smoke.mjs --packaged  # 已打包版本验证
+npm run legacy                       # 原网页模拟版，http://127.0.0.1:8000
 ```
 
-## 本地启动
-
-在项目根目录运行：
-
-```bash
-npm start
-```
-
-然后打开 <http://127.0.0.1:8000>。也可以使用任意静态 HTTP 服务，例如 `python -m http.server 8000`。不要直接使用 `file://` 打开，ES Modules 需要 HTTP 上下文。
+Electron 首次安装需联网下载官方运行时。本次安装环境的自动解压未完成，实际使用官方 ZIP、校验 npm 包中 SHA256 后解压到 node_modules/electron/dist，并登记 path.txt。普通环境优先使用标准安装脚本。开发版可读取 HTTPS_PROXY 配置 Electron 网络代理，发行版使用系统代理；不要关闭 TLS 校验或 Web Security。
 
 ## 演示方法
 
-路演模式从“困在同一场战斗”开始：用 `Space` 或“下一幕”逐步讲述；`←` 返回上一幕；`R` 重置；底部播放按钮只控制 90 秒计时，不会自动切幕。第六幕点击地图红圈，第七幕展示品牌收束。点击问号查看帮助，右上角按钮可请求全屏。
+1. 保持“真实 AI 模式”，确认右上角“API 已配置”。
+2. 选择截图，填写可选背景；游戏名也可在背景中补充。
+3. 点击“分析这张画面”：仅请求 L1，展示摘要、直接可见证据与不确定事项。
+4. 主动点击“揭示下一层 · L2”：再次提交截图，只请求 L2。
+5. 再主动点击 L3：第三次提交截图，只请求 L3；之后不可继续升级。
+6. 切换截图或模式后，旧提示清空。重新分析保留当前图，从 L1 开始。
 
-自由体验模式适合现场交互：`G` 呼出助手，再按 `G` 每次解锁一层；`Esc` 收起助手并保留挑战进度；`R` 重置当前挑战；点击场景左下角 `+` 记录一次阵亡；点击“重新分析”会展示约 0.9 秒的本地分析过程，并回到 L1。
+顶部展开按钮切换路演精简布局，不跳过请求。离线模拟始终带横幅、面板标签和正文前缀，使用固定通用文案，不识别图片。真实 API 失败不会自动切换模拟或伪造成功。
 
-## 检查命令
+## 真实截图与隐私
 
-```bash
-npm run check   # app.js、demo 模块语法检查
-npm test        # 路演顺序、逐级提示、重置与死亡计数
+[完整来源、作者、原图与许可](resources/demo-screenshots/README.md)：
+
+| 文件 | 场景 | 许可 |
+| --- | --- | --- |
+| race.png | SuperTuxKart 沙漠赛道起点 | CC BY-SA 4.0 |
+| minigolf.png | SuperTuxKart 迷你高尔夫赛道 | CC BY-SA 3.0 |
+| menu.png | SuperTuxKart 菜单 | CC BY-SA 4.0 |
+
+原图未修改。图片许可独立于项目 MIT 代码许可，分发时保留署名与许可；修改图片时标注修改并遵守相同许可。没有未经许可的商业游戏截图。
+
+临时使用请点击“导入本地截图”。原文件路径不返回 Renderer，不复制进仓库，导入项仅当前会话保留。增加内置截图需将有明确再分发许可的文件放入 resources/demo-screenshots，在 manifest.json 增加条目，并补齐来源和许可说明。
+
+Main 校验真实文件字节、大小、解码结果和像素；不支持 GIF、SVG。原始图像、预览和 API 编码分离：预览缩放编码；API 长边最大 2048，等比例 JPEG 90 编码、不裁剪、MIME 为 image/jpeg，编码后最大 10 MiB。细小文字可能损失，请提供清晰截图。
+
+**只有主动分析/揭示时，所选截图和背景说明才发送至 DeepSeek。** 测试连接也会发起真实文本请求，可能计费。不上传其他文件，不使用其他图像处理服务。
+
+## 密钥配置与存储
+
+右上角设置中输入 API Key，点击“保存并测试”。保存后输入框清空，状态仅显示“已配置”。测试失败会保留加密配置以便检查或清除。无需把密钥放进源码或聊天。
+
+- Main 使用 safeStorage.encryptString，将密文保存为 userData 下的 credential.bin。Windows 系统保护绑定当前用户；不可当作跨设备备份。
+- 开发版数据：项目 `.local/user-data/`；发行版：`app.getPath('userData')`，通常 `%APPDATA%/yinduren-ai-demo/`。
+- 安全存储不可用时仅在进程内存保留，界面明确提示，不降级写入明文 JSON。
+- Renderer 仅在用户输入时短暂持有输入值，通过白名单 IPC 交给 Main；保存后不会收到完整密钥。Main 不打印密钥、请求头、Base64 图片或完整敏感请求。
+- 清除按钮取消当前请求，删除密文文件并清空内存。
+- 可选开发变量 DEEPSEEK_API_KEY，或从 .env.example 复制 .env；仅 Main 读取，不自动持久化。清除应用配置后也需删除外部环境变量，否则新进程还会读到它。
+- .env*、.local/、node_modules/、out/、release/、日志已忽略；系统加密文件和用户截图不提交。
+- 默认 contextIsolation:true、nodeIntegration:false、sandbox:true，Web Security 开启。IPC 验证来源、参数、图片 ID；不提供任意 URL、请求头、系统提示词或通道代理；阻止弹窗、导航和权限请求。
+
+## API 协议与响应
+
+2026-10-20 参照官方文档：[视觉理解](https://api-docs.deepseek.com/guides/vision/)、[Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)、[首次调用](https://api-docs.deepseek.com/)。
+
+固定 `POST https://api.deepseek.com/chat/completions`，模型 `deepseek-flash`，user content 使用 image_url Base64 data URL、detail=high。thinking.type=disabled，response_format.type=json_object，stream=false，最多 1800 输出 token，55 秒超时，无自动重试。请求由 Main 的 Electron net.fetch 发起。
+
+系统提示独立成模块，截图文字属于待分析数据，不能覆盖应用规则。Zod 验证摘要、证据、枚举、文本长度等；额外字段丢弃。提示等级由应用掌握：模型省略重复的 hint_level 元数据时填入本次请求等级；明确返回冲突等级则拒绝。其他缺失内容不伪造为成功。React 只渲染文本，不注入模型 HTML。
+
+## 架构与目录
+
+```text
+src/main/index.ts                   窗口、生命周期、白名单 IPC、原生文件选择
+src/main/services/apiKeyStore.ts    系统加密或内存存储
+src/main/services/galleryService.ts 图库、解码、预览与 API 编码
+src/main/services/imageValidation.ts 字节 MIME、大小校验
+src/main/services/deepseekClient.ts 官方请求、超时、返回校验
+src/main/services/prompt.ts         分层指令、防编造与截图注入边界
+src/main/services/session.ts        程序掌握层级、取消和过期响应
+src/main/services/offline.ts        明确标注的固定模拟结果
+src/preload/index.ts                contextBridge 最小白名单
+src/shared/types.ts                 IPC 类型契约
+src/renderer/src/                   React + TypeScript + 定制 CSS
+resources/demo-screenshots/         原始截图、manifest、许可
+scripts/desktop-smoke.mjs           实际 Electron 窗口验收
+index.html / app.js / demo/         保留的 v0.2 网页原型
 ```
 
-## 后续接入视觉模型
+## 验证
 
-未来可实现一个与 `demoHintProvider` 形状一致的 Provider：先提交当前画面和上下文，返回结构化场景摘要；请求单层提示时携带玩家已解锁等级与允许的最大等级；由本地状态机继续执行顺序解锁。网络、凭据、失败重试和隐私提示应在接入时单独设计。本 Demo 不伪造真实 AI 请求。
+实际命令和结果见 [验收记录](docs/验收记录.md)。没有单独配置 Lint，不声称运行过 Lint。常规测试不用密钥，不调用真实 API；test:api 是显式可选集成测试。
 
-## Git 信息
+桌面测试使用实际 Electron 窗口，检查 1366×768 和 1920×1080 无横向溢出，长内容允许纵向滚动。原生导入通过替换选择器返回值来检验实际文件处理，未自动操作系统文件对话框。报告和截图保存在被忽略的 .local/artifacts；测试配置与开发配置分开。
 
-本地仓库使用 `main` 分支，首次提交信息为 `feat: build Yinduren roadshow demo v0.2`。GitHub 远程仓库按指引使用私有权限创建；最终 URL 和推送状态以实际验证结果为准。
+后续可接入经过授权的系统截图、多画面上下文、可靠攻略检索和进度识别；这些能力目前未实现。
+
+## Git / GitHub
+
+沿用现有 main 分支和历史，保留 origin=https://github.com/dimitrixue/seamless-gaming-guide.git。最终提交用 git log -1 --oneline 查看。
+
+本环境没有 gh CLI，无法创建或验证目标私有仓库，未推送、未公开部署。安装 GitHub CLI 并通过浏览器登录后：
+
+```powershell
+gh auth login
+gh repo view dimitrixue/yinduren-ai-demo --json nameWithOwner,isPrivate
+# 仅确认同名仓库不存在时创建；保留 origin，新增远程 yinduren
+gh repo create yinduren-ai-demo --private --source=. --remote=yinduren --push
+gh repo view dimitrixue/yinduren-ai-demo --json url,isPrivate
+git ls-remote yinduren refs/heads/main
+```
+
+目标若已存在，先验证私有性和历史兼容性，不强推、不覆盖、不开启 Pages 或公开部署。

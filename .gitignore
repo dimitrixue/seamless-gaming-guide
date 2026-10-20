@@ -3,6 +3,8 @@
 !.env.example
 node_modules/
 dist/
+out/
+release/
 build/
 .DS_Store
 Thumbs.db
