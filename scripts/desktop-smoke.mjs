@@ -1,5 +1,5 @@
 import { _electron as electron } from '@playwright/test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const real = process.argv.includes('--real-api');
 const packaged = process.argv.includes('--packaged');
@@ -12,10 +12,19 @@ const page = await app.firstWindow();
 const uiErrors = [];
 page.on('pageerror', () => uiErrors.push('renderer exception'));
 const results = [];
+const builtInShots = JSON.parse(await readFile('resources/demo-screenshots/manifest.json', 'utf8'));
 try {
   await page.getByRole('heading', {name:'为下一步，点一盏灯'}).waitFor();
   await page.locator('.shot-card').first().waitFor();
-  assert.equal(await page.locator('.shot-card').count(),3);
+  assert.equal(await page.locator('.shot-card').count(),builtInShots.length);
+  for (const entry of builtInShots) {
+    await page.getByRole('button', {name: `${entry.game} · ${entry.category} ${entry.title}`, exact: false}).click();
+    await page.waitForFunction(title => {
+      const image = document.querySelector('.main-shot');
+      return image?.alt === title && image.complete && image.naturalWidth > 0;
+    }, entry.title);
+  }
+  await page.locator('.shot-card button').first().click();
   assert.ok(await page.locator('.main-shot').evaluate(img => img.complete && img.naturalWidth > 0));
   const security = await app.evaluate(({ BrowserWindow }) => {
     const pref = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences();
@@ -23,7 +32,7 @@ try {
   });
   assert.deepEqual(security,{contextIsolation:true,nodeIntegration:false,sandbox:true});
   assert.equal(await page.evaluate(()=>typeof window.require),'undefined');
-  results.push('启动、三张真实图库、预览、隔离与沙箱通过');
+  results.push(`启动、${builtInShots.length}张真实图库逐张切换与预览、隔离与沙箱通过`);
   if (real || (packaged && env.YINDUREN_PROVISION_KEY)) {
     const status = await page.evaluate(async()=>window.yinduren.keyStatus());
     assert.equal(status.ok,true); assert.equal(status.data.configured,true); assert.equal(status.data.storage,'encrypted');
@@ -85,9 +94,9 @@ try {
   // Exercise native-file IPC without a manual file picker; files remain in place.
   await app.evaluate(async ({dialog}, path) => { dialog.showOpenDialog = async ()=>({canceled:false,filePaths:[path]}); }, `${process.cwd()}/resources/demo-screenshots/race.png`);
   await page.getByRole('button',{name:'导入本地截图',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelectorAll('.shot-card').length===4);
+  await page.waitForFunction(count=>document.querySelectorAll('.shot-card').length===count,builtInShots.length+1);
   await page.getByRole('button',{name:/移除 race.png/}).click();
-  await page.waitForFunction(()=>document.querySelectorAll('.shot-card').length===3);
+  await page.waitForFunction(count=>document.querySelectorAll('.shot-card').length===count,builtInShots.length);
   results.push('原生导入处理与会话移除通过（选择器路径由测试注入）');
   assert.equal(uiErrors.length,0);
   const report = {date:new Date().toISOString(),realApi:real,packaged,results};

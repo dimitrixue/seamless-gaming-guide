@@ -1,5 +1,8 @@
 [
-  {"file":"race.png","title":"沙漠赛道 · 起点观察","game":"SuperTuxKart","category":"竞速 / 起点","source":"SuperTuxKart contributors · Wikimedia Commons / STK track 8.png","license":"CC BY-SA 4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:STK_track_8.png"},
-  {"file":"minigolf.png","title":"迷你高尔夫 · 赛道观察","game":"SuperTuxKart","category":"竞速 / 场景探索","source":"Supertuxkart core team · Wikimedia Commons / Supertuxkart-0.8.1-screenshot-1.png","license":"CC BY-SA 3.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Supertuxkart-0.8.1-screenshot-1.png"},
-  {"file":"menu.png","title":"出发之前 · 游戏菜单","game":"SuperTuxKart","category":"菜单 / 模式选择","source":"TrainAndBus64 / SuperTuxKart contributors · Wikimedia Commons","license":"CC BY-SA 4.0","sourceUrl":"https://commons.wikimedia.org/wiki/File:Menu_SuperTuxKart_in_English.png"}
+  {"file":"ori.jpg","title":"奥日 · Boss 对峙","game":"奥日与萤火意志","category":"动作 / Boss 战","source":"用户提供测试截图 · 功夫灵 / bilibili","license":"用户提供，仅用于本地测试；未声明再分发许可"},
+  {"file":"dark-souls.jpg","title":"黑暗之魂 · 近身交战","game":"黑暗之魂3","category":"动作 / Boss 战","source":"用户提供测试截图 · 大湿的学徒 / bilibili","license":"用户提供，仅用于本地测试；未声明再分发许可"},
+  {"file":"wukong.jpg","title":"黑神话：悟空 · 山间探索","game":"黑神话：悟空","category":"动作 / 路线探索","source":"用户提供测试截图 · 11的游戏世界 / bilibili","license":"用户提供，仅用于本地测试；未声明再分发许可"},
+  {"file":"ghostrunner.jpg","title":"幽灵行者 · 工业设施","game":"幽灵行者（具体版本待确认）","category":"动作 / 战斗路线","source":"用户提供测试截图 · bilibili 视频画面","license":"用户提供，仅用于本地测试；未声明再分发许可"},
+  {"file":"red-dead-redemption.jpg","title":"荒野大镖客2 · 雪地掩护","game":"荒野大镖客：救赎2","category":"开放世界 / 任务引导","source":"用户提供测试截图 · 老戴在此 / bilibili","license":"用户提供，仅用于本地测试；未声明再分发许可"},
+  {"file":"kingdom-come.jpg","title":"天国：拯救 · 城堡前垛","game":"天国：拯救（具体版本待确认）","category":"角色扮演 / 任务路线","source":"用户提供测试截图 · 游戏实况画面","license":"用户提供，仅用于本地测试；未声明再分发许可"}
 ]
