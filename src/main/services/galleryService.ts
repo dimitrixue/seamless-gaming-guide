@@ -24,7 +24,7 @@ export class GalleryService {
     return { shots: this.list(), warnings };
   }
   list() { return [...this.records.values()].map(r => r.shot); }
-  async add(path: string, entry?: Entry) {
+  async add(path: string, entry?: Entry, mediaFrame?: Shot['mediaFrame']) {
     validateSize((await stat(path)).size);
     const bytes = await readFile(path); validateSize(bytes.length); detectMime(bytes);
     const image = nativeImage.createFromBuffer(bytes);
@@ -34,7 +34,7 @@ export class GalleryService {
     // Preview and API payload use separate encodings; no original file paths leave Main.
     const preview = image.resize({ width: Math.min(width, 1600), quality: 'best' }).toJPEG(86);
     const id = randomUUID();
-    const shot: Shot = { id, title: entry?.title ?? basename(path), game: entry?.game ?? '用户截图（游戏待确认）', category: entry?.category ?? '本地导入', source: entry?.source ?? '用户本地文件 · 仅当前会话，不复制原文件', license: entry?.license ?? '用户自有素材，请确认有权使用', width, height, preview: `data:image/jpeg;base64,${preview.toString('base64')}`, imported: !entry, size: bytes.length };
+    const shot: Shot = { id, title: entry?.title ?? basename(path), game: entry?.game ?? '用户截图（游戏待确认）', category: entry?.category ?? '本地导入', source: entry?.source ?? '用户本地文件 · 仅当前会话，不复制原文件', license: entry?.license ?? '用户自有素材，请确认有权使用', width, height, preview: `data:image/jpeg;base64,${preview.toString('base64')}`, imported: !entry || !!mediaFrame, size: bytes.length, ...(mediaFrame ? { mediaFrame } : {}) };
     this.records.set(id, { shot, bytes }); return shot;
   }
   get(id: string) { const record = this.records.get(id); if (!record) throw new UserError('截图不存在，请重新选择。'); return record; }

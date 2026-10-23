@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "ai_visual_hypotheses_pending_human",
+  "method": "逐张查看两集全部182张缩略图，按连续路线提出片段候选；地图仅用于实体名和ID对齐，不证明玩家状态。没有调用视觉识别API，也没有字幕。",
+  "phase": {
+    "timePhase": "unknown",
+    "invasionStage": "初访期／内府入侵前（候选）",
+    "storyPhase": "主城前期探索（弦一郎战前候选）",
+    "confidence": "medium",
+    "evidence": "主城武士、寄鹰众及松本内藏佑血条可见，未见主城入侵后的敌群和大火；只支持此前期录制片段的假设，不能断言精确任务进度。不能凭天色单独定阶段。",
+    "doesNotProve": "各Boss存活、道具持有、全部鬼佛已开启或玩家当前存档进度"
+  },
+  "sources": [
+    {
+      "sourceId": "fightincowboy-06",
+      "mediaSha256": "9e11324db15bacd59feddb0ae1feb070f0cfb8be903a1edeac80dc0d1eb1858b",
+      "exclude": {
+        "5": "技能菜单", "12": "商店菜单", "14": "背包菜单", "15": "道具弹窗", "17": "碑文弹窗（可做文字证据，不作视觉锚点）", "21": "道具弹窗", "26": "背包菜单", "27": "忍具升级菜单", "28": "忍具升级菜单", "29": "忍具升级菜单", "30": "传送菜单", "75": "背包菜单", "80": "加载画面", "19": "火焰占据大部分画面", "52": "贴身镜头遮挡地形", "53": "贴身镜头遮挡地形"
+      },
+      "priorityIndices": [1, 3, 4, 10, 16, 22, 23, 31, 33, 35, 40, 50, 57, 62, 74, 76, 79, 81],
+      "segments": [
+        {"id":"06-entry","start":0,"end":150,"region":"苇名城主城","subregion":"主城阶梯与地牢入口外侧往返","idolIds":["3793","3654"],"confidence":"medium","evidence":"主城长阶梯门洞、桥梁与地牢入口鬼佛交替出现；本段是往返，不指定唯一最近鬼佛。","anchorIndices":[1,3,4,6,8]},
+        {"id":"06-dungeon","start":150,"end":510,"region":"废弃地牢","subregion":"入口通道、商人至七面武士洞窟附近","idolIds":["3654"],"mapIds":["3632","3834"],"confidence":"medium","evidence":"窄石洞、木栅、供养众、紫色怨灵与地下佛像；6:30碑文是辅助线索。紫色敌人只记附近候选，不逐帧填为可见。","anchorIndices":[10,11,13,16,18,20]},
+        {"id":"06-waterway","start":510,"end":540,"region":"废弃地牢","subregion":"地下水道鬼佛／铁栅附近","idolIds":["3655"],"confidence":"medium","evidence":"蓝色鬼佛前方铁栅与水道入口，随后传送至寺院；鬼佛细分需复核。","anchorIndices":[22]},
+        {"id":"06-temple-a","start":540,"end":748,"region":"破旧寺院","subregion":"鬼佛庭院／雕佛师周边","idolIds":["3855"],"confidence":"high","evidence":"寺院弯檐正门、竹林、石灯笼与庭院鬼佛共同可见；与之后相同庭院交叉对照。","anchorIndices":[23,24,25]},
+        {"id":"06-stairs","start":748,"end":960,"region":"苇名城主城","subregion":"主城鬼佛至松本内藏佑阶梯","idolIds":["3793"],"mapIds":["3802","3803"],"confidence":"high","evidence":"鬼佛旁门洞与笔直长阶梯；13:00、13:13血条可读General Kuranosuke Matsumoto；左右石墙与上方门楼吻合。","anchorIndices":[31,32,33,34,35,36,38]},
+        {"id":"06-roofs-low","start":960,"end":1320,"region":"苇名城主城","subregion":"下层屋顶、侧巷至天守阁外沿","idolIds":["3793"],"confidence":"medium","evidence":"多层瓦顶、石垣、侧巷NPC与天守阁外墙连续可见；本段不强行指定武士候命室。","anchorIndices":[40,44,45,50,54,57,61]},
+        {"id":"06-roofs-upper","start":1320,"end":1640,"region":"苇名城主城","subregion":"天守阁上层屋顶与窗口入口","idolIds":["3681"],"confidence":"high","evidence":"天守阁高层瓦檐、寄鹰众与入阁窗口连续出现，27:00已进入阁楼内；前后入阁画面互证。鬼佛仍记路线关联。","anchorIndices":[62,63,64,67,72,73,74]},
+        {"id":"06-temple-b","start":1640,"end":1700,"region":"破旧寺院","subregion":"鬼佛庭院与竹林侧路","idolIds":["3855"],"confidence":"high","evidence":"27:37切回与9:00相同的寺院庭院，27:47、27:52及28:00显示竹林侧路和鬼佛；传送前后的标签断开。","anchorIndices":[76,77,78,79]},
+        {"id":"06-upper-end","start":1700,"end":1734,"region":"苇名城主城","subregion":"武士候命室鬼佛／窗边","idolIds":["3681"],"confidence":"high","evidence":"28:51蓝色鬼佛旁竖格窗，和第7集26:31同一窗边及候命室室内相互印证；与28:30加载画面分开。","anchorIndices":[81]}
+      ]
+    },
+    {
+      "sourceId": "fightincowboy-07",
+      "mediaSha256": "8dd6074b43df854cb21ee6c7282f5fbcf734ad3f9e347c583fa13507c1d87c5c",
+      "exclude": {
+        "1":"技能菜单", "9":"道具弹窗", "26":"装备菜单", "27":"装备菜单", "41":"商店菜单", "45":"道具弹窗", "46":"加载画面", "69":"道具弹窗", "70":"道具弹窗", "83":"鬼佛菜单：Ashina Reservoir，保留作邻帧证据", "88":"忍具制作菜单", "95":"道具弹窗", "101":"鬼佛菜单：Upper Tower - Ashina Dojo，保留作邻帧证据", "15":"贴檐近景无有效定位信息", "16":"仰视天空低信息", "17":"贴身镜头遮挡地形", "18":"贴身镜头遮挡地形", "19":"贴身镜头遮挡地形", "33":"爆炸遮挡", "35":"爆炸近景", "37":"爆炸遮挡"
+      },
+      "priorityIndices":[2,4,10,12,21,22,23,24,28,29,30,31,38,42,47,53,54,55,57,59,60,71,73,76,79,82,84,85,87,89,90,91,97,100],
+      "segments": [
+        {"id":"07-upper-a","start":0,"end":180,"region":"苇名城主城","subregion":"天守阁武士候命室及相邻房间","idolIds":["3681"],"confidence":"high","evidence":"榻榻米、屏风、蓝衣武士、柜架与窗口鬼佛连接；接续第6集入阁锚点。","anchorIndices":[2,3,4,5,6,7,8]},
+        {"id":"07-back-moat","start":180,"end":390,"region":"苇名城主城","subregion":"天守阁背面水池、桥梁及通向白蛇神社的门道","idolIds":["3815"],"confidence":"medium","evidence":"3:00绿水池、主城石垣、桥梁；随后走向白蛇神社。本段仅记路线关联，不把白蛇神社当成每帧最近鬼佛。不能只按分集标题认作遗冢。","anchorIndices":[10,11,12,13,14,20,21]},
+        {"id":"07-serpent-shrine","start":390,"end":444,"region":"苇名城主城","subregion":"白蛇神社外廊与室内鬼佛","idolIds":["3815"],"confidence":"high","evidence":"6:30悬崖外廊、7:00黑暗神社鬼佛。追加检查原片7:10，鬼佛菜单明确写Great Serpent Shrine；证据图在english-walkthroughs/contact-sheets/07-430s.jpg。7:24已转场，断开标签。","anchorIndices":[22,23]},
+        {"id":"07-oldgrave-a","start":444,"end":780,"region":"苇名城主城","subregion":"遗冢鬼佛、炮台及黑笠之狸房屋周围","idolIds":["3807"],"mapIds":["3808"],"confidence":"high","evidence":"临崖竹篱鬼佛、城下远景与炮台；11:30交互菜单可读Blackhat Badger，和地图黑笠之狸实体互证。","anchorIndices":[24,25,28,29,30,31,38,39,40,42,44]},
+        {"id":"07-oldgrave-b","start":780,"end":1020,"region":"苇名城主城","subregion":"死亡读档后返回遗冢至门道／桥梁","idolIds":["3807"],"confidence":"medium","evidence":"13:30加载后13:51、16:30和16:44再现相同竹篱鬼佛；中间门道与桥梁单帧需结合前后对照。","anchorIndices":[47,48,49,50,51,52,53,54,55]},
+        {"id":"07-main-return","start":1020,"end":1077,"region":"苇名城主城","subregion":"主城长阶梯下方门洞","idolIds":["3793"],"confidence":"high","evidence":"17:00场景帧重新出现第6集长阶梯下门洞与右侧蓝色鬼佛；之后切去贮水城区。","anchorIndices":[56,57,58]},
+        {"id":"07-reservoir","start":1077,"end":1490,"region":"苇名城主城","subregion":"贮水城区鬼佛、残墙与序章楼阁周边","idolIds":["3794"],"confidence":"high","evidence":"17:58、24:27/24:45相同石墙树下鬼佛；24:30鬼佛菜单可读Ashina Reservoir。中间可见低矮残墙、悬崖和序章风格楼阁路线。","anchorIndices":[59,60,61,67,68,71,72,73,74,75,76,79,80,81,82,84]},
+        {"id":"07-upper-b","start":1490,"end":1525,"region":"苇名城主城","subregion":"武士候命室鬼佛／窗边","idolIds":["3681"],"confidence":"high","evidence":"24:59与第6集28:51相同竖格窗与蓝色鬼佛；下一次寺院画面之前单独分段。","anchorIndices":[85,86]},
+        {"id":"07-temple","start":1525,"end":1560,"region":"破旧寺院","subregion":"鬼佛庭院／雕佛师周边","idolIds":["3855"],"confidence":"high","evidence":"25:25寺院弯檐、石灯笼与竹林庭院，25:30忍具制作菜单支持回寺院；不跨传送向后传播。","anchorIndices":[87]},
+        {"id":"07-upper-c","start":1560,"end":1780,"region":"苇名城主城","subregion":"武士候命室、多层室内走廊和阁楼","idolIds":["3681"],"confidence":"high","evidence":"26:00回到室内鬼佛，26:31同一竖格窗；随后榻榻米、屏风、蓝衣武士与阁楼连续出现。","anchorIndices":[89,90,91,92,93,94,96,97,98,99]},
+        {"id":"07-dojo","start":1780,"end":1862,"region":"苇名城主城","subregion":"苇名流道场楼层附近","idolIds":["3662"],"confidence":"medium","evidence":"30:00空房与屏风；30:30鬼佛菜单可读Upper Tower - Ashina Dojo；只传播到相邻片段，精确门侧位置待裁决。","anchorIndices":[100,101]}
+      ]
+    }
+  ]
+}
