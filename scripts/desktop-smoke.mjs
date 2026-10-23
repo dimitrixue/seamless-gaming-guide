@@ -43,16 +43,27 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
     await page.screenshot({path:`.local/artifacts/desktop-${width}.png`,fullPage:true});
   }
+  async function fillContext() {
+    await page.getByLabel('游戏', {exact:true}).selectOption('minecraft-java');
+    await page.getByLabel('版本', {exact:true}).selectOption('1.21.1');
+    await page.getByLabel('地图', {exact:true}).selectOption('desert-pyramid');
+    await page.getByLabel('楼层', {exact:true}).selectOption('exterior');
+    await page.getByLabel('你想解决什么问题？', {exact:true}).fill('入口在哪');
+    await page.getByLabel('当前世界是否为无模组、无数据包修改的原版？', {exact:true}).selectOption('yes');
+    await page.getByLabel('当前结构和机关是否保持自然生成状态、未被改造？', {exact:true}).selectOption('yes');
+    await page.getByLabel('本次探索处于哪个阶段？', {exact:true}).selectOption('exploring');
+  }
+  await fillContext();
   if (!real && !packaged) {
-    await page.getByRole('button',{name:'分析这张画面',exact:true}).click();
+    await page.getByRole('button',{name:'获取地图提示',exact:true}).click();
     await page.getByRole('heading',{name:'给引路人，接上灵感。'}).waitFor();
     await page.getByRole('button',{name:'关闭设置',exact:true}).click();
     results.push('未配置Key打开设置引导通过');
     await page.evaluate(async()=>window.yinduren.saveKey('sk-integration-test-only'));
     await app.evaluate(({net})=> { net.fetch = async()=>new Response('{}',{status:401}); });
     // Refresh the renderer status without exposing any key.
-    await page.reload(); await page.locator('.shot-card').first().waitFor();
-    await page.getByRole('button',{name:'分析这张画面',exact:true}).click();
+    await page.reload(); await page.locator('.shot-card').first().waitFor(); await fillContext();
+    await page.getByRole('button',{name:'获取地图提示',exact:true}).click();
     await page.locator('.message.error').waitFor();
     assert.ok((await page.locator('.message.error').textContent()).includes('无效'));
     assert.equal(await page.locator('.hint-card.revealed').count(),0);
@@ -61,7 +72,7 @@ try {
       const request = JSON.parse(init.body);
       const input = JSON.parse(request.messages[1].content[0].text);
       const level = input.requested_level;
-      return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({scene_summary:'自动化测试响应',visible_evidence:['测试线索'],confidence:'low',is_stuck:'uncertain',hint_level:level,hint_title:`测试 L${level}`,hint_text:'此内容仅供自动化测试。',uncertainty_note:'测试替身，不是真实AI结果。',follow_up_question:null})}}]}));
+      return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({scene_summary:'自动化测试响应',visible_evidence:['测试线索'],confidence:'low',is_stuck:'uncertain',hint_level:level,hint_title:`测试 L${level}`,hint_text:'此内容仅供自动化测试。',uncertainty_note:'测试替身，不是真实AI结果。',follow_up_question:null,evidence_ids:['dp-entry-01'],missing_conditions:[]})}}]}));
     }; });
     for (let level=1;level<=3;level++) { await page.locator('.analysis-controls .primary').click(); await page.waitForFunction(l=>document.querySelectorAll('.hint-card.revealed').length===l,level); }
     results.push('模拟API：401错误不伪造成功、手动重试及逐层请求通过');

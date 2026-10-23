@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import type { Hint } from '../../shared/types';
+import type { EvidenceBundle, Hint } from '../../shared/types';
 import { UserError, statusError } from './errors';
-import { systemPrompt } from './prompt';
+import { groundedPrompt, systemPrompt } from './prompt';
 export const ENDPOINT = 'https://api.deepseek.com/chat/completions';
 export const MODEL = 'deepseek-flash';
 const text = z.string().trim().min(1).max(6000);
@@ -24,6 +24,22 @@ export function parseHint(content: unknown, level: number): Hint {
   } catch { throw new UserError('模型返回格式或提示层级不正确，请手动重试。'); }
 }
 export type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
+export async function generateGroundedHint(key: string | undefined, bundle: EvidenceBundle, level: number, previous: Hint[], signal: AbortSignal, fetcher: Fetcher = fetch): Promise<Hint> {
+  const content = await requestCompletion(key, [
+    { role: 'system', content: groundedPrompt + `\n当前等级为 L${level}，hint_level 必须为 ${level}。` },
+    { role: 'user', content: [{ type: 'text', text: JSON.stringify({
+      context: bundle.context, corpus_version: bundle.corpus_version, requested_level: level,
+      previous_hints: previous.map(h => ({ level: h.hint_level, text: h.hint_text })),
+      // Never send full bodies, titles, source URLs or future-layer answers to the model.
+      evidence: bundle.chunks.map(chunk => ({ evidence_id: chunk.chunk_id, text: chunk.layers[String(level) as '1' | '2' | '3'] }))
+    }) }] }
+  ], signal, fetcher);
+  const hint = parseHint(content, level);
+  try {
+    const fields = z.object({ evidence_ids: z.array(z.string().min(1).max(80)).min(1).max(5), missing_conditions: z.array(z.never()), follow_up_question: z.null() }).parse(JSON.parse(content as string));
+    return { ...hint, ...fields };
+  } catch { throw new UserError('模型缺少有效的证据引用或条件字段，请重试。'); }
+}
 export async function requestCompletion(key: string | undefined, messages: unknown[], signal: AbortSignal, fetcher: Fetcher = fetch, timeoutMs = 55_000) {
   if (!key) throw new UserError('请先在 API 设置中配置密钥。');
   const timeout = AbortSignal.timeout(timeoutMs);

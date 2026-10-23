@@ -7,13 +7,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run tests/core.test.ts && node --test tests/state.test.js",
+    "test": "vitest run --exclude tests/state.test.js && node --test tests/state.test.js",
+    "eval:recognition": "vitest run tests/recognitionEvaluation.test.ts",
+    "eval:localization": "vitest run tests/localizationEvaluation.test.ts",
     "check": "tsc --noEmit",
     "dev": "electron-vite dev",
     "start": "electron .",
     "build": "electron-vite build",
     "package": "npm run build && electron-builder --win --dir",
     "test:desktop": "node scripts/desktop-smoke.mjs",
+    "test:recognition:desktop": "node scripts/recognition-smoke.mjs",
+    "test:localization:desktop": "npm run eval:localization && node scripts/localization-smoke.mjs",
     "test:api": "node scripts/desktop-smoke.mjs --real-api",
     "legacy": "node scripts/serve.js"
   },
@@ -29,6 +33,8 @@
       "package.json"
     ],
     "extraResources": [
+      { "from": "resources/knowledge", "to": "knowledge" },
+      { "from": "resources/maps", "to": "maps" },
       {
         "from": "resources/demo-screenshots",
         "to": "demo-screenshots"

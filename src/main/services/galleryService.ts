@@ -2,9 +2,11 @@ import { readFile, stat, readdir } from 'node:fs/promises';
 import { basename, join, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { nativeImage } from 'electron';
-import type { Shot } from '../../shared/types';
+import type { ImageROI, ObservationInput, Shot } from '../../shared/types';
+import { pixelRegion, regionsSchema } from './imageRegions';
 import { detectMime, validateSize } from './imageValidation';
 import { UserError } from './errors';
+import type { Raster } from './localizationService';
 interface Entry { file: string; title: string; game: string; category: string; source: string; license: string }
 export class GalleryService {
   private records = new Map<string, { shot: Shot; bytes: Buffer }>();
@@ -49,5 +51,38 @@ export class GalleryService {
     if (bytes.length > 10 * 1024 * 1024) throw new UserError('处理后的图片仍过大，请缩小截图后重试。');
     return `data:image/jpeg;base64,${bytes.toString('base64')}`;
   }
+  observationInputs(id: string, rois: ImageROI[]): ObservationInput[] {
+    const regions = regionsSchema.parse(rois), record = this.get(id);
+    const original = nativeImage.createFromBuffer(record.bytes);
+    const { width, height } = original.getSize();
+    const inputs: ObservationInput[] = [{ region: 'full', roi: null, image: this.payload(id) }];
+    for (const roi of regions) {
+      // Crop original bytes before resizing. Text crops use lossless PNG.
+      let crop = original.crop(pixelRegion(roi, width, height));
+      const size = crop.getSize();
+      if (Math.max(size.width, size.height) > 2048) crop = crop.resize(size.width >= size.height ? { width: 2048, quality: 'best' } : { height: 2048, quality: 'best' });
+      const bytes = crop.toPNG();
+      if (bytes.length > 10 * 1024 * 1024) throw new UserError('裁剪区域过大，请缩小区域后重试。');
+      inputs.push({ region: roi.kind, roi, image: `data:image/png;base64,${bytes.toString('base64')}` });
+    }
+    return inputs;
+  }
+  minimapRaster(id: string, roi: ImageROI): Raster {
+    const original = nativeImage.createFromBuffer(this.get(id).bytes), size = original.getSize();
+    let crop = original.crop(pixelRegion(roi, size.width, size.height));
+    const dimensions = crop.getSize();
+    if (Math.min(dimensions.width, dimensions.height) < 64) throw new UserError('小地图框选至少需要 64 × 64 原图像素。');
+    if (Math.max(dimensions.width, dimensions.height) > 512) crop = crop.resize(dimensions.width >= dimensions.height ? { width: 512 } : { height: 512 });
+    return bitmapRaster(crop.toBitmap(), crop.getSize());
+  }
   remove(id: string) { if (!this.get(id).shot.imported) throw new UserError('内置截图不能移除。'); this.records.delete(id); }
+}
+export function bitmapRaster(bitmap: Buffer, size: { width: number; height: number }): Raster {
+  const pixels = new Uint8Array(size.width * size.height);
+  for (let i = 0; i < pixels.length; i++) {
+    // Electron native bitmaps use BGRA. Saturated dynamic icons are masked out.
+    const b = bitmap[i * 4], g = bitmap[i * 4 + 1], r = bitmap[i * 4 + 2];
+    pixels[i] = bitmap[i * 4 + 3] < 128 || Math.max(r,g,b) - Math.min(r,g,b) > 100 ? 0 : Math.round(.299 * r + .587 * g + .114 * b);
+  }
+  return { ...size, pixels };
 }
