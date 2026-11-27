@@ -97,10 +97,16 @@ class Re4RemakeAdapter(BaseGameAdapter):
         cam_pose: CameraPose | None = None
         if camera_raw is not None:
             cam_pos = _vec3(camera_raw.get("position"))
-            if cam_pos is not None or camera_raw.get("yaw_deg") is not None:
+            raw_cam_yaw = camera_raw.get("yaw_deg")
+            world_cam_yaw = (
+                ((float(raw_cam_yaw) + 360.0) % 360.0) - 180.0
+                if isinstance(raw_cam_yaw, (int, float))
+                else None
+            )
+            if cam_pos is not None or world_cam_yaw is not None:
                 cam_pose = CameraPose(
                     position=cam_pos,
-                    yaw_deg=camera_raw.get("yaw_deg"),
+                    yaw_deg=round(world_cam_yaw, 2) if world_cam_yaw is not None else None,
                     pitch_deg=camera_raw.get("pitch_deg"),
                 )
 

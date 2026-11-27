@@ -11,20 +11,24 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests
+from core.knowledge import FileKnowledgeEngine
 from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
 from core.state_hub import StateHub
 
 
 HUB_KEY = web.AppKey("hub", StateHub)
 GAMES_DIR_KEY = web.AppKey("games_dir", Path)
+KNOWLEDGE_KEY = web.AppKey("knowledge", FileKnowledgeEngine)
 
 
 def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> web.Application:
     app = web.Application()
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
+    knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
     app[HUB_KEY] = state_hub
     app[GAMES_DIR_KEY] = resolved_games_dir
+    app[KNOWLEDGE_KEY] = knowledge_engine
 
     async def handle_health(_request: web.Request) -> web.Response:
         return web.json_response(state_hub.health_snapshot())
@@ -99,6 +103,37 @@ def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> we
         await state_hub.publish_hud_hint(hint_dict)
         return web.json_response({"ok": True, "hint": hint_dict})
 
+    async def handle_get_context(request: web.Request) -> web.Response:
+        game_id = request.match_info["game_id"]
+        frame = state_hub.latest_frames.get(game_id)
+        if frame is None:
+            return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
+        query = request.rel_url.query.get("query", "")
+        hint_level = request.rel_url.query.get("hint_level", "direction")
+        if hint_level not in ("direction", "approach", "walkthrough"):
+            return web.json_response({"error": f"invalid_hint_level: {hint_level}"}, status=400)
+        return web.json_response(knowledge_engine.build_context(frame, query=query, hint_level=hint_level))
+
+    async def handle_guide_query(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        game_id = payload.get("game_id") or state_hub.active_game_id
+        if not game_id:
+            return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
+        frame = state_hub.latest_frames.get(game_id)
+        if frame is None:
+            return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
+        query = str(payload.get("query") or "")
+        hint_level = payload.get("hint_level") or "direction"
+        if hint_level not in ("direction", "approach", "walkthrough"):
+            return web.json_response({"error": f"invalid_hint_level: {hint_level}"}, status=400)
+        result = knowledge_engine.build_context(frame, query=query, hint_level=hint_level)
+        if payload.get("push_to_hud") and result.get("suggested_hud_hint"):
+            await state_hub.publish_hud_hint(result["suggested_hud_hint"])
+        return web.json_response(result)
+
     async def handle_ws_ingest(request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse()
         await ws.prepare(request)
@@ -149,6 +184,8 @@ def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> we
             web.get("/api/v1/state/{game_id}", handle_get_game_state),
             web.get("/api/v1/events", handle_get_events),
             web.post("/api/v1/hud/hint", handle_post_hud_hint),
+            web.get("/api/v1/context/{game_id}", handle_get_context),
+            web.post("/api/v1/guide/query", handle_guide_query),
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
         ]

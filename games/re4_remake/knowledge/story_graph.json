@@ -1,0 +1,91 @@
+[
+  {
+    "node_id": "re4_ch1_1101",
+    "chapter": 1,
+    "objective_ids": [1101],
+    "title": "第 1 章 · 寻找未归的警察",
+    "allowed_zone_groups": [405],
+    "hints": {
+      "direction": "沿森林小道向北推进，穿过铁门进入前方的猎人小屋调查。",
+      "approach": "路上可先用小刀或手枪熟悉潜行与体术；进入猎人小屋后先在一楼右侧桌面上拿到小屋钥匙。",
+      "walkthrough": "1. 沿林间土路前行并钻过栅栏缺口进入猎人小屋。\n2. 在一楼走廊右侧桌台拿取『猎人小屋钥匙』，用它打开旁边上锁的门进入地下室触发剧情。\n3. 遭遇首位狂暴村民后，优先打头或打膝盖接体术节省手枪弹药。"
+    },
+    "missables": ["猎人小屋一楼走廊有手枪弹药与草药，离开前可顺手搜刮。"],
+    "recommended_poi_ids": ["poi_ch1_forest_start", "poi_ch1_hunter_basement"],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Hunter's Lodge"
+  },
+  {
+    "node_id": "re4_ch1_1102",
+    "chapter": 1,
+    "objective_ids": [1102],
+    "title": "第 1 章 · 逃离猎人小屋",
+    "allowed_zone_groups": [405],
+    "hints": {
+      "direction": "原路返回猎人小屋二楼，从窗口区域翻出撤离。",
+      "approach": "无需恋战全清二楼增援村民，优先拉开身位并留意窗边的撤离互动点。",
+      "walkthrough": "1. 击败或绕过地下室村民，拾取地下室门边的警官证件并沿着楼梯返回一楼、上二楼。\n2. 当楼下涌入多名村民时，往二楼右侧尽头的窗户冲刺触发过场动画即可逃离猎人小屋。"
+    },
+    "missables": [],
+    "recommended_poi_ids": ["poi_ch1_hunter_exit", "poi_ch1_forest_save"],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Escape the Lodge"
+  },
+  {
+    "node_id": "re4_ch1_1103",
+    "chapter": 1,
+    "objective_ids": [1103],
+    "title": "第 1 章 · 潜入村庄广场前",
+    "allowed_zone_groups": [405, 402],
+    "hints": {
+      "direction": "穿过林间小路存档点向前方村庄广场推进；目前可先利用望远镜观察广场动静。",
+      "approach": "进入村庄广场后左前方民宅外墙与草丛有潜行路线，先偷袭外围落单村民可大幅降低后续围攻压力。",
+      "walkthrough": "1. 在林间小路打字机处可先存档，继续往前穿过木门抵达村庄广场西入口。\n2. 沿着左侧墙边潜行可暗杀巡逻女村民，随后准备进入村庄广场核心区域（触发围攻后建议第一时间冲入正前方的双层屋）。"
+    },
+    "missables": [
+      "进入村庄广场前务必先检查手提箱弹药与草药。",
+      "广场东北角水井旁的『华贵的项链』记得先打断支撑木棒合上井盖再拿！"
+    ],
+    "recommended_poi_ids": ["poi_ch1_village_entrance", "poi_ch1_w870_house", "poi_ch1_well_necklace"],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Square Approach"
+  },
+  {
+    "node_id": "re4_ch1_1104",
+    "chapter": 1,
+    "objective_ids": [1104],
+    "title": "第 1 章 · 抵御村庄围攻",
+    "allowed_zone_groups": [402],
+    "hints": {
+      "direction": "先冲进广场北侧较大的双层木屋，上二楼拿取更强力武器后再拖延时间。",
+      "approach": "本场战斗的目标是『拖过足够时间或消灭足够数量敌人』直到教堂钟声响起，不要在空旷广场中央被四面包夹。",
+      "walkthrough": "1. 进入双层屋触发剧情并封住一楼窗户后，立刻上二楼墙架拿『W-870 霰弹枪』，床头还有『破片手榴弹』。\n2. 若电锯人萨尔瓦多破门上楼，可跳出二楼窗户绕圈拖时间，或利用广场炸药桶/闪光手榴弹配合霰弹枪压制。\n3. 坚持约 4 分钟或击杀 15 名敌人（高塔屋顶也可用手枪提前敲响教堂大钟跳过）即可结束围攻。"
+    },
+    "missables": [
+      "双层屋二楼『W-870 霰弹枪』是前期核心主武器，强烈建议在围攻结束前拿到。",
+      "钟楼顶层地板会塌陷，注意不要在顶层被围堵。"
+    ],
+    "recommended_poi_ids": ["poi_ch1_w870_house", "poi_ch1_village_tower", "poi_ch1_well_necklace"],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Fight"
+  },
+  {
+    "node_id": "re4_ch1_1105",
+    "chapter": 1,
+    "objective_ids": [1105],
+    "title": "第 1 章 · 穿越农场与湖畔聚落",
+    "allowed_zone_groups": [402, 433, 434],
+    "hints": {
+      "direction": "搜索完村庄广场的宝藏后，从广场东侧铁门前往农场，再穿过风车闸门前往湖畔聚落。",
+      "approach": "农场区域有首张蓝色悬赏单与风车齿轮机关；通往湖畔聚落的路上注意牛头怪与房屋里的绊雷陷阱。",
+      "walkthrough": "1. 围攻结束后广场安全，先拿水井旁『华贵的项链』与东侧屋顶『红宝石』，再从东北门进入农场。\n2. 在农场打字机旁接取悬赏『破坏蓝色徽章』，绕到风车二楼放下木桥并取得『木质齿轮』装到一楼转轴开启闸门。\n3. 经过桥梁与山路进入湖畔聚落（留意地面捕兽夹与室内绊线炸弹），清场后进入主屋推开书架下地下室即可结束第 1 章。"
+    },
+    "missables": [
+      "离开农场前建议顺路打掉 5 个蓝色徽章完成首个商人悬赏（奖励尖晶石）。",
+      "农场门外木亭旁的『红宝石』与风车二楼的『珍珠手镯』不要漏拿。"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch1_village_east_gate",
+      "poi_ch1_farm_save",
+      "poi_ch1_farm_windmill",
+      "poi_ch1_lakeside_basement"
+    ],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Farm & Lakeside Settlement"
+  }
+]
