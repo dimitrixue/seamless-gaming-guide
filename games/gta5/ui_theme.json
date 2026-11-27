@@ -1,0 +1,26 @@
+{
+  "theme_id": "gta5_los_santos_hud",
+  "display_name": "GTA V 洛圣都战术电光绿",
+  "palette": {
+    "background": "rgba(10, 12, 16, 0.80)",
+    "surface": "rgba(18, 22, 28, 0.90)",
+    "border": "#36404E",
+    "text_primary": "#F4F6F8",
+    "text_muted": "#9AA6B5",
+    "accent": "#5EB85C",
+    "warning": "#F0AD4E",
+    "danger": "#D9534F",
+    "safe": "#5BC0DE"
+  },
+  "typography": {
+    "font_family": "\"Chalet\", \"Inter\", \"Microsoft YaHei\", sans-serif",
+    "mono_font": "\"Cascadia Mono\", Consolas, monospace",
+    "title_letter_spacing": "0.02em"
+  },
+  "overlay": {
+    "corner_radius_px": 0,
+    "border_width_px": 2,
+    "scanline_opacity": 0.0,
+    "preferred_anchor": "bottom_left"
+  }
+}

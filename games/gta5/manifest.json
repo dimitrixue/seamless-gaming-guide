@@ -1,0 +1,26 @@
+{
+  "game_id": "gta5",
+  "display_name": "Grand Theft Auto V",
+  "engine": "RAGE",
+  "adapter_type": "scripthookv_bridge",
+  "transport": "http_push / ws_ingest",
+  "status": "scaffold",
+  "coord_system": {
+    "up_axis": "z",
+    "handedness": "right",
+    "unit": "meter",
+    "yaw_zero": "north_+y"
+  },
+  "capabilities": {
+    "position": false,
+    "heading": false,
+    "camera": false,
+    "vitals": false,
+    "objective": false,
+    "region": false,
+    "economy": false,
+    "entities": false,
+    "screen_capture": true
+  },
+  "notes": "Scaffold for ScriptHookV / SHVDN plugin pushing directly to POST /api/v1/telemetry or WS /ws/ingest. Toggle capability flags to true as fields are implemented."
+}

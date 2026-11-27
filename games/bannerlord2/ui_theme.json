@@ -1,0 +1,26 @@
+{
+  "theme_id": "bannerlord2_parchment_iron",
+  "display_name": "骑砍 2 羊皮纸与锻铁鎏金",
+  "palette": {
+    "background": "rgba(24, 19, 15, 0.88)",
+    "surface": "rgba(38, 30, 23, 0.94)",
+    "border": "#8C6F47",
+    "text_primary": "#EFE4CE",
+    "text_muted": "#B5A38A",
+    "accent": "#D4A34C",
+    "warning": "#C97A36",
+    "danger": "#9E2E2B",
+    "safe": "#587D55"
+  },
+  "typography": {
+    "font_family": "\"Cinzel\", \"Noto Serif SC\", Georgia, serif",
+    "mono_font": "\"Cascadia Mono\", Consolas, monospace",
+    "title_letter_spacing": "0.05em"
+  },
+  "overlay": {
+    "corner_radius_px": 4,
+    "border_width_px": 2,
+    "scanline_opacity": 0.0,
+    "preferred_anchor": "top_left"
+  }
+}

@@ -1,0 +1,283 @@
+from __future__ import annotations
+
+from pathlib import Path
+import unittest
+
+from aiohttp.test_utils import AioHTTPTestCase
+from jsonschema import ValidationError as JsonSchemaValidationError
+
+from core.adapter_base import discover_manifests
+from core.models import (
+    CoordSystem,
+    Vec3,
+    compute_relative_bearing_deg,
+    validate_telemetry_dict,
+)
+from core.server import create_app
+from games.bannerlord2.adapter import Bannerlord2Adapter
+from games.gta5.adapter import Gta5Adapter
+from games.re4_remake.adapter import Re4RemakeAdapter
+from games.slime_rancher2.adapter import SlimeRancher2Adapter
+
+
+LIVE_RE4_TELEMETRY = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
+
+
+class TestUnifiedSchemasAndAdapters(unittest.TestCase):
+    def test_discover_all_four_games(self) -> None:
+        discovered = discover_manifests()
+        self.assertEqual(
+            set(discovered.keys()),
+            {"re4_remake", "gta5", "bannerlord2", "slime_rancher2"},
+        )
+        for game_id, info in discovered.items():
+            self.assertIsNotNone(info["ui_theme"], f"{game_id} missing ui_theme.json")
+            self.assertIn("palette", info["ui_theme"])
+            self.assertIn("coord_system", info["manifest"])
+
+    def test_re4_adapter_fixture_and_live_snapshot(self) -> None:
+        sample = {
+            "timestamp": "2026-11-27T14:49:20Z",
+            "stage_id": "40200",
+            "stage_name": "st40_200",
+            "position": {"x": -30.7, "y": 0.02, "z": 8.18},
+            "heading_yaw_deg": 114.3,
+            "camera": {
+                "position": {"x": -31.8, "y": 1.9, "z": 9.3},
+                "yaw_deg": -57.8,
+                "pitch_deg": -14.3,
+                "is_event_camera": False,
+            },
+            "health": 707,
+            "max_health": 1260,
+            "health_ratio": 0.561111,
+            "money_ptas": 500,
+            "spinel_count": 0,
+            "campaign": {
+                "campaign_mode": "main",
+                "chapter_id": 21100,
+                "chapter_name": "cp10_chp1_1",
+                "chapter_number": 1,
+                "difficulty_label": "标准",
+                "save_count": 2,
+            },
+            "objective": {"purpose_id": 1103, "purpose_text": "前往湖畔"},
+            "map_state": {"map_scene_name": "MapScene01", "player_floor_id": 0, "location_id": 40000},
+            "player_state": {"is_battle": False, "in_safe_room": False},
+            "game_state": {"is_combat_state": False, "is_playing_event": False},
+            "nearby_enemies": [
+                {
+                    "kind_id": 200000,
+                    "kind_name": "ch1_c0z0",
+                    "position": {"x": -10.2, "y": 0.0, "z": 8.0},
+                    "distance": 20.5,
+                    "health": 540,
+                    "max_health": 540,
+                    "is_dead": False,
+                    "is_alert": False,
+                }
+            ],
+            "world_items": {
+                "stage_uncollected_count": 1,
+                "nearby_items": [
+                    {
+                        "item_id": 119286400,
+                        "name": "银质代币",
+                        "count": 1,
+                        "stage_id": 40200,
+                        "position": {"x": -15.4, "y": 5.0, "z": -2.1},
+                        "distance": 17.4,
+                    }
+                ],
+            },
+        }
+        frame = Re4RemakeAdapter().transform(sample)
+        self.assertEqual(frame.game_id, "re4_remake")
+        self.assertEqual(frame.region.chapter, 1)
+        self.assertEqual(frame.objective.current_text, "前往湖畔")
+        self.assertEqual(frame.pose.coord_system.up_axis, "y")
+        self.assertEqual(frame.economy.currencies["ptas"], 500.0)
+        self.assertEqual(len(frame.entities.nearby_hostiles), 1)
+        self.assertEqual(len(frame.entities.nearby_interactables), 1)
+
+        if LIVE_RE4_TELEMETRY.is_file():
+            live_adapter = Re4RemakeAdapter(source_path=LIVE_RE4_TELEMETRY)
+            raw_live = live_adapter.read_raw()
+            self.assertIsNotNone(raw_live)
+            live_frame = live_adapter.transform(raw_live)
+            self.assertEqual(live_frame.game_id, "re4_remake")
+            self.assertEqual(
+                live_frame.capabilities.position,
+                live_frame.pose.position is not None,
+            )
+
+    def test_heterogeneous_scaffolds_pass_schema(self) -> None:
+        gta_frame = Gta5Adapter().transform(
+            {
+                "position": {"x": 210.5, "y": -840.2, "z": 30.1},
+                "heading_yaw_deg": 45.0,
+                "health": 180,
+                "max_health": 200,
+                "armor": 50,
+                "cash": 12500,
+                "zone_name": "Legion Square",
+                "wanted_level": 2,
+                "in_vehicle": True,
+                "vehicle_name": "Kuruma",
+            }
+        )
+        self.assertEqual(gta_frame.pose.coord_system.up_axis, "z")
+        self.assertEqual(gta_frame.extensions["wanted_level"], 2)
+
+        mb_frame = Bannerlord2Adapter().transform(
+            {
+                "mode": "campaign_map",
+                "campaign_day": 42,
+                "settlement_name": "Poros",
+                "position": {"x": 380.0, "y": 290.0, "z": 12.0},
+                "denars": 14800,
+                "influence": 75,
+                "party_size": 68,
+            }
+        )
+        self.assertEqual(mb_frame.session.mode, "campaign_map")
+        self.assertEqual(mb_frame.economy.currencies["denars"], 14800.0)
+        self.assertEqual(mb_frame.extensions["party_size"], 68)
+
+        sr_frame = SlimeRancher2Adapter().transform({})
+        self.assertFalse(sr_frame.capabilities.position)
+        self.assertTrue(sr_frame.capabilities.screen_capture)
+
+    def test_invalid_payload_rejected(self) -> None:
+        with self.assertRaises(JsonSchemaValidationError):
+            validate_telemetry_dict(
+                {
+                    "schema_version": "2.0",
+                    "game_id": "re4_remake",
+                    "timestamp": "2026-11-27T14:50:00Z",
+                }
+            )
+        with self.assertRaises(JsonSchemaValidationError):
+            validate_telemetry_dict(
+                {
+                    "schema_version": "1.0",
+                    "game_id": "re4_remake",
+                    "timestamp": "2026-11-27T14:50:00Z",
+                    "unexpected_root_field": 123,
+                }
+            )
+
+    def test_relative_bearing_y_up_and_z_up(self) -> None:
+        y_up = CoordSystem(up_axis="y", handedness="right", unit="meter", yaw_zero="north_+z")
+        bearing_right = compute_relative_bearing_deg(
+            Vec3(x=0, y=0, z=0),
+            0.0,
+            Vec3(x=10, y=0, z=0),
+            y_up,
+        )
+        self.assertAlmostEqual(bearing_right, 90.0, places=3)
+
+        z_up = CoordSystem(up_axis="z", handedness="right", unit="meter", yaw_zero="north_+y")
+        bearing_ahead = compute_relative_bearing_deg(
+            Vec3(x=0, y=0, z=0),
+            0.0,
+            Vec3(x=0, y=10, z=0),
+            z_up,
+        )
+        self.assertAlmostEqual(bearing_ahead, 0.0, places=3)
+
+
+class TestUnifiedServerEndpoints(AioHTTPTestCase):
+    async def get_application(self):
+        return create_app()
+
+    async def test_http_and_ws_end_to_end(self) -> None:
+        games_resp = await self.client.get("/api/v1/games")
+        self.assertEqual(games_resp.status, 200)
+        games_body = await games_resp.json()
+        self.assertEqual(
+            set(games_body["games"].keys()),
+            {"re4_remake", "gta5", "bannerlord2", "slime_rancher2"},
+        )
+
+        schema_resp = await self.client.get("/api/v1/schema")
+        self.assertEqual(schema_resp.status, 200)
+        schema_body = await schema_resp.json()
+        self.assertEqual(schema_body["title"], "SeamlessGamingGuideTelemetryFrame")
+
+        async with self.client.ws_connect("/ws/stream") as stream_ws:
+            frame1 = {
+                "schema_version": "1.0",
+                "game_id": "gta5",
+                "timestamp": "2026-11-27T14:50:00Z",
+                "region": {"zone_name": "Vinewood"},
+                "objective": {"current_text": "Meet Lester"},
+                "session": {"in_combat": False},
+                "vitals": {"health": 100, "max_health": 100, "health_ratio": 1.0},
+            }
+            post_resp = await self.client.post("/api/v1/telemetry", json=frame1)
+            self.assertEqual(post_resp.status, 200)
+            post_data = await post_resp.json()
+            self.assertTrue(post_data["ok"])
+            self.assertEqual(post_data["events_emitted"], 1)  # GAME_CONNECTED
+
+            msg1 = await stream_ws.receive_json()
+            msg2 = await stream_ws.receive_json()
+            self.assertEqual({msg1["type"], msg2["type"]}, {"telemetry", "event"})
+
+            frame2 = {
+                "schema_version": "1.0",
+                "game_id": "gta5",
+                "timestamp": "2026-11-27T14:50:02Z",
+                "region": {"zone_name": "Del Perro"},
+                "objective": {"current_text": "Escape the police"},
+                "session": {"in_combat": True},
+                "vitals": {"health": 20, "max_health": 100, "health_ratio": 0.2},
+            }
+            post_resp2 = await self.client.post("/api/v1/telemetry", json=frame2)
+            self.assertEqual(post_resp2.status, 200)
+            post_data2 = await post_resp2.json()
+            self.assertEqual(post_data2["events_emitted"], 4)  # REGION, OBJECTIVE, COMBAT, LOW_HEALTH
+
+            hint_resp = await self.client.post(
+                "/api/v1/hud/hint",
+                json={
+                    "game_id": "gta5",
+                    "hint_level": "direction",
+                    "title": "摆脱通缉",
+                    "body": "向西南地铁隧道入口方向驶入可快速消星。",
+                    "direction_deg": -120.0,
+                    "ttl_sec": 5.0,
+                },
+            )
+            self.assertEqual(hint_resp.status, 200)
+
+        async with self.client.ws_connect("/ws/ingest") as ingest_ws:
+            sr_frame = SlimeRancher2Adapter().transform({"day": 3}).model_dump(mode="json")
+            await ingest_ws.send_json(sr_frame)
+            ack = await ingest_ws.receive_json()
+            self.assertTrue(ack["ok"])
+            self.assertEqual(ack["game_id"], "slime_rancher2")
+
+        state_resp = await self.client.get("/api/v1/state")
+        self.assertEqual(state_resp.status, 200)
+        state_data = await state_resp.json()
+        self.assertEqual(state_data["active_game_id"], "slime_rancher2")
+        self.assertIn("gta5", state_data["games"])
+
+        events_resp = await self.client.get("/api/v1/events?game_id=gta5&limit=10")
+        self.assertEqual(events_resp.status, 200)
+        events_data = await events_resp.json()
+        event_types = [e["type"] for e in events_data["events"]]
+        self.assertIn("LOW_HEALTH", event_types)
+        self.assertIn("COMBAT_ENTERED", event_types)
+
+        health_resp = await self.client.get("/health")
+        self.assertEqual(health_resp.status, 200)
+        health_data = await health_resp.json()
+        self.assertIn("gta5", health_data["connected_games"])
+        self.assertIn("slime_rancher2", health_data["connected_games"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,68 @@
+# 统一数据接入层架构 (`Architecture`)
+
+## 1. 设计目标
+
+对接四款底层技术栈迥异的游戏，核心原则是**「契约统一、实现解耦、能力诚实、渐进扩展」**：
+- 游戏内 Mod / 插件只需关心如何从各自引擎安全取数，并将数据标准化为 `TelemetryFrame (v1.0)`。
+- 统一服务 `StateHub` 与上层 AI / HUD / 语音模块**完全不感知游戏引擎差异**，只消费标准字段 + `capabilities` + `coord_system` + `ui_theme.json`。
+
+---
+
+## 2. 分层数据流
+
+```mermaid
+flowchart LR
+    subgraph G["游戏侧适配器 (games/<game_id>/)"]
+        G1["RE4 重制版\nREFramework Lua -> Bridge"]
+        G2["GTA V\nScriptHookV -> HTTP/WS"]
+        G3["骑马与砍杀 2\nC# SubModule -> HTTP/WS"]
+        G4["史莱姆农场 2\nMod / 画面感知降级"]
+    end
+
+    subgraph I["统一接入层 (core/ + schemas/)"]
+        VAL["Schema + Pydantic 双重校验\ntelemetry.schema.json (v1.0)"]
+        HUB["StateHub\n最新状态 / 刷新率 / 通用事件流"]
+        API["aiohttp 统一网关\nHTTP REST + WS /ws/ingest + /ws/stream"]
+    end
+
+    subgraph U["上层能力协议 (core/interfaces.py -> 后续迭代)"]
+        VLM["按需屏幕感知\nDXGI / mss + OCR/VLM"]
+        RAG["攻略知识库\n按 game_id + region + objective 检索"]
+        LLM["攻略 Agent\n防剧透 + 三层渐进展开 + 语音"]
+        HUD["风格化无缝 HUD\n读取 games/<game_id>/ui_theme.json"]
+    end
+
+    G1 & G2 & G3 & G4 --> API
+    API --> VAL --> HUB
+    HUB -->|WS /ws/stream & REST| VLM & RAG & LLM & HUD
+    LLM -->|POST /api/v1/hud/hint| API
+```
+
+---
+
+## 3. 核心接口清单 (`core/server.py`)
+
+| 方法 & 路径 | 用途 | 消费方 |
+| :--- | :--- | :--- |
+| `GET /health` | 服务健康状态、各游戏在线状态与上报频率 (`hz`) | 主控台监控 (`WBS 3.2`) |
+| `GET /api/v1/games` | 动态扫描 `games/*` 返回全部 `manifest.json` 与 `ui_theme.json` | 客户端 / HUD 换肤 |
+| `GET /api/v1/schema` | 下发 `schemas/telemetry.schema.json` | 各语言插件自检 |
+| `POST /api/v1/telemetry` | 接收并校验单帧 `TelemetryFrame`，更新 `StateHub` 并广播 | 桥接器 / C++ / C# Mod |
+| `WS /ws/ingest` | 高频持久化遥测推流入口 | C++ / C# Mod |
+| `GET /api/v1/state` | 获取当前活跃游戏（及全游戏概览）最新标准状态 | AI Agent / 调试工具 |
+| `GET /api/v1/state/{game_id}` | 获取指定游戏最新标准状态 | 调试工具 |
+| `GET /api/v1/events` | 拉取通用语义事件（进战/脱战/换区/目标变更/低血量） | AI Agent 触发器 |
+| `POST /api/v1/hud/hint` | 下发 HUD 提示（含 `hint_level` 与 `direction_deg`）到订阅端 | AI Agent / 测试工具 |
+| `WS /ws/stream` | 实时广播 `telemetry`、`event`、`hud_hint` 消息 | 无缝 HUD / 客户端 |
+
+---
+
+## 4. 坐标系与方向箭头约定
+
+为避免各游戏坐标轴混淆，`pose.coord_system` 强制显式声明：
+- **RE4 重制版 (`re4_remake`)**：`up_axis="y"`, `handedness="right"`, `unit="meter"`, `yaw_zero="north_+z"`
+- **GTA V (`gta5`)**：`up_axis="z"`, `handedness="right"`, `unit="meter"`, `yaw_zero="north_+y"`
+- **骑马与砍杀 2 (`bannerlord2`)**：`up_axis="z"`, `handedness="right"`, `unit="meter"`, `yaw_zero="north_+y"`
+- **史莱姆农场 2 (`slime_rancher2`)**：`up_axis="y"`, `handedness="left"`, `unit="meter"`, `yaw_zero="north_+z"`
+
+上层方向计算通过 `core.models.compute_relative_bearing_deg()` 读取 `coord_system` 统一换算为相对视角偏转角 `[-180, +180]`。

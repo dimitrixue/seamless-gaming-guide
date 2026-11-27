@@ -1,0 +1,26 @@
+{
+  "theme_id": "re4_attache_amber",
+  "display_name": "RE4 手提箱战术暗金",
+  "palette": {
+    "background": "rgba(14, 15, 18, 0.84)",
+    "surface": "rgba(26, 28, 34, 0.92)",
+    "border": "#594A32",
+    "text_primary": "#ECE6DA",
+    "text_muted": "#9E9587",
+    "accent": "#D49B38",
+    "warning": "#D97724",
+    "danger": "#B8292F",
+    "safe": "#4E8C6F"
+  },
+  "typography": {
+    "font_family": "\"Noto Serif SC\", \"Source Han Serif SC\", Georgia, serif",
+    "mono_font": "\"Cascadia Mono\", Consolas, monospace",
+    "title_letter_spacing": "0.06em"
+  },
+  "overlay": {
+    "corner_radius_px": 2,
+    "border_width_px": 1,
+    "scanline_opacity": 0.08,
+    "preferred_anchor": "top_right"
+  }
+}

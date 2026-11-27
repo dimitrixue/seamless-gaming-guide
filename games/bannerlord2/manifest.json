@@ -1,0 +1,26 @@
+{
+  "game_id": "bannerlord2",
+  "display_name": "骑马与砍杀 2：霸主 (Mount & Blade II: Bannerlord)",
+  "engine": "TaleWorlds Engine",
+  "adapter_type": "csharp_submodule",
+  "transport": "http_push / ws_ingest",
+  "status": "scaffold",
+  "coord_system": {
+    "up_axis": "z",
+    "handedness": "right",
+    "unit": "meter",
+    "yaw_zero": "north_+y"
+  },
+  "capabilities": {
+    "position": false,
+    "heading": false,
+    "camera": false,
+    "vitals": false,
+    "objective": false,
+    "region": false,
+    "economy": false,
+    "entities": false,
+    "screen_capture": true
+  },
+  "notes": "Scaffold for C# SubModule pushing campaign-map or battle-mission telemetry directly to the unified server."
+}

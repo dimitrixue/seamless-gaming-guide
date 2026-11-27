@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimitrixue/seamless-gaming-guide/schemas/telemetry.schema.json",
+  "title": "SeamlessGamingGuideTelemetryFrame",
+  "description": "Game-agnostic telemetry envelope v1.0 for heterogeneous single-player game adapters.",
+  "type": "object",
+  "required": ["schema_version", "game_id", "timestamp"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "game_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9_\\-]+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "adapter": { "type": ["string", "null"] },
+        "transport": { "type": ["string", "null"] },
+        "engine": { "type": ["string", "null"] }
+      }
+    },
+    "capabilities": {
+      "type": ["object", "null"],
+      "properties": {
+        "position": { "type": "boolean" },
+        "heading": { "type": "boolean" },
+        "camera": { "type": "boolean" },
+        "vitals": { "type": "boolean" },
+        "objective": { "type": "boolean" },
+        "region": { "type": "boolean" },
+        "economy": { "type": "boolean" },
+        "entities": { "type": "boolean" },
+        "screen_capture": { "type": "boolean" }
+      },
+      "additionalProperties": { "type": "boolean" }
+    },
+    "session": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": ["string", "null"] },
+        "difficulty": { "type": ["string", "null"] },
+        "save_count": { "type": ["integer", "null"] },
+        "in_combat": { "type": ["boolean", "null"] },
+        "in_cutscene": { "type": ["boolean", "null"] },
+        "in_menu": { "type": ["boolean", "null"] },
+        "in_safe_zone": { "type": ["boolean", "null"] },
+        "paused": { "type": ["boolean", "null"] },
+        "game_over": { "type": ["boolean", "null"] }
+      }
+    },
+    "region": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "chapter": { "type": ["integer", "string", "null"] },
+        "chapter_name": { "type": ["string", "null"] },
+        "zone_id": { "type": ["string", "integer", "null"] },
+        "zone_name": { "type": ["string", "null"] },
+        "sub_zone": { "type": ["string", "null"] },
+        "floor": { "type": ["string", "integer", "null"] },
+        "map_id": { "type": ["string", "integer", "null"] }
+      }
+    },
+    "pose": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "heading_yaw_deg": { "type": ["number", "null"] },
+        "camera": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "position": { "$ref": "#/$defs/vec3" },
+            "yaw_deg": { "type": ["number", "null"] },
+            "pitch_deg": { "type": ["number", "null"] }
+          }
+        },
+        "coord_system": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["up_axis", "handedness", "unit", "yaw_zero"],
+          "properties": {
+            "up_axis": { "type": "string", "enum": ["y", "z"] },
+            "handedness": { "type": "string", "enum": ["left", "right"] },
+            "unit": { "type": "string" },
+            "yaw_zero": { "type": "string" }
+          }
+        }
+      }
+    },
+    "vitals": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "health": { "type": ["number", "null"] },
+        "max_health": { "type": ["number", "null"] },
+        "health_ratio": { "type": ["number", "null"] },
+        "extra": {
+          "type": ["object", "null"],
+          "additionalProperties": true
+        }
+      }
+    },
+    "objective": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "current_id": { "type": ["string", "integer", "null"] },
+        "current_text": { "type": ["string", "null"] },
+        "sub_objectives": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "economy": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "currencies": {
+          "type": ["object", "null"],
+          "additionalProperties": { "type": "number" }
+        }
+      }
+    },
+    "entities": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "nearby_hostiles": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/entity_entry" }
+        },
+        "allies": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/entity_entry" }
+        },
+        "nearby_interactables": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/entity_entry" }
+        }
+      }
+    },
+    "extensions": {
+      "type": ["object", "null"],
+      "additionalProperties": true
+    },
+    "meta": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "error": { "type": ["string", "null"] },
+        "warnings": {
+          "type": ["array", "null"],
+          "items": { "type": "string" }
+        },
+        "source_age_sec": { "type": ["number", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "entity_entry": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": ["string", "integer", "null"] },
+        "name": { "type": ["string", "null"] },
+        "kind": { "type": ["string", "null"] },
+        "position": { "$ref": "#/$defs/vec3" },
+        "distance": { "type": ["number", "null"] },
+        "health": { "type": ["number", "null"] },
+        "max_health": { "type": ["number", "null"] },
+        "status": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

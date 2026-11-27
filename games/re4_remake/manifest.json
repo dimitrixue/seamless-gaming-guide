@@ -1,0 +1,26 @@
+{
+  "game_id": "re4_remake",
+  "display_name": "生化危机 4 重制版 (Resident Evil 4 Remake)",
+  "engine": "RE Engine",
+  "adapter_type": "reframework_lua_bridge",
+  "transport": "file_bridge -> http_push",
+  "status": "active_reference",
+  "coord_system": {
+    "up_axis": "y",
+    "handedness": "right",
+    "unit": "meter",
+    "yaw_zero": "north_+z"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": true,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": false
+  },
+  "notes": "Reference implementation using REFramework Lua telemetry polling + Python HTTP push bridge."
+}
