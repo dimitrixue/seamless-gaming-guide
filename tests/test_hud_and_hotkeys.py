@@ -1664,6 +1664,294 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
 
         asyncio.run(_check_mechanic_does_not_block_vlm())
 
+    def test_mendez_boss_post_siege_village_weapon_priority_and_no_l1_jump(self) -> None:
+        from games.re4_remake.adapter import Re4RemakeAdapter
+
+        engine = FileKnowledgeEngine()
+        adapter = Re4RemakeAdapter()
+
+        # 1) Mendez Phase 1 (ch1_f4z1) & Phase 2 (ch1_f5z1) in Ch6 47410 + Salvador (ch1_d1z1) in Ch1 40200
+        for kind_id, kind_name in ((200020, "ch1_f4z1"), (200021, "ch1_f5z1")):
+            raw_mendez = {
+                "timestamp": "2026-11-28T22:53:30Z",
+                "stage_id": "47410",
+                "stage_name": "st47_410",
+                "position": {"x": 115.0, "y": 5.0, "z": -315.0},
+                "heading_yaw_deg": 0.0,
+                "campaign": {"chapter_number": 6, "difficulty_label": "标准"},
+                "objective": {"purpose_id": 2304, "purpose_text": "逃离屠宰场"},
+                "nearby_enemies": [
+                    {
+                        "kind_id": kind_id,
+                        "kind_name": kind_name,
+                        "position": {"x": 115.0, "y": 5.0, "z": -305.0},
+                        "distance": 10.0,
+                        "health": 9000,
+                        "max_health": 11000,
+                        "is_dead": False,
+                        "is_alert": True,
+                    }
+                ],
+            }
+            ctx_mendez = engine.build_context(adapter.transform(raw_mendez), query="怎么打门德斯", hint_level="approach")
+            self.assertEqual([e["enemy_id"] for e in ctx_mendez["matched_enemies"]], ["re4_boss_mendez"])
+
+        raw_salvador = {
+            "timestamp": "2026-11-28T22:41:00Z",
+            "stage_id": "40200",
+            "stage_name": "st40_200",
+            "position": {"x": -100.0, "y": 0.5, "z": -20.0},
+            "heading_yaw_deg": 0.0,
+            "campaign": {"chapter_number": 1, "difficulty_label": "标准"},
+            "objective": {"purpose_id": 1104, "purpose_text": "应对袭击"},
+            "nearby_enemies": [
+                {
+                    "kind_id": 200003,
+                    "kind_name": "ch1_d1z1",
+                    "position": {"x": -95.0, "y": 0.5, "z": -18.0},
+                    "distance": 5.4,
+                    "health": 2500,
+                    "max_health": 2500,
+                    "is_dead": False,
+                    "is_alert": True,
+                }
+            ],
+        }
+        ctx_salvador = engine.build_context(adapter.transform(raw_salvador), query="电锯人怎么打", hint_level="approach")
+        self.assertEqual([e["enemy_id"] for e in ctx_salvador["matched_enemies"]], ["re4_enemy_salvador"])
+
+        # 2) Post-siege Village Square (40200, objective 1105) matches village cleanup node, not Windmill gear
+        raw_post_siege = {
+            "timestamp": "2026-11-28T22:45:00Z",
+            "stage_id": "40200",
+            "stage_name": "st40_200",
+            "position": {"x": -102.0, "y": 0.6, "z": -25.0},
+            "heading_yaw_deg": 0.0,
+            "health": 400,
+            "max_health": 1000,
+            "health_ratio": 0.4,
+            "campaign": {"chapter_number": 1, "difficulty_label": "标准"},
+            "objective": {"purpose_id": 1105, "purpose_text": "前往湖畔"},
+            "world_items": {
+                "nearby_items": [
+                    {
+                        "item_id": 274995456,
+                        "name": "W-870 霰弹枪",
+                        "count": 1,
+                        "stage_id": 40200,
+                        "distance": 26.0,
+                        "position": {"x": -96.0, "y": 4.2, "z": -5.0},
+                    },
+                    {
+                        "item_id": 120857600,
+                        "name": "红色线柱石",
+                        "count": 1,
+                        "stage_id": 40200,
+                        "distance": 8.0,
+                        "position": {"x": -98.0, "y": 0.5, "z": -20.0},
+                    },
+                    {
+                        "item_id": 114400000,
+                        "name": "绿色草药",
+                        "count": 1,
+                        "stage_id": 40200,
+                        "distance": 3.0,
+                        "position": {"x": -100.0, "y": 0.5, "z": -23.0},
+                    },
+                    {
+                        "item_id": 112800000,
+                        "name": "手枪弹药",
+                        "count": 10,
+                        "stage_id": 40200,
+                        "distance": 2.0,
+                        "position": {"x": -101.0, "y": 0.5, "z": -24.0},
+                    },
+                ]
+            },
+        }
+        frame_post_siege = adapter.transform(raw_post_siege)
+        ctx_post = engine.build_context(frame_post_siege, query="接下来怎么走？", hint_level="walkthrough")
+        self.assertEqual(ctx_post["active_story_node"]["node_id"], "re4_ch1_1105_village_cleanup")
+        hints_dict = ctx_post["active_story_node"].get("hints") or {}
+        combined_node_text = (
+            str(ctx_post["active_story_node"].get("title") or "")
+            + str(hints_dict.get("direction") or "")
+            + str(hints_dict.get("approach") or "")
+            + str(hints_dict.get("walkthrough") or "")
+        )
+        self.assertNotIn("木质齿轮", combined_node_text)
+        self.assertNotIn("齿轮", combined_node_text)
+
+        # 3) Uncollected weapon ranks #1 in supply nav (even when HP < 55%) and avoids duplicate under collectibles
+        pack = engine.load_pack("re4_remake")
+        sup_nav = build_supply_navigation(
+            frame_post_siege,
+            supply_kinds=pack.config.supply_kinds,
+            kind_labels=pack.config.collectible_kind_labels,
+            zone_names=pack.config.zone_names,
+            zone_group_divisor=pack.config.zone_group_divisor,
+            max_items=6,
+            valuable_kinds=pack.config.valuable_kinds,
+            priority_kinds=pack.config.priority_supply_kinds,
+        )
+        col_nav = build_collectible_navigation(
+            frame_post_siege,
+            collectible_kinds=pack.config.collectible_kinds,
+            kind_labels=pack.config.collectible_kind_labels,
+            zone_names=pack.config.zone_names,
+            zone_group_divisor=pack.config.zone_group_divisor,
+        )
+        self.assertEqual(sup_nav.items[0].name, "W-870 霰弹枪")
+        self.assertEqual(sup_nav.items[0].kind, "weapon")
+
+        app = QApplication.instance() or QApplication([])
+        _ = app
+        hud_win = HudOverlayWindow()
+        hud_win._valuable_kinds = {"valuable"}
+        hud_win._priority_supply_kinds = {"weapon"}
+        hud_win._active_hint_level = "direction"
+        html_l1 = hud_win._format_missables_html(
+            supplies_nav=sup_nav,
+            collectibles_nav=col_nav,
+            hide_collectible_missables=False,
+        )
+        self.assertIn("[武器] W-870 霰弹枪", html_l1)
+        hud_win._active_hint_level = "walkthrough"
+        html_l3 = hud_win._format_missables_html(
+            supplies_nav=sup_nav,
+            collectibles_nav=col_nav,
+            hide_collectible_missables=False,
+        )
+        self.assertIn("防漏 · 物资:", html_l3)
+        self.assertIn("[武器] W-870 霰弹枪", html_l3)
+        special_section = html_l3.split("防漏 · 特殊收集:", 1)[1] if "防漏 · 特殊收集:" in html_l3 else ""
+        self.assertNotIn("W-870 霰弹枪", special_section)
+        hud_win.close()
+
+        # 4) No mid-read L1 jump: AI bundle arrives while preview L1 is visible -> keeps L1 title/body, steps cleanly to L2
+        ctrl = HudAppController(
+            app=app,
+            server_url="http://127.0.0.1:17899",
+            initial_game_id="re4_remake",
+        )
+        try:
+            ctrl._on_telemetry(frame_post_siege.model_dump(mode="json"))
+            preview = ctrl._build_instant_local_bundle("re4_remake")
+            self.assertIsNotNone(preview)
+            ctrl._request_in_flight = True
+            ctrl._desired_tier_idx = 0
+            ctrl._preview_bundle = preview
+            ctrl._render_bundle_tier(preview, "direction", 0, cached=True, log_switch=False)
+            preview_title = ctrl.hud._title_label.text()
+            preview_body = ctrl.hud._active_raw_body
+
+            ai_bundle = {
+                "game_id": "re4_remake",
+                "session_id": "re4_remake",
+                "tiers": {
+                    "direction": {
+                        "hud_hint": {
+                            "game_id": "re4_remake",
+                            "hint_level": "direction",
+                            "title": "完全不同的AI标题",
+                            "body": "AI重新措辞的完全不同L1正文。",
+                            "direction_deg": 10.0,
+                        },
+                        "follow_up_prompt": "再按Alt+G查看AI L2",
+                        "enemy_tactics": [
+                            {
+                                "enemy_id": "re4_enemy_salvador",
+                                "name": "电锯村民",
+                                "tier": "elite",
+                                "strategy": "保持距离用霰弹枪打断前摇。",
+                            }
+                        ],
+                        "missables": ["先拿W-870"],
+                    },
+                    "approach": {
+                        "hud_hint": {
+                            "game_id": "re4_remake",
+                            "hint_level": "approach",
+                            "title": "AI精修L2思路",
+                            "body": "进木屋拿霰弹枪后再走东北门离开。",
+                            "direction_deg": 15.0,
+                        },
+                        "follow_up_prompt": "再按Alt+G查看AI L3",
+                        "enemy_tactics": [],
+                        "missables": [],
+                    },
+                    "walkthrough": {
+                        "hud_hint": {
+                            "game_id": "re4_remake",
+                            "hint_level": "walkthrough",
+                            "title": "AI精修L3步骤",
+                            "body": "1. 上二楼拿W-870。\n2. 走东北门前往农场。",
+                            "direction_deg": 15.0,
+                        },
+                        "follow_up_prompt": None,
+                        "enemy_tactics": [],
+                        "missables": [],
+                    },
+                },
+                "context_summary": {"zone_display_name": "村庄广场"},
+                "llm_metrics": {"latency_ms": 3200, "total_tokens": 2100},
+            }
+            ctrl._on_bundle_finished(ai_bundle)
+            self.assertEqual(ctrl.hud._title_label.text(), preview_title)
+            self.assertEqual(ctrl.hud._active_raw_body, preview_body)
+            self.assertEqual(ctrl.hud._active_follow_up, "再按Alt+G查看AI L2")
+            self.assertTrue(ctrl.hud._enemy_label.isVisible())
+
+            ctrl._handle_hotkey_action("progressive_guide")
+            self.assertEqual(ctrl.hud._title_label.text(), "AI精修L2思路")
+        finally:
+            ctrl.hud.close()
+            ctrl.collectibles_hud.close()
+            ctrl.quick_ask.close()
+
+        # 5) State-keyed bundle cache: repeats hit cache (0 extra LLM calls); picking up W-870 invalidates cache
+        async def _check_bundle_cache() -> None:
+            resp_payload = {
+                "target_poi_id": None,
+                "direction_deg": None,
+                "detected_enemy_ids": [],
+                "missables": [],
+                "direction": {"title": "搜刮村庄并拿枪", "body": "进双层木屋拿W-870后东门离开。"},
+                "approach": {"title": "清场搜刮思路", "body": "先拿二楼W-870再开井盖红宝石。"},
+                "walkthrough": {"title": "战后步骤", "body": "1. 拿W-870。\n2. 走东北门。", "source_ref": "RE4 Ch1"},
+            }
+            llm = _FakeLlmClient([resp_payload, resp_payload])
+            cap = _FakeScreenCapture()
+            agent = LlmGuideAgent(engine, llm, cap)
+
+            b1 = await agent.ask_progressive_bundle(
+                GuideRequest(game_id="re4_remake", question="接下来怎么走？", screen_mode="auto"),
+                frame_post_siege,
+            )
+            self.assertEqual(len(llm.calls), 1)
+            b2 = await agent.ask_progressive_bundle(
+                GuideRequest(game_id="re4_remake", question="接下来怎么走？", screen_mode="auto"),
+                frame_post_siege,
+            )
+            self.assertEqual(len(llm.calls), 1)
+            self.assertTrue(b2.llm_metrics.get("cache_hit"))
+            self.assertEqual(b2.tiers["direction"].hud_hint.title, b1.tiers["direction"].hud_hint.title)
+
+            raw_after_pickup = dict(raw_post_siege)
+            raw_after_pickup["world_items"] = {
+                "nearby_items": [
+                    it for it in raw_post_siege["world_items"]["nearby_items"] if it["item_id"] != 274995456
+                ]
+            }
+            frame_after_pickup = adapter.transform(raw_after_pickup)
+            await agent.ask_progressive_bundle(
+                GuideRequest(game_id="re4_remake", question="接下来怎么走？", screen_mode="auto"),
+                frame_after_pickup,
+            )
+            self.assertEqual(len(llm.calls), 2)
+
+        asyncio.run(_check_bundle_cache())
+
 
 if __name__ == "__main__":
     unittest.main()

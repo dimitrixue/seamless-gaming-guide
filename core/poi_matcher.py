@@ -477,6 +477,7 @@ def build_supply_navigation(
     proximity_radius_m: float = 2.5,
     vertical_threshold_m: float = 1.8,
     valuable_kinds: list[str] | set[str] | None = None,
+    priority_kinds: list[str] | set[str] | None = None,
 ) -> CollectibleNavSnapshot:
     """Build state-aware live directional checklist for valuables and supplies."""
     kinds_order = [str(k).strip().lower() for k in supply_kinds if str(k).strip()]
@@ -492,6 +493,11 @@ def build_supply_navigation(
     val_kinds = {
         str(k).strip().lower()
         for k in (valuable_kinds if valuable_kinds is not None else ["valuable"])
+        if str(k).strip()
+    }
+    prio_kinds = {
+        str(k).strip().lower()
+        for k in (priority_kinds or [])
         if str(k).strip()
     }
     urgent_kinds: set[str] = set()
@@ -515,12 +521,14 @@ def build_supply_navigation(
         urgent_kinds.add("healing")
 
     combat_supply_kinds = {
-        k for k in [kind for kind in kinds_order if kind not in val_kinds][:3]
+        k for k in [kind for kind in kinds_order if kind not in val_kinds and kind not in prio_kinds][:3]
     }
 
     def _priority_tier(it: CollectibleNavItem) -> int:
         if it.item_id in deprioritized_item_ids:
             return 4
+        if it.kind in prio_kinds:
+            return -1
         if it.item_id in urgent_item_ids or it.kind in urgent_kinds:
             return 0
         if it.kind in val_kinds:

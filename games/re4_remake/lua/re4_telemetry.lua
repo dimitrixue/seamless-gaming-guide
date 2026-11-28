@@ -949,7 +949,7 @@ local function read_enemies_and_partner(character_manager, player_pos)
     if enemy_list ~= nil then
         local total_raw_enemies = collection_count(enemy_list) or 0
         local collected = {}
-        for index = 0, math.min(total_raw_enemies, 40) - 1 do
+        for index = 0, math.min(total_raw_enemies, 80) - 1 do
             local enemy_ctx = managed_call(enemy_list, "get_Item", index)
             if enemy_ctx ~= nil then
                 local kind_id = scalar(managed_call(enemy_ctx, "get_KindID"))
@@ -982,6 +982,16 @@ local function read_enemies_and_partner(character_manager, player_pos)
             end
         end
         table.sort(collected, function(a, b)
+            local a_alive = not a.is_dead
+            local b_alive = not b.is_dead
+            if a_alive ~= b_alive then
+                return a_alive
+            end
+            local a_elite = a_alive and type(a.max_health) == "number" and a.max_health >= 2500
+            local b_elite = b_alive and type(b.max_health) == "number" and b.max_health >= 2500
+            if a_elite ~= b_elite then
+                return a_elite
+            end
             local da = a.distance or 1e9
             local db = b.distance or 1e9
             return da < db

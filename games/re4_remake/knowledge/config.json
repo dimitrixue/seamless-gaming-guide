@@ -10,12 +10,16 @@
     "small_key"
   ],
   "supply_kinds": [
+    "weapon",
     "valuable",
     "healing",
     "throwable",
     "ammo",
     "resource",
     "drop_item"
+  ],
+  "priority_supply_kinds": [
+    "weapon"
   ],
   "valuable_kinds": [
     "valuable"

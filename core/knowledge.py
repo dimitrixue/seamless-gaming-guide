@@ -72,6 +72,7 @@ class KnowledgePackConfig(BaseModel):
     )
     supply_kinds: list[str] = Field(
         default_factory=lambda: [
+            "weapon",
             "valuable",
             "healing",
             "throwable",
@@ -80,6 +81,7 @@ class KnowledgePackConfig(BaseModel):
             "drop_item",
         ]
     )
+    priority_supply_kinds: list[str] = Field(default_factory=lambda: ["weapon"])
     valuable_kinds: list[str] = Field(default_factory=lambda: ["valuable"])
     progression_item_kinds: list[str] = Field(
         default_factory=lambda: [

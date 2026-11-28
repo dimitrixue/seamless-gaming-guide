@@ -292,10 +292,11 @@ def create_app(
             "enemy_tactics": [e.model_dump(mode="json") for e in l1.enemy_tactics],
             "cached": False,
         }
+        fallback_note = f" fallback={bundle.fallback_reason}" if bundle.fallback_used else ""
         print(
             f"[guide_bundle] source={log_entry['source']} used_screen={log_entry['used_screen']} "
             f"title={log_entry['title']!r} latency={log_entry['latency_ms']}ms "
-            f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}",
+            f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}{fallback_note}",
             flush=True,
         )
         await state_hub.publish_guide_log(log_entry)

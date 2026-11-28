@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import time
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -260,7 +261,7 @@ def _sanitize_poi_match_for_prompt(
         "zone_id": poi_match.get("zone_id"),
         "zone_display_name": poi_match.get("zone_display_name"),
         "triggered_pois": [_sanitize_poi_for_prompt(p) for p in (poi_match.get("triggered_pois") or [])],
-        "nearby_pois": [_sanitize_poi_for_prompt(p) for p in (poi_match.get("nearby_pois") or [])],
+        "nearby_pois": [_sanitize_poi_for_prompt(p) for p in (poi_match.get("nearby_pois") or [])[:6]],
         "nearby_live_interactables": [
             _sanitize_poi_for_prompt(p)
             for p in (poi_match.get("nearby_live_interactables") or [])
@@ -601,10 +602,83 @@ class LlmGuideAgent:
         self.max_history_turns = max_history_turns
         self._sessions: dict[str, deque[dict[str, str]]] = {}
         self._active_corrections: dict[str, str] = {}
+        self._bundle_cache: dict[tuple[Any, ...], tuple[float, ProgressiveBundle]] = {}
+        self._bundle_cache_ttl_sec: float = 30.0
 
     def reset_session(self, session_id: str) -> None:
         self._sessions.pop(session_id, None)
         self._active_corrections.pop(session_id, None)
+        stale_keys = [
+            key
+            for key in self._bundle_cache
+            if len(key) >= 2 and (key[1] == session_id or key[0] == session_id)
+        ]
+        for key in stale_keys:
+            self._bundle_cache.pop(key, None)
+
+    def _build_bundle_cache_key(
+        self,
+        request: GuideRequest,
+        session_id: str,
+        frame: TelemetryFrame | None,
+        context: dict[str, Any],
+        active_correction: str | None,
+    ) -> tuple[Any, ...] | None:
+        if frame is None:
+            return None
+        prog_and_prio_kinds = {"key_item", "puzzle", "weapon"}
+        try:
+            cfg = self.knowledge_engine.load_pack(request.game_id).config
+            prog_and_prio_kinds = {
+                str(k).strip().lower()
+                for k in [*(cfg.progression_item_kinds or []), *(cfg.priority_supply_kinds or [])]
+                if str(k).strip()
+            }
+        except Exception:
+            pass
+        ext = frame.extensions if isinstance(frame.extensions, dict) else {}
+        collected_ids = {
+            str(x).strip()
+            for x in (ext.get("collected_item_ids") or [])
+            if x is not None and str(x).strip()
+        }
+        interactables = (
+            list(frame.entities.nearby_interactables or [])
+            if frame.entities is not None
+            else []
+        )
+        prog_items = tuple(
+            sorted(
+                f"{it.id}:{str(it.kind or '').strip().lower()}"
+                for it in interactables
+                if it.id is not None
+                and str(it.id) not in collected_ids
+                and str(it.status or "").strip().lower() != "collected"
+                and str(it.kind or "").strip().lower() in prog_and_prio_kinds
+            )
+        )
+        enemy_ids = tuple(
+            sorted(
+                str(e.get("enemy_id"))
+                for e in (context.get("matched_enemies") or [])
+                if isinstance(e, dict) and e.get("enemy_id")
+            )
+        )
+        region = frame.region
+        objective = frame.objective
+        session = frame.session
+        return (
+            request.game_id,
+            session_id,
+            region.chapter if region is not None else None,
+            region.zone_id if region is not None else None,
+            objective.current_id if objective is not None else None,
+            bool(session.in_combat) if session is not None and session.in_combat is not None else False,
+            enemy_ids,
+            prog_items,
+            active_correction or "",
+            request.question.strip(),
+        )
 
     def _log_correction(
         self,
@@ -1377,6 +1451,7 @@ class LlmGuideAgent:
                 frame,
                 query=retrieval_query,
                 hint_level="walkthrough",
+                card_limit=3,
             )
         else:
             context = {
@@ -1410,6 +1485,33 @@ class LlmGuideAgent:
             if not has_structured_knowledge:
                 policy = "pre_capture"
                 trigger_reason = "knowledge_gap"
+
+        cache_key: tuple[Any, ...] | None = None
+        if not request.image_path and not request.image_base64 and policy != "pre_capture":
+            cache_key = self._build_bundle_cache_key(
+                request,
+                session_id,
+                frame,
+                context,
+                active_correction,
+            )
+            if cache_key is not None:
+                cached_entry = self._bundle_cache.get(cache_key)
+                if cached_entry is not None:
+                    cached_at, cached_bundle = cached_entry
+                    if (time.monotonic() - cached_at) <= self._bundle_cache_ttl_sec:
+                        l1_cached = cached_bundle.tiers["direction"].hud_hint
+                        self._record_turn(session_id, request.question, f"[{l1_cached.title}] {l1_cached.body}")
+                        return cached_bundle.model_copy(
+                            update={
+                                "llm_metrics": {
+                                    **(cached_bundle.llm_metrics or {}),
+                                    "cache_hit": True,
+                                    "latency_ms": 0,
+                                }
+                            }
+                        )
+                    self._bundle_cache.pop(cache_key, None)
         captured: CapturedFrame | None = None
         capture_info: dict[str, Any] | None = None
         extra_screen_note: str | None = None
@@ -1485,7 +1587,8 @@ class LlmGuideAgent:
             resp = await self.llm_client.chat(
                 messages,
                 response_format={"type": "json_object"},
-                max_tokens=1024,
+                max_tokens=2048,
+                temperature=0.0,
             )
             parsed = _extract_json_object(resp.content)
         except Exception as exc:
@@ -1597,7 +1700,7 @@ class LlmGuideAgent:
 
         l1_hint = tiers["direction"].hud_hint
         self._record_turn(session_id, request.question, f"[{l1_hint.title}] {l1_hint.body}")
-        return ProgressiveBundle(
+        result = ProgressiveBundle(
             game_id=request.game_id,
             session_id=session_id,
             tiers=tiers,
@@ -1625,3 +1728,6 @@ class LlmGuideAgent:
                 "matched_card_ids": [c["card_id"] for c in (context.get("matched_cards") or [])],
             },
         )
+        if cache_key is not None and not used_screen:
+            self._bundle_cache[cache_key] = (time.monotonic(), result)
+        return result

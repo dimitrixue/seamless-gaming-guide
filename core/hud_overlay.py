@@ -313,6 +313,7 @@ class HudOverlayWindow(QWidget):
         self._active_story_missables: list[str] = []
         self._active_has_enemies: bool = False
         self._valuable_kinds: set[str] = {"valuable"}
+        self._priority_supply_kinds: set[str] = {"weapon"}
         self._last_body_html: str = ""
         self._last_missables_html: str = ""
 
@@ -608,6 +609,7 @@ class HudOverlayWindow(QWidget):
             return "防漏提醒: " + " | ".join(html.escape(m) for m in cleaned)
 
         val_kinds = self._valuable_kinds or {"valuable"}
+        prio_kinds = self._priority_supply_kinds or set()
         lines: list[str] = []
         if self._active_hint_level in ("direction", "approach"):
             if supplies_nav is not None and supplies_nav.items:
@@ -619,12 +621,18 @@ class HudOverlayWindow(QWidget):
                         unique_items.append(it)
                     if len(unique_items) >= 6:
                         break
-                rendered_names = [
-                    f"<b style='color:{t.accent.name()};'>{html.escape(it.name)}</b>"
-                    if it.kind in val_kinds
-                    else html.escape(it.name)
-                    for it in unique_items
-                ]
+                rendered_names: list[str] = []
+                for it in unique_items:
+                    if it.kind in prio_kinds:
+                        rendered_names.append(
+                            f"<b style='color:{t.danger.name()};'>[{html.escape(it.kind_label)}] {html.escape(it.name)}</b>"
+                        )
+                    elif it.kind in val_kinds:
+                        rendered_names.append(
+                            f"<b style='color:{t.accent.name()};'>{html.escape(it.name)}</b>"
+                        )
+                    else:
+                        rendered_names.append(html.escape(it.name))
                 lines.append(
                     f"<b style='color:{t.warning.name()};'>未拾取物资:</b> "
                     + " · ".join(rendered_names)
@@ -632,7 +640,9 @@ class HudOverlayWindow(QWidget):
             if not hide_collectible_missables:
                 col_names: list[str] = []
                 if collectibles_nav is not None:
-                    col_names.extend(it.name for it in collectibles_nav.items)
+                    col_names.extend(
+                        it.name for it in collectibles_nav.items if it.kind not in prio_kinds
+                    )
                     for ctr in collectibles_nav.counters:
                         col_names.append(f"{ctr.name}×{ctr.remaining_count}" if ctr.remaining_count > 1 else ctr.name)
                 unique_cols = list(dict.fromkeys(col_names))[:5]
@@ -658,7 +668,13 @@ class HudOverlayWindow(QWidget):
                     is_nearby=it.is_nearby,
                     inline=False,
                 )
-                if it.kind in val_kinds:
+                if it.kind in prio_kinds:
+                    tag_color = t.safe.name() if it.is_nearby else t.danger.name()
+                    lines.append(
+                        f"&nbsp;&nbsp;<b style='color:{t.danger.name()};'>[{html.escape(it.kind_label)}] {html.escape(it.name)}</b> "
+                        f"<b style='color:{tag_color};'>{html.escape(tag)}</b>"
+                    )
+                elif it.kind in val_kinds:
                     tag_color = t.safe.name() if it.is_nearby else t.accent.name()
                     lines.append(
                         f"&nbsp;&nbsp;<span style='color:{t.accent.name()};'>[{html.escape(it.kind_label)}] {html.escape(it.name)}</span> "
@@ -673,7 +689,7 @@ class HudOverlayWindow(QWidget):
         if not hide_collectible_missables:
             col_rows: list[str] = []
             if collectibles_nav is not None:
-                for it in collectibles_nav.items[:4]:
+                for it in [x for x in collectibles_nav.items if x.kind not in prio_kinds][:4]:
                     tag = format_compact_nav_tag(
                         it.distance_m,
                         it.arrow,
@@ -822,6 +838,60 @@ class HudOverlayWindow(QWidget):
                 self._last_body_html = new_body_html
                 self._body_label.setText(new_body_html)
                 changed = True
+
+        new_miss_html = self._format_missables_html(
+            supplies_nav=supplies_nav,
+            collectibles_nav=collectibles_nav,
+            hide_collectible_missables=hide_collectible_missables,
+        )
+        if new_miss_html != self._last_missables_html:
+            self._last_missables_html = new_miss_html
+            if new_miss_html:
+                self._missables_label.setText(new_miss_html)
+                self._missables_label.setVisible(True)
+            else:
+                self._missables_label.setVisible(False)
+            changed = True
+
+        if changed:
+            self.reposition_to_target()
+            self.update()
+
+    def update_followup_and_enemies(
+        self,
+        *,
+        follow_up: str | None = None,
+        enemy_tactics: list[dict[str, Any]] | None = None,
+        missables: list[str] | None = None,
+        live_frame: TelemetryFrame | None = None,
+        supplies_nav: CollectibleNavSnapshot | None = None,
+        collectibles_nav: CollectibleNavSnapshot | None = None,
+        hide_collectible_missables: bool = False,
+        zone_group_divisor: int | None = None,
+    ) -> None:
+        """Silently refresh follow-up hint, enemy panel, or missables without replacing visible L1 body/title."""
+        if not self.isVisible():
+            return
+        changed = False
+        if follow_up is not None and follow_up != self._active_follow_up:
+            self._active_follow_up = follow_up
+            new_body_html = self._format_body_html(live_frame, zone_group_divisor)
+            if new_body_html != self._last_body_html:
+                self._last_body_html = new_body_html
+                self._body_label.setText(new_body_html)
+                changed = True
+
+        if missables is not None:
+            cleaned_missables = [m for m in missables if m]
+            if cleaned_missables != self._active_story_missables:
+                self._active_story_missables = cleaned_missables
+
+        valid_enemies = [e for e in (enemy_tactics or []) if isinstance(e, dict)]
+        if valid_enemies and not self._active_has_enemies:
+            self._active_has_enemies = True
+            self._enemy_label.setText(self._format_enemy_tactics_html(valid_enemies))
+            self._enemy_label.setVisible(True)
+            changed = True
 
         new_miss_html = self._format_missables_html(
             supplies_nav=supplies_nav,
@@ -1611,6 +1681,7 @@ class HudAppController(QObject):
             return None
         pack = self._knowledge_engine.load_pack(frame.game_id)
         self._valuable_kinds_for_active(pack.config.valuable_kinds)
+        self._priority_kinds_for_active(pack.config.priority_supply_kinds)
         return build_supply_navigation(
             frame,
             supply_kinds=pack.config.supply_kinds,
@@ -1619,12 +1690,17 @@ class HudAppController(QObject):
             zone_group_divisor=pack.config.zone_group_divisor,
             max_items=6,
             valuable_kinds=pack.config.valuable_kinds,
+            priority_kinds=pack.config.priority_supply_kinds,
         )
 
     def _valuable_kinds_for_active(self, kinds: list[str] | None) -> None:
         cleaned = {str(k).strip().lower() for k in (kinds or []) if str(k).strip()}
         if cleaned:
             self.hud._valuable_kinds = cleaned
+
+    def _priority_kinds_for_active(self, kinds: list[str] | None) -> None:
+        cleaned = {str(k).strip().lower() for k in (kinds or []) if str(k).strip()}
+        self.hud._priority_supply_kinds = cleaned
 
     def _active_zone_divisor(self) -> int | None:
         gid = self._latest_frame.game_id if self._latest_frame is not None else self._active_game_id
@@ -1981,11 +2057,35 @@ class HudAppController(QObject):
             )
 
     def _on_bundle_finished(self, data: dict[str, Any]) -> None:
+        was_previewing = self._preview_bundle is not None
         self._request_in_flight = False
         self._preview_bundle = None
         self._cached_bundle = data
         tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
         idx = self._desired_tier_idx if 0 <= self._desired_tier_idx < 3 else 0
+        if was_previewing and self.hud.isVisible() and idx == 0:
+            self._cached_tier_idx = 0
+            tiers = data.get("tiers") or {}
+            tier_raw = tiers.get("direction") if isinstance(tiers.get("direction"), dict) else {}
+            metrics = data.get("llm_metrics") or {}
+            cap_path = (data.get("capture_info") or {}).get("saved_path")
+            self.hud.update_followup_and_enemies(
+                follow_up=tier_raw.get("follow_up_prompt"),
+                enemy_tactics=tier_raw.get("enemy_tactics") or [],
+                missables=tier_raw.get("missables"),
+                live_frame=self._latest_frame,
+                supplies_nav=self._compute_supplies_snapshot(),
+                collectibles_nav=self._compute_collectibles_snapshot(),
+                hide_collectible_missables=self.collectibles_hud.isVisible(),
+                zone_group_divisor=self._active_zone_divisor(),
+            )
+            print(
+                f"[hud] bundle_ready level=direction (cached silently; keeping visible L1 to prevent jump) "
+                f"used_screen={bool(data.get('used_screen'))} latency={metrics.get('latency_ms')}ms "
+                f"tokens={metrics.get('total_tokens')} capture={cap_path}",
+                flush=True,
+            )
+            return
         self._render_bundle_tier(data, tiers_order[idx], idx, cached=False)
 
     def _on_ask_finished(self, data: dict[str, Any]) -> None:

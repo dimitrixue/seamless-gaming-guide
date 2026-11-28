@@ -66,6 +66,25 @@
     "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Fight"
   },
   {
+    "node_id": "re4_ch1_1105_village_cleanup",
+    "chapter": 1,
+    "objective_ids": [1105],
+    "title": "第 1 章 · 村庄广场战后搜刮与东门离开",
+    "preferred_zone_ids": [40200, 40201, 40210, 40211],
+    "allowed_zone_groups": [402],
+    "hints": {
+      "direction": "围攻结束后敌群已撤退，先检查北侧双层木屋二楼是否漏拿『W-870 霰弹枪』，再走东北侧双扇木门离开村庄。",
+      "approach": "钟声响起后本区进入安全搜刮期；优先取走北侧双层木屋二楼的『W-870 霰弹枪』与手榴弹，再顺手收集箱罐和井口宝箱，最后从东北侧大门前往农场。",
+      "walkthrough": "1. 确认并进北侧双层木屋二楼取走壁挂『W-870 霰弹枪』与床上手榴弹（若已持有可跳过）。\n2. 搜刮木屋一楼与广场周边小屋的木箱、药草和弹药，打碎悬挂鸟笼并按需打捞井口宝箱。\n3. 准备妥当后穿过广场东北侧双扇木门离开本区。"
+    },
+    "missables": [
+      "W-870 霰弹枪位于村庄广场北侧双层木屋二楼墙面，离开村庄前未捡取需靠后续商人购买。",
+      "村庄广场水井盖上的悬吊宝箱需先射击打断支撑木棒再拾取。"
+    ],
+    "recommended_poi_ids": ["poi_ch1_w870_house", "poi_ch1_well_necklace", "poi_ch1_village_east_gate"],
+    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Post-Siege"
+  },
+  {
     "node_id": "re4_ch1_1105",
     "chapter": 1,
     "objective_ids": [1103, 1105],
