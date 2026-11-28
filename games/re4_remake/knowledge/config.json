@@ -28,6 +28,7 @@
     "key_item",
     "puzzle"
   ],
+  "elite_max_health_threshold": 2500,
   "collectible_kind_labels": {
     "valuable": "贵重",
     "treasure": "宝藏",

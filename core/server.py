@@ -12,6 +12,7 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests
+from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
 from core.interfaces import GuideRequest
 from core.knowledge import FileKnowledgeEngine
@@ -26,6 +27,7 @@ GAMES_DIR_KEY = web.AppKey("games_dir", Path)
 KNOWLEDGE_KEY = web.AppKey("knowledge", FileKnowledgeEngine)
 SCREEN_CAPTURE_KEY = web.AppKey("screen_capture", ScreenCaptureService)
 GUIDE_AGENT_KEY = web.AppKey("guide_agent", LlmGuideAgent)
+DISCOVERY_KEY = web.AppKey("discovery", DiscoveryRecorder)
 
 
 def create_app(
@@ -33,6 +35,7 @@ def create_app(
     games_dir: Path | None = None,
     guide_agent: LlmGuideAgent | None = None,
     screen_capture: ScreenCaptureService | None = None,
+    discovery_dir: Path | None = None,
 ) -> web.Application:
     app = web.Application()
     state_hub = hub or StateHub()
@@ -58,6 +61,18 @@ def create_app(
     app[KNOWLEDGE_KEY] = knowledge_engine
     app[SCREEN_CAPTURE_KEY] = screen_service
     app[GUIDE_AGENT_KEY] = agent
+    discovery: DiscoveryRecorder | None = None
+    if discovery_dir is not None:
+        discovery = DiscoveryRecorder(discovery_dir)
+        app[DISCOVERY_KEY] = discovery
+
+        async def _flush_discovery_on_cleanup(_app: web.Application) -> None:
+            try:
+                discovery.flush(force=True)
+            except Exception:
+                pass
+
+        app.on_cleanup.append(_flush_discovery_on_cleanup)
 
     async def handle_health(_request: web.Request) -> web.Response:
         return web.json_response(state_hub.health_snapshot())
@@ -67,6 +82,15 @@ def create_app(
 
     async def handle_schema(_request: web.Request) -> web.Response:
         return web.json_response(load_telemetry_schema())
+
+    def _record_discovery(frame: Any) -> None:
+        if discovery is None:
+            return
+        try:
+            for msg in discovery.record(frame):
+                print(f"[discovery] {msg}", flush=True)
+        except Exception:
+            pass
 
     async def handle_post_telemetry(request: web.Request) -> web.Response:
         try:
@@ -79,6 +103,7 @@ def create_app(
             return web.json_response({"error": f"validation_failed: {exc}"}, status=422)
 
         events = await state_hub.ingest(frame)
+        _record_discovery(frame)
         return web.json_response(
             {
                 "ok": True,
@@ -108,6 +133,15 @@ def create_app(
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         return web.json_response(frame.model_dump(mode="json"))
+
+    async def handle_get_discovery(request: web.Request) -> web.Response:
+        if discovery is None:
+            return web.json_response({"error": "discovery_disabled"}, status=404)
+        game_id = request.match_info["game_id"]
+        snap = discovery.snapshot(game_id)
+        if not snap:
+            return web.json_response({"error": f"discovery_not_found: {game_id}"}, status=404)
+        return web.json_response(snap)
 
     async def handle_get_events(request: web.Request) -> web.Response:
         game_id = request.rel_url.query.get("game_id")
@@ -375,6 +409,7 @@ def create_app(
                     payload = json.loads(msg.data)
                     frame = validate_telemetry_dict(payload)
                     events = await state_hub.ingest(frame)
+                    _record_discovery(frame)
                     await ws.send_json({"ok": True, "game_id": frame.game_id, "events_emitted": len(events)})
                 except Exception as exc:
                     await ws.send_json({"ok": False, "error": str(exc)})
@@ -414,6 +449,7 @@ def create_app(
             web.post("/api/v1/telemetry", handle_post_telemetry),
             web.get("/api/v1/state", handle_get_state),
             web.get("/api/v1/state/{game_id}", handle_get_game_state),
+            web.get("/api/v1/discovery/{game_id}", handle_get_discovery),
             web.get("/api/v1/events", handle_get_events),
             web.post("/api/v1/hud/hint", handle_post_hud_hint),
             web.get("/api/v1/context/{game_id}", handle_get_context),
@@ -431,11 +467,23 @@ def create_app(
 
 
 def main() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Seamless Gaming Guide unified telemetry server")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=17890)
+    parser.add_argument(
+        "--discovery-dir",
+        type=Path,
+        default=repo_root / "data" / "runtime" / "discovery",
+        help="Directory for cross-session telemetry discovery JSON files",
+    )
+    parser.add_argument(
+        "--no-discovery",
+        action="store_true",
+        help="Disable telemetry discovery recording",
+    )
     args = parser.parse_args()
-    app = create_app()
+    app = create_app(discovery_dir=None if args.no_discovery else args.discovery_dir)
     web.run_app(app, host=args.host, port=args.port)
 
 

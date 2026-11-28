@@ -108,3 +108,25 @@ python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry
 python -m unittest discover -s tests -v
 python -m core.hud_overlay --self-test
 ```
+
+---
+
+## 知识库覆盖率（自动发现）
+
+正常启动实时引导（`core.server`）并游玩游戏时，服务端会自动将实机观察到的目标编号、区域、敌人 `kind_name` 与关键交互物跨会话累积记录到 `data/runtime/discovery/<game>.json`（可通过 `GET /api/v1/discovery/<game>` 查看，或启动时传 `--no-discovery` 关闭）。
+
+游玩结束后可离线运行覆盖率分析工具生成报告与补全草稿：
+
+```bash
+python -m core.coverage --game re4_remake
+```
+
+将在 `data/runtime/discovery/` 下生成 `coverage_<game>.md`、`coverage_<game>.json` 与 `coverage_<game>_stubs.json`，包含以下检查项：
+- `objective_issues`：命中了错误节点（`no_node` / `objective_not_bound` / `zone_mismatch`）。
+- `unmapped_objectives`：知识包尚未绑定的剧情目标，附带 `StoryNode` stub 草稿。
+- `zone_issues`：缺少中文地名的 `unnamed_zone` 或无节点/卡片/POI 覆盖的 `uncovered_zone`。
+- `hostile_issues`：高血量未收录精英（`unmapped_elite`）或被章节/区域门控挡住的映射（`gated_mapping`）。
+- `missing_pois`：关键武器/推进道具周围缺少静态 POI，附带 `PoiEntry` 草稿。
+- `correction_hotspots`：结合 `data/runtime/corrections.jsonl` 统计的玩家高频纠偏热点。
+
+> 生成的 `stub` 仅为待审核草稿，**不会自动修改知识包**；确认内容无误后再人工或通过后续流水线并入对应游戏知识库。

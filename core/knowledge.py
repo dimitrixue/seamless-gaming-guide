@@ -90,6 +90,9 @@ class KnowledgePackConfig(BaseModel):
         ]
     )
     collectible_kind_labels: dict[str, str] = Field(default_factory=dict)
+    elite_max_health_threshold: float | None = None
+    poi_coverage_kinds: list[str] | None = None
+    poi_coverage_radius_m: float = 6.0
 
 
 class EnemyGuideEntry(BaseModel):
