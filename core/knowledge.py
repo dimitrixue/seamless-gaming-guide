@@ -28,6 +28,7 @@ class StoryNode(BaseModel):
     chapter: int
     objective_ids: list[int | str] = Field(default_factory=list)
     title: str = Field(min_length=1)
+    preferred_zone_ids: list[int | str] | None = None
     allowed_zone_groups: list[int] | None = None
     hints: ProgressiveHints
     missables: list[str] = Field(default_factory=list)
@@ -334,31 +335,60 @@ class FileKnowledgeEngine:
             except (TypeError, ValueError):
                 current_zone_group = None
 
+        def _node_zone_flags(node_obj: StoryNode) -> tuple[bool, bool]:
+            pref_hit = (
+                current_zone is not None
+                and node_obj.preferred_zone_ids is not None
+                and any(str(current_zone) == str(zid) for zid in node_obj.preferred_zone_ids)
+            )
+            group_hit = (
+                current_zone_group is not None
+                and node_obj.allowed_zone_groups is not None
+                and current_zone_group in node_obj.allowed_zone_groups
+            )
+            return pref_hit, (pref_hit or group_hit)
+
+        same_chapter_zone_hit = any(
+            (current_chapter is None or n.chapter == current_chapter) and _node_zone_flags(n)[1]
+            for n in unlocked_nodes
+        )
+        cross_chapter_zone_hit = any(
+            (current_chapter is not None and n.chapter < current_chapter) and _node_zone_flags(n)[1]
+            for n in unlocked_nodes
+        )
+
         active_node: StoryNode | None = None
-        best_node_rank = 0
+        best_node_rank = 0.0
         for node in unlocked_nodes:
-            if current_chapter is not None and node.chapter != current_chapter:
-                continue
+            same_chapter = current_chapter is None or node.chapter == current_chapter
             obj_hit = current_obj_id is not None and any(
                 str(oid) == str(current_obj_id) for oid in node.objective_ids
             )
-            zone_hit = (
-                current_zone_group is not None
-                and node.allowed_zone_groups is not None
-                and current_zone_group in node.allowed_zone_groups
-            )
-            if obj_hit and zone_hit:
-                rank = 3
-            elif obj_hit:
-                rank = 2
-            elif zone_hit:
-                rank = 1
+            pref_zone_hit, zone_hit = _node_zone_flags(node)
+            if same_chapter:
+                if obj_hit and pref_zone_hit:
+                    rank = 6.0
+                elif obj_hit and zone_hit:
+                    rank = 5.0
+                elif obj_hit and (same_chapter_zone_hit or not cross_chapter_zone_hit):
+                    rank = 4.0
+                elif pref_zone_hit:
+                    rank = 3.0
+                elif zone_hit:
+                    rank = 2.0
+                else:
+                    rank = 0.0
             else:
-                rank = 0
+                if pref_zone_hit:
+                    rank = 1.5
+                elif zone_hit:
+                    rank = 1.0
+                else:
+                    rank = 0.0
             if rank > best_node_rank:
                 best_node_rank = rank
                 active_node = node
-                if rank == 3:
+                if rank == 6.0:
                     break
 
         # 4. Score unlocked cards using telemetry signals + query tokens
@@ -378,7 +408,7 @@ class FileKnowledgeEngine:
                 continue
             score = 0.0
             if card.requires_partner and has_partner:
-                score += 5.0
+                score += 2.2
             if current_chapter is not None and card.chapter == current_chapter:
                 score += 1.5
             if card.card_id in triggered_card_ids:
@@ -388,6 +418,8 @@ class FileKnowledgeEngine:
 
             if current_zone is not None and any(zones_match(current_zone, z, divisor) for z in card.zone_ids):
                 score += 2.0
+                if any(str(current_zone) == str(z) for z in card.zone_ids):
+                    score += 2.5
             if any(ek.lower() in active_enemy_names for ek in card.enemy_kinds):
                 score += 4.0
             if any(str(qid) in active_quests for qid in card.quest_ids):

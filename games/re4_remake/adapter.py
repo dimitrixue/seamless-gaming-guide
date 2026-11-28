@@ -65,6 +65,21 @@ def _is_re4_ambient_creature(enemy: dict[str, Any]) -> bool:
     return kname.startswith(("ch8_", "ch7_"))
 
 
+def _is_re4_partner_present(partner_raw: dict[str, Any], raw_stage_id: Any) -> bool:
+    """Filter out unloaded or cross-area residual partner references after warps."""
+    if not partner_raw.get("found"):
+        return False
+    dist = partner_raw.get("distance")
+    if isinstance(dist, (int, float)) and not isinstance(dist, bool) and float(dist) > 80.0:
+        return False
+    p_stage = _as_int(partner_raw.get("stage_id"))
+    s_stage = _as_int(raw_stage_id)
+    if p_stage is not None and s_stage is not None and p_stage >= 0 and s_stage >= 0:
+        if (p_stage // 1000) != (s_stage // 1000) and (dist is None or float(dist) > 50.0):
+            return False
+    return True
+
+
 _RE4_VALUABLE_ITEM_IDS: frozenset[int] = frozenset(
     {
         120800000,  # 尖晶石
@@ -364,7 +379,7 @@ class Re4RemakeAdapter(BaseGameAdapter):
             )
 
         allies: list[EntityEntry] = []
-        if partner_raw.get("found"):
+        if _is_re4_partner_present(partner_raw, raw.get("stage_id")):
             allies.append(
                 EntityEntry(
                     id=partner_raw.get("kind_id"),

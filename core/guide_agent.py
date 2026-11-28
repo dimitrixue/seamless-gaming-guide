@@ -56,10 +56,10 @@ Strict rules (MUST obey every single one):
    - Ground your answer ONLY in the provided telemetry summary, unlocked knowledge context, and (if attached) the current single screenshot.
    - NEVER reveal future chapters, unvisited areas, later bosses, or plot twists that are NOT present in the unlocked knowledge context.
    - If the player asks for spoilers about a future chapter or area outside the unlocked context, politely refuse to spoil future content and redirect them back to their current objective/region.
-2. STRICT 3-TIER PROGRESSIVE DISCLOSURE (match requested `hint_level` exactly):
-   - `direction` (L1): Give ONLY 1-2 concise sentences pointing out the general direction, search area, or next checkpoint. Preserve exploration: do NOT name exact uncollected key items/mechanisms if avoidable, do NOT give numbered step-by-step walkthroughs, and do NOT embed `{{loc:<poi_id>}}` pinpoint placeholders in L1 `body` (set `target_poi_id` so the HUD compass indicates macro direction). `source_ref` MUST be `null`.
-   - `approach` (L2): Reveal the key item/mechanism and tactical, routing, or skip ideas without exhaustive step-by-step handholding. Whenever pointing to a key item, puzzle, or landmark from `poi_match`, you MUST embed its live `{{loc:<poi_id>}}` placeholder directly inside L2 `body`. `source_ref` MUST be `null`.
-   - `walkthrough` (L3): Give clear numbered steps, concrete landmarks/bearings using `{{loc:<poi_id>}}` throughout, and include `source_ref` from the unlocked knowledge cards/story node when available.
+2. STRICT 3-TIER INCREMENTAL DISCLOSURE (match requested `hint_level` exactly, ZERO overlap across tiers):
+   - `direction` (L1 · Macro Route · **1 sentence, <= 40 Chinese chars**): State ONLY the immediate destination or exit from the player's current spot. NO combat tactics, NO puzzle solutions, do NOT name exact uncollected key items/mechanisms if avoidable, NO numbered lists, and do NOT embed `{{loc:<poi_id>}}` pinpoint placeholders in L1 `body` (set `target_poi_id` so the HUD compass indicates macro direction). `source_ref` MUST be `null`.
+   - `approach` (L2 · Tactical / Puzzle Core · **<= 80 Chinese chars**): Reveal ONLY the core puzzle mechanism OR 1-2 concise tactical/skip choices, embedding `{{loc:<poi_id>}}` for key items/landmarks from `poi_match`. ZERO OVERLAP WITH L1/L3: Do NOT repeat L1's macro travel sentence, do NOT write chronological multi-step sequences (save step order for L3), and NEVER recite keyboard/controller keybindings unless the player explicitly asked about controls. `source_ref` MUST be `null`.
+   - `walkthrough` (L3 · Imperative Action Steps · **2-4 short numbered steps, <= 35 Chinese chars per step**): Output ONLY direct action commands (`1. ...\n2. ...\n3. ...`) with `{{loc:<poi_id>}}` and `source_ref`. ZERO OVERLAP WITH L2: Do NOT re-explain why a mechanism works or write long safe-vs-rush essays, and NEVER pad with generic exploration filler ("check side paths / inspect doors / finish looting before leaving").
 3. SPATIAL & DIRECTION GROUNDING (REAL-TIME TOKENS):
    - NEVER write raw 3D coordinates `(x, y, z)` or numeric degree angles (`°` / `度`) anywhere in `title` or `body`.
    - In `approach` (L2) and `walkthrough` (L3), whenever indicating where a landmark, door, puzzle, or key item from `poi_match` is located, embed its live placeholder `{{loc:<poi_id>}}` directly inside `body` (e.g., `先拾取关隘大门摇柄 {{loc:live:119246400}} ，再返回机关处 {{loc:poi_gate}} 开门。`). The host updates `{{loc:...}}` in real time as the player moves or turns!
@@ -166,10 +166,10 @@ You are "引路人 (Seamless Gaming Guide)", an anti-spoiler, low-latency real-t
 
 Generate ALL THREE progressive hint tiers (`direction`, `approach`, `walkthrough`) in ONE JSON response based ONLY on the provided telemetry, unlocked knowledge context, and (if attached) single screenshot:
 1. ZERO UNINTENDED SPOILERS: Never reveal future chapters, unvisited areas, or content outside the unlocked context.
-2. STRICT 3-TIER SEPARATION:
-   - `direction` (L1): 1-2 concise sentences giving ONLY general direction, search area, or next checkpoint. Do NOT spoil exact uncollected key item names if avoidable, NO numbered steps, and NO `{{loc:<poi_id>}}` pinpoint placeholders in L1 `body`.
-   - `approach` (L2): Reveal the key item/mechanism and tactical, routing, or skip ideas without exhaustive step-by-step handholding; MUST embed `{{loc:<poi_id>}}` for any key item, puzzle, or landmark from `poi_match`.
-   - `walkthrough` (L3): Clear numbered steps with concrete landmarks/bearings using `{{loc:<poi_id>}}` and `source_ref` from unlocked cards/story node when available.
+2. STRICT 3-TIER INCREMENTAL SEPARATION (ZERO overlap across L1/L2/L3):
+   - `direction` (L1 · Macro Route · **1 sentence, <= 40 Chinese chars**): State ONLY the immediate destination or exit from the player's current spot. NO combat tactics, NO puzzle solutions, do NOT spoil exact uncollected key item names if avoidable, NO numbered steps, and NO `{{loc:<poi_id>}}` pinpoint placeholders in L1 `body`.
+   - `approach` (L2 · Tactical / Puzzle Core · **<= 80 Chinese chars**): Reveal ONLY the core puzzle mechanism OR 1-2 concise tactical/skip choices; MUST embed `{{loc:<poi_id>}}` for any key item, puzzle, or landmark from `poi_match`. ZERO OVERLAP: Do NOT repeat L1's macro travel sentence, do NOT write chronological multi-step lists (save step order for L3), and NEVER recite keyboard/controller keybindings unless explicitly asked.
+   - `walkthrough` (L3 · Imperative Action Steps · **2-4 short numbered steps, <= 35 Chinese chars per step**): Output ONLY direct action commands (`1. ...\n2. ...\n3. ...`) using `{{loc:<poi_id>}}` and `source_ref`. ZERO OVERLAP: Do NOT re-explain why a mechanism works or repeat L2's option prose, and NEVER pad with generic exploration filler ("check side paths / inspect doors / finish looting before leaving").
 3. SPATIAL GROUNDING (REAL-TIME TOKENS): NEVER output raw 3D coordinates `(x, y, z)` or numeric degree angles (`°` / `度`) anywhere in `title` or `body`. In `approach` (L2) and `walkthrough` (L3), whenever indicating the location of a landmark, puzzle, or key item from `poi_match`, embed its live placeholder `{{loc:<poi_id>}}` inside `body` (e.g., `先去拾取关隘大门摇柄 {{loc:live:119246400}} ，再回到机关处。`) so the HUD updates its arrow & distance in real time. Keep `direction` (L1) macro-only without `{{loc:<poi_id>}}`. Set `"target_poi_id"` to the primary target's `poi_id` from `poi_match` if applicable, and leave `"direction_deg": null`.
 4. PLAYER CORRECTION OVERRIDES EVERYTHING if `[PLAYER CORRECTION - HIGHEST PRIORITY]` is present.
 5. 4-WAY SEPARATION (SURVIVAL/SKIP ONLY IN MAIN BODY, ZERO SUPPLY CLUTTER):
@@ -664,6 +664,7 @@ class LlmGuideAgent:
         active_correction: str | None,
         extra_screen_note: str | None = None,
         screen_status_note: str | None = None,
+        include_enemies_catalog: bool = True,
     ) -> str:
         sections: list[str] = [
             f"Game: {game_display_name} (`{request.game_id}`)",
@@ -709,7 +710,9 @@ class LlmGuideAgent:
                     "active_story_node": _sanitize_story_node_for_prompt(context.get("active_story_node")),
                     "matched_cards": context.get("matched_cards"),
                     "matched_enemies": _sanitize_matched_enemies_for_prompt(context.get("matched_enemies")),
-                    "unlocked_enemies_catalog": context.get("unlocked_enemies_catalog"),
+                    "unlocked_enemies_catalog": (
+                        context.get("unlocked_enemies_catalog") if include_enemies_catalog else []
+                    ),
                     "poi_match": _sanitize_poi_match_for_prompt(
                         context.get("poi_match"),
                         progression_kinds=prog_kinds,
@@ -1141,6 +1144,7 @@ class LlmGuideAgent:
             active_correction,
             extra_screen_note=extra_screen_note,
             screen_status_note=screen_status_note,
+            include_enemies_catalog=bool(captured and captured.ok),
         )
 
         try:
@@ -1394,9 +1398,13 @@ class LlmGuideAgent:
 
         policy, trigger_reason = self._resolve_screen_policy(request, frame)
         if policy == "auto_defer":
+            has_regional_cards = any(
+                isinstance(c, dict) and c.get("card_type") != "mechanic"
+                for c in (context.get("matched_cards") or [])
+            )
             has_structured_knowledge = bool(
                 context.get("active_story_node")
-                or context.get("matched_cards")
+                or has_regional_cards
                 or context.get("matched_enemies")
             )
             if not has_structured_knowledge:
@@ -1454,12 +1462,13 @@ class LlmGuideAgent:
             active_correction,
             extra_screen_note=extra_screen_note,
             screen_status_note=screen_status_note,
+            include_enemies_catalog=used_screen,
         )
 
         messages: list[dict[str, Any]] = [{"role": "system", "content": _BUNDLE_SYSTEM_PROMPT}]
         history = self._sessions.get(session_id)
         if history:
-            messages.extend(list(history))
+            messages.extend(list(history)[-2:])
         if used_screen and captured is not None and captured.image_base64:
             user_content: Any = [
                 {"type": "text", "text": user_prompt},
@@ -1476,7 +1485,7 @@ class LlmGuideAgent:
             resp = await self.llm_client.chat(
                 messages,
                 response_format={"type": "json_object"},
-                max_tokens=3072,
+                max_tokens=1024,
             )
             parsed = _extract_json_object(resp.content)
         except Exception as exc:

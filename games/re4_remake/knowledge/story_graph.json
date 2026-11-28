@@ -89,35 +89,99 @@
     "source_ref": "RE4 Remake Chapter 1 Walkthrough · Farm & Lakeside Settlement"
   },
   {
+    "node_id": "re4_ch2_abandoned_factory",
+    "chapter": 2,
+    "objective_ids": [1201, 1202],
+    "title": "第 2 章 · 废弃工厂夺回装备",
+    "preferred_zone_ids": [44210, 44200, 44201, 44410],
+    "allowed_zone_groups": [442, 444],
+    "hints": {
+      "direction": "钻过工厂储物室破墙缝拿回装备箱，沿高架台推开铁门离开废弃工厂。",
+      "approach": "开局无枪时可潜行暗杀或用门边格斗匕首反击；夺回手提箱后外面大厅转轮铁门需先穿过溪谷取徽章。",
+      "walkthrough": "1. 钻过储物室左侧破洞拿回小刀与手提箱。\n2. 出屋与商人整备后推开转轮铁门进入溪谷。\n3. 取回『六角徽章』后返回徽章大门嵌入开门。"
+    },
+    "missables": ["工厂门口旁首次解锁商人商店与蓝牌悬赏『害虫防治』。"],
+    "recommended_poi_ids": ["poi_ch2_factory_vent", "poi_ch2_factory_merchant", "poi_ch2_factory_sigil_gate"],
+    "source_ref": "RE4 Remake Chapter 2 Walkthrough · Abandoned Factory"
+  },
+  {
+    "node_id": "re4_ch2_valley_emblem",
+    "chapter": 2,
+    "objective_ids": [1202],
+    "title": "第 2 章 · 溪谷取得六角徽章",
+    "preferred_zone_ids": [44400],
+    "allowed_zone_groups": [444],
+    "hints": {
+      "direction": "登上溪谷中央最高处木屋顶层拿到开关钥匙物，再从左侧高台拉闸返回工厂。",
+      "approach": "溪谷分上下两层且敌人数多，利用屋顶与炸药桶卡位后再取宝箱里的『六角徽章』，最后拉动门上方铁台转轮开捷径。",
+      "walkthrough": "1. 沿右路或桥梁清敌登上溪谷最高木屋二楼。\n2. 打开红色宝箱拿取『六角徽章』。\n3. 跳到对侧木台拉动转轮升起铁门返回废弃工厂。"
+    },
+    "missables": ["溪谷高台屋顶角落有一座可破坏的发条人偶。"],
+    "recommended_poi_ids": ["poi_ch2_valley_emblem", "poi_ch2_factory_sigil_gate"],
+    "source_ref": "RE4 Remake Chapter 2 Walkthrough · The Valley"
+  },
+  {
+    "node_id": "re4_ch2_chief_manor",
+    "chapter": 2,
+    "objective_ids": [1202],
+    "title": "第 2 章 · 村长宅邸解谜通关",
+    "preferred_zone_ids": [44101, 44110, 44102],
+    "allowed_zone_groups": [441],
+    "hints": {
+      "direction": "穿过山路进入村长宅邸，解开一楼密码锁并开启二楼卧室即可结束本章。",
+      "approach": "先在宅邸一楼客厅解开三符号密码柜拿『水晶球』，再上二楼将球体嵌入卧室门框旋转对齐纹章。",
+      "walkthrough": "1. 在宅邸一楼挂锁柜输入『麦穗·猪·孩童』取出『水晶球』。\n2. 上二楼将『水晶球』嵌入卧室门框并转至纹理与门框完全对齐。\n3. 进入卧室桌旁拿取『徽记钥匙』触发剧情通关第 2 章。"
+    },
+    "missables": ["一楼挂锁柜旁抽屉与二楼阁楼有小钥匙和宝藏。"],
+    "recommended_poi_ids": ["poi_ch2_chief_manor_save", "poi_ch2_chief_manor_chamber"],
+    "source_ref": "RE4 Remake Chapter 2 Walkthrough · Village Chief's Manor"
+  },
+  {
     "node_id": "re4_ch6_camp_path",
     "chapter": 6,
     "objective_ids": [2301],
     "title": "第 6 章 · 穿过村落山道营地",
+    "preferred_zone_ids": [47100, 47101],
     "allowed_zone_groups": [471],
     "hints": {
-      "direction": "带着艾什莉穿过村落山道木屋与山间营地，突破北侧铁门前往关隘检查站。",
-      "approach": "前段木屋内带锁抽屉需要小钥匙；进入后方山道营地会触发牛头蛮兵与村民伏击，该区没有供艾什莉躲藏的储物柜，交战前先将她切为『松开』再依托窄门或坡道周旋，也可趁硬直直接冲向北侧大门拉闸通过。",
-      "walkthrough": "1. 沿村落山道推进，搜刮木屋后切『松开』或依托木屋门框迎战营地村民与牛头蛮兵。\n2. 用闪光手榴弹或散弹枪打断牛头蛮兵后，切『紧跟』带艾什莉走到营地尽头大门拉动机关进入关隘检查站。"
+      "direction": "带艾什莉穿过前段山谷营地，沿尽头上坡路往后段关隘闸门推进。",
+      "approach": "营地无储物柜，接战切『松开』：依托坡前木框卡位清理杂兵，或直接丢闪光弹硬控后冲向上坡。",
+      "walkthrough": "1. 进入营地先将艾什莉切为『松开』避免被围。\n2. 借助木框周旋清敌或闪光弹控场突围。\n3. 威胁解除后切『紧跟』沿上坡道前往后段侧屋闸门。"
     },
-    "missables": [
-      "山道木屋内有一个上锁红漆抽屉（需小钥匙开启，内含宝石宝藏）。"
-    ],
-    "recommended_poi_ids": [],
+    "missables": [],
+    "recommended_poi_ids": ["poi_ch6_camp_arena", "poi_ch6_upper_shack_gate"],
     "source_ref": "RE4 Remake Chapter 6 Walkthrough · Village Road Camp"
+  },
+  {
+    "node_id": "re4_ch6_upper_gate",
+    "chapter": 6,
+    "objective_ids": [2301],
+    "title": "第 6 章 · 侧屋搜刮与推车拉闸",
+    "preferred_zone_ids": [47102],
+    "allowed_zone_groups": [471],
+    "hints": {
+      "direction": "推开尽头铁门旁的障碍推车并拉动开关，进入下一区域关隘检查站。",
+      "approach": "门旁高脚木屋藏有可交互宝藏与带锁红漆抽屉（需小钥匙），拉闸前先搜刮侧屋再带艾什莉过门。",
+      "walkthrough": "1. 上木楼梯进侧屋拿取箱内『赎罪圣杯』（抽屉需小钥匙）。\n2. 下楼走到铁门旁搬开障碍推车。\n3. 拉动大门开关并让艾什莉『紧跟』进入关隘检查站。"
+    },
+    "missables": ["侧屋木楼梯下带锁红漆抽屉（需小钥匙），门前高架也有发条人偶。"],
+    "recommended_poi_ids": ["poi_ch6_upper_shack_gate", "poi_ch6_checkpoint_exterior"],
+    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Checkpoint Gate"
   },
   {
     "node_id": "re4_ch6_checkpoint",
     "chapter": 6,
     "objective_ids": [2301, 6001],
     "title": "第 6 章 · 突破关隘检查站",
+    "preferred_zone_ids": [47200, 47210, 47211],
     "allowed_zone_groups": [472],
     "hints": {
-      "direction": "进入关隘检查站木屋寻找开启检查站大门的摇柄机关，打开北侧铁门撤离。",
-      "approach": "拾取『关隘大门摇柄』后会触发电锯姐妹伏击；开拿前如附近有可交互储物柜可先让艾什莉进柜躲避，拿摇柄后切勿在窄屋硬拼，拖到室外空旷区用爆炸物/闪光弹压制，或直接投闪光弹插摇柄开门走人。",
-      "walkthrough": "1. 进入关隘检查站后先搜寻外围物资，若见到可交互储物柜可指示艾什莉先躲藏。\n2. 拾取『关隘大门摇柄』并立即撤出窄屋处理或引开电锯姐妹。\n3. 回到检查站大门旁机关插入摇柄升起大门，切『紧跟』带艾什莉穿过门洞进入屠宰场山道。"
+      "direction": "进检查站内侧木屋找到开门摇柄，插入出口铁门机关升起大门撤离。",
+      "approach": "拾取摇柄会触发伏击；可先让艾什莉躲进附近可交互储物柜，拿摇柄后退回空旷区周旋或丢闪光弹直接插门逃课。",
+      "walkthrough": "1. 让艾什莉躲入可交互储物柜后进木屋拿『关隘大门摇柄』。\n2. 冲出窄屋用闪光弹或炸药桶拉开身位。\n3. 在出口铁门旁插入摇柄升门并切『紧跟』离开检查站。"
     },
     "missables": [],
-    "recommended_poi_ids": [],
+    "recommended_poi_ids": ["poi_ch6_checkpoint_shack", "poi_ch6_checkpoint_exterior"],
     "source_ref": "RE4 Remake Chapter 6 Walkthrough · Checkpoint"
   },
   {
@@ -125,14 +189,15 @@
     "chapter": 6,
     "objective_ids": [2302, 2303, 2304, 2305],
     "title": "第 6 章 · 逃往屠宰场与门德斯决战",
+    "preferred_zone_ids": [47300, 47400, 47410],
     "allowed_zone_groups": [473, 474],
     "hints": {
-      "direction": "沿着火村道与艾什莉一路向前疾跑进入屠宰场安全屋整备，准备 Boss 战。",
-      "approach": "燃烧山道路段让艾什莉保持『紧跟』全力冲刺即可；在屠宰场打字机补满状态、备好霰弹与步枪弹药后走进屠宰场挑战村长门德斯。",
-      "walkthrough": "1. 穿过检查站后切『紧跟』沿燃烧山道直冲进入屠宰场木屋。\n2. 在打字机处存档整备，随后进入屠宰场内部触发并击败两阶段 Boss 门德斯结束第 6 章。"
+      "direction": "沿燃烧村道一路前冲进入屠宰场安全屋整备，准备门德斯 Boss 战。",
+      "approach": "燃烧山道保持『紧跟』全力冲刺勿恋战；在屠宰场打字机补满状态后走进主屋迎战门德斯（艾什莉会在屋外安全区不参战）。",
+      "walkthrough": "1. 保持『紧跟』带艾什莉全速跑完燃烧山道进屋。\n2. 在屠宰场打字机旁存档并备好霰弹枪与步枪。\n3. 走进燃烧木屋击败门德斯两阶段结束第 6 章。"
     },
     "missables": [],
-    "recommended_poi_ids": [],
+    "recommended_poi_ids": ["poi_ch6_slaughter_save", "poi_ch6_slaughter_arena"],
     "source_ref": "RE4 Remake Chapter 6 Walkthrough · Slaughterhouse"
   }
 ]

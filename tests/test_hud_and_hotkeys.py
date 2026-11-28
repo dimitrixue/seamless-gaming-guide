@@ -1530,6 +1530,140 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         self.assertEqual(controller.hud._title_label.text(), "AI L2 精准思路")
         controller.shutdown()
 
+    def test_dedup_ghost_partner_ch2_factory_and_ch6_subzones(self) -> None:
+        engine = FileKnowledgeEngine()
+
+        # 1) Warping from Ch6 (chapter=6) to Ch2 Factory (44200) leaves ghost partner at 47101 (356m away)
+        raw_warp_factory = {
+            "timestamp": "2026-11-28T14:14:58Z",
+            "stage_id": "44200",
+            "stage_name": "st44_200",
+            "position": {"x": 12.948, "y": -1.120, "z": 176.989},
+            "heading_yaw_deg": 0.0,
+            "camera": {"position": {"x": 12.9, "y": 0.5, "z": 175.0}, "yaw_deg": -180.0},
+            "campaign": {"chapter_number": 6, "difficulty_label": "标准"},
+            "objective": {"purpose_id": 2301, "purpose_text": "逃离村庄"},
+            "partner": {
+                "found": True,
+                "kind_id": 200030,
+                "kind_name": "ch2_a1z0",
+                "stage_id": 47101,
+                "position": {"x": 83.4, "y": 8.0, "z": -174.0},
+                "distance": 356.51,
+            },
+        }
+        frame_warp = Re4RemakeAdapter().transform(raw_warp_factory)
+        self.assertEqual(frame_warp.entities.allies, [])
+
+        ctx_warp = engine.build_context(frame_warp, query="接下来怎么走", hint_level="approach")
+        self.assertEqual(ctx_warp["active_story_node"]["node_id"], "re4_ch2_abandoned_factory")
+        warp_card_ids = [c["card_id"] for c in ctx_warp["matched_cards"]]
+        self.assertIn("re4_ch2_factory_spoiler_guard", warp_card_ids)
+        self.assertNotIn("re4_ch5_ashley_commands", warp_card_ids)
+
+        # 2) Ch1 anti-spoiler MUST still block Ch2 Factory even if stage_id=44200
+        raw_ch1_spoiler = dict(raw_warp_factory)
+        raw_ch1_spoiler["campaign"] = {"chapter_number": 1, "difficulty_label": "标准"}
+        raw_ch1_spoiler["objective"] = {"purpose_id": 1103, "purpose_text": "前往湖畔"}
+        raw_ch1_spoiler["partner"] = {"found": False}
+        ctx_ch1_block = engine.build_context(
+            Re4RemakeAdapter().transform(raw_ch1_spoiler),
+            query="废弃工厂",
+            hint_level="walkthrough",
+        )
+        self.assertNotIn("re4_ch2_factory_spoiler_guard", [c["card_id"] for c in ctx_ch1_block["matched_cards"]])
+        if ctx_ch1_block["active_story_node"] is not None:
+            self.assertNotEqual(ctx_ch1_block["active_story_node"]["node_id"], "re4_ch2_abandoned_factory")
+
+        # 3) Ch6 47101 (camp) vs 47102 (upper shack + gate) sub-zone separation
+        def _ch6_subzone(zid: str, pos: dict[str, float]) -> object:
+            return Re4RemakeAdapter().transform(
+                {
+                    "timestamp": "2026-11-28T14:15:00Z",
+                    "stage_id": zid,
+                    "stage_name": f"st{zid[:2]}_{zid[2:]}",
+                    "position": pos,
+                    "heading_yaw_deg": 0.0,
+                    "camera": {"position": {"x": pos["x"], "y": pos["y"] + 1.5, "z": pos["z"]}, "yaw_deg": -180.0},
+                    "campaign": {"chapter_number": 6, "difficulty_label": "标准"},
+                    "objective": {"purpose_id": 2301, "purpose_text": "逃离村庄"},
+                    "partner": {
+                        "found": True,
+                        "kind_id": 200030,
+                        "kind_name": "ch2_a1z0",
+                        "stage_id": int(zid),
+                        "position": pos,
+                        "distance": 1.8,
+                    },
+                }
+            )
+
+        ctx_47101 = engine.build_context(
+            _ch6_subzone("47101", {"x": 80.368, "y": 7.988, "z": -185.124}),
+            query="怎么走",
+            hint_level="approach",
+        )
+        self.assertEqual(ctx_47101["active_story_node"]["node_id"], "re4_ch6_camp_path")
+        self.assertEqual(ctx_47101["matched_cards"][0]["card_id"], "re4_ch6_camp_ambush")
+        self.assertIn("poi_ch6_camp_arena", [p["poi_id"] for p in ctx_47101["poi_match"]["nearby_pois"]])
+
+        ctx_47102 = engine.build_context(
+            _ch6_subzone("47102", {"x": 98.415, "y": 7.996, "z": -233.344}),
+            query="怎么走",
+            hint_level="approach",
+        )
+        self.assertEqual(ctx_47102["active_story_node"]["node_id"], "re4_ch6_upper_gate")
+        self.assertEqual(ctx_47102["matched_cards"][0]["card_id"], "re4_ch6_upper_shack_gate")
+        self.assertIn("poi_ch6_upper_shack_gate", [p["poi_id"] for p in ctx_47102["poi_match"]["nearby_pois"]])
+
+        # 4) mechanic-only match (re4_ch5_ashley_commands) must NOT block knowledge_gap VLM capture
+        async def _check_mechanic_does_not_block_vlm() -> None:
+            llm = _FakeLlmClient(
+                [
+                    {
+                        "target_poi_id": None,
+                        "direction_deg": None,
+                        "detected_enemy_ids": [],
+                        "missables": [],
+                        "direction": {"title": "沿酒窖往前", "body": "穿过前方酒窖通道继续推进。"},
+                        "approach": {"title": "观察门锁", "body": "注意通道尽头机关与敌人动向。"},
+                        "walkthrough": {"title": "酒窖步骤", "body": "1. 清理杂兵。\n2. 从出口门离开。", "source_ref": None},
+                    }
+                ]
+            )
+            cap = _FakeScreenCapture()
+            agent = LlmGuideAgent(engine, llm, cap)
+            unmapped_with_partner = Re4RemakeAdapter().transform(
+                {
+                    "timestamp": "2026-11-28T14:20:00Z",
+                    "stage_id": "51403",
+                    "stage_name": "st51_403",
+                    "position": {"x": 20.7, "y": 24.9, "z": -3.4},
+                    "heading_yaw_deg": 0.0,
+                    "campaign": {"chapter_number": 8, "difficulty_label": "标准"},
+                    "objective": {"purpose_id": 3102, "purpose_text": "前往中庭"},
+                    "partner": {
+                        "found": True,
+                        "kind_id": 200030,
+                        "kind_name": "ch2_a1z0",
+                        "stage_id": 51403,
+                        "position": {"x": 21.0, "y": 24.9, "z": -4.0},
+                        "distance": 1.8,
+                    },
+                }
+            )
+            ctx_unmapped = engine.build_context(unmapped_with_partner, query="怎么走", hint_level="approach")
+            self.assertIn("re4_ch5_ashley_commands", [c["card_id"] for c in ctx_unmapped["matched_cards"]])
+            bundle = await agent.ask_progressive_bundle(
+                GuideRequest(game_id="re4_remake", question="接下来怎么走？", screen_mode="auto"),
+                unmapped_with_partner,
+            )
+            self.assertEqual(cap.capture_calls, 1)
+            self.assertTrue(bundle.used_screen)
+            self.assertEqual(bundle.screen_trigger_reason, "knowledge_gap")
+
+        asyncio.run(_check_mechanic_does_not_block_vlm())
+
 
 if __name__ == "__main__":
     unittest.main()
