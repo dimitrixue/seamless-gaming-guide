@@ -22,7 +22,9 @@
 ```text
 seamless-gaming-guide/
 ├── AGENTS.md                   # 团队与 Agent 共同守则（必读）
+├── .env.example                # 模型 API 与推理参数配置模板
 ├── requirements.txt            # Python 运行依赖
+├── start_re4_guide.bat         # Windows 一键启动 RE4 实时引导栈
 ├── schemas/
 │   └── telemetry.schema.json   # 统一遥测信封 JSON Schema (v1.0)
 ├── core/
@@ -30,9 +32,17 @@ seamless-gaming-guide/
 │   ├── adapter_base.py         # 游戏适配器抽象基类与 manifest 动态发现
 │   ├── state_hub.py            # 多游戏实时状态中心、心跳监控与通用事件流
 │   ├── interfaces.py           # 屏幕感知 / 知识库 / AI Agent / HUD 抽象协议
-│   └── server.py               # aiohttp 统一接入服务 (HTTP + WebSocket)
+│   ├── poi_matcher.py          # 游戏无关 3D 空间锚点、收集/物资导航与行内实时方位渲染
+│   ├── knowledge.py            # 章节门控防剧透知识检索与精英/Boss 战术图鉴引擎
+│   ├── llm_client.py           # OpenAI 兼容多模态 LLM/VLM 客户端
+│   ├── screen_capture.py       # 按需单帧游戏窗口截屏服务
+│   ├── guide_agent.py          # 三层渐进式攻略 Agent（支持玩家纠偏与按需看图）
+│   ├── guide_cli.py            # 交互式 CLI 调试客户端
+│   ├── hotkeys.py              # Win32 全局热键与三层渐进状态机
+│   ├── hud_overlay.py          # PyQt6 主题自适应透明穿透 HUD、全收集导航与托盘设置
+│   └── server.py               # aiohttp 统一接入与攻略服务 (HTTP + WebSocket)
 ├── games/
-│   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua 脚本）
+│   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 知识包 + 启动/评测工具）
 │   ├── gta5/                   # GTA V 接入骨架
 │   ├── bannerlord2/            # 骑砍 2 接入骨架
 │   └── slime_rancher2/         # 史莱姆农场 2 接入骨架
@@ -40,40 +50,61 @@ seamless-gaming-guide/
 │   ├── ARCHITECTURE.md         # 统一接入层架构与数据流
 │   └── ADAPTER_GUIDE.md        # 多引擎适配与直推接入指南
 └── tests/
-    └── test_unified_layer.py   # 端到端单元测试
+    ├── test_unified_layer.py
+    ├── test_knowledge_and_poi.py
+    ├── test_guide_agent_and_vlm.py
+    └── test_hud_and_hotkeys.py
 ```
 
 ---
 
 ## 快速启动
 
-### 1. 安装依赖
+### 1. 安装依赖与环境配置
 ```bash
 pip install -r requirements.txt
+cp .env.example .env
+# 在 .env 中填入 DEEPSEEK_API_KEY / DEEPSEEK_BASE_URL / DEEPSEEK_MODEL
 ```
 
-### 2. 启动统一数据接入服务（默认 `http://127.0.0.1:17890`）
+### 2. 一键启动 RE4 重制版实时引导栈（推荐）
 ```bash
+# Windows 直接运行（自动拉起统一服务 + RE4 遥测桥接 + 风格化 HUD + CLI）
+start_re4_guide.bat
+
+# 或通过 Python 模块启动（支持 --no-hud / --screen-mode auto|always|never）
+python -m games.re4_remake.tools.launch_live_guide
+```
+
+默认 HUD 全局热键（可在系统托盘「热键设置...」自定义并持久化）：
+- `Alt+G`：唤醒 HUD 并秒出本地 L1 方向指引，后台异步生成/精修 L1→L2→L3（已显示时继续按可瞬时切换 L1/L2/L3）
+- `Alt+H`：开/关左侧常亮动态全收集导航面板
+- `F8`：强制单帧截屏分析当前画面（VLM）
+- `F9`：唤出悬浮提问 / 玩家纠偏输入框
+- `F10`：显示 / 隐藏 HUD 悬浮窗
+
+### 3. 手动分步启动（开发调试）
+```bash
+# 启动统一数据接入与攻略服务（默认 http://127.0.0.1:17890）
 python -m core.server --host 127.0.0.1 --port 17890
-```
 
-### 3. 启动 RE4 重制版桥接器（以参考实现为例）
-```bash
-# 单次转换验证（不推送）
+# 单次转换验证 RE4 遥测（不推送）
 python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry_state.json --once
 
 # 持续推流到统一接入服务
 python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry_state.json --server http://127.0.0.1:17890 --interval 0.25
 ```
 
-### 4. 查看实时状态与事件
+### 4. 查看实时状态与接口
 - 健康检查：`GET http://127.0.0.1:17890/health`
 - 已注册游戏与主题：`GET http://127.0.0.1:17890/api/v1/games`
 - 当前活跃状态：`GET http://127.0.0.1:17890/api/v1/state`
 - 最近事件流：`GET http://127.0.0.1:17890/api/v1/events`
 - 实时订阅流：`WS ws://127.0.0.1:17890/ws/stream`
+- 渐进式攻略：`POST http://127.0.0.1:17890/api/v1/guide/progressive` / `POST /api/v1/guide/ask`
 
-### 5. 运行单元测试
+### 5. 运行单元测试与 HUD 主题自检
 ```bash
 python -m unittest discover -s tests -v
+python -m core.hud_overlay --self-test
 ```

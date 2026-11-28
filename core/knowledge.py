@@ -3,14 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.adapter_base import GAMES_DIR
 from core.interfaces import HintLevel
-from core.models import HudHint, TelemetryFrame
-from core.poi_matcher import MatchedPoi, PoiEntry, match_pois, zones_match
+from core.models import HudHint, TelemetryFrame, compute_relative_bearing_deg
+from core.poi_matcher import MatchedPoi, PoiEntry, bearing_to_direction_label, match_pois, zones_match
 
 
 class ProgressiveHints(BaseModel):
@@ -46,6 +46,7 @@ class KnowledgeCard(BaseModel):
     enemy_kinds: list[str] = Field(default_factory=list)
     quest_ids: list[int | str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    requires_partner: bool = False
     difficulty_variants: dict[str, str] | None = None
     hints: ProgressiveHints
     source_ref: str | None = None
@@ -57,6 +58,98 @@ class KnowledgePackConfig(BaseModel):
     game_id: str = Field(min_length=1)
     zone_group_divisor: int | None = None
     zone_names: dict[str, str] = Field(default_factory=dict)
+    collectible_kinds: list[str] = Field(
+        default_factory=lambda: [
+            "treasure",
+            "collectible",
+            "weapon",
+            "attachment",
+            "blue_medallion",
+            "clockwork_castellan",
+            "small_key",
+        ]
+    )
+    supply_kinds: list[str] = Field(
+        default_factory=lambda: [
+            "valuable",
+            "healing",
+            "throwable",
+            "ammo",
+            "resource",
+            "drop_item",
+        ]
+    )
+    valuable_kinds: list[str] = Field(default_factory=lambda: ["valuable"])
+    progression_item_kinds: list[str] = Field(
+        default_factory=lambda: [
+            "key_item",
+            "puzzle",
+        ]
+    )
+    collectible_kind_labels: dict[str, str] = Field(default_factory=dict)
+
+
+class EnemyGuideEntry(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    enemy_id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    tier: Literal["elite", "boss"] = "elite"
+    first_chapter: int = 1
+    kind_names: list[str] = Field(default_factory=list)
+    shared_kind_names: list[str] = Field(default_factory=list)
+    min_max_health: float | None = None
+    zone_ids: list[str | int] = Field(default_factory=list)
+    exclude_zone_ids: list[str | int] = Field(default_factory=list)
+    aliases: list[str] = Field(default_factory=list)
+    weak_points: list[str] = Field(default_factory=list)
+    attack_patterns: list[str] = Field(default_factory=list)
+    recommended_tools: list[str] = Field(default_factory=list)
+    hints: ProgressiveHints
+    source_ref: str | None = None
+
+
+def serialize_enemy_entry(
+    enemy: EnemyGuideEntry,
+    hint_level: HintLevel,
+    *,
+    match_source: str,
+    live_status: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Serialize an EnemyGuideEntry with strict progressive hint slicing."""
+    if hint_level == "direction":
+        weak_points = enemy.weak_points[:2]
+        attack_patterns: list[str] = []
+        recommended_tools: list[str] = []
+        strategy = enemy.hints.direction
+        src_ref = None
+    elif hint_level == "approach":
+        weak_points = list(enemy.weak_points)
+        attack_patterns = list(enemy.attack_patterns)
+        recommended_tools = list(enemy.recommended_tools)
+        strategy = enemy.hints.approach
+        src_ref = None
+    else:
+        weak_points = list(enemy.weak_points)
+        attack_patterns = list(enemy.attack_patterns)
+        recommended_tools = list(enemy.recommended_tools)
+        strategy = enemy.hints.walkthrough
+        src_ref = enemy.source_ref
+
+    return {
+        "enemy_id": enemy.enemy_id,
+        "name": enemy.name,
+        "tier": enemy.tier,
+        "first_chapter": enemy.first_chapter,
+        "match_source": match_source,
+        "live_status": live_status,
+        "weak_points": weak_points,
+        "attack_patterns": attack_patterns,
+        "recommended_tools": recommended_tools,
+        "hints": _slice_hints(enemy.hints, hint_level),
+        "strategy": strategy,
+        "source_ref": src_ref,
+    }
 
 
 class _LoadedPack:
@@ -66,11 +159,13 @@ class _LoadedPack:
         story_nodes: list[StoryNode],
         cards: list[KnowledgeCard],
         pois: list[PoiEntry],
+        enemies: list[EnemyGuideEntry] | None = None,
     ) -> None:
         self.config = config
         self.story_nodes = story_nodes
         self.cards = cards
         self.pois = pois
+        self.enemies = enemies or []
         self.cards_by_id = {c.card_id: c for c in cards}
         self.pois_by_id = {p.poi_id: p for p in pois}
 
@@ -148,9 +243,54 @@ class FileKnowledgeEngine:
         pois_raw = self._load_json(kb_dir / "pois.json", [])
         pois = [PoiEntry.model_validate(item) for item in pois_raw]
 
-        pack = _LoadedPack(config=config, story_nodes=story_nodes, cards=cards, pois=pois)
+        enemies_raw = self._load_json(kb_dir / "enemies.json", [])
+        enemies = [EnemyGuideEntry.model_validate(item) for item in enemies_raw]
+
+        pack = _LoadedPack(
+            config=config,
+            story_nodes=story_nodes,
+            cards=cards,
+            pois=pois,
+            enemies=enemies,
+        )
         self._cache[game_id] = pack
         return pack
+
+    def resolve_unlocked_enemies_by_ids(
+        self,
+        game_id: str,
+        enemy_ids: list[str],
+        current_chapter: int | None,
+        hint_level: HintLevel,
+    ) -> list[dict[str, Any]]:
+        """Resolve visually or explicitly identified enemy IDs while enforcing anti-spoiler chapter gating."""
+        if not enemy_ids:
+            return []
+        pack = self.load_pack(game_id)
+        unlocked_by_id = {
+            enemy.enemy_id: enemy
+            for enemy in pack.enemies
+            if current_chapter is None or enemy.first_chapter <= current_chapter
+        }
+        resolved: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for raw_id in enemy_ids:
+            eid = str(raw_id or "").strip()
+            if not eid or eid in seen:
+                continue
+            enemy = unlocked_by_id.get(eid)
+            if enemy is None:
+                continue
+            seen.add(eid)
+            resolved.append(
+                serialize_enemy_entry(
+                    enemy,
+                    hint_level,
+                    match_source="visual_detected",
+                    live_status=None,
+                )
+            )
+        return resolved
 
     async def retrieve(self, frame: TelemetryFrame, query: str, limit: int = 5) -> list[dict[str, Any]]:
         ctx = self.build_context(frame, query=query, hint_level="direction", card_limit=limit)
@@ -186,14 +326,40 @@ class FileKnowledgeEngine:
             zone_group_divisor=divisor,
         )
 
-        # 3. Active story node match
+        # 3. Active story node match (prefer objective + zone_group alignment)
+        current_zone_group: int | None = None
+        if current_zone is not None and divisor is not None and divisor > 0:
+            try:
+                current_zone_group = int(current_zone) // divisor
+            except (TypeError, ValueError):
+                current_zone_group = None
+
         active_node: StoryNode | None = None
+        best_node_rank = 0
         for node in unlocked_nodes:
             if current_chapter is not None and node.chapter != current_chapter:
                 continue
-            if current_obj_id is not None and any(str(oid) == str(current_obj_id) for oid in node.objective_ids):
+            obj_hit = current_obj_id is not None and any(
+                str(oid) == str(current_obj_id) for oid in node.objective_ids
+            )
+            zone_hit = (
+                current_zone_group is not None
+                and node.allowed_zone_groups is not None
+                and current_zone_group in node.allowed_zone_groups
+            )
+            if obj_hit and zone_hit:
+                rank = 3
+            elif obj_hit:
+                rank = 2
+            elif zone_hit:
+                rank = 1
+            else:
+                rank = 0
+            if rank > best_node_rank:
+                best_node_rank = rank
                 active_node = node
-                break
+                if rank == 3:
+                    break
 
         # 4. Score unlocked cards using telemetry signals + query tokens
         tokens = _tokenize_query(query)
@@ -204,10 +370,15 @@ class FileKnowledgeEngine:
             for e in (frame.entities.nearby_hostiles if frame.entities and frame.entities.nearby_hostiles else [])
         }
         active_quests = _active_quest_ids(frame)
+        has_partner = bool(frame.entities and frame.entities.allies)
 
         scored_cards: list[tuple[float, KnowledgeCard]] = []
         for card in unlocked_cards:
+            if card.requires_partner and not has_partner:
+                continue
             score = 0.0
+            if card.requires_partner and has_partner:
+                score += 5.0
             if current_chapter is not None and card.chapter == current_chapter:
                 score += 1.5
             if card.card_id in triggered_card_ids:
@@ -229,7 +400,7 @@ class FileKnowledgeEngine:
                 body_hits = sum(1 for tok in tokens if tok in searchable)
                 if body_hits > 0:
                     score += body_hits * 5.0 + title_hits * 4.0
-                elif card.card_id not in triggered_card_ids:
+                elif card.card_id not in triggered_card_ids and not card.requires_partner:
                     score -= 3.0
 
             if score >= 2.0:
@@ -245,6 +416,111 @@ class FileKnowledgeEngine:
                 haystack = f"{item.name} {item.category} {item.summary or ''}".lower()
                 if any(tok in haystack for tok in tokens):
                     query_matched_pois.append(item)
+
+        # 5b. Match unlocked elites / bosses from enemies.json (live alive hostiles first, then query mentions)
+        unlocked_enemies = [
+            enemy
+            for enemy in pack.enemies
+            if current_chapter is None or enemy.first_chapter <= current_chapter
+        ]
+        alive_by_kind: dict[str, list[dict[str, Any]]] = {}
+        observer_pos = frame.pose.position if frame.pose else None
+        coord_sys = frame.pose.coord_system if frame.pose else None
+        observer_yaw = None
+        if frame.pose:
+            if frame.pose.camera and frame.pose.camera.yaw_deg is not None:
+                observer_yaw = frame.pose.camera.yaw_deg
+            else:
+                observer_yaw = frame.pose.heading_yaw_deg
+
+        if frame.entities and frame.entities.nearby_hostiles:
+            for ent in frame.entities.nearby_hostiles:
+                if ent.status == "dead" or (ent.health is not None and ent.health <= 0):
+                    continue
+                kname = (ent.name or "").strip().lower()
+                if not kname:
+                    continue
+                rel_bearing: float | None = None
+                dir_label: str | None = None
+                if (
+                    observer_pos is not None
+                    and ent.position is not None
+                    and observer_yaw is not None
+                    and coord_sys is not None
+                ):
+                    rel_bearing = round(
+                        compute_relative_bearing_deg(observer_pos, observer_yaw, ent.position, coord_sys),
+                        1,
+                    )
+                    dir_label = bearing_to_direction_label(rel_bearing)
+                alive_by_kind.setdefault(kname, []).append(
+                    {
+                        "distance_m": round(float(ent.distance), 2) if ent.distance is not None else None,
+                        "health": ent.health,
+                        "max_health": ent.max_health,
+                        "relative_bearing_deg": rel_bearing,
+                        "direction_label": dir_label,
+                    }
+                )
+        for entries in alive_by_kind.values():
+            entries.sort(key=lambda item: item["distance_m"] if item["distance_m"] is not None else 9999.0)
+
+        matched_enemy_candidates: list[tuple[tuple[int, float, int, str], EnemyGuideEntry, str, dict[str, Any] | None]] = []
+        for enemy in unlocked_enemies:
+            zone_allowed = True
+            if current_zone is not None:
+                if enemy.zone_ids and not any(zones_match(current_zone, z, divisor) for z in enemy.zone_ids):
+                    zone_allowed = False
+                if zone_allowed and enemy.exclude_zone_ids and any(
+                    zones_match(current_zone, z, divisor) for z in enemy.exclude_zone_ids
+                ):
+                    zone_allowed = False
+
+            live_matches: list[dict[str, Any]] = []
+            if zone_allowed:
+                for kn in enemy.kind_names:
+                    live_matches.extend(alive_by_kind.get(kn.lower(), []))
+                if enemy.shared_kind_names and enemy.min_max_health is not None:
+                    min_hp = float(enemy.min_max_health)
+                    for skn in enemy.shared_kind_names:
+                        for item in alive_by_kind.get(skn.lower(), []):
+                            max_hp = item.get("max_health")
+                            if max_hp is not None and not isinstance(max_hp, bool) and float(max_hp) >= min_hp:
+                                live_matches.append(item)
+            if live_matches:
+                live_matches.sort(key=lambda item: item["distance_m"] if item["distance_m"] is not None else 9999.0)
+                closest = dict(live_matches[0])
+                closest["alive_count"] = len(live_matches)
+                dist_val = float(closest["distance_m"]) if closest["distance_m"] is not None else 9999.0
+                sort_key = (0, dist_val, 0 if enemy.tier == "boss" else 1, enemy.enemy_id)
+                matched_enemy_candidates.append((sort_key, enemy, "live_nearby", closest))
+                continue
+
+            if tokens:
+                enemy_haystack = " ".join([enemy.name, *enemy.aliases]).lower()
+                if any(tok in enemy_haystack for tok in tokens):
+                    sort_key = (1, 9999.0, 0 if enemy.tier == "boss" else 1, enemy.enemy_id)
+                    matched_enemy_candidates.append((sort_key, enemy, "query", None))
+
+        matched_enemy_candidates.sort(key=lambda item: item[0])
+        serialized_enemies: list[dict[str, Any]] = [
+            serialize_enemy_entry(
+                enemy,
+                hint_level,
+                match_source=match_source,
+                live_status=live_status,
+            )
+            for _, enemy, match_source, live_status in matched_enemy_candidates[:2]
+        ]
+        unlocked_enemies_catalog = [
+            {
+                "enemy_id": enemy.enemy_id,
+                "name": enemy.name,
+                "tier": enemy.tier,
+                "aliases": enemy.aliases,
+            }
+            for enemy in unlocked_enemies
+        ]
 
         # 6. Serialize with strict progressive hint slicing
         serialized_node = None
@@ -294,11 +570,15 @@ class FileKnowledgeEngine:
             target_poi = MatchedPoi.model_validate(serialized_node["recommended_pois"][0])
 
         direction_deg = target_poi.relative_bearing_deg if target_poi else None
+        poi_loc = ""
+        if target_poi and target_poi.direction_label:
+            vert = f" · {target_poi.vertical_label}" if target_poi.vertical_label else ""
+            poi_loc = f"[{target_poi.name} · {target_poi.direction_label}{vert} · 约{round(target_poi.distance_m)}米] "
         if top_cards and (tokens or poi_match.triggered_pois):
             best_card = top_cards[0][1]
             body = _slice_hints(best_card.hints, hint_level).get(hint_level) or best_card.hints.direction
-            if target_poi and target_poi.direction_label:
-                body = f"[{target_poi.name} · {target_poi.direction_label} · {target_poi.distance_m}m] {body}"
+            if poi_loc:
+                body = f"{poi_loc}{body}"
             suggested_hint = HudHint(
                 game_id=frame.game_id,
                 hint_level=hint_level,
@@ -309,8 +589,8 @@ class FileKnowledgeEngine:
             )
         elif active_node is not None:
             body = _slice_hints(active_node.hints, hint_level).get(hint_level) or active_node.hints.direction
-            if target_poi and target_poi.direction_label:
-                body = f"[{target_poi.name} · {target_poi.direction_label} · {target_poi.distance_m}m] {body}"
+            if poi_loc:
+                body = f"{poi_loc}{body}"
             suggested_hint = HudHint(
                 game_id=frame.game_id,
                 hint_level=hint_level,
@@ -330,6 +610,8 @@ class FileKnowledgeEngine:
             "query": query,
             "active_story_node": serialized_node,
             "matched_cards": serialized_cards,
+            "matched_enemies": serialized_enemies,
+            "unlocked_enemies_catalog": unlocked_enemies_catalog,
             "poi_match": poi_match.model_dump(mode="json"),
             "query_matched_pois": [p.model_dump(mode="json") for p in query_matched_pois],
             "suggested_hud_hint": suggested_hint.model_dump(mode="json") if suggested_hint else None,

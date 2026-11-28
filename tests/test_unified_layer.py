@@ -168,23 +168,48 @@ class TestUnifiedSchemasAndAdapters(unittest.TestCase):
             )
 
     def test_relative_bearing_y_up_and_z_up(self) -> None:
-        y_up = CoordSystem(up_axis="y", handedness="right", unit="meter", yaw_zero="north_+z")
-        bearing_right = compute_relative_bearing_deg(
-            Vec3(x=0, y=0, z=0),
-            0.0,
-            Vec3(x=10, y=0, z=0),
-            y_up,
+        # RE Engine: Y-up right-handed, north_+z -> right side is -X (+90 deg), left side is +X (-90 deg)
+        y_up_rh = CoordSystem(up_axis="y", handedness="right", unit="meter", yaw_zero="north_+z")
+        self.assertAlmostEqual(
+            compute_relative_bearing_deg(Vec3(x=0, y=0, z=0), 0.0, Vec3(x=-10, y=0, z=0), y_up_rh),
+            90.0,
+            places=3,
         )
-        self.assertAlmostEqual(bearing_right, 90.0, places=3)
+        self.assertAlmostEqual(
+            compute_relative_bearing_deg(Vec3(x=0, y=0, z=0), 0.0, Vec3(x=10, y=0, z=0), y_up_rh),
+            -90.0,
+            places=3,
+        )
+        # Verified live RE4 Village Square geometry: W-870 house is right-front (~+54 deg)
+        w870_bearing = compute_relative_bearing_deg(
+            Vec3(x=19.859, y=0.568, z=1.470),
+            -90.03,
+            Vec3(x=3.458, y=4.784, z=-21.439),
+            y_up_rh,
+        )
+        self.assertGreater(w870_bearing, 50.0)
+        self.assertLess(w870_bearing, 58.0)
 
-        z_up = CoordSystem(up_axis="z", handedness="right", unit="meter", yaw_zero="north_+y")
-        bearing_ahead = compute_relative_bearing_deg(
-            Vec3(x=0, y=0, z=0),
-            0.0,
-            Vec3(x=0, y=10, z=0),
-            z_up,
+        # Unity: Y-up left-handed, north_+z -> right side is +X (+90 deg)
+        y_up_lh = CoordSystem(up_axis="y", handedness="left", unit="meter", yaw_zero="north_+z")
+        self.assertAlmostEqual(
+            compute_relative_bearing_deg(Vec3(x=0, y=0, z=0), 0.0, Vec3(x=10, y=0, z=0), y_up_lh),
+            90.0,
+            places=3,
         )
-        self.assertAlmostEqual(bearing_ahead, 0.0, places=3)
+
+        # RAGE / TaleWorlds: Z-up right-handed, north_+y -> ahead is +Y (0 deg), right is +X (+90 deg)
+        z_up = CoordSystem(up_axis="z", handedness="right", unit="meter", yaw_zero="north_+y")
+        self.assertAlmostEqual(
+            compute_relative_bearing_deg(Vec3(x=0, y=0, z=0), 0.0, Vec3(x=0, y=10, z=0), z_up),
+            0.0,
+            places=3,
+        )
+        self.assertAlmostEqual(
+            compute_relative_bearing_deg(Vec3(x=0, y=0, z=0), 0.0, Vec3(x=10, y=0, z=0), z_up),
+            90.0,
+            places=3,
+        )
 
 
 class TestUnifiedServerEndpoints(AioHTTPTestCase):

@@ -22,5 +22,9 @@
     "entities": true,
     "screen_capture": false
   },
+  "window_capture": {
+    "process_names": ["re4.exe"],
+    "window_titles": ["RESIDENT EVIL 4", "BIOHAZARD RE:4"]
+  },
   "notes": "Reference implementation using REFramework Lua telemetry polling + Python HTTP push bridge."
 }

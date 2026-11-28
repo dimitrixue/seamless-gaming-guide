@@ -22,6 +22,7 @@ local cached_scene_view_tdef = nil
 local cached_world_items = nil
 local cached_collectibles = nil
 local cached_files_summary = nil
+local vec3_member_cache = {}
 
 local CP10_CHAPTER_MAP = {
     cp10_chp0_1 = 0, cp10_chp1_0 = 1,
@@ -946,33 +947,37 @@ local function read_enemies_and_partner(character_manager, player_pos)
 
     local enemy_list = managed_call(character_manager, "get_EnemyContextList")
     if enemy_list ~= nil then
-        enemy_count = collection_count(enemy_list) or 0
+        local total_raw_enemies = collection_count(enemy_list) or 0
         local collected = {}
-        for index = 0, math.min(enemy_count, 40) - 1 do
+        for index = 0, math.min(total_raw_enemies, 40) - 1 do
             local enemy_ctx = managed_call(enemy_list, "get_Item", index)
             if enemy_ctx ~= nil then
                 local kind_id = scalar(managed_call(enemy_ctx, "get_KindID"))
-                local stage_id = scalar(managed_call(enemy_ctx, "get_CurrentStageID"))
-                local pos = read_context_position(enemy_ctx)
-                local dist = distance_3d(player_pos, pos)
-                local hp, max_hp, _, is_dead = read_health_info(enemy_ctx)
-                if not is_dead then
-                    alive_enemy_count = alive_enemy_count + 1
-                end
-                if pos ~= nil or not is_dead then
-                    collected[#collected + 1] = {
-                        kind_id = kind_id,
-                        kind_name = enum_lookup("chainsaw.CharacterKindID", kind_id),
-                        stage_id = stage_id,
-                        position = pos,
-                        distance = dist,
-                        health = hp,
-                        max_health = max_hp,
-                        is_dead = is_dead,
-                        is_alert = scalar(managed_call(enemy_ctx, "get_TargetAttention")),
-                        is_finding_player = scalar(managed_call(enemy_ctx, "get_TargetFinding")),
-                        is_combat_ready = scalar(managed_call(enemy_ctx, "get_IsCombatReady")),
-                    }
+                local is_ambient = (type(kind_id) == "number" and kind_id >= 80000 and kind_id < 90000)
+                if not is_ambient then
+                    enemy_count = enemy_count + 1
+                    local stage_id = scalar(managed_call(enemy_ctx, "get_CurrentStageID"))
+                    local pos = read_context_position(enemy_ctx)
+                    local dist = distance_3d(player_pos, pos)
+                    local hp, max_hp, _, is_dead = read_health_info(enemy_ctx)
+                    if not is_dead then
+                        alive_enemy_count = alive_enemy_count + 1
+                    end
+                    if pos ~= nil or not is_dead then
+                        collected[#collected + 1] = {
+                            kind_id = kind_id,
+                            kind_name = enum_lookup("chainsaw.CharacterKindID", kind_id),
+                            stage_id = stage_id,
+                            position = pos,
+                            distance = dist,
+                            health = hp,
+                            max_health = max_hp,
+                            is_dead = is_dead,
+                            is_alert = scalar(managed_call(enemy_ctx, "get_TargetAttention")),
+                            is_finding_player = scalar(managed_call(enemy_ctx, "get_TargetFinding")),
+                            is_combat_ready = scalar(managed_call(enemy_ctx, "get_IsCombatReady")),
+                        }
+                    end
                 end
             end
         end
@@ -1060,7 +1065,7 @@ local function read_world_items(player_pos, current_stage_num)
         return da < db
     end)
     local nearby_items = {}
-    for i = 1, math.min(#candidates, 20) do
+    for i = 1, math.min(#candidates, 50) do
         nearby_items[i] = candidates[i]
     end
     return {
@@ -1069,32 +1074,163 @@ local function read_world_items(player_pos, current_stage_num)
     }
 end
 
-local function extract_gimmick_position(gimmick_ctx)
+local function is_nonzero_vec3(pos)
+    return pos ~= nil and (math.abs(pos.x) > 1e-4 or math.abs(pos.y) > 1e-4 or math.abs(pos.z) > 1e-4)
+end
+
+local function is_vec3_type(tdef)
+    if tdef == nil then
+        return false
+    end
+    local ok, fname = pcall(tdef.get_full_name, tdef)
+    return ok and (fname == "via.vec3" or fname == "via.Position")
+end
+
+local function scan_object_for_vec3(object)
+    if object == nil then
+        return nil
+    end
+    local ok_td, definition = pcall(function() return object:get_type_definition() end)
+    if not ok_td or definition == nil then
+        return nil
+    end
+    local ok_fn, def_name = pcall(definition.get_full_name, definition)
+    if ok_fn and def_name ~= nil and vec3_member_cache[def_name] ~= nil then
+        local cached = vec3_member_cache[def_name]
+        if cached == false then
+            return nil
+        end
+        local raw = cached.kind == "field"
+            and managed_field(object, cached.name)
+            or managed_call(object, cached.name)
+        local pos = vec3_to_table(raw)
+        if is_nonzero_vec3(pos) then
+            return pos
+        end
+        return nil
+    end
+
+    local current = definition
+    while current ~= nil and current:get_full_name() ~= "System.Object" do
+        local ok_m, methods = pcall(current.get_methods, current)
+        if ok_m and methods ~= nil then
+            for _, method in ipairs(methods) do
+                if method:get_num_params() == 0 then
+                    local ok_rt, rt = pcall(method.get_return_type, method)
+                    if ok_rt and is_vec3_type(rt) then
+                        local mname = method:get_name()
+                        local pos = vec3_to_table(managed_call(object, mname))
+                        if is_nonzero_vec3(pos) then
+                            if def_name ~= nil then
+                                vec3_member_cache[def_name] = { kind = "method", name = mname }
+                            end
+                            return pos
+                        end
+                    end
+                end
+            end
+        end
+        local ok_f, fields = pcall(current.get_fields, current)
+        if ok_f and fields ~= nil then
+            for _, field in ipairs(fields) do
+                local ok_ft, ft = pcall(field.get_type, field)
+                if ok_ft and is_vec3_type(ft) then
+                    local fname = field:get_name()
+                    local pos = vec3_to_table(managed_field(object, fname))
+                    if is_nonzero_vec3(pos) then
+                        if def_name ~= nil then
+                            vec3_member_cache[def_name] = { kind = "field", name = fname }
+                        end
+                        return pos
+                    end
+                end
+            end
+        end
+        current = current:get_parent_type()
+    end
+
+    if def_name ~= nil then
+        vec3_member_cache[def_name] = false
+    end
+    return nil
+end
+
+local function extract_gimmick_position(gmk, gimmick_ctx)
     if gimmick_ctx == nil then
         return nil
     end
+
+    -- 1. Live GimmickCore GameObject Transform position (authoritative 3D world coordinates)
+    if gmk ~= nil then
+        local ctx_id = managed_call(gimmick_ctx, "get_ID") or managed_field(gimmick_ctx, "_ID")
+        if ctx_id ~= nil then
+            local core = managed_call(gmk, "findGimmick", ctx_id)
+            if core ~= nil then
+                local go = managed_call(core, "get_GameObject") or managed_call(core, "getGameObject")
+                if go ~= nil then
+                    local tr = managed_call(go, "get_Transform")
+                    local pos = vec3_to_table(managed_call(tr, "get_Position"))
+                    if is_nonzero_vec3(pos) then
+                        return pos
+                    end
+                end
+                local core_tr = managed_call(core, "get_Transform")
+                local pos_tr = vec3_to_table(managed_call(core_tr, "get_Position"))
+                if is_nonzero_vec3(pos_tr) then
+                    return pos_tr
+                end
+                local pos_direct = vec3_to_table(managed_call(core, "get_Position"))
+                if is_nonzero_vec3(pos_direct) then
+                    return pos_direct
+                end
+                local scanned_core = scan_object_for_vec3(core)
+                if scanned_core ~= nil then
+                    return scanned_core
+                end
+            end
+        end
+    end
+
+    -- 2. MapData coordinates
     local map_data = managed_call(gimmick_ctx, "get_Map") or managed_field(gimmick_ctx, "<Map>k__BackingField")
     if map_data ~= nil then
         local vec = managed_call(map_data, "get_Position")
             or managed_field(map_data, "_Position")
             or managed_field(map_data, "Position")
+            or managed_field(map_data, "IconPos")
+            or managed_field(map_data, "_IconPos")
+            or managed_field(map_data, "Pos")
+            or managed_field(map_data, "_Pos")
         local pos = vec3_to_table(vec)
-        if pos ~= nil then
+        if is_nonzero_vec3(pos) then
             return pos
         end
+        local scanned_map = scan_object_for_vec3(map_data)
+        if scanned_map ~= nil then
+            return scanned_map
+        end
     end
-    local static_data = managed_field(gimmick_ctx, "<Static>k__BackingField")
+
+    -- 3. StaticData coordinates
+    local static_data = managed_call(gimmick_ctx, "get_Static") or managed_field(gimmick_ctx, "<Static>k__BackingField")
     if static_data ~= nil then
         local vec = managed_call(static_data, "get_Position")
             or managed_field(static_data, "_Position")
             or managed_field(static_data, "Position")
             or managed_field(static_data, "Pos")
+            or managed_field(static_data, "_Pos")
         local pos = vec3_to_table(vec)
-        if pos ~= nil then
+        if is_nonzero_vec3(pos) then
             return pos
         end
+        local scanned_static = scan_object_for_vec3(static_data)
+        if scanned_static ~= nil then
+            return scanned_static
+        end
     end
-    return nil
+
+    -- 4. Context-level vec3 fallback
+    return scan_object_for_vec3(gimmick_ctx)
 end
 
 local function collect_remaining_gimmicks(gmk, list_field_name, current_stage_num)
@@ -1108,10 +1244,12 @@ local function collect_remaining_gimmicks(gmk, list_field_name, current_stage_nu
             if done ~= true then
                 local stg = scalar(managed_call(item, "get_Stage"))
                 if current_stage_num == nil or is_same_stage_group(stg, current_stage_num) then
+                    local gid = scalar(managed_call(item, "getObjectHash")) or (index + 1)
                     result[#result + 1] = {
+                        id = gid,
                         stage_id = stg,
                         detected = scalar(managed_call(item, "isDetectedForMap")),
-                        position = extract_gimmick_position(item),
+                        position = extract_gimmick_position(gmk, item),
                     }
                 end
             end

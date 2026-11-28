@@ -1,0 +1,2253 @@
+from __future__ import annotations
+
+import argparse
+import asyncio
+import ctypes
+import html
+import math
+import os
+from pathlib import Path
+import re
+import signal
+import sys
+import threading
+import time
+from typing import Any
+
+import aiohttp
+from PyQt6.QtCore import (
+    QLockFile,
+    QObject,
+    QPoint,
+    QRect,
+    Qt,
+    QTimer,
+    pyqtSignal,
+)
+from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QPixmap
+from PyQt6.QtWidgets import (
+    QApplication,
+    QButtonGroup,
+    QCheckBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QHBoxLayout,
+    QKeySequenceEdit,
+    QLabel,
+    QLayout,
+    QLineEdit,
+    QMenu,
+    QPushButton,
+    QRadioButton,
+    QSystemTrayIcon,
+    QVBoxLayout,
+    QWidget,
+)
+
+from core.adapter_base import discover_manifests
+from core.hotkeys import (
+    HotkeyBindings,
+    ProgressiveTriggerState,
+    Win32HotkeyManager,
+    load_hotkey_bindings,
+    parse_hotkey,
+    save_hotkey_bindings,
+)
+from core.interfaces import HintLevel
+from core.knowledge import FileKnowledgeEngine
+from core.models import HudHint, TelemetryFrame, validate_telemetry_dict
+from core.poi_matcher import (
+    CollectibleNavSnapshot,
+    SpatialAnchor,
+    bearing_to_direction_label,
+    build_collectible_navigation,
+    build_supply_navigation,
+    format_compact_nav_tag,
+    render_inline_spatial_text,
+    resolve_anchor_state,
+    resolve_zone_display_name,
+)
+from core.screen_capture import find_game_window_rect
+
+
+DEFAULT_THEME_DICT: dict[str, Any] = {
+    "theme_id": "default_tactical",
+    "display_name": "默认战术 HUD",
+    "palette": {
+        "background": "rgba(16, 18, 24, 0.86)",
+        "surface": "rgba(26, 30, 38, 0.94)",
+        "border": "#4B5565",
+        "text_primary": "#F1F3F6",
+        "text_muted": "#9AA4B2",
+        "accent": "#4FA8FF",
+        "warning": "#F0AD4E",
+        "danger": "#E05252",
+        "safe": "#4FB382",
+    },
+    "typography": {
+        "font_family": "\"Microsoft YaHei UI\", \"PingFang SC\", sans-serif",
+        "mono_font": "\"Cascadia Mono\", Consolas, monospace",
+        "title_letter_spacing": "0.04em",
+    },
+    "overlay": {
+        "corner_radius_px": 4,
+        "border_width_px": 1,
+        "scanline_opacity": 0.0,
+        "preferred_anchor": "top_right",
+    },
+}
+
+_RGBA_RE = re.compile(
+    r"rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9]*\.?[0-9]+))?\s*\)",
+    re.IGNORECASE,
+)
+
+
+def parse_css_color(value: str | None, fallback: str = "#FFFFFF") -> QColor:
+    if not value:
+        return QColor(fallback)
+    text = value.strip()
+    match = _RGBA_RE.fullmatch(text)
+    if match:
+        r = max(0, min(255, int(match.group(1))))
+        g = max(0, min(255, int(match.group(2))))
+        b = max(0, min(255, int(match.group(3))))
+        alpha_raw = match.group(4)
+        if alpha_raw is None:
+            a = 255
+        else:
+            af = float(alpha_raw)
+            a = int(round(af * 255)) if af <= 1.0 else max(0, min(255, int(round(af))))
+        return QColor(r, g, b, a)
+    color = QColor(text)
+    return color if color.isValid() else QColor(fallback)
+
+
+def _pick_primary_font(css_stack: str | None, default_name: str = "Microsoft YaHei UI") -> str:
+    if not css_stack:
+        return default_name
+    for part in css_stack.split(","):
+        cleaned = part.strip().strip('"').strip("'")
+        if cleaned and cleaned.lower() not in ("sans-serif", "serif", "monospace"):
+            return cleaned
+    return default_name
+
+
+class ThemeSpec:
+    def __init__(self, raw: dict[str, Any] | None = None) -> None:
+        merged = dict(DEFAULT_THEME_DICT)
+        if raw:
+            merged.update(raw)
+        pal = dict(DEFAULT_THEME_DICT["palette"])
+        pal.update((raw or {}).get("palette") or {})
+        typo = dict(DEFAULT_THEME_DICT["typography"])
+        typo.update((raw or {}).get("typography") or {})
+        ov = dict(DEFAULT_THEME_DICT["overlay"])
+        ov.update((raw or {}).get("overlay") or {})
+
+        self.theme_id = str(merged.get("theme_id") or "default_tactical")
+        self.display_name = str(merged.get("display_name") or "默认战术 HUD")
+        self.background = parse_css_color(pal.get("background"), "#101218")
+        self.surface = parse_css_color(pal.get("surface"), "#1A1E26")
+        self.border = parse_css_color(pal.get("border"), "#4B5565")
+        self.text_primary = parse_css_color(pal.get("text_primary"), "#F1F3F6")
+        self.text_muted = parse_css_color(pal.get("text_muted"), "#9AA4B2")
+        self.accent = parse_css_color(pal.get("accent"), "#4FA8FF")
+        self.warning = parse_css_color(pal.get("warning"), "#F0AD4E")
+        self.danger = parse_css_color(pal.get("danger"), "#E05252")
+        self.safe = parse_css_color(pal.get("safe"), "#4FB382")
+
+        self.font_family = _pick_primary_font(typo.get("font_family"), "Microsoft YaHei UI")
+        self.mono_font = _pick_primary_font(typo.get("mono_font"), "Cascadia Mono")
+        self.corner_radius_px = max(0, int(ov.get("corner_radius_px") or 0))
+        self.border_width_px = max(1, int(ov.get("border_width_px") or 1))
+        self.scanline_opacity = max(0.0, min(0.35, float(ov.get("scanline_opacity") or 0.0)))
+        anchor = str(ov.get("preferred_anchor") or "top_right")
+        self.preferred_anchor = anchor if anchor in ("top_left", "top_right", "bottom_left", "bottom_right") else "top_right"
+
+
+def _set_win32_clickthrough(hwnd: int) -> None:
+    if sys.platform != "win32" or not hwnd:
+        return
+    try:
+        user32 = ctypes.windll.user32
+        GWL_EXSTYLE = -20
+        WS_EX_TOPMOST = 0x00000008
+        WS_EX_TRANSPARENT = 0x00000020
+        WS_EX_TOOLWINDOW = 0x00000080
+        WS_EX_LAYERED = 0x00080000
+        WS_EX_NOACTIVATE = 0x08000000
+        is_64 = ctypes.sizeof(ctypes.c_void_p) == 8
+        get_fn = user32.GetWindowLongPtrW if is_64 else user32.GetWindowLongW
+        set_fn = user32.SetWindowLongPtrW if is_64 else user32.SetWindowLongW
+        ex_style = get_fn(hwnd, GWL_EXSTYLE)
+        ex_style |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST
+        set_fn(hwnd, GWL_EXSTYLE, ex_style)
+        try:
+            WDA_EXCLUDEFROMCAPTURE = 0x00000011
+            user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(WDA_EXCLUDEFROMCAPTURE))
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+
+def _restore_game_focus(game_id: str | None) -> None:
+    if sys.platform != "win32" or not game_id:
+        return
+    try:
+        win = find_game_window_rect(game_id)
+        if win is not None:
+            ctypes.windll.user32.SetForegroundWindow(win.hwnd)
+    except Exception:
+        pass
+
+
+def _build_tray_icon(accent: QColor | None = None) -> QIcon:
+    pm = QPixmap(64, 64)
+    pm.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pm)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    ring_color = accent or QColor("#D49B38")
+    painter.setBrush(QColor(18, 20, 26, 235))
+    painter.setPen(QPen(ring_color, 4))
+    painter.drawEllipse(6, 6, 52, 52)
+    painter.setBrush(ring_color)
+    painter.setPen(Qt.PenStyle.NoPen)
+    # Compass arrow pointing NE
+    from PyQt6.QtGui import QPolygon
+
+    poly = QPolygon([QPoint(32, 13), QPoint(43, 45), QPoint(32, 37), QPoint(21, 45)])
+    painter.drawPolygon(poly)
+    painter.end()
+    return QIcon(pm)
+
+
+class CompassArrowWidget(QWidget):
+    """Rotating directional bearing widget styled with the active game theme."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedSize(46, 46)
+        self._bearing_deg: float | None = None
+        self._accent = QColor("#D49B38")
+        self._border = QColor("#594A32")
+        self._text = QColor("#ECE6DA")
+
+    def set_theme(self, theme: ThemeSpec) -> None:
+        self._accent = theme.accent
+        self._border = theme.border
+        self._text = theme.text_primary
+        self.update()
+
+    def set_bearing(self, bearing_deg: float | None) -> None:
+        self._bearing_deg = bearing_deg
+        self.setVisible(bearing_deg is not None)
+        self.update()
+
+    def paintEvent(self, _event: Any) -> None:
+        if self._bearing_deg is None:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        cx, cy = self.width() / 2.0, self.height() / 2.0
+        radius = 19.0
+
+        ring_pen = QPen(self._border, 1.5)
+        painter.setPen(ring_pen)
+        painter.setBrush(QColor(0, 0, 0, 70))
+        painter.drawEllipse(QPoint(int(cx), int(cy)), int(radius), int(radius))
+
+        # Subtle forward tick at top
+        painter.setPen(QPen(self._text, 1.2))
+        painter.drawLine(int(cx), int(cy - radius), int(cx), int(cy - radius + 4))
+
+        # Arrow rotated by bearing_deg (0=up, +90=right, -90=left)
+        painter.save()
+        painter.translate(cx, cy)
+        painter.rotate(self._bearing_deg)
+        from PyQt6.QtGui import QPolygonF
+        from PyQt6.QtCore import QPointF
+
+        arrow = QPolygonF(
+            [
+                QPointF(0.0, -13.5),
+                QPointF(7.5, 10.0),
+                QPointF(0.0, 5.0),
+                QPointF(-7.5, 10.0),
+            ]
+        )
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(self._accent)
+        painter.drawPolygon(arrow)
+        painter.restore()
+        painter.end()
+
+
+class HudOverlayWindow(QWidget):
+    """Game-theme-adaptive, transparent, click-through overlay window."""
+
+    became_hidden = pyqtSignal()
+
+    def __init__(self, games_dir: Path | None = None) -> None:
+        super().__init__(None)
+        self.games_dir = games_dir
+        self._theme = ThemeSpec()
+        self._current_game_id: str | None = None
+        self._current_display_name: str = ""
+        self._bindings = load_hotkey_bindings()
+        self._ttl_total_ms: float = 14000.0
+        self._ttl_end_mono: float = 0.0
+        self._ttl_ratio: float = 1.0
+        self._show_ttl_bar: bool = False
+        self._fade_window_ms: float = 3000.0
+        self._pinned = False
+
+        self._active_hint_level: HintLevel = "direction"
+        self._active_raw_body: str = ""
+        self._active_body_template: str | None = None
+        self._active_follow_up: str | None = None
+        self._active_anchors: dict[str, SpatialAnchor] = {}
+        self._active_target_poi_id: str | None = None
+        self._active_story_missables: list[str] = []
+        self._active_has_enemies: bool = False
+        self._valuable_kinds: set[str] = {"valuable"}
+        self._last_body_html: str = ""
+        self._last_missables_html: str = ""
+
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+
+        self._build_ui()
+        self._apply_theme_styles()
+
+        self._ttl_timer = QTimer(self)
+        self._ttl_timer.setInterval(50)
+        self._ttl_timer.timeout.connect(self._tick_ttl)
+
+        self._track_timer = QTimer(self)
+        self._track_timer.setInterval(250)
+        self._track_timer.timeout.connect(self._track_game_window)
+
+    def _build_ui(self) -> None:
+        root = QVBoxLayout(self)
+        root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        root.setContentsMargins(14, 12, 14, 14)
+        root.setSpacing(6)
+
+        # Header badges
+        header = QHBoxLayout()
+        header.setSpacing(6)
+        self._game_badge = QLabel("引路人")
+        self._zone_badge = QLabel("")
+        self._zone_badge.setVisible(False)
+        self._tier_badge = QLabel("L1")
+        self._vlm_badge = QLabel("VLM")
+        self._vlm_badge.setVisible(False)
+        header.addWidget(self._game_badge)
+        header.addWidget(self._zone_badge)
+        header.addStretch(1)
+        header.addWidget(self._vlm_badge)
+        header.addWidget(self._tier_badge)
+        root.addLayout(header)
+
+        # Content row: compass + title/body
+        body_row = QHBoxLayout()
+        body_row.setSpacing(10)
+        self._compass = CompassArrowWidget(self)
+        self._compass.setVisible(False)
+        body_row.addWidget(self._compass, 0, Qt.AlignmentFlag.AlignTop)
+
+        text_col = QVBoxLayout()
+        text_col.setSpacing(4)
+        self._title_label = QLabel("")
+        self._title_label.setWordWrap(True)
+        self._body_label = QLabel("")
+        self._body_label.setWordWrap(True)
+        self._body_label.setTextFormat(Qt.TextFormat.RichText)
+        text_col.addWidget(self._title_label)
+        text_col.addWidget(self._body_label)
+        body_row.addLayout(text_col, 1)
+        root.addLayout(body_row)
+
+        # Dedicated Elite / Boss tactics block (hidden when no high-threat match)
+        self._enemy_label = QLabel("")
+        self._enemy_label.setWordWrap(True)
+        self._enemy_label.setTextFormat(Qt.TextFormat.RichText)
+        self._enemy_label.setVisible(False)
+        root.addWidget(self._enemy_label)
+
+        # Missables strip
+        self._missables_label = QLabel("")
+        self._missables_label.setWordWrap(True)
+        self._missables_label.setTextFormat(Qt.TextFormat.RichText)
+        self._missables_label.setVisible(False)
+        root.addWidget(self._missables_label)
+
+        # Footer hotkey bar
+        self._footer_label = QLabel("")
+        root.addWidget(self._footer_label)
+
+        self._refresh_footer_text()
+
+    def set_bindings(self, bindings: HotkeyBindings) -> None:
+        self._bindings = bindings
+        self._refresh_footer_text()
+
+    def _refresh_footer_text(self) -> None:
+        b = self._bindings
+        self._footer_label.setText(
+            f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} 收集  ·  {b.screen_analyze} 看图  ·  {b.quick_ask} 提问  ·  {b.toggle_hud} 显隐"
+        )
+
+    def apply_theme(
+        self,
+        game_id: str,
+        ui_theme: dict[str, Any] | None,
+        display_name: str | None = None,
+    ) -> None:
+        self._current_game_id = game_id
+        self._current_display_name = display_name or game_id
+        self._theme = ThemeSpec(ui_theme)
+        self._game_badge.setText(self._current_display_name.split("(")[0].strip() or game_id)
+        self._apply_theme_styles()
+        self.update()
+        if self.isVisible():
+            self.reposition_to_target()
+
+    def _apply_theme_styles(self) -> None:
+        t = self._theme
+        self._compass.set_theme(t)
+
+        title_font = QFont(t.font_family, 12, QFont.Weight.Bold)
+        body_font = QFont(t.font_family, 10)
+        meta_font = QFont(t.mono_font, 8)
+
+        self._game_badge.setFont(meta_font)
+        self._zone_badge.setFont(meta_font)
+        self._tier_badge.setFont(meta_font)
+        self._vlm_badge.setFont(meta_font)
+        self._title_label.setFont(title_font)
+        self._body_label.setFont(body_font)
+        self._enemy_label.setFont(QFont(t.font_family, 9))
+        self._missables_label.setFont(QFont(t.font_family, 9))
+        self._footer_label.setFont(meta_font)
+
+        self._game_badge.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
+        self._zone_badge.setStyleSheet(
+            f"color: {t.accent.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
+        )
+        self._tier_badge.setStyleSheet(
+            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+        )
+        self._vlm_badge.setStyleSheet(
+            f"color: #101216; background: {t.safe.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+        )
+        self._title_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
+        self._body_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
+        self._enemy_label.setStyleSheet(
+            f"color: {t.text_primary.name()}; background: rgba(48, 14, 18, 170); padding: 6px 8px; "
+            f"border-left: 3px solid {t.danger.name()}; border-radius: 2px;"
+        )
+        self._missables_label.setStyleSheet(
+            f"color: {t.warning.name()}; background: rgba(0,0,0,55); padding: 4px 6px; "
+            f"border-left: 2px solid {t.warning.name()};"
+        )
+        self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        _set_win32_clickthrough(int(self.winId()))
+        if not self._track_timer.isActive():
+            self._track_timer.start()
+
+    def hideEvent(self, event: Any) -> None:
+        super().hideEvent(event)
+        self._track_timer.stop()
+
+    def paintEvent(self, _event: Any) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        t = self._theme
+        bw = t.border_width_px
+        rect = self.rect().adjusted(bw, bw, -bw, -bw)
+        radius = float(t.corner_radius_px)
+
+        painter.setBrush(t.background)
+        painter.setPen(QPen(t.border, bw))
+        painter.drawRoundedRect(rect, radius, radius)
+
+        # Accent top bar
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(t.accent)
+        painter.drawRect(rect.left() + 1, rect.top() + 1, max(1, rect.width() - 2), 2)
+
+        # Optional subtle scanlines (e.g., RE4 attache theme)
+        if t.scanline_opacity > 0:
+            line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
+            painter.setPen(line_color)
+            for y in range(rect.top() + 4, rect.bottom() - 8, 4):
+                painter.drawLine(rect.left() + 2, y, rect.right() - 2, y)
+
+        # Countdown light bar drawn cleanly inside bottom padding
+        if self._show_ttl_bar:
+            bar_x = rect.left() + 4
+            bar_w = max(1, rect.width() - 8)
+            bar_y = rect.bottom() - 5
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(255, 255, 255, 32))
+            painter.drawRoundedRect(bar_x, bar_y, bar_w, 3, 1.5, 1.5)
+            clamped_ratio = max(0.0, min(1.0, self._ttl_ratio))
+            fill_w = int(round(bar_w * clamped_ratio))
+            if fill_w > 0:
+                rem_ms = clamped_ratio * self._ttl_total_ms
+                bar_color = t.warning if rem_ms <= self._fade_window_ms else t.accent
+                painter.setBrush(bar_color)
+                painter.drawRoundedRect(bar_x, bar_y, fill_w, 3, 1.5, 1.5)
+        painter.end()
+
+    def show_loading(self, level: HintLevel, message: str, *, used_screen: bool = False) -> None:
+        tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
+        self._tier_badge.setText(tier_labels.get(level, level.upper()))
+        self._vlm_badge.setVisible(used_screen)
+        self._compass.set_bearing(None)
+        self._title_label.setText("正在分析当前局势...")
+        self._body_label.setText(message)
+        self._enemy_label.setVisible(False)
+        self._missables_label.setVisible(False)
+        self._ttl_timer.stop()
+        self._show_ttl_bar = False
+        self._ttl_ratio = 1.0
+        self._show_animated()
+
+    def _format_enemy_tactics_html(self, enemy_tactics: list[dict[str, Any]]) -> str:
+        t = self._theme
+        blocks: list[str] = []
+        for entry in enemy_tactics[:2]:
+            if not isinstance(entry, dict):
+                continue
+            tier_badge = "[BOSS]" if entry.get("tier") == "boss" else "[精英]"
+            name = html.escape(str(entry.get("name") or "高危敌人"))
+            status_tag = entry.get("status_tag")
+            status_html = (
+                f" <span style='color:{t.text_muted.name()};'>({html.escape(str(status_tag))})</span>"
+                if status_tag
+                else ""
+            )
+            lines = [
+                f"<b style='color:{t.danger.name()};'>{tier_badge}</b> "
+                f"<b style='color:{t.text_primary.name()};'>{name}</b>{status_html}"
+            ]
+            weak_pts = [html.escape(str(w)) for w in (entry.get("weak_points") or []) if w]
+            if weak_pts:
+                lines.append(f"<span style='color:{t.accent.name()};'>弱点:</span> {' · '.join(weak_pts)}")
+            atks = [html.escape(str(a)) for a in (entry.get("attack_patterns") or []) if a]
+            if atks:
+                lines.append(f"<span style='color:{t.warning.name()};'>招式:</span> {' · '.join(atks)}")
+            tools = [html.escape(str(tool)) for tool in (entry.get("recommended_tools") or []) if tool]
+            if tools:
+                lines.append(f"<span style='color:{t.safe.name()};'>推荐:</span> {' · '.join(tools[:3])}")
+            strategy = html.escape(str(entry.get("strategy") or "")).replace("\n", "<br/>")
+            if strategy:
+                lines.append(f"<span style='color:{t.text_primary.name()};'>应对: {strategy}</span>")
+            blocks.append("<br/>".join(lines))
+        return "<hr style='border:0;border-top:1px solid rgba(255,255,255,35);margin:4px 0;'/>".join(blocks)
+
+    def _format_body_html(
+        self,
+        live_frame: TelemetryFrame | None,
+        zone_group_divisor: int | None,
+    ) -> str:
+        t = self._theme
+        if (
+            self._active_body_template
+            and "{{loc:" in self._active_body_template
+            and live_frame is not None
+        ):
+            body_html = render_inline_spatial_text(
+                self._active_body_template,
+                self._active_anchors,
+                live_frame,
+                as_html=True,
+                accent_color=t.accent.name(),
+                safe_color=t.safe.name(),
+                zone_group_divisor=zone_group_divisor,
+            )
+        else:
+            body_html = html.escape(self._active_raw_body).replace("\n", "<br/>")
+        if self._active_follow_up and self._active_hint_level != "walkthrough":
+            body_html = f"{body_html}<br/><span style='color:{t.text_muted.name()};'>[提示] {html.escape(self._active_follow_up)}</span>"
+        return body_html
+
+    def _format_missables_html(
+        self,
+        *,
+        supplies_nav: CollectibleNavSnapshot | None,
+        collectibles_nav: CollectibleNavSnapshot | None,
+        hide_collectible_missables: bool,
+    ) -> str:
+        if self._active_has_enemies:
+            return ""
+        t = self._theme
+
+        # Fallback to static story_missables if no live supply/collectible telemetry snapshots exist
+        if supplies_nav is None and collectibles_nav is None:
+            if hide_collectible_missables:
+                return ""
+            cleaned = [m.strip() for m in self._active_story_missables if m and m.strip()][:2]
+            if not cleaned:
+                return ""
+            return "防漏提醒: " + " | ".join(html.escape(m) for m in cleaned)
+
+        val_kinds = self._valuable_kinds or {"valuable"}
+        lines: list[str] = []
+        if self._active_hint_level in ("direction", "approach"):
+            if supplies_nav is not None and supplies_nav.items:
+                unique_items: list[Any] = []
+                seen_names: set[str] = set()
+                for it in supplies_nav.items:
+                    if it.name not in seen_names:
+                        seen_names.add(it.name)
+                        unique_items.append(it)
+                    if len(unique_items) >= 6:
+                        break
+                rendered_names = [
+                    f"<b style='color:{t.accent.name()};'>{html.escape(it.name)}</b>"
+                    if it.kind in val_kinds
+                    else html.escape(it.name)
+                    for it in unique_items
+                ]
+                lines.append(
+                    f"<b style='color:{t.warning.name()};'>未拾取物资:</b> "
+                    + " · ".join(rendered_names)
+                )
+            if not hide_collectible_missables:
+                col_names: list[str] = []
+                if collectibles_nav is not None:
+                    col_names.extend(it.name for it in collectibles_nav.items)
+                    for ctr in collectibles_nav.counters:
+                        col_names.append(f"{ctr.name}×{ctr.remaining_count}" if ctr.remaining_count > 1 else ctr.name)
+                unique_cols = list(dict.fromkeys(col_names))[:5]
+                if unique_cols:
+                    lines.append(
+                        f"<b style='color:{t.accent.name()};'>未收集点位:</b> "
+                        + " · ".join(html.escape(n) for n in unique_cols)
+                    )
+                elif self._active_story_missables:
+                    cleaned = [html.escape(m.strip()) for m in self._active_story_missables if m and m.strip()][:2]
+                    if cleaned:
+                        lines.append("防漏提醒: " + " | ".join(cleaned))
+            return "<br/>".join(lines)
+
+        # L3 walkthrough: expanded dynamic directional checklist using pure 8-way arrow + compact vertical layer
+        if supplies_nav is not None and supplies_nav.items:
+            lines.append(f"<b style='color:{t.warning.name()};'>防漏 · 物资:</b>")
+            for it in supplies_nav.items[:6]:
+                tag = format_compact_nav_tag(
+                    it.distance_m,
+                    it.arrow,
+                    it.vertical_label,
+                    is_nearby=it.is_nearby,
+                    inline=False,
+                )
+                if it.kind in val_kinds:
+                    tag_color = t.safe.name() if it.is_nearby else t.accent.name()
+                    lines.append(
+                        f"&nbsp;&nbsp;<span style='color:{t.accent.name()};'>[{html.escape(it.kind_label)}] {html.escape(it.name)}</span> "
+                        f"<b style='color:{tag_color};'>{html.escape(tag)}</b>"
+                    )
+                else:
+                    tag_color = t.safe.name() if it.is_nearby else t.warning.name()
+                    lines.append(
+                        f"&nbsp;&nbsp;{html.escape(it.name)} "
+                        f"<b style='color:{tag_color};'>{html.escape(tag)}</b>"
+                    )
+        if not hide_collectible_missables:
+            col_rows: list[str] = []
+            if collectibles_nav is not None:
+                for it in collectibles_nav.items[:4]:
+                    tag = format_compact_nav_tag(
+                        it.distance_m,
+                        it.arrow,
+                        it.vertical_label,
+                        is_nearby=it.is_nearby,
+                        inline=False,
+                    )
+                    color = t.safe.name() if it.is_nearby else t.accent.name()
+                    col_rows.append(
+                        f"&nbsp;&nbsp;[{html.escape(it.kind_label)}] {html.escape(it.name)} "
+                        f"<b style='color:{color};'>{html.escape(tag)}</b>"
+                    )
+                for ctr in collectibles_nav.counters:
+                    col_rows.append(
+                        f"&nbsp;&nbsp;[{html.escape(ctr.kind_label)}] {html.escape(ctr.name)} ×{ctr.remaining_count}"
+                    )
+            if col_rows:
+                lines.append(f"<b style='color:{t.accent.name()};'>防漏 · 特殊收集:</b>")
+                lines.extend(col_rows)
+            elif self._active_story_missables:
+                cleaned = [html.escape(m.strip()) for m in self._active_story_missables if m and m.strip()][:2]
+                if cleaned:
+                    lines.append("防漏提醒: " + " | ".join(cleaned))
+        return "<br/>".join(lines)
+
+    def render_hint(
+        self,
+        hint: HudHint,
+        *,
+        used_screen: bool = False,
+        missables: list[str] | None = None,
+        zone_label: str | None = None,
+        follow_up: str | None = None,
+        enemy_tactics: list[dict[str, Any]] | None = None,
+        suppress_missables: bool = False,
+        body_template: str | None = None,
+        spatial_anchors: dict[str, Any] | None = None,
+        target_poi_id: str | None = None,
+        live_frame: TelemetryFrame | None = None,
+        supplies_nav: CollectibleNavSnapshot | None = None,
+        collectibles_nav: CollectibleNavSnapshot | None = None,
+        hide_collectible_missables: bool | None = None,
+        zone_group_divisor: int | None = None,
+    ) -> None:
+        tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
+        self._tier_badge.setText(tier_labels.get(hint.hint_level, hint.hint_level.upper()))
+        self._vlm_badge.setVisible(used_screen)
+        if zone_label:
+            self._zone_badge.setText(zone_label)
+            self._zone_badge.setVisible(True)
+        else:
+            self._zone_badge.setVisible(False)
+
+        parsed_anchors: dict[str, SpatialAnchor] = {}
+        for k, v in (spatial_anchors or {}).items():
+            try:
+                parsed_anchors[str(k)] = v if isinstance(v, SpatialAnchor) else SpatialAnchor.model_validate(v)
+            except Exception:
+                pass
+
+        self._active_hint_level = hint.hint_level
+        self._active_raw_body = hint.body
+        self._active_body_template = body_template
+        self._active_follow_up = follow_up
+        self._active_anchors = parsed_anchors
+        self._active_target_poi_id = target_poi_id
+        self._active_story_missables = [m.strip() for m in (missables or []) if m and m.strip()]
+
+        live_bearing = hint.direction_deg
+        if target_poi_id and target_poi_id in parsed_anchors and live_frame is not None:
+            st = resolve_anchor_state(
+                parsed_anchors[target_poi_id],
+                live_frame,
+                zone_group_divisor=zone_group_divisor,
+            )
+            if st["status"] == "collected":
+                live_bearing = None
+            elif st["bearing_deg"] is not None:
+                live_bearing = st["bearing_deg"]
+        self._compass.set_bearing(live_bearing)
+        self._title_label.setText(hint.title)
+
+        body_html = self._format_body_html(live_frame, zone_group_divisor)
+        self._last_body_html = body_html
+        self._body_label.setText(body_html)
+
+        valid_enemies = [e for e in (enemy_tactics or []) if isinstance(e, dict)]
+        self._active_has_enemies = bool(valid_enemies)
+        if valid_enemies:
+            self._enemy_label.setText(self._format_enemy_tactics_html(valid_enemies))
+            self._enemy_label.setVisible(True)
+        else:
+            self._enemy_label.setVisible(False)
+
+        hide_col = suppress_missables if hide_collectible_missables is None else hide_collectible_missables
+        miss_html = self._format_missables_html(
+            supplies_nav=supplies_nav,
+            collectibles_nav=collectibles_nav,
+            hide_collectible_missables=hide_col,
+        )
+        self._last_missables_html = miss_html
+        if miss_html:
+            self._missables_label.setText(miss_html)
+            self._missables_label.setVisible(True)
+        else:
+            self._missables_label.setVisible(False)
+
+        default_ttl = 22.0 if hint.hint_level == "walkthrough" else 14.0
+        ttl_sec = max(default_ttl, float(hint.ttl_sec)) if hint.ttl_sec <= 6.0 else float(hint.ttl_sec)
+        self._ttl_total_ms = ttl_sec * 1000.0
+        self._ttl_end_mono = time.monotonic() + ttl_sec
+        self._ttl_ratio = 1.0
+        self._show_ttl_bar = True
+        if not self._pinned:
+            self._ttl_timer.start()
+        self._show_animated()
+        self.update()
+
+    def refresh_dynamic_state(
+        self,
+        frame: TelemetryFrame,
+        *,
+        supplies_nav: CollectibleNavSnapshot | None,
+        collectibles_nav: CollectibleNavSnapshot | None,
+        hide_collectible_missables: bool,
+        zone_group_divisor: int | None = None,
+    ) -> None:
+        """Dynamically refresh compass, inline {{loc:...}} tokens, and L1-L3 missables on telemetry update."""
+        if not self.isVisible() or not self._show_ttl_bar:
+            return
+        changed = False
+        if self._active_target_poi_id and self._active_target_poi_id in self._active_anchors:
+            st = resolve_anchor_state(
+                self._active_anchors[self._active_target_poi_id],
+                frame,
+                zone_group_divisor=zone_group_divisor,
+            )
+            new_bearing = None if st["status"] == "collected" else st["bearing_deg"]
+            if new_bearing != self._compass._bearing_deg:
+                self._compass.set_bearing(new_bearing)
+                changed = True
+
+        if self._active_body_template and "{{loc:" in self._active_body_template:
+            new_body_html = self._format_body_html(frame, zone_group_divisor)
+            if new_body_html != self._last_body_html:
+                self._last_body_html = new_body_html
+                self._body_label.setText(new_body_html)
+                changed = True
+
+        new_miss_html = self._format_missables_html(
+            supplies_nav=supplies_nav,
+            collectibles_nav=collectibles_nav,
+            hide_collectible_missables=hide_collectible_missables,
+        )
+        if new_miss_html != self._last_missables_html:
+            self._last_missables_html = new_miss_html
+            if new_miss_html:
+                self._missables_label.setText(new_miss_html)
+                self._missables_label.setVisible(True)
+            else:
+                self._missables_label.setVisible(False)
+            changed = True
+
+        if changed:
+            self.reposition_to_target()
+            self.update()
+
+    def set_missables_suppressed(self, suppressed: bool) -> None:
+        if suppressed and self._missables_label.isVisible():
+            self._missables_label.setVisible(False)
+            if self.isVisible():
+                self.reposition_to_target()
+
+    def _show_animated(self) -> None:
+        self.setWindowOpacity(0.98)
+        self.reposition_to_target()
+        if not self.isVisible():
+            self.show()
+            _set_win32_clickthrough(int(self.winId()))
+
+    def hide_with_fade(self) -> None:
+        self._ttl_timer.stop()
+        self._show_ttl_bar = False
+        if not self.isVisible():
+            return
+        self.hide()
+        self.setWindowOpacity(0.98)
+        self.became_hidden.emit()
+
+    def _tick_ttl(self) -> None:
+        self._update_ttl()
+
+    def _update_ttl(self, now_mono: float | None = None) -> float:
+        now = time.monotonic() if now_mono is None else now_mono
+        remaining_ms = max(0.0, (self._ttl_end_mono - now) * 1000.0)
+        self._ttl_ratio = remaining_ms / max(1.0, self._ttl_total_ms)
+        if remaining_ms <= 0.0:
+            self._ttl_timer.stop()
+            self._show_ttl_bar = False
+            self.hide()
+            self.setWindowOpacity(0.98)
+            self.became_hidden.emit()
+            return 0.0
+        if remaining_ms <= self._fade_window_ms:
+            self.setWindowOpacity(round(0.98 * (remaining_ms / self._fade_window_ms), 3))
+        elif abs(self.windowOpacity() - 0.98) > 0.01:
+            self.setWindowOpacity(0.98)
+        self.update()
+        return remaining_ms
+
+    def toggle_visibility(self) -> None:
+        if self.isVisible():
+            self._ttl_timer.stop()
+            self._show_ttl_bar = False
+            self.hide()
+            self.setWindowOpacity(0.98)
+            self.became_hidden.emit()
+        else:
+            self._show_animated()
+
+    def _track_game_window(self) -> None:
+        if self.isVisible():
+            self.reposition_to_target()
+
+    def reposition_to_target(self, rect_override: tuple[int, int, int, int] | None = None) -> QRect:
+        """Position HUD inside target game ClientRect (or primary screen fallback)."""
+        target_logical = _resolve_game_logical_rect(self._current_game_id, self.games_dir, rect_override)
+        return _fit_overlay_to_target(
+            self,
+            target_logical,
+            width_ratio=0.36,
+            min_w=290,
+            max_w=430,
+            anchor=self._theme.preferred_anchor,
+        )
+
+
+def _resolve_game_logical_rect(
+    game_id: str | None,
+    games_dir: Path | None,
+    rect_override: tuple[int, int, int, int] | None = None,
+) -> QRect:
+    target_logical: QRect | None = None
+    if rect_override is not None:
+        l, t, r, b = rect_override
+        target_logical = QRect(l, t, max(100, r - l), max(100, b - t))
+    elif game_id:
+        win = find_game_window_rect(game_id, games_dir)
+        if win is not None:
+            l, t, r, b = win.client_rect
+            dpr = 1.0
+            cx, cy = (l + r) // 2, (t + b) // 2
+            for scr in QApplication.screens():
+                scr_dpr = scr.devicePixelRatio() or 1.0
+                geo = scr.geometry()
+                phys = QRect(
+                    int(geo.x() * scr_dpr),
+                    int(geo.y() * scr_dpr),
+                    int(geo.width() * scr_dpr),
+                    int(geo.height() * scr_dpr),
+                )
+                if phys.contains(cx, cy):
+                    dpr = scr_dpr
+                    break
+            target_logical = QRect(
+                int(round(l / dpr)),
+                int(round(t / dpr)),
+                max(200, int(round((r - l) / dpr))),
+                max(160, int(round((b - t) / dpr))),
+            )
+
+    if target_logical is None:
+        primary = QApplication.primaryScreen()
+        target_logical = primary.availableGeometry() if primary else QRect(0, 0, 1280, 720)
+    return target_logical
+
+
+def _fit_overlay_to_target(
+    widget: QWidget,
+    target_logical: QRect,
+    *,
+    width_ratio: float,
+    min_w: int,
+    max_w: int,
+    anchor: str,
+) -> QRect:
+    hud_w = max(min_w, min(max_w, int(target_logical.width() * width_ratio)))
+    if widget.minimumWidth() != hud_w or widget.maximumWidth() != hud_w:
+        widget.setFixedWidth(hud_w)
+    if widget.minimumHeight() != 0:
+        widget.setMinimumHeight(0)
+    if widget.maximumHeight() != 16777215:
+        widget.setMaximumHeight(16777215)
+    layout = widget.layout()
+    if layout is not None:
+        layout.activate()
+    calc_h = (
+        layout.totalHeightForWidth(hud_w)
+        if layout is not None and layout.hasHeightForWidth()
+        else widget.sizeHint().height()
+    )
+    req_h = max(
+        calc_h,
+        layout.sizeHint().height() if layout is not None else 0,
+        layout.minimumSize().height() if layout is not None else 0,
+        widget.sizeHint().height(),
+    )
+    max_h = max(180, target_logical.height() - 24)
+    hud_h = max(96, min(req_h, max_h))
+
+    margin = 16
+    if "left" in anchor:
+        x = target_logical.left() + margin
+    else:
+        x = target_logical.right() - hud_w - margin + 1
+
+    if "bottom" in anchor:
+        y = target_logical.bottom() - hud_h - margin + 1
+    else:
+        y = target_logical.top() + margin
+
+    x = max(target_logical.left() + 6, min(x, target_logical.right() - hud_w - 6))
+    y = max(target_logical.top() + 6, min(y, target_logical.bottom() - hud_h - 6))
+    target_rect = QRect(x, y, hud_w, hud_h)
+    if widget.geometry() != target_rect:
+        widget.setGeometry(target_rect)
+    return target_rect
+
+
+class CollectiblesOverlayWindow(QWidget):
+    """Always-on, left-anchored live dynamic collectible navigator toggled by Alt+H."""
+
+    def __init__(self, games_dir: Path | None = None) -> None:
+        super().__init__(None)
+        self.games_dir = games_dir
+        self._theme = ThemeSpec()
+        self._current_game_id: str | None = None
+        self._bindings = load_hotkey_bindings()
+
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+
+        self._build_ui()
+        self._apply_theme_styles()
+
+        self._track_timer = QTimer(self)
+        self._track_timer.setInterval(250)
+        self._track_timer.timeout.connect(self._track_game_window)
+
+    def _build_ui(self) -> None:
+        root = QVBoxLayout(self)
+        root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        root.setContentsMargins(12, 10, 12, 10)
+        root.setSpacing(6)
+
+        header = QHBoxLayout()
+        header.setSpacing(6)
+        self._title_badge = QLabel("全收集导航")
+        self._zone_badge = QLabel("")
+        self._zone_badge.setVisible(False)
+        self._count_badge = QLabel("0 项")
+        header.addWidget(self._title_badge)
+        header.addWidget(self._zone_badge)
+        header.addStretch(1)
+        header.addWidget(self._count_badge)
+        root.addLayout(header)
+
+        self._list_label = QLabel("")
+        self._list_label.setWordWrap(True)
+        self._list_label.setTextFormat(Qt.TextFormat.RichText)
+        root.addWidget(self._list_label)
+
+        self._footer_label = QLabel("")
+        root.addWidget(self._footer_label)
+        self._refresh_footer_text()
+
+    def set_bindings(self, bindings: HotkeyBindings) -> None:
+        self._bindings = bindings
+        self._refresh_footer_text()
+
+    def _refresh_footer_text(self) -> None:
+        self._footer_label.setText(f"{self._bindings.toggle_collectibles} 关闭  ·  动态实时方位")
+
+    def apply_theme(self, game_id: str, ui_theme: dict[str, Any] | None) -> None:
+        self._current_game_id = game_id
+        self._theme = ThemeSpec(ui_theme)
+        self._apply_theme_styles()
+        self.update()
+        if self.isVisible():
+            self.reposition_to_target()
+
+    def _apply_theme_styles(self) -> None:
+        t = self._theme
+        meta_font = QFont(t.mono_font, 8)
+        self._title_badge.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
+        self._zone_badge.setFont(meta_font)
+        self._count_badge.setFont(meta_font)
+        self._list_label.setFont(QFont(t.font_family, 9))
+        self._footer_label.setFont(meta_font)
+
+        self._title_badge.setStyleSheet(f"color: {t.accent.name()}; background: transparent;")
+        self._zone_badge.setStyleSheet(
+            f"color: {t.text_primary.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
+        )
+        self._count_badge.setStyleSheet(
+            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+        )
+        self._list_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
+        self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        _set_win32_clickthrough(int(self.winId()))
+        if not self._track_timer.isActive():
+            self._track_timer.start()
+
+    def hideEvent(self, event: Any) -> None:
+        super().hideEvent(event)
+        self._track_timer.stop()
+
+    def _track_game_window(self) -> None:
+        if self.isVisible():
+            self.reposition_to_target()
+
+    def paintEvent(self, _event: Any) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        t = self._theme
+        bw = t.border_width_px
+        rect = self.rect().adjusted(bw, bw, -bw, -bw)
+        radius = float(t.corner_radius_px)
+
+        painter.setBrush(t.background)
+        painter.setPen(QPen(t.border, bw))
+        painter.drawRoundedRect(rect, radius, radius)
+
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(t.accent)
+        painter.drawRect(rect.left() + 1, rect.top() + 1, max(1, rect.width() - 2), 2)
+
+        if t.scanline_opacity > 0:
+            line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
+            painter.setPen(line_color)
+            for y in range(rect.top() + 4, rect.bottom() - 8, 4):
+                painter.drawLine(rect.left() + 2, y, rect.right() - 2, y)
+        painter.end()
+
+    def render_snapshot(self, snapshot: CollectibleNavSnapshot | None) -> None:
+        t = self._theme
+        if snapshot is None:
+            self._zone_badge.setVisible(False)
+            self._count_badge.setText("等待遥测")
+            self._list_label.setText(f"<span style='color:{t.text_muted.name()};'>等待游戏实时遥测数据...</span>")
+            self.reposition_to_target()
+            return
+
+        if snapshot.zone_display_name:
+            self._zone_badge.setText(snapshot.zone_display_name)
+            self._zone_badge.setVisible(True)
+        else:
+            self._zone_badge.setVisible(False)
+
+        self._count_badge.setText(f"未集 {snapshot.total_remaining}")
+        if snapshot.total_remaining == 0:
+            self._list_label.setText(f"<b style='color:{t.safe.name()};'>✓ 本区收集点已全部清空</b>")
+            self.reposition_to_target()
+            return
+
+        rows: list[str] = []
+        max_rows = 14
+        for item in snapshot.items[:max_rows]:
+            kind_txt = html.escape(item.kind_label)
+            name_txt = html.escape(item.name)
+            tag = format_compact_nav_tag(
+                item.distance_m,
+                item.arrow,
+                item.vertical_label,
+                is_nearby=item.is_nearby,
+                inline=False,
+            )
+            if item.is_nearby:
+                nav_html = f"<b style='color:{t.safe.name()};'>{html.escape(tag)} ({item.distance_m:.1f}m)</b>"
+            else:
+                nav_html = f"<b style='color:{t.accent.name()};'>{html.escape(tag)}</b>"
+            rows.append(
+                f"<span style='color:{t.text_muted.name()};'>[{kind_txt}]</span> "
+                f"<b style='color:{t.text_primary.name()};'>{name_txt}</b> — {nav_html}"
+            )
+        overflow = len(snapshot.items) - max_rows
+        if overflow > 0:
+            rows.append(f"<span style='color:{t.text_muted.name()};'>… 另有 {overflow} 项较远未拾取点位</span>")
+
+        for ctr in snapshot.counters:
+            rows.append(
+                f"<span style='color:{t.warning.name()};'>[{html.escape(ctr.kind_label)}]</span> "
+                f"<b style='color:{t.text_primary.name()};'>{html.escape(ctr.name)}</b> "
+                f"<span style='color:{t.warning.name()};'>×{ctr.remaining_count} 本区未收集</span>"
+            )
+
+        self._list_label.setText("<br/>".join(rows))
+        self.reposition_to_target()
+
+    def reposition_to_target(self, rect_override: tuple[int, int, int, int] | None = None) -> QRect:
+        target_logical = _resolve_game_logical_rect(self._current_game_id, self.games_dir, rect_override)
+        return _fit_overlay_to_target(
+            self,
+            target_logical,
+            width_ratio=0.30,
+            min_w=260,
+            max_w=360,
+            anchor="top_left",
+        )
+
+    def show_nav(self) -> None:
+        self.setWindowOpacity(0.95)
+        self.reposition_to_target()
+        if not self.isVisible():
+            self.show()
+            _set_win32_clickthrough(int(self.winId()))
+
+
+class QuickAskPopup(QWidget):
+    """Floating quick-ask & player-correction input bar toggled by F9."""
+
+    submitted = pyqtSignal(str, str, str, bool)  # question, hint_level, correction, include_screen
+
+    def __init__(self) -> None:
+        super().__init__(None)
+        self._theme = ThemeSpec()
+        self._game_id: str | None = None
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setFixedWidth(460)
+        self._build_ui()
+        self._apply_styles()
+
+    def _build_ui(self) -> None:
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(8)
+
+        self._header = QLabel("引路人 · 快捷提问 / 玩家纠偏 (Enter 发送 · Esc 取消)")
+        layout.addWidget(self._header)
+
+        tier_row = QHBoxLayout()
+        self._tier_group = QButtonGroup(self)
+        self._r1 = QRadioButton("L1 方向")
+        self._r2 = QRadioButton("L2 思路")
+        self._r3 = QRadioButton("L3 步骤")
+        self._r1.setChecked(True)
+        for rb in (self._r1, self._r2, self._r3):
+            self._tier_group.addButton(rb)
+            tier_row.addWidget(rb)
+        tier_row.addStretch(1)
+        self._screen_chk = QCheckBox("融合单帧截屏 (VLM)")
+        self._screen_chk.setChecked(True)
+        tier_row.addWidget(self._screen_chk)
+        layout.addLayout(tier_row)
+
+        self._question_input = QLineEdit()
+        self._question_input.setPlaceholderText("输入问题，例如：面前这扇门怎么开？ / 这关隐藏宝藏在哪？")
+        self._question_input.returnPressed.connect(self._on_submit)
+        layout.addWidget(self._question_input)
+
+        self._correction_input = QLineEdit()
+        self._correction_input.setPlaceholderText("可选玩家纠偏（如：我已经到农场风车了，遥测滞后）")
+        self._correction_input.returnPressed.connect(self._on_submit)
+        layout.addWidget(self._correction_input)
+
+        btn_row = QHBoxLayout()
+        btn_row.addStretch(1)
+        self._cancel_btn = QPushButton("取消")
+        self._cancel_btn.clicked.connect(self.close_and_return_focus)
+        self._send_btn = QPushButton("发送指引")
+        self._send_btn.clicked.connect(self._on_submit)
+        btn_row.addWidget(self._cancel_btn)
+        btn_row.addWidget(self._send_btn)
+        layout.addLayout(btn_row)
+
+    def set_theme(self, game_id: str | None, theme: ThemeSpec) -> None:
+        self._game_id = game_id
+        self._theme = theme
+        self._apply_styles()
+        self.update()
+
+    def _apply_styles(self) -> None:
+        t = self._theme
+        self._header.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
+        self._header.setStyleSheet(f"color: {t.accent.name()};")
+        input_css = (
+            f"QLineEdit {{ background: rgba(10,12,16,220); color: {t.text_primary.name()}; "
+            f"border: 1px solid {t.border.name()}; padding: 6px 8px; border-radius: 3px; }}"
+        )
+        self._question_input.setStyleSheet(input_css)
+        self._correction_input.setStyleSheet(input_css)
+        for rb in (self._r1, self._r2, self._r3, self._screen_chk):
+            rb.setStyleSheet(f"color: {t.text_primary.name()};")
+        self._send_btn.setStyleSheet(
+            f"background: {t.accent.name()}; color: #101216; font-weight: bold; padding: 5px 12px; border-radius: 3px;"
+        )
+        self._cancel_btn.setStyleSheet(
+            f"background: rgba(255,255,255,25); color: {t.text_primary.name()}; padding: 5px 12px; border-radius: 3px;"
+        )
+
+    def paintEvent(self, _event: Any) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        t = self._theme
+        rect = self.rect().adjusted(1, 1, -1, -1)
+        painter.setBrush(t.surface)
+        painter.setPen(QPen(t.accent, 1.5))
+        painter.drawRoundedRect(rect, max(4, t.corner_radius_px), max(4, t.corner_radius_px))
+        painter.end()
+
+    def keyPressEvent(self, event: Any) -> None:
+        if event.key() == Qt.Key.Key_Escape:
+            self.close_and_return_focus()
+            return
+        super().keyPressEvent(event)
+
+    def open_centered(self) -> None:
+        win = find_game_window_rect(self._game_id) if self._game_id else None
+        if win is not None:
+            l, t, r, b = win.client_rect
+            dpr = 1.0
+            primary = QApplication.primaryScreen()
+            if primary:
+                dpr = primary.devicePixelRatio() or 1.0
+            cx = int(round(((l + r) / 2.0) / dpr))
+            cy = int(round(((t + b) / 2.0) / dpr))
+        else:
+            primary = QApplication.primaryScreen()
+            geo = primary.availableGeometry() if primary else QRect(0, 0, 1280, 720)
+            cx, cy = geo.center().x(), geo.center().y()
+
+        self.adjustSize()
+        self.move(max(12, cx - self.width() // 2), max(12, cy - self.height() // 2))
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self._question_input.setFocus()
+        self._question_input.selectAll()
+
+    def close_and_return_focus(self) -> None:
+        self.hide()
+        _restore_game_focus(self._game_id)
+
+    def _on_submit(self) -> None:
+        q = self._question_input.text().strip()
+        corr = self._correction_input.text().strip()
+        if not q and not corr:
+            return
+        if not q and corr:
+            q = "请根据我刚才的位置纠偏给出当前指引。"
+        level: HintLevel = "direction"
+        if self._r2.isChecked():
+            level = "approach"
+        elif self._r3.isChecked():
+            level = "walkthrough"
+        self.close_and_return_focus()
+        self._question_input.clear()
+        self._correction_input.clear()
+        self.submitted.emit(q, level, corr, self._screen_chk.isChecked())
+
+
+def _normalize_key_sequence(seq: QKeySequence) -> str:
+    text = seq.toString(QKeySequence.SequenceFormat.PortableText).strip()
+    if not text:
+        return ""
+    first = text.split(",")[0].strip()
+    first = first.replace("Meta+", "Win+")
+    return first
+
+
+class HotkeySettingsDialog(QDialog):
+    """GUI dialog allowing the player to rebind global hotkeys & persist to hotkeys.json."""
+
+    def __init__(
+        self,
+        bindings: HotkeyBindings,
+        reg_status: dict[str, str | None],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("引路人 · 热键设置")
+        self.setMinimumWidth(420)
+        self._edits: dict[str, QKeySequenceEdit] = {}
+
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        labels = {
+            "progressive_guide": "渐进引导 + VLM (L1→L2→L3)",
+            "toggle_collectibles": "全收集导航浮窗（常亮左侧）",
+            "screen_analyze": "单独单帧截屏分析 (VLM)",
+            "quick_ask": "唤出悬浮提问 / 玩家纠偏框",
+            "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
+        }
+        for key, label in labels.items():
+            edit = QKeySequenceEdit(QKeySequence(getattr(bindings, key)))
+            self._edits[key] = edit
+            err = reg_status.get(key)
+            if err is None:
+                suffix = " (OK)"
+            elif err.startswith("fallback_polling"):
+                suffix = " (轮询兜底)"
+            else:
+                suffix = f" [冲突: {err}]"
+            form.addRow(label + suffix + ":", edit)
+        layout.addLayout(form)
+
+        tip = QLabel("提示：避免使用游戏中常用移动/切枪键（推荐 Alt+字母 或 F6-F12）。")
+        tip.setWordWrap(True)
+        layout.addWidget(tip)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self._validate_and_accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self._result_bindings = bindings
+
+    def _validate_and_accept(self) -> None:
+        data: dict[str, str] = {}
+        for key, edit in self._edits.items():
+            spec = _normalize_key_sequence(edit.keySequence())
+            try:
+                parse_hotkey(spec)
+            except ValueError:
+                return
+            data[key] = spec
+        self._result_bindings = HotkeyBindings.model_validate(data)
+        self.accept()
+
+    def result_bindings(self) -> HotkeyBindings:
+        return self._result_bindings
+
+
+class HudAppController(QObject):
+    """Bridges WS telemetry stream, global hotkeys, and themed transparent HUD."""
+
+    games_loaded = pyqtSignal(dict)
+    telemetry_received = pyqtSignal(dict)
+    event_received = pyqtSignal(dict)
+    hud_hint_received = pyqtSignal(dict)
+    ask_finished = pyqtSignal(dict)
+    bundle_finished = pyqtSignal(dict)
+    ask_failed = pyqtSignal(str)
+    hotkey_action_signal = pyqtSignal(str)
+
+    def __init__(
+        self,
+        app: QApplication,
+        server_url: str,
+        initial_game_id: str | None = None,
+        games_dir: Path | None = None,
+        hotkeys_path: Path | None = None,
+    ) -> None:
+        super().__init__()
+        self.app = app
+        self.server_url = server_url.rstrip("/")
+        self.games_dir = games_dir
+        self.hotkeys_path = hotkeys_path
+        self._games_catalog: dict[str, dict[str, Any]] = discover_manifests(games_dir)
+        self._active_game_id: str | None = initial_game_id
+        self._last_zone_label: str | None = None
+        self._last_context_key: tuple[Any, ...] = (initial_game_id, None, None, None)
+        self._request_in_flight = False
+        self._progressive = ProgressiveTriggerState(reset_timeout_sec=45.0)
+        self._cached_bundle: dict[str, Any] | None = None
+        self._cached_tier_idx: int = -1
+        self._preview_bundle: dict[str, Any] | None = None
+        self._desired_tier_idx: int = 0
+        self._bindings = load_hotkey_bindings(hotkeys_path)
+
+        self._stop_event = threading.Event()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._ws_thread: threading.Thread | None = None
+        self._tray: QSystemTrayIcon | None = None
+        self._knowledge_engine = FileKnowledgeEngine(games_dir=games_dir)
+        self._latest_frame: TelemetryFrame | None = None
+
+        self.hud = HudOverlayWindow(games_dir=games_dir)
+        self.hud.set_bindings(self._bindings)
+        self.hud.became_hidden.connect(self._on_hud_hidden)
+        self.collectibles_hud = CollectiblesOverlayWindow(games_dir=games_dir)
+        self.collectibles_hud.set_bindings(self._bindings)
+        self.quick_ask = QuickAskPopup()
+        self.quick_ask.submitted.connect(self._on_quick_ask_submitted)
+
+        self.hotkey_mgr = Win32HotkeyManager(self._emit_hotkey_action)
+        self._reg_status = self.hotkey_mgr.reload(self._bindings)
+        app.installNativeEventFilter(self.hotkey_mgr)
+        self.hotkey_action_signal.connect(self._handle_hotkey_action)
+
+        self._fallback_timer = QTimer(self)
+        self._fallback_timer.setInterval(30)
+        self._fallback_timer.timeout.connect(self.hotkey_mgr.poll_fallback_hotkeys)
+        if self.hotkey_mgr.has_fallback_bindings:
+            self._fallback_timer.start()
+
+        self.games_loaded.connect(self._on_games_loaded)
+        self.telemetry_received.connect(self._on_telemetry)
+        self.event_received.connect(self._on_event)
+        self.hud_hint_received.connect(self._on_ws_hud_hint)
+        self.ask_finished.connect(self._on_ask_finished)
+        self.bundle_finished.connect(self._on_bundle_finished)
+        self.ask_failed.connect(self._on_ask_failed)
+
+        if self._active_game_id:
+            self._apply_game_theme(self._active_game_id)
+
+        self._setup_tray()
+        print(f"[hud] ready server={self.server_url} game={self._active_game_id}", flush=True)
+        print(f"[hud] hotkey_status={self._reg_status}", flush=True)
+
+    def _setup_tray(self) -> None:
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        if self._tray is not None:
+            self._tray.hide()
+            self._tray.deleteLater()
+            self._tray = None
+        tray = QSystemTrayIcon(_build_tray_icon(self.hud._theme.accent), self)
+        tray.setToolTip("引路人 · 无缝实时攻略 HUD")
+        menu = QMenu()
+
+        act_prog = QAction(f"渐进引导 + VLM ({self._bindings.progressive_guide})", menu)
+        act_prog.triggered.connect(lambda: self._handle_hotkey_action("progressive_guide"))
+        act_col = QAction(f"全收集导航浮窗 ({self._bindings.toggle_collectibles})", menu)
+        act_col.triggered.connect(lambda: self._handle_hotkey_action("toggle_collectibles"))
+        act_scr = QAction(f"单帧画面分析 ({self._bindings.screen_analyze})", menu)
+        act_scr.triggered.connect(lambda: self._handle_hotkey_action("screen_analyze"))
+        act_ask = QAction(f"快捷提问 / 纠偏 ({self._bindings.quick_ask})", menu)
+        act_ask.triggered.connect(lambda: self._handle_hotkey_action("quick_ask"))
+        act_tog = QAction(f"显示 / 隐藏 HUD ({self._bindings.toggle_hud})", menu)
+        act_tog.triggered.connect(lambda: self._handle_hotkey_action("toggle_hud"))
+        act_hk = QAction("热键设置...", menu)
+        act_hk.triggered.connect(self._open_hotkey_settings)
+
+        theme_menu = QMenu("预览游戏主题", menu)
+        for gid, info in sorted(self._games_catalog.items()):
+            manifest = info.get("manifest") or {}
+            label = str(manifest.get("display_name") or gid)
+            act = QAction(label, theme_menu)
+            act.triggered.connect(lambda _checked=False, g=gid: self._preview_theme(g))
+            theme_menu.addAction(act)
+
+        act_quit = QAction("退出 HUD", menu)
+        act_quit.triggered.connect(self.shutdown)
+
+        menu.addAction(act_prog)
+        menu.addAction(act_col)
+        menu.addAction(act_scr)
+        menu.addAction(act_ask)
+        menu.addAction(act_tog)
+        menu.addSeparator()
+        menu.addAction(act_hk)
+        menu.addMenu(theme_menu)
+        menu.addSeparator()
+        menu.addAction(act_quit)
+
+        tray.setContextMenu(menu)
+        tray.show()
+        self._tray = tray
+
+    def _preview_theme(self, game_id: str) -> None:
+        self._apply_game_theme(game_id)
+        self.hud.render_hint(
+            HudHint(
+                game_id=game_id,
+                hint_level="direction",
+                title="主题预览",
+                body="当前 HUD 配色、字体层级与锚点已按该游戏 ui_theme.json 实时切换。",
+                direction_deg=32.0,
+                ttl_sec=10.0,
+            ),
+            used_screen=False,
+        )
+
+    def _open_hotkey_settings(self) -> None:
+        dlg = HotkeySettingsDialog(self._bindings, self._reg_status)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            new_bindings = dlg.result_bindings()
+            self._bindings = new_bindings
+            save_hotkey_bindings(new_bindings, self.hotkeys_path)
+            self._reg_status = self.hotkey_mgr.reload(new_bindings)
+            if self.hotkey_mgr.has_fallback_bindings:
+                self._fallback_timer.start()
+            else:
+                self._fallback_timer.stop()
+            self.hud.set_bindings(new_bindings)
+            self.collectibles_hud.set_bindings(new_bindings)
+            self._setup_tray()
+            print(f"[hud] hotkey_reloaded={self._reg_status}", flush=True)
+
+    def _apply_game_theme(self, game_id: str) -> None:
+        info = self._games_catalog.get(game_id) or {}
+        manifest = info.get("manifest") or {}
+        ui_theme = info.get("ui_theme")
+        display_name = str(manifest.get("display_name") or game_id)
+        self.hud.apply_theme(game_id, ui_theme, display_name=display_name)
+        self.collectibles_hud.apply_theme(game_id, ui_theme)
+        self.quick_ask.set_theme(game_id, self.hud._theme)
+        if self._tray is not None:
+            self._tray.setIcon(_build_tray_icon(self.hud._theme.accent))
+
+    def _compute_collectibles_snapshot(self) -> CollectibleNavSnapshot | None:
+        frame = self._latest_frame
+        if frame is None:
+            return None
+        pack = self._knowledge_engine.load_pack(frame.game_id)
+        return build_collectible_navigation(
+            frame,
+            collectible_kinds=pack.config.collectible_kinds,
+            kind_labels=pack.config.collectible_kind_labels,
+            zone_names=pack.config.zone_names,
+            zone_group_divisor=pack.config.zone_group_divisor,
+        )
+
+    def _compute_supplies_snapshot(self) -> CollectibleNavSnapshot | None:
+        frame = self._latest_frame
+        if frame is None:
+            return None
+        pack = self._knowledge_engine.load_pack(frame.game_id)
+        self._valuable_kinds_for_active(pack.config.valuable_kinds)
+        return build_supply_navigation(
+            frame,
+            supply_kinds=pack.config.supply_kinds,
+            kind_labels=pack.config.collectible_kind_labels,
+            zone_names=pack.config.zone_names,
+            zone_group_divisor=pack.config.zone_group_divisor,
+            max_items=6,
+            valuable_kinds=pack.config.valuable_kinds,
+        )
+
+    def _valuable_kinds_for_active(self, kinds: list[str] | None) -> None:
+        cleaned = {str(k).strip().lower() for k in (kinds or []) if str(k).strip()}
+        if cleaned:
+            self.hud._valuable_kinds = cleaned
+
+    def _active_zone_divisor(self) -> int | None:
+        gid = self._latest_frame.game_id if self._latest_frame is not None else self._active_game_id
+        if not gid:
+            return None
+        try:
+            return self._knowledge_engine.load_pack(gid).config.zone_group_divisor
+        except Exception:
+            return None
+
+    def _refresh_collectibles_hud(self) -> None:
+        snap = self._compute_collectibles_snapshot()
+        self.collectibles_hud.render_snapshot(snap)
+
+    def _on_hud_hidden(self) -> None:
+        self._cached_bundle = None
+        self._cached_tier_idx = -1
+        self._preview_bundle = None
+        self._desired_tier_idx = 0
+        self._progressive.reset()
+        print("[hud] hidden -> cache_cleared (next Alt+G starts fresh from L1)", flush=True)
+
+    def _build_instant_local_bundle(self, game_id: str) -> dict[str, Any] | None:
+        frame = self._latest_frame
+        if frame is None or frame.game_id != game_id:
+            return None
+        try:
+            ctx_l1 = self._knowledge_engine.build_context(frame, hint_level="direction")
+        except Exception:
+            return None
+        if not (ctx_l1.get("active_story_node") or ctx_l1.get("matched_cards") or ctx_l1.get("matched_enemies")):
+            return None
+        sug_l1 = ctx_l1.get("suggested_hud_hint")
+        if not isinstance(sug_l1, dict) or not sug_l1.get("title") or not sug_l1.get("body"):
+            return None
+
+        from core.guide_agent import LlmGuideAgent
+
+        follow_ups: dict[HintLevel, str | None] = {
+            "direction": f"再按 {self._bindings.progressive_guide} 查看战术思路 (L2 · 后台 AI 精修中)",
+            "approach": f"再按 {self._bindings.progressive_guide} 查看分步解法 (L3 · 后台 AI 精修中)",
+            "walkthrough": None,
+        }
+        tiers: dict[str, Any] = {}
+        for lvl in ("direction", "approach", "walkthrough"):
+            lvl_typed: HintLevel = lvl  # type: ignore[assignment]
+            ctx = ctx_l1 if lvl_typed == "direction" else self._knowledge_engine.build_context(frame, hint_level=lvl_typed)
+            sug = ctx.get("suggested_hud_hint") if isinstance(ctx.get("suggested_hud_hint"), dict) else sug_l1
+            if not isinstance(sug, dict) or not sug.get("title") or not sug.get("body"):
+                sug = sug_l1
+            hint_dict = {
+                "game_id": game_id,
+                "hint_level": lvl_typed,
+                "title": str(sug["title"]),
+                "body": str(sug["body"]),
+                "direction_deg": sug.get("direction_deg"),
+                "source_ref": sug.get("source_ref") if lvl_typed == "walkthrough" else None,
+            }
+            enemy_tactics = [
+                c.model_dump(mode="json")
+                for c in LlmGuideAgent._build_enemy_tactic_cards(ctx.get("matched_enemies"), lvl_typed)
+            ]
+            active_node = ctx.get("active_story_node")
+            missables = (
+                []
+                if enemy_tactics
+                else (
+                    [str(m) for m in (active_node.get("missables") or [])[:3]]
+                    if isinstance(active_node, dict)
+                    else []
+                )
+            )
+            tiers[lvl_typed] = {
+                "hud_hint": hint_dict,
+                "body_template": None,
+                "missables": missables,
+                "enemy_tactics": enemy_tactics,
+                "follow_up_prompt": follow_ups[lvl_typed],
+            }
+
+        return {
+            "game_id": game_id,
+            "session_id": game_id,
+            "tiers": tiers,
+            "target_poi_id": None,
+            "spatial_anchors": {},
+            "used_screen": False,
+            "capture_info": None,
+            "llm_metrics": {"latency_ms": 0, "total_tokens": 0},
+            "context_summary": {
+                "zone_display_name": ctx_l1.get("zone_display_name"),
+            },
+        }
+
+    def _emit_hotkey_action(self, action: str) -> None:
+        self.hotkey_action_signal.emit(action)
+
+    def _handle_hotkey_action(self, action: str) -> None:
+        print(f"[hud] hotkey_triggered={action}", flush=True)
+        if action == "toggle_hud":
+            self.hud.toggle_visibility()
+            return
+        if action == "toggle_collectibles":
+            if self.collectibles_hud.isVisible():
+                self.collectibles_hud.hide()
+                print("[hud] collectibles_nav=hidden", flush=True)
+            else:
+                self._refresh_collectibles_hud()
+                self.collectibles_hud.show_nav()
+                print("[hud] collectibles_nav=shown", flush=True)
+            if self.hud.isVisible() and self._latest_frame is not None:
+                self.hud.refresh_dynamic_state(
+                    self._latest_frame,
+                    supplies_nav=self._compute_supplies_snapshot(),
+                    collectibles_nav=self._compute_collectibles_snapshot(),
+                    hide_collectible_missables=self.collectibles_hud.isVisible(),
+                    zone_group_divisor=self._active_zone_divisor(),
+                )
+            elif self.hud.isVisible() and self.collectibles_hud.isVisible():
+                self.hud.set_missables_suppressed(True)
+            return
+        if action == "quick_ask":
+            if self.quick_ask.isVisible():
+                self.quick_ask.close_and_return_focus()
+            else:
+                self.quick_ask.open_centered()
+            return
+        if action == "progressive_guide" and self._request_in_flight:
+            if self._preview_bundle is not None and self.hud.isVisible():
+                tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
+                self._desired_tier_idx = (self._desired_tier_idx + 1) % 3
+                lvl = tiers_order[self._desired_tier_idx]
+                self._render_bundle_tier(
+                    self._preview_bundle,
+                    lvl,
+                    self._desired_tier_idx,
+                    cached=True,
+                    log_switch=False,
+                )
+            return
+        if self._request_in_flight:
+            return
+        gid = self._active_game_id
+        if not gid:
+            self.hud.show_loading("direction", "尚未检测到活跃游戏，请确认桥接器正在推流。")
+            return
+
+        if action == "progressive_guide":
+            tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
+            if self.hud.isVisible() and self._cached_bundle is not None:
+                next_idx = (self._cached_tier_idx + 1) % 3
+                lvl = tiers_order[next_idx]
+                self._render_bundle_tier(self._cached_bundle, lvl, next_idx, cached=True)
+                return
+
+            self._cached_bundle = None
+            self._cached_tier_idx = -1
+            self._preview_bundle = None
+            self._desired_tier_idx = 0
+            self._dispatch_progressive_bundle(game_id=gid)
+            return
+
+        if action == "screen_analyze":
+            self._dispatch_ask(
+                game_id=gid,
+                question="请重点分析当前游戏画面中的门锁、机关、物品或敌人状况，并结合遥测给出指引。",
+                hint_level="approach",
+                screen_mode="always",
+                player_correction=None,
+                source="hud_screen",
+            )
+
+    def _on_quick_ask_submitted(
+        self,
+        question: str,
+        hint_level: str,
+        correction: str,
+        include_screen: bool,
+    ) -> None:
+        gid = self._active_game_id
+        if not gid or self._request_in_flight:
+            return
+        self._dispatch_ask(
+            game_id=gid,
+            question=question,
+            hint_level=hint_level,  # type: ignore[arg-type]
+            screen_mode="always" if include_screen else "never",
+            player_correction=correction or None,
+            source="hud_quick_ask",
+        )
+
+    def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
+        self._request_in_flight = True
+        self._desired_tier_idx = 0
+        preview = self._build_instant_local_bundle(game_id)
+        if preview is not None:
+            self._preview_bundle = preview
+            self._render_bundle_tier(preview, "direction", 0, cached=True, log_switch=False)
+        else:
+            self._preview_bundle = None
+            self.hud.show_loading(
+                "direction",
+                "正在融合实时遥测与按需画面生成 L1/L2/L3 渐进指引...",
+                used_screen=False,
+            )
+        if self._loop is None:
+            self._request_in_flight = False
+            if preview is None:
+                self.hud.render_hint(
+                    HudHint(game_id=game_id, hint_level="direction", title="未连接服务", body="后台网络线程尚未就绪。")
+                )
+            return
+        payload = {
+            "game_id": game_id,
+            "question": "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。",
+            "screen_mode": "auto",
+            "source": "hud_hotkey",
+        }
+        asyncio.run_coroutine_threadsafe(self._post_guide_progressive(payload), self._loop)
+
+    def _dispatch_ask(
+        self,
+        *,
+        game_id: str,
+        question: str,
+        hint_level: HintLevel,
+        screen_mode: str,
+        player_correction: str | None,
+        source: str = "hud_hotkey",
+    ) -> None:
+        self._request_in_flight = True
+        self.hud.show_loading(
+            hint_level,
+            "正在融合单帧截屏与实时遥测生成指引..." if screen_mode == "always" else "正在根据实时遥测生成指引...",
+            used_screen=(screen_mode == "always"),
+        )
+        if self._loop is None:
+            self._request_in_flight = False
+            self.hud.render_hint(
+                HudHint(game_id=game_id, hint_level=hint_level, title="未连接服务", body="后台网络线程尚未就绪。")
+            )
+            return
+        payload = {
+            "game_id": game_id,
+            "question": question,
+            "hint_level": hint_level,
+            "screen_mode": screen_mode,
+            "player_correction": player_correction,
+            "push_to_hud": False,
+            "source": source,
+        }
+        asyncio.run_coroutine_threadsafe(self._post_guide_ask(payload), self._loop)
+
+    async def _post_guide_progressive(self, payload: dict[str, Any]) -> None:
+        try:
+            timeout = aiohttp.ClientTimeout(total=45.0)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(f"{self.server_url}/api/v1/guide/progressive", json=payload) as resp:
+                    data = await resp.json()
+                    if resp.status >= 400:
+                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
+                    else:
+                        self.bundle_finished.emit(data)
+        except Exception as exc:
+            self.ask_failed.emit(str(exc))
+
+    async def _post_guide_ask(self, payload: dict[str, Any]) -> None:
+        try:
+            timeout = aiohttp.ClientTimeout(total=45.0)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(f"{self.server_url}/api/v1/guide/ask", json=payload) as resp:
+                    data = await resp.json()
+                    if resp.status >= 400:
+                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
+                    else:
+                        self.ask_finished.emit(data)
+        except Exception as exc:
+            self.ask_failed.emit(str(exc))
+
+    async def _post_guide_log(self, payload: dict[str, Any]) -> None:
+        try:
+            timeout = aiohttp.ClientTimeout(total=5.0)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                await session.post(f"{self.server_url}/api/v1/guide/log", json=payload)
+        except Exception:
+            pass
+
+    def _render_bundle_tier(
+        self,
+        bundle_data: dict[str, Any],
+        lvl: HintLevel,
+        idx: int,
+        *,
+        cached: bool,
+        log_switch: bool = True,
+    ) -> None:
+        tiers = bundle_data.get("tiers") or {}
+        tier_raw = tiers.get(lvl)
+        if not isinstance(tier_raw, dict) or not isinstance(tier_raw.get("hud_hint"), dict):
+            return
+        hint = HudHint.model_validate(tier_raw["hud_hint"])
+        ctx_sum = bundle_data.get("context_summary") or {}
+        zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
+        used_screen = bool(bundle_data.get("used_screen"))
+        enemy_tactics = tier_raw.get("enemy_tactics") or []
+        self._cached_tier_idx = idx
+        self.hud.render_hint(
+            hint,
+            used_screen=used_screen,
+            missables=tier_raw.get("missables") or [],
+            zone_label=zone_label,
+            follow_up=tier_raw.get("follow_up_prompt"),
+            enemy_tactics=enemy_tactics,
+            body_template=tier_raw.get("body_template"),
+            spatial_anchors=bundle_data.get("spatial_anchors"),
+            target_poi_id=bundle_data.get("target_poi_id"),
+            live_frame=self._latest_frame,
+            supplies_nav=self._compute_supplies_snapshot(),
+            collectibles_nav=self._compute_collectibles_snapshot(),
+            hide_collectible_missables=self.collectibles_hud.isVisible(),
+            zone_group_divisor=self._active_zone_divisor(),
+        )
+        metrics = bundle_data.get("llm_metrics") or {}
+        cap_path = (bundle_data.get("capture_info") or {}).get("saved_path")
+        if cached and log_switch:
+            print(f"[hud] cache_switch level={lvl} title={hint.title!r}", flush=True)
+            if self._loop is not None:
+                asyncio.run_coroutine_threadsafe(
+                    self._post_guide_log(
+                        {
+                            "source": "hud_hotkey",
+                            "game_id": hint.game_id,
+                            "hint_level": lvl,
+                            "title": hint.title,
+                            "body": hint.body,
+                            "direction_deg": hint.direction_deg,
+                            "used_screen": used_screen,
+                            "capture_path": cap_path,
+                            "latency_ms": 0,
+                            "total_tokens": 0,
+                            "zone_display_name": zone_label,
+                            "enemy_tactics": enemy_tactics,
+                            "cached": True,
+                        }
+                    ),
+                    self._loop,
+                )
+        elif not cached:
+            print(
+                f"[hud] bundle_ready level={lvl} used_screen={used_screen} "
+                f"latency={metrics.get('latency_ms')}ms tokens={metrics.get('total_tokens')} "
+                f"capture={cap_path}",
+                flush=True,
+            )
+
+    def _on_bundle_finished(self, data: dict[str, Any]) -> None:
+        self._request_in_flight = False
+        self._preview_bundle = None
+        self._cached_bundle = data
+        tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
+        idx = self._desired_tier_idx if 0 <= self._desired_tier_idx < 3 else 0
+        self._render_bundle_tier(data, tiers_order[idx], idx, cached=False)
+
+    def _on_ask_finished(self, data: dict[str, Any]) -> None:
+        self._request_in_flight = False
+        self._cached_bundle = None
+        self._cached_tier_idx = -1
+        self._preview_bundle = None
+        self._desired_tier_idx = 0
+        hint_raw = data.get("hud_hint")
+        if not isinstance(hint_raw, dict):
+            return
+        hint = HudHint.model_validate(hint_raw)
+        ctx_sum = data.get("context_summary") or {}
+        zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
+        metrics = data.get("llm_metrics") or {}
+        print(
+            f"[hud] ask_finished level={hint.hint_level} used_screen={bool(data.get('used_screen'))} "
+            f"latency={metrics.get('latency_ms')}ms tokens={metrics.get('total_tokens')} title={hint.title!r}",
+            flush=True,
+        )
+        self.hud.render_hint(
+            hint,
+            used_screen=bool(data.get("used_screen")),
+            missables=data.get("missables") or [],
+            zone_label=zone_label,
+            follow_up=data.get("follow_up_prompt"),
+            enemy_tactics=data.get("enemy_tactics") or [],
+            body_template=data.get("body_template"),
+            spatial_anchors=data.get("spatial_anchors"),
+            target_poi_id=data.get("target_poi_id"),
+            live_frame=self._latest_frame,
+            supplies_nav=self._compute_supplies_snapshot(),
+            collectibles_nav=self._compute_collectibles_snapshot(),
+            hide_collectible_missables=self.collectibles_hud.isVisible(),
+            zone_group_divisor=self._active_zone_divisor(),
+        )
+
+    def _on_ask_failed(self, err: str) -> None:
+        self._request_in_flight = False
+        self._preview_bundle = None
+        self._desired_tier_idx = 0
+        gid = self._active_game_id or "guide"
+        self.hud.render_hint(
+            HudHint(
+                game_id=gid,
+                hint_level="direction",
+                title="请求失败",
+                body=f"未能获取引导结果：{err}",
+                ttl_sec=8.0,
+            )
+        )
+
+    def _on_games_loaded(self, catalog: dict[str, Any]) -> None:
+        if catalog:
+            self._games_catalog.update(catalog)
+            if self._active_game_id:
+                self._apply_game_theme(self._active_game_id)
+
+    def _on_telemetry(self, frame: dict[str, Any]) -> None:
+        gid = frame.get("game_id")
+        if not gid:
+            return
+        if gid != self._active_game_id:
+            self._active_game_id = gid
+            self._apply_game_theme(gid)
+            self._progressive.reset()
+
+        region = frame.get("region") or {}
+        obj = frame.get("objective") or {}
+        raw_zid = region.get("zone_id")
+        raw_zname = region.get("zone_name")
+        resolved_zname = None
+        try:
+            pack = self._knowledge_engine.load_pack(gid)
+            resolved_zname = resolve_zone_display_name(
+                raw_zid,
+                zone_names=pack.config.zone_names,
+                zone_group_divisor=pack.config.zone_group_divisor,
+                fallback_name=raw_zname,
+            )
+        except Exception:
+            resolved_zname = raw_zname or (str(raw_zid) if raw_zid is not None else None)
+        self._last_zone_label = resolved_zname
+        try:
+            self._latest_frame = validate_telemetry_dict(frame)
+        except Exception:
+            pass
+        if self.collectibles_hud.isVisible():
+            self._refresh_collectibles_hud()
+        if self.hud.isVisible() and self._latest_frame is not None:
+            self.hud.refresh_dynamic_state(
+                self._latest_frame,
+                supplies_nav=self._compute_supplies_snapshot(),
+                collectibles_nav=self._compute_collectibles_snapshot(),
+                hide_collectible_missables=self.collectibles_hud.isVisible(),
+                zone_group_divisor=self._active_zone_divisor(),
+            )
+
+        new_key = (gid, region.get("chapter"), region.get("zone_id"), obj.get("current_id"))
+        if new_key != self._last_context_key:
+            self._last_context_key = new_key
+            self._progressive.reset()
+            self._cached_bundle = None
+            self._cached_tier_idx = -1
+            self._preview_bundle = None
+            self._desired_tier_idx = 0
+
+    def _on_event(self, event: dict[str, Any]) -> None:
+        if event.get("type") in ("REGION_CHANGED", "OBJECTIVE_CHANGED", "GAME_CONNECTED"):
+            self._progressive.reset()
+            self._cached_bundle = None
+            self._cached_tier_idx = -1
+            self._preview_bundle = None
+            self._desired_tier_idx = 0
+
+    def _on_ws_hud_hint(self, payload: dict[str, Any]) -> None:
+        self._cached_bundle = None
+        self._cached_tier_idx = -1
+        self._preview_bundle = None
+        self._desired_tier_idx = 0
+        hint = HudHint.model_validate(payload)
+        if hint.game_id != self._active_game_id:
+            self._active_game_id = hint.game_id
+            self._apply_game_theme(hint.game_id)
+        self.hud.render_hint(
+            hint,
+            zone_label=self._last_zone_label,
+            live_frame=self._latest_frame,
+            supplies_nav=self._compute_supplies_snapshot(),
+            collectibles_nav=self._compute_collectibles_snapshot(),
+            hide_collectible_missables=self.collectibles_hud.isVisible(),
+            zone_group_divisor=self._active_zone_divisor(),
+        )
+
+    def start_background_ws(self) -> None:
+        if self._ws_thread is not None:
+            return
+        self._ws_thread = threading.Thread(target=self._run_ws_loop, daemon=True)
+        self._ws_thread.start()
+
+    def _run_ws_loop(self) -> None:
+        self._loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(self._loop)
+        try:
+            self._loop.run_until_complete(self._ws_worker())
+        finally:
+            self._loop.close()
+
+    async def _ws_worker(self) -> None:
+        ws_url = self.server_url.replace("http://", "ws://").replace("https://", "wss://") + "/ws/stream"
+        while not self._stop_event.is_set():
+            try:
+                async with aiohttp.ClientSession() as session:
+                    async with session.get(f"{self.server_url}/api/v1/games", timeout=aiohttp.ClientTimeout(total=4)) as resp:
+                        if resp.status == 200:
+                            body = await resp.json()
+                            self.games_loaded.emit(body.get("games") or {})
+                    async with session.ws_connect(ws_url, heartbeat=15.0) as ws:
+                        print(f"[hud] ws_connected={ws_url}", flush=True)
+                        async for msg in ws:
+                            if self._stop_event.is_set():
+                                break
+                            if msg.type == aiohttp.WSMsgType.TEXT:
+                                data = msg.json()
+                                mtype = data.get("type")
+                                payload = data.get("payload") or {}
+                                if mtype == "telemetry":
+                                    self.telemetry_received.emit(payload)
+                                elif mtype == "event":
+                                    self.event_received.emit(payload)
+                                elif mtype == "hud_hint":
+                                    self.hud_hint_received.emit(payload)
+                            elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
+                                break
+            except Exception:
+                pass
+            await asyncio.sleep(1.5)
+
+    def shutdown(self) -> None:
+        self._stop_event.set()
+        self._fallback_timer.stop()
+        self.hotkey_mgr.unregister_all()
+        self.collectibles_hud.hide()
+        self.hud.hide()
+        if self._loop and self._loop.is_running():
+            self._loop.call_soon_threadsafe(self._loop.stop)
+        if self._tray is not None:
+            self._tray.hide()
+        self.app.quit()
+
+
+def _run_self_test() -> int:
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication([])
+    catalog = discover_manifests()
+    hud = HudOverlayWindow()
+    col_hud = CollectiblesOverlayWindow()
+    for gid, info in catalog.items():
+        manifest = info.get("manifest") or {}
+        hud.apply_theme(gid, info.get("ui_theme"), display_name=manifest.get("display_name"))
+        col_hud.apply_theme(gid, info.get("ui_theme"))
+        hud.render_hint(
+            HudHint(
+                game_id=gid,
+                hint_level="approach",
+                title="自检引导卡片",
+                body="验证透明悬浮窗渲染、旋转方位罗盘与游戏主题自适应。",
+                direction_deg=-64.4,
+            ),
+            used_screen=True,
+            missables=["测试防漏提示条"],
+            zone_label="自检区域",
+        )
+        placed = hud.reposition_to_target(rect_override=(100, 80, 1060, 620))
+        assert placed.width() >= 290 and placed.left() >= 100 and placed.right() <= 1060
+        col_hud.render_snapshot(None)
+        col_placed = col_hud.reposition_to_target(rect_override=(100, 80, 1060, 620))
+        assert col_placed.left() >= 100 and col_placed.center().x() < 580
+    hud.hide()
+    col_hud.hide()
+    print(f"HUD self-test passed across {len(catalog)} game themes.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Theme-adaptive transparent click-through HUD overlay")
+    parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
+    parser.add_argument("--game", default=None, help="Optional initial game_id")
+    parser.add_argument("--self-test", action="store_true", help="Run headless HUD theme/layout self-test")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return _run_self_test()
+
+    lock_dir = Path(__file__).resolve().parent.parent / "data" / "runtime"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_file = QLockFile(str(lock_dir / "hud_overlay.lock"))
+    lock_file.setStaleLockTime(0)
+    if not lock_file.tryLock(100):
+        print("[hud] duplicate instance detected (hud_overlay.lock held); exiting.", flush=True)
+        return 0
+
+    app = QApplication(sys.argv)
+    app.setQuitOnLastWindowClosed(False)
+    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game)
+    controller.start_background_ws()
+
+    def _sigint(_signum: int, _frame: Any) -> None:
+        controller.shutdown()
+
+    signal.signal(signal.SIGINT, _sigint)
+    signal.signal(signal.SIGTERM, _sigint)
+    # Periodic no-op timer lets Python process SIGINT inside Qt event loop
+    sig_pump = QTimer()
+    sig_pump.start(250)
+    sig_pump.timeout.connect(lambda: None)
+
+    try:
+        return app.exec()
+    finally:
+        lock_file.unlock()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

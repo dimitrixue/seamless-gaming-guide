@@ -68,9 +68,9 @@
   {
     "node_id": "re4_ch1_1105",
     "chapter": 1,
-    "objective_ids": [1105],
+    "objective_ids": [1103, 1105],
     "title": "第 1 章 · 穿越农场与湖畔聚落",
-    "allowed_zone_groups": [402, 433, 434],
+    "allowed_zone_groups": [433, 434],
     "hints": {
       "direction": "搜索完村庄广场的宝藏后，从广场东侧铁门前往农场，再穿过风车闸门前往湖畔聚落。",
       "approach": "农场区域有首张蓝色悬赏单与风车齿轮机关；通往湖畔聚落的路上注意牛头怪与房屋里的绊雷陷阱。",
@@ -87,5 +87,52 @@
       "poi_ch1_lakeside_basement"
     ],
     "source_ref": "RE4 Remake Chapter 1 Walkthrough · Farm & Lakeside Settlement"
+  },
+  {
+    "node_id": "re4_ch6_camp_path",
+    "chapter": 6,
+    "objective_ids": [2301],
+    "title": "第 6 章 · 穿过村落山道营地",
+    "allowed_zone_groups": [471],
+    "hints": {
+      "direction": "带着艾什莉穿过村落山道木屋与山间营地，突破北侧铁门前往关隘检查站。",
+      "approach": "前段木屋内带锁抽屉需要小钥匙；进入后方山道营地会触发牛头蛮兵与村民伏击，该区没有供艾什莉躲藏的储物柜，交战前先将她切为『松开』再依托窄门或坡道周旋，也可趁硬直直接冲向北侧大门拉闸通过。",
+      "walkthrough": "1. 沿村落山道推进，搜刮木屋后切『松开』或依托木屋门框迎战营地村民与牛头蛮兵。\n2. 用闪光手榴弹或散弹枪打断牛头蛮兵后，切『紧跟』带艾什莉走到营地尽头大门拉动机关进入关隘检查站。"
+    },
+    "missables": [
+      "山道木屋内有一个上锁红漆抽屉（需小钥匙开启，内含宝石宝藏）。"
+    ],
+    "recommended_poi_ids": [],
+    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Village Road Camp"
+  },
+  {
+    "node_id": "re4_ch6_checkpoint",
+    "chapter": 6,
+    "objective_ids": [2301, 6001],
+    "title": "第 6 章 · 突破关隘检查站",
+    "allowed_zone_groups": [472],
+    "hints": {
+      "direction": "进入关隘检查站木屋寻找开启检查站大门的摇柄机关，打开北侧铁门撤离。",
+      "approach": "拾取『关隘大门摇柄』后会触发电锯姐妹伏击；开拿前如附近有可交互储物柜可先让艾什莉进柜躲避，拿摇柄后切勿在窄屋硬拼，拖到室外空旷区用爆炸物/闪光弹压制，或直接投闪光弹插摇柄开门走人。",
+      "walkthrough": "1. 进入关隘检查站后先搜寻外围物资，若见到可交互储物柜可指示艾什莉先躲藏。\n2. 拾取『关隘大门摇柄』并立即撤出窄屋处理或引开电锯姐妹。\n3. 回到检查站大门旁机关插入摇柄升起大门，切『紧跟』带艾什莉穿过门洞进入屠宰场山道。"
+    },
+    "missables": [],
+    "recommended_poi_ids": [],
+    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Checkpoint"
+  },
+  {
+    "node_id": "re4_ch6_slaughterhouse",
+    "chapter": 6,
+    "objective_ids": [2302, 2303, 2304, 2305],
+    "title": "第 6 章 · 逃往屠宰场与门德斯决战",
+    "allowed_zone_groups": [473, 474],
+    "hints": {
+      "direction": "沿着火村道与艾什莉一路向前疾跑进入屠宰场安全屋整备，准备 Boss 战。",
+      "approach": "燃烧山道路段让艾什莉保持『紧跟』全力冲刺即可；在屠宰场打字机补满状态、备好霰弹与步枪弹药后走进屠宰场挑战村长门德斯。",
+      "walkthrough": "1. 穿过检查站后切『紧跟』沿燃烧山道直冲进入屠宰场木屋。\n2. 在打字机处存档整备，随后进入屠宰场内部触发并击败两阶段 Boss 门德斯结束第 6 章。"
+    },
+    "missables": [],
+    "recommended_poi_ids": [],
+    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Slaughterhouse"
   }
 ]

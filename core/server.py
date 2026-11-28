@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Any
@@ -11,24 +12,52 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests
+from core.guide_agent import LlmGuideAgent
+from core.interfaces import GuideRequest
 from core.knowledge import FileKnowledgeEngine
+from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
+from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
 
 
 HUB_KEY = web.AppKey("hub", StateHub)
 GAMES_DIR_KEY = web.AppKey("games_dir", Path)
 KNOWLEDGE_KEY = web.AppKey("knowledge", FileKnowledgeEngine)
+SCREEN_CAPTURE_KEY = web.AppKey("screen_capture", ScreenCaptureService)
+GUIDE_AGENT_KEY = web.AppKey("guide_agent", LlmGuideAgent)
 
 
-def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> web.Application:
+def create_app(
+    hub: StateHub | None = None,
+    games_dir: Path | None = None,
+    guide_agent: LlmGuideAgent | None = None,
+    screen_capture: ScreenCaptureService | None = None,
+) -> web.Application:
     app = web.Application()
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
+    if screen_capture is None or guide_agent is None:
+        llm_client = OpenAICompatibleLlmClient(load_llm_config())
+        screen_service = screen_capture or ScreenCaptureService(
+            games_dir=resolved_games_dir,
+            llm_client=llm_client,
+        )
+        agent = guide_agent or LlmGuideAgent(
+            knowledge_engine=knowledge_engine,
+            llm_client=llm_client,
+            screen_capture=screen_service,
+        )
+    else:
+        screen_service = screen_capture
+        agent = guide_agent
+
     app[HUB_KEY] = state_hub
     app[GAMES_DIR_KEY] = resolved_games_dir
     app[KNOWLEDGE_KEY] = knowledge_engine
+    app[SCREEN_CAPTURE_KEY] = screen_service
+    app[GUIDE_AGENT_KEY] = agent
 
     async def handle_health(_request: web.Request) -> web.Response:
         return web.json_response(state_hub.health_snapshot())
@@ -134,6 +163,208 @@ def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> we
             await state_hub.publish_hud_hint(result["suggested_hud_hint"])
         return web.json_response(result)
 
+    async def handle_guide_ask(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        if not isinstance(payload, dict):
+            return web.json_response({"error": "payload_must_be_object"}, status=400)
+
+        game_id = payload.get("game_id") or state_hub.active_game_id
+        if not game_id:
+            return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
+
+        question = str(payload.get("question") or "").strip()
+        if not question:
+            return web.json_response({"error": "missing_question"}, status=400)
+
+        hint_level = payload.get("hint_level") or "direction"
+        if hint_level not in ("direction", "approach", "walkthrough"):
+            return web.json_response({"error": f"invalid_hint_level: {hint_level}"}, status=400)
+
+        screen_mode = payload.get("screen_mode") or "auto"
+        if screen_mode not in ("auto", "always", "never"):
+            return web.json_response({"error": f"invalid_screen_mode: {screen_mode}"}, status=400)
+
+        include_screen_raw = payload.get("include_screen")
+        include_screen: bool | None = (
+            bool(include_screen_raw) if include_screen_raw is not None else None
+        )
+
+        frame = state_hub.latest_frames.get(str(game_id))
+        guide_req = GuideRequest(
+            game_id=str(game_id),
+            question=question,
+            hint_level=hint_level,
+            player_correction=payload.get("player_correction"),
+            include_screen=include_screen,
+            screen_mode=screen_mode,
+            image_path=payload.get("image_path"),
+            image_base64=payload.get("image_base64"),
+            session_id=payload.get("session_id"),
+            push_to_hud=bool(payload.get("push_to_hud")),
+        )
+        answer = await agent.ask(guide_req, frame)
+        if guide_req.push_to_hud:
+            await state_hub.publish_hud_hint(answer.hud_hint.model_dump(mode="json"))
+
+        log_entry = {
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": str(payload.get("source") or "api"),
+            "game_id": answer.game_id,
+            "hint_level": answer.hint_level,
+            "title": answer.hud_hint.title,
+            "body": answer.hud_hint.body,
+            "direction_deg": answer.hud_hint.direction_deg,
+            "used_screen": answer.used_screen,
+            "screen_trigger_reason": answer.screen_trigger_reason,
+            "capture_path": (answer.capture_info or {}).get("saved_path"),
+            "latency_ms": (answer.llm_metrics or {}).get("latency_ms"),
+            "total_tokens": (answer.llm_metrics or {}).get("total_tokens"),
+            "zone_display_name": (answer.context_summary or {}).get("zone_display_name"),
+            "enemy_tactics": [e.model_dump(mode="json") for e in answer.enemy_tactics],
+            "cached": False,
+        }
+        print(
+            f"[guide] source={log_entry['source']} level={log_entry['hint_level']} "
+            f"used_screen={log_entry['used_screen']} title={log_entry['title']!r} "
+            f"latency={log_entry['latency_ms']}ms tokens={log_entry['total_tokens']}",
+            flush=True,
+        )
+        await state_hub.publish_guide_log(log_entry)
+        return web.json_response(answer.model_dump(mode="json"))
+
+    async def handle_guide_progressive(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        if not isinstance(payload, dict):
+            return web.json_response({"error": "payload_must_be_object"}, status=400)
+
+        game_id = payload.get("game_id") or state_hub.active_game_id
+        if not game_id:
+            return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
+
+        question = str(
+            payload.get("question")
+            or "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。"
+        ).strip()
+        screen_mode = payload.get("screen_mode") or "auto"
+        if screen_mode not in ("auto", "always", "never"):
+            return web.json_response({"error": f"invalid_screen_mode: {screen_mode}"}, status=400)
+
+        include_screen_raw = payload.get("include_screen")
+        include_screen: bool | None = (
+            bool(include_screen_raw) if include_screen_raw is not None else None
+        )
+
+        frame = state_hub.latest_frames.get(str(game_id))
+        guide_req = GuideRequest(
+            game_id=str(game_id),
+            question=question,
+            hint_level="direction",
+            player_correction=payload.get("player_correction"),
+            include_screen=include_screen,
+            screen_mode=screen_mode,
+            image_path=payload.get("image_path"),
+            image_base64=payload.get("image_base64"),
+            session_id=payload.get("session_id"),
+            push_to_hud=False,
+        )
+        bundle = await agent.ask_progressive_bundle(guide_req, frame)
+        l1 = bundle.tiers["direction"]
+        log_entry = {
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": str(payload.get("source") or "hud_hotkey"),
+            "game_id": bundle.game_id,
+            "hint_level": "direction",
+            "title": l1.hud_hint.title,
+            "body": l1.hud_hint.body,
+            "direction_deg": l1.hud_hint.direction_deg,
+            "used_screen": bundle.used_screen,
+            "screen_trigger_reason": bundle.screen_trigger_reason,
+            "capture_path": (bundle.capture_info or {}).get("saved_path"),
+            "latency_ms": (bundle.llm_metrics or {}).get("latency_ms"),
+            "total_tokens": (bundle.llm_metrics or {}).get("total_tokens"),
+            "zone_display_name": (bundle.context_summary or {}).get("zone_display_name"),
+            "enemy_tactics": [e.model_dump(mode="json") for e in l1.enemy_tactics],
+            "cached": False,
+        }
+        print(
+            f"[guide_bundle] source={log_entry['source']} used_screen={log_entry['used_screen']} "
+            f"title={log_entry['title']!r} latency={log_entry['latency_ms']}ms "
+            f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}",
+            flush=True,
+        )
+        await state_hub.publish_guide_log(log_entry)
+        return web.json_response(bundle.model_dump(mode="json"))
+
+    async def handle_guide_log(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        if not isinstance(payload, dict):
+            return web.json_response({"error": "payload_must_be_object"}, status=400)
+        entry = {
+            "timestamp": payload.get("timestamp") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "source": str(payload.get("source") or "hud_hotkey"),
+            "game_id": str(payload.get("game_id") or state_hub.active_game_id or ""),
+            "hint_level": str(payload.get("hint_level") or "direction"),
+            "title": str(payload.get("title") or ""),
+            "body": str(payload.get("body") or ""),
+            "direction_deg": payload.get("direction_deg"),
+            "used_screen": bool(payload.get("used_screen", False)),
+            "screen_trigger_reason": payload.get("screen_trigger_reason"),
+            "capture_path": payload.get("capture_path"),
+            "latency_ms": payload.get("latency_ms", 0),
+            "total_tokens": payload.get("total_tokens", 0),
+            "zone_display_name": payload.get("zone_display_name"),
+            "enemy_tactics": payload.get("enemy_tactics") or [],
+            "cached": bool(payload.get("cached", True)),
+        }
+        print(
+            f"[guide_log] source={entry['source']} level={entry['hint_level']} "
+            f"cached={entry['cached']} title={entry['title']!r}",
+            flush=True,
+        )
+        await state_hub.publish_guide_log(entry)
+        return web.json_response({"ok": True})
+
+    async def handle_guide_reset(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        session_id = str(payload.get("session_id") or payload.get("game_id") or state_hub.active_game_id or "default")
+        agent.reset_session(session_id)
+        return web.json_response({"ok": True, "session_id": session_id})
+
+    async def handle_screen_capture(request: web.Request) -> web.Response:
+        try:
+            payload = await request.json()
+        except Exception:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        game_id = str(payload.get("game_id") or state_hub.active_game_id or "default")
+        include_base64 = bool(payload.get("include_base64", False))
+        captured = await asyncio.to_thread(
+            screen_service.capture,
+            game_id,
+            image_path=payload.get("image_path"),
+            image_base64=payload.get("image_base64"),
+            save=bool(payload.get("save", True)),
+        )
+        data = captured.model_dump(mode="json")
+        if not include_base64:
+            data.pop("image_base64", None)
+        return web.json_response(data)
+
     async def handle_ws_ingest(request: web.Request) -> web.WebSocketResponse:
         ws = web.WebSocketResponse()
         await ws.prepare(request)
@@ -186,6 +417,11 @@ def create_app(hub: StateHub | None = None, games_dir: Path | None = None) -> we
             web.post("/api/v1/hud/hint", handle_post_hud_hint),
             web.get("/api/v1/context/{game_id}", handle_get_context),
             web.post("/api/v1/guide/query", handle_guide_query),
+            web.post("/api/v1/guide/ask", handle_guide_ask),
+            web.post("/api/v1/guide/progressive", handle_guide_progressive),
+            web.post("/api/v1/guide/log", handle_guide_log),
+            web.post("/api/v1/guide/reset", handle_guide_reset),
+            web.post("/api/v1/screen/capture", handle_screen_capture),
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
         ]

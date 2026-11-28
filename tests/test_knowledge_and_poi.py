@@ -9,7 +9,13 @@ from aiohttp.test_utils import AioHTTPTestCase
 
 from core.knowledge import FileKnowledgeEngine
 from core.models import TelemetryFrame
-from core.poi_matcher import PoiEntry, bearing_to_direction_label, match_pois, zones_match
+from core.poi_matcher import (
+    PoiEntry,
+    bearing_to_direction_label,
+    match_pois,
+    vertical_delta_to_label,
+    zones_match,
+)
 from core.server import create_app
 from games.re4_remake.adapter import Re4RemakeAdapter
 from games.re4_remake.tools.record_poi import record_poi, save_snapshot
@@ -96,9 +102,20 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
 
     def test_direction_labels_and_camera_normalization(self) -> None:
         self.assertEqual(bearing_to_direction_label(0.0), "正前方")
-        self.assertEqual(bearing_to_direction_label(35.2), "右前方 35°")
-        self.assertEqual(bearing_to_direction_label(-90.0), "左侧 90°")
+        self.assertEqual(bearing_to_direction_label(35.2), "右前方")
+        self.assertEqual(bearing_to_direction_label(-90.0), "左侧")
+        self.assertEqual(bearing_to_direction_label(135.0), "右后方")
+        self.assertEqual(bearing_to_direction_label(-140.0), "左后方")
         self.assertEqual(bearing_to_direction_label(175.0), "正后方")
+        for deg in (-179, -135, -90, -45, 0, 45, 90, 135, 179):
+            self.assertNotIn("°", bearing_to_direction_label(float(deg)))
+
+        from core.models import CoordSystem, Vec3
+
+        y_up = CoordSystem(up_axis="y", handedness="right", unit="meter", yaw_zero="north_+z")
+        self.assertEqual(vertical_delta_to_label(Vec3(x=0, y=1.0, z=0), Vec3(x=0, y=4.0, z=0), y_up), "上方")
+        self.assertEqual(vertical_delta_to_label(Vec3(x=0, y=4.0, z=0), Vec3(x=0, y=1.0, z=0), y_up), "下方")
+        self.assertIsNone(vertical_delta_to_label(Vec3(x=0, y=1.0, z=0), Vec3(x=0, y=1.5, z=0), y_up))
 
         # Raw camera yaw -56.15 (-Z forward) -> +123.85 world yaw (+Z forward)
         self.assertAlmostEqual(self.frame.pose.camera.yaw_deg, 123.85, places=2)

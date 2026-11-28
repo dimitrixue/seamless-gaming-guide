@@ -208,8 +208,12 @@ def compute_relative_bearing_deg(
             else math.degrees(math.atan2(dx, forward_axis))
         )
 
-    if coord_system.handedness == "left" and coord_system.yaw_zero != "east_+x":
-        delta = target_yaw_deg - observer_yaw_deg
+    if coord_system.yaw_zero == "east_+x":
+        invert = (coord_system.up_axis == "z") == (coord_system.handedness == "right")
     else:
-        delta = target_yaw_deg - observer_yaw_deg
+        # In Y-up right-handed (+Z forward, +Y up) and Z-up left-handed (+Y forward, +Z up),
+        # +yaw (CCW around +up) turns toward -right, so right-hand bearing is observer - target.
+        invert = (coord_system.up_axis == "y") == (coord_system.handedness == "right")
+
+    delta = (observer_yaw_deg - target_yaw_deg) if invert else (target_yaw_deg - observer_yaw_deg)
     return ((delta + 180.0) % 360.0) - 180.0

@@ -1,3 +1,6 @@
 aiohttp>=3.9,<4
 pydantic>=2.6,<3
 jsonschema>=4.21,<5
+Pillow>=10.0,<12
+python-dotenv>=1.0,<2
+PyQt6>=6.5,<7
