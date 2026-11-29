@@ -12,6 +12,8 @@ from core.guide_ingestor import (
     FetchedDocument,
     GuideSourceEntry,
     SourceManifest,
+    _clean_html_to_text,
+    _join_docs_text_by_group,
     align_and_validate_chapter_draft,
     apply_ingested_drafts,
     fetch_source_document,
@@ -56,6 +58,36 @@ class TestGuideIngestor(unittest.TestCase):
         self.assertNotIn("版权信息", doc.text)
         self.assertNotIn("var bad", doc.text)
         self.assertNotIn("上一页", doc.text)
+
+    def test_clean_gamersky_noise_and_fair_group_budget_split(self) -> None:
+        html = """
+        <div class="Mid2L_con">
+          <div class="gs_ccs_solve">导航目录</div>
+          <p>展开</p>
+          <p>第12页：第3章-集会厅</p>
+          <p>打掉集会厅吊灯拿紫馨石。</p>
+          <p>本文由游民星空制作发布，未经允许禁止转载。</p>
+          <div class="page_css"><a>下一页</a></div>
+        </div>
+        """
+        cleaned = _clean_html_to_text(html, selector=".Mid2L_con")
+        self.assertIn("打掉集会厅吊灯拿紫馨石", cleaned)
+        self.assertNotIn("导航目录", cleaned)
+        self.assertNotIn("本文由游民星空制作发布", cleaned)
+        self.assertNotIn("展开", cleaned)
+        self.assertNotIn("下一页", cleaned)
+
+        docs = [
+            FetchedDocument(name="3DM_P1", url="https://www.3dmgame.com/p1", source_group="3dm", ok=True, text="A" * 5000),
+            FetchedDocument(name="3DM_P2", url="https://www.3dmgame.com/p2", source_group="3dm", ok=True, text="B" * 5000),
+            FetchedDocument(name="GS_P1", url="https://www.gamersky.com/g1", source_group="gamersky", ok=True, text="C" * 5000),
+            FetchedDocument(name="GS_P2", url="https://www.gamersky.com/g2", source_group="gamersky", ok=True, text="D" * 5000),
+        ]
+        joined = _join_docs_text_by_group(docs, "PRIMARY", 2000)
+        self.assertIn("[PRIMARY:3dm | 3DM_P1", joined)
+        self.assertIn("[PRIMARY:3dm | 3DM_P2", joined)
+        self.assertIn("[PRIMARY:gamersky | GS_P1", joined)
+        self.assertIn("[PRIMARY:gamersky | GS_P2", joined)
 
     def test_align_filters_hallucinated_ids_and_captures_conflicts(self) -> None:
         catalog_index = {

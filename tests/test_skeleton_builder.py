@@ -97,6 +97,8 @@ class TestSkeletonBuilder(unittest.TestCase):
                 zones=[
                     # Already exists -> must preserve existing display_name
                     SkeletonZone(zone_id="40200", display_name="不应覆盖的名字", chapter=1),
+                    # Revisited existing zone in Chapter 8 -> must appear under Chapter 8 in catalog_index
+                    SkeletonZone(zone_id="40200", display_name="不应覆盖的名字", chapter=8),
                     # New -> must be added
                     SkeletonZone(zone_id="99901", display_name="测试新区域", chapter=8),
                 ],
@@ -147,6 +149,9 @@ class TestSkeletonBuilder(unittest.TestCase):
             reloaded = FileKnowledgeEngine(games_dir=tmp_games).load_pack("re4_remake")
             self.assertEqual(len(reloaded.config.zone_names), existing_zone_count + 1)
             self.assertEqual(len(reloaded.pois), existing_poi_count + 1)
+            ch8_zones = {z["zone_id"] for z in result["catalog_index"]["chapters"]["8"]["zones"]}
+            self.assertIn("40200", ch8_zones)
+            self.assertIn("99901", ch8_zones)
             self.assertEqual((kdir / "story_graph.json").read_text(encoding="utf-8"), story_before)
             self.assertEqual((kdir / "cards.json").read_text(encoding="utf-8"), cards_before)
             self.assertEqual((kdir / "enemies.json").read_text(encoding="utf-8"), enemies_before)

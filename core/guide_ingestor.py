@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+from urllib.parse import urlparse
 
 import aiohttp
 from bs4 import BeautifulSoup
@@ -27,6 +28,7 @@ class GuideSourceEntry(BaseModel):
     local_file: str | None = None
     lang: str = "zh"
     selector: str | None = None
+    source_group: str | None = None
 
 
 class ChapterSourceSpec(BaseModel):
@@ -52,6 +54,7 @@ class FetchedDocument(BaseModel):
     url: str | None = None
     local_file: str | None = None
     lang: str = "zh"
+    source_group: str | None = None
     ok: bool = False
     text: str = ""
     error: str | None = None
@@ -63,25 +66,43 @@ _DEFAULT_USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
 
-_SYSTEM_PROMPT = """你是一个单机剧情/策略游戏的“双源攻略抽取与交叉核对引擎”。
+_SYSTEM_PROMPT = """你是一个单机剧情/策略游戏的“多源攻略融合与三源交叉核对引擎”。
 你的任务是根据给定的：
-1) 本章游戏内部骨架字典（objective_id 与官方中文目标、zone_id 与中文地名、poi_id 与坐标点位、关键道具/悬赏名称）
-2) 中文主攻略文本（主源）
-3) 英文 Wiki 攻略文本（交叉核对源）
+1) 本章游戏内部骨架字典（objective_id 与官方中文目标、zone_id 与中文地名、poi_id 与坐标点位、官方中文道具/武器/悬赏名称）
+2) 多家独立中文主攻略文本（`PRIMARY:<站点组>`）
+3) 英文 Wiki 攻略文本（`VERIFY:<站点组>`，交叉核对源）
 
 严格按 JSON 格式抽取结构化攻略草稿，要求如下：
-- **中文主源优先**：所有术语、地名、人物名、道具名、招式名严格采用游戏官方中文与中文主源表述。
-- **英文核对源交叉校验**：用英文攻略核对谜题密码/图案解法、Boss 弱点与触发条件、易漏武器/收集物与推进顺序；
-  - 若两源实质一致，verification_status 设为 "verified"；
-  - 若仅有中文主源提及而英文未展开，设为 "primary_only"；
-  - 若两源在数值、解谜解法、路线顺序上存在冲突，设为 "conflict" 并在 conflicts 数组写明差异。
-- **严谨 ID 对齐**：只能填写输入字典中实际存在的 objective_id、zone_id、poi_id！每个 objective 应只选该目标实际经过的 1-4 个核心 zone_id，不要把整章所有区域全部塞入每个子目标。
+- **官方中文词表强约束**：所有地名、关键道具、珍宝、武器、悬赏任务与敌人名称必须优先采用输入字典（`zones`、`reference_items`、`reference_quests`）中的官方中文名称，主动纠正单一攻略站的错别字、错译或旧称呼。
+- **三源 2:1 多数投票与交叉核对**：
+  - 优先融合两家中文主源的路线细节、防漏收集与英文核对源的谜题步数/触发条件/Boss弱点；
+  - 若 >=2 个独立来源实质一致，verification_status 设为 `"verified"` 并采信多数共识（无需报冲突）；
+  - 若仅有单源提及且其他源未提及，设为 `"primary_only"`；
+  - 仅在各方存在无法收敛为多数共识的实质性数值/谜题解法/路线顺序分歧时，设为 `"conflict"` 并在 `conflicts` 数组写明各自表述与裁决建议。
+- **严谨 ID 对齐**：只能填写输入字典中实际存在的 objective_id、zone_id、poi_id！每个 objective 只选该子目标实际经过的 1-4 个核心 zone_id，不要把整章所有区域全塞进每个子目标。
 - **渐进式紧凑防剧透文案**：
-  - direction：1 句话（<=60字），只讲当前方向与立刻要做的事；
-  - approach：1-2 句话（<=120字），讲核心战术/机制解法；
-  - walkthrough：3-5 条编号步骤（以 1. / 2. / 3. 换行），具体可执行；
-  - missables：<=2 条易漏提醒，优先写武器、关键道具、可错过珍宝或支线。
-- **高价值卡片 cards**：额外提取 2-4 张本章关键谜题、难点战斗/Boss 或区域防漏战术卡（card_type 仅限 puzzle / tactic / boss / treasure）。"""
+  - `direction`：1 句话（<=60字），只讲当前方向与立刻要做的事；
+  - `approach`：1-2 句话（<=120字），讲核心战术/机制解法；
+  - `walkthrough`：3-5 条编号步骤（以 `1. ` / `2. ` / `3. ` 换行），具体可执行；
+  - `missables`：<=2 条易漏提醒，优先写武器、关键道具、可错过珍宝或支线。
+- **高价值卡片 `cards`**：额外提取 2-4 张本章关键谜题、难点战斗/Boss 或区域防漏战术卡（`card_type` 仅限 `puzzle` / `tactic` / `boss` / `treasure`）。卡片的 `hints.walkthrough` 必须是 **2-4 条编号可执行步骤**（严禁直接复制 `approach` 一句话）。"""
+
+
+def _infer_source_group(entry: GuideSourceEntry) -> str:
+    if entry.source_group and entry.source_group.strip():
+        return entry.source_group.strip().lower()
+    if entry.url:
+        host = urlparse(entry.url).netloc.lower()
+        if host.startswith("www."):
+            host = host[4:]
+        parts = [p for p in host.split(".") if p]
+        if len(parts) >= 2:
+            return parts[-2]
+        if host:
+            return host
+    if entry.local_file:
+        return "local"
+    return "default"
 
 
 def _utc_now_iso() -> str:
@@ -120,7 +141,10 @@ def _clean_html_to_text(html_raw: str, selector: str | None = None) -> str:
 
     for tag in soup.find_all(["script", "style", "nav", "footer", "aside", "noscript", "iframe", "ins"]):
         tag.decompose()
-    for chrome in soup.select(".page, .pagination, .dedecms_pages, .pages, .nextpage, .prepage"):
+    for chrome in soup.select(
+        ".page, .pagination, .dedecms_pages, .pages, .nextpage, .prepage, "
+        ".gs_ccs_solve, .page_css, .Content_Paging, .gs_comment"
+    ):
         chrome.decompose()
 
     root: Any = None
@@ -129,7 +153,7 @@ def _clean_html_to_text(html_raw: str, selector: str | None = None) -> str:
         if matches:
             root = matches
     if root is None:
-        for fallback in ("article", "main", ".entry-content", ".news_warp_center", "body"):
+        for fallback in ("article", "main", ".entry-content", ".news_warp_center", ".Mid2L_con", "body"):
             matches = soup.select(fallback)
             if matches:
                 root = matches[0]
@@ -148,9 +172,11 @@ def _clean_html_to_text(html_raw: str, selector: str | None = None) -> str:
         s = re.sub(r"\s+", " ", ln).strip()
         if not s:
             continue
-        if s in ("上一页", "下一页", "首页", "尾页", "返回顶部", "目录"):
+        if s in ("上一页", "下一页", "首页", "尾页", "返回顶部", "目录", "展开", "收起"):
             continue
         if re.fullmatch(r"第\s*\d+\s*页|共\s*\d+\s*页|\d+", s):
+            continue
+        if re.search(r"本文由.+制作发布|更多相关内容请关注|未经允许禁止转载", s):
             continue
         cleaned_lines.append(s)
     return "\n".join(cleaned_lines)
@@ -165,6 +191,7 @@ async def fetch_source_document(
     session: aiohttp.ClientSession | None = None,
 ) -> FetchedDocument:
     """Fetch and clean HTML/text from local_file or public URL with disk caching."""
+    group = _infer_source_group(entry)
     if entry.local_file:
         lp = Path(entry.local_file)
         if not lp.exists():
@@ -172,6 +199,7 @@ async def fetch_source_document(
                 name=entry.name,
                 local_file=entry.local_file,
                 lang=entry.lang,
+                source_group=group,
                 ok=False,
                 error=f"local_file_not_found: {lp}",
             )
@@ -181,6 +209,7 @@ async def fetch_source_document(
             name=entry.name,
             local_file=entry.local_file,
             lang=entry.lang,
+            source_group=group,
             ok=bool(text),
             text=text,
             error=None if text else "empty_content",
@@ -190,6 +219,7 @@ async def fetch_source_document(
         return FetchedDocument(
             name=entry.name,
             lang=entry.lang,
+            source_group=group,
             ok=False,
             error="missing_url_and_local_file",
         )
@@ -204,6 +234,7 @@ async def fetch_source_document(
                     name=entry.name,
                     url=entry.url,
                     lang=entry.lang,
+                    source_group=group,
                     ok=True,
                     text=str(cached_data["text"]),
                     cached=True,
@@ -223,6 +254,7 @@ async def fetch_source_document(
                     name=entry.name,
                     url=entry.url,
                     lang=entry.lang,
+                    source_group=group,
                     ok=False,
                     error=f"HTTP {resp.status}",
                 )
@@ -237,6 +269,7 @@ async def fetch_source_document(
                         "name": entry.name,
                         "url": entry.url,
                         "lang": entry.lang,
+                        "source_group": group,
                         "ok": True,
                         "text": text,
                         "fetched_at": _utc_now_iso(),
@@ -249,6 +282,7 @@ async def fetch_source_document(
             name=entry.name,
             url=entry.url,
             lang=entry.lang,
+            source_group=group,
             ok=bool(text),
             text=text,
             error=None if text else "empty_content",
@@ -258,6 +292,7 @@ async def fetch_source_document(
             name=entry.name,
             url=entry.url,
             lang=entry.lang,
+            source_group=group,
             ok=False,
             error=str(exc),
         )
@@ -284,19 +319,51 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     return parsed
 
 
-def _join_docs_text(docs: list[FetchedDocument], tag: str, max_chars: int) -> str:
+def _join_docs_text_by_group(
+    docs: list[FetchedDocument],
+    tag_prefix: str,
+    total_max_chars: int,
+) -> str:
+    """Fairly split character budget across source groups and pages inside each group."""
+    ok_docs = [d for d in docs if d.ok and d.text]
+    if not ok_docs or total_max_chars <= 0:
+        return ""
+
+    groups: dict[str, list[FetchedDocument]] = {}
+    for d in ok_docs:
+        grp = (d.source_group or "").strip() or "default"
+        groups.setdefault(grp, []).append(d)
+
     blocks: list[str] = []
-    remaining = max_chars
-    for doc in docs:
-        if not doc.ok or not doc.text:
+    remaining_total = total_max_chars
+    group_names = list(groups.keys())
+
+    for g_idx, gname in enumerate(group_names):
+        gdocs = groups[gname]
+        remaining_groups = len(group_names) - g_idx
+        group_budget = remaining_total // remaining_groups
+        if group_budget <= 120:
             continue
-        loc = doc.url or doc.local_file or doc.name
-        header = f"\n[{tag}: {doc.name} | {loc}]\n"
-        if remaining <= len(header) + 100:
-            break
-        slice_len = min(len(doc.text), remaining - len(header))
-        blocks.append(header + doc.text[:slice_len])
-        remaining -= len(header) + slice_len
+
+        remaining_in_group = group_budget
+        used_in_group = 0
+        for p_idx, doc in enumerate(gdocs):
+            remaining_pages = len(gdocs) - p_idx
+            page_budget = remaining_in_group // remaining_pages
+            loc = doc.url or doc.local_file or doc.name
+            header = f"\n[{tag_prefix}:{gname} | {doc.name} | {loc}]\n"
+            if page_budget <= len(header) + 60:
+                continue
+            avail = page_budget - len(header)
+            slice_text = doc.text[:avail]
+            chunk = header + slice_text
+            blocks.append(chunk)
+            used = len(chunk)
+            used_in_group += used
+            remaining_in_group -= used
+
+        remaining_total -= used_in_group
+
     return "\n".join(blocks).strip()
 
 
@@ -322,8 +389,8 @@ def _build_extraction_prompt(
         for q in (catalog_index.get("quests") or [])[:30]
     ]
 
-    primary_text = _join_docs_text(primary_docs, "PRIMARY_ZH", 12000) or "(无可用中文主源文本)"
-    verify_text = _join_docs_text(verify_docs, "VERIFY_EN", 10000) or "(无可用英文核对源文本)"
+    primary_text = _join_docs_text_by_group(primary_docs, "PRIMARY", 16000) or "(无可用中文主源文本)"
+    verify_text = _join_docs_text_by_group(verify_docs, "VERIFY", 12000) or "(无可用英文核对源文本)"
 
     context_obj = {
         "game_id": game_id,
@@ -354,9 +421,9 @@ def _build_extraction_prompt(
     }
 
     return (
-        "请基于以下游戏本章内部字典与双语攻略原文，为本章所有目标抽取结构化攻略与战术卡片。\n\n"
+        "请基于以下游戏本章内部字典与多源攻略原文，为本章所有目标融合抽取结构化攻略与战术卡片。\n\n"
         f"### 本章内部字典\n```json\n{json.dumps(context_obj, ensure_ascii=False, indent=1)}\n```\n\n"
-        f"### 中文主攻略原文\n{primary_text}\n\n"
+        f"### 中文主攻略原文（按来源均分）\n{primary_text}\n\n"
         f"### 英文核对攻略原文\n{verify_text}\n\n"
         "### 输出 JSON 格式要求\n"
         "只输出一个 JSON 对象，包含 `story_nodes`、`cards`、`conflicts` 三个数组：\n"
@@ -365,8 +432,9 @@ def _build_extraction_prompt(
         '`hints` (`{"direction": ..., "approach": ..., "walkthrough": ...}`)、`missables`（<=2 条）、'
         '`verification_status` (`"verified"` / `"primary_only"` / `"conflict"`)、`verification_note`。\n'
         '- `cards`: 2-4 张关键谜题/高危战斗/Boss/防漏卡片，含 `card_id`（小写英文下划线，如 `"quarry_puzzle"`）、'
-        '`card_type`（`puzzle`/`tactic`/`boss`/`treasure`）、`title`、`zone_ids`、`tags`、`hints`、`verification_status`。\n'
-        '- `conflicts`: 若中英攻略有分歧则逐条列出 `{target, primary_claim, verify_claim, resolution_note}`；无分歧则为空数组 `[]`。\n'
+        '`card_type`（`puzzle`/`tactic`/`boss`/`treasure`）、`title`、`zone_ids`、`tags`、'
+        '`hints`（其中 `walkthrough` 必须是 2-4 条编号步骤，严禁复制 `approach`）、`verification_status`。\n'
+        '- `conflicts`: 若三源比对后仍有无法达成 2:1 多数共识的实质分歧，逐条列出 `{target, primary_claim, verify_claim, resolution_note}`；已由多数共识裁决或无分歧则为空数组 `[]`。\n'
     )
 
 
@@ -758,6 +826,14 @@ async def ingest_chapters(
                 st = str(item.get("verification_status") or "primary_only")
                 status_counts[st] = status_counts.get(st, 0) + 1
 
+            group_counts: dict[str, dict[str, int]] = {}
+            for d in [*primary_docs, *verify_docs]:
+                grp = (d.source_group or "").strip() or "default"
+                bucket = group_counts.setdefault(grp, {"ok": 0, "total": 0})
+                bucket["total"] += 1
+                if d.ok:
+                    bucket["ok"] += 1
+
             chapter_reports.append(
                 {
                     "chapter": ch_spec.chapter,
@@ -770,6 +846,7 @@ async def ingest_chapters(
                     "primary_total": len(primary_docs),
                     "verify_ok": sum(1 for d in verify_docs if d.ok),
                     "verify_total": len(verify_docs),
+                    "group_counts": group_counts,
                     "source_refs": aligned["source_refs"],
                     "llm_metrics": llm_metrics,
                 }
@@ -804,15 +881,20 @@ def render_ingestion_markdown(result: dict[str, Any]) -> str:
         "",
         "## 分章核对汇总",
         "",
-        "| 章节 | 目录目标数 | 对齐节点数 | 卡片数 | 中文源成功 | 英文核对源成功 | 核验状态 (verified / primary / conflict) | 耗时 / Tokens |",
-        "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| 章节 | 目录目标数 | 对齐节点数 | 卡片数 | 各站点源抓取成功 | 核验状态 (verified / primary / conflict) | 耗时 / Tokens |",
+        "| :---: | :---: | :---: | :---: | :--- | :---: | :---: |",
     ]
     for cr in result.get("chapter_reports") or []:
         sc = cr.get("status_counts") or {}
         lm = cr.get("llm_metrics") or {}
+        gc = cr.get("group_counts") or {}
+        if gc:
+            src_summary = " · ".join(f"{k}:{v.get('ok', 0)}/{v.get('total', 0)}" for k, v in gc.items())
+        else:
+            src_summary = f"主:{cr['primary_ok']}/{cr['primary_total']} · 核:{cr['verify_ok']}/{cr['verify_total']}"
         lines.append(
             f"| 第 {cr['chapter']} 章 | {cr['expected_objectives']} | {cr['story_nodes_count']} | "
-            f"{cr['cards_count']} | {cr['primary_ok']}/{cr['primary_total']} | {cr['verify_ok']}/{cr['verify_total']} | "
+            f"{cr['cards_count']} | {src_summary} | "
             f"{sc.get('verified', 0)} / {sc.get('primary_only', 0)} / {sc.get('conflict', 0)} | "
             f"{lm.get('latency_ms', '-')}ms / {lm.get('total_tokens', '-')} |"
         )

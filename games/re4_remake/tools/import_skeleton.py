@@ -347,7 +347,7 @@ def parse_re4_warp_csv(warp_path: Path) -> list[dict[str, Any]]:
             seq_chapter = 3
         elif stage_id == "46111" and seq_chapter == 3:
             seq_chapter = 4
-        elif stage_id == "45401" and "church main" in low and seq_chapter == 4:
+        elif stage_id == "45401" and "church ashley boost" in low and seq_chapter == 4:
             seq_chapter = 5
         elif stage_id == "47100" and seq_chapter < 6:
             seq_chapter = 6
@@ -401,7 +401,7 @@ def build_re4_skeleton_input(catalog_path: Path, warp_path: Path) -> SkeletonInp
 
     chapter_zone_ids: dict[int, list[str]] = {}
     zones: list[SkeletonZone] = []
-    seen_zones: set[str] = set()
+    seen_ch_zones: set[tuple[int, str]] = set()
     pois: list[SkeletonPoi] = []
     stage_seq: dict[tuple[int, str], int] = {}
 
@@ -413,8 +413,9 @@ def build_re4_skeleton_input(catalog_path: Path, warp_path: Path) -> SkeletonInp
             ch_zones.append(sid)
 
         zh_name = RE4_WARP_ZONE_NAMES_ZH.get(sid, f"区域 {sid}")
-        if sid not in seen_zones:
-            seen_zones.add(sid)
+        ch_zone_key = (ch, sid)
+        if ch_zone_key not in seen_ch_zones:
+            seen_ch_zones.add(ch_zone_key)
             zones.append(
                 SkeletonZone(
                     zone_id=sid,

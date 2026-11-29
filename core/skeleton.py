@@ -273,6 +273,7 @@ def build_knowledge_skeleton(
         skel_nodes_by_ch.setdefault(int(sn["chapter"]), []).append(sn)
 
     zones_by_ch: dict[int, list[dict[str, Any]]] = {}
+    seen_ch_zones: set[tuple[int, str]] = set()
     zones_by_id: dict[str, dict[str, Any]] = {}
     for z in skel_input.zones:
         zk = str(z.zone_id).strip()
@@ -284,7 +285,15 @@ def build_knowledge_skeleton(
         }
         if zk not in zones_by_id:
             zones_by_id[zk] = z_rec
-            if z.chapter is not None:
+        else:
+            existing_aliases = zones_by_id[zk]["aliases"]
+            for al in z.aliases:
+                if al not in existing_aliases:
+                    existing_aliases.append(al)
+        if z.chapter is not None:
+            ch_key = (int(z.chapter), zk)
+            if ch_key not in seen_ch_zones:
+                seen_ch_zones.add(ch_key)
                 zones_by_ch.setdefault(int(z.chapter), []).append(z_rec)
     for zk, zname in merged_zone_names.items():
         if zk not in zones_by_id:

@@ -9,19 +9,78 @@
           "name": "3DM 第三章：教堂",
           "url": "https://www.3dmgame.com/gl/3878436_8.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第三章：采石场",
           "url": "https://www.3dmgame.com/gl/3878436_9.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第三章：渔场",
           "url": "https://www.3dmgame.com/gl/3878436_10.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第3章 (P11)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_11.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P12)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_12.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P13)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_13.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P14)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_14.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P15)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_15.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P16)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_16.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P17)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_17.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第3章 (P18)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_18.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -29,7 +88,8 @@
           "name": "PowerPyx Chapter 3 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -40,19 +100,99 @@
           "name": "3DM 第四章：祭坛钥匙",
           "url": "https://www.3dmgame.com/gl/3878436_11.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第四章：探索大湖",
           "url": "https://www.3dmgame.com/gl/3878436_12.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第四章：重返教堂",
           "url": "https://www.3dmgame.com/gl/3878436_13.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第4章 (P19)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_19.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P20)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_20.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P21)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_21.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P22)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_22.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P23)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_23.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P24)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_24.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P25)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_25.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P26)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_26.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P27)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_27.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P28)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_28.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第4章 (P29)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_29.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -60,7 +200,8 @@
           "name": "PowerPyx Chapter 4 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -71,19 +212,50 @@
           "name": "3DM 第五章：逃离教堂",
           "url": "https://www.3dmgame.com/gl/3878436_14.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第五章：重返村长府邸",
           "url": "https://www.3dmgame.com/gl/3878436_15.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第五章：山庄",
           "url": "https://www.3dmgame.com/gl/3878436_16.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第5章 (P30)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_30.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第5章 (P31)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_31.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第5章 (P32)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_32.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第5章 (P33)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_33.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -91,7 +263,8 @@
           "name": "PowerPyx Chapter 5 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -102,19 +275,36 @@
           "name": "3DM 第六章：山路",
           "url": "https://www.3dmgame.com/gl/3878436_17.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第六章：关隘",
           "url": "https://www.3dmgame.com/gl/3878436_18.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第六章：屠宰场",
           "url": "https://www.3dmgame.com/gl/3878436_19.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第6章 (P34)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_34.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第6章 (P35)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_35.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -122,7 +312,8 @@
           "name": "PowerPyx Chapter 6 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -133,19 +324,64 @@
           "name": "3DM 第七章：进入城堡",
           "url": "https://www.3dmgame.com/gl/3878436_20.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第七章：觐见厅",
           "url": "https://www.3dmgame.com/gl/3878436_21.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第七章：圣水大厅",
           "url": "https://www.3dmgame.com/gl/3878436_22.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第7章 (P36)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_36.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第7章 (P37)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_37.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第7章 (P38)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_38.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第7章 (P39)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_39.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第7章 (P40)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_40.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第7章 (P41)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_41.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -153,7 +389,8 @@
           "name": "PowerPyx Chapter 7 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -164,19 +401,43 @@
           "name": "3DM 第八章：酒窖",
           "url": "https://www.3dmgame.com/gl/3878436_23.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第八章：装订室",
           "url": "https://www.3dmgame.com/gl/3878436_24.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第八章：城墙堡垒",
           "url": "https://www.3dmgame.com/gl/3878436_25.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第8章 (P42)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_42.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第8章 (P43)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_43.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第8章 (P44)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_44.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -184,7 +445,8 @@
           "name": "PowerPyx Chapter 8 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-8-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -195,37 +457,99 @@
           "name": "3DM 第九章：中庭",
           "url": "https://www.3dmgame.com/gl/3878436_26.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第九章：大厅",
           "url": "https://www.3dmgame.com/gl/3878436_27.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第九章：餐厅",
           "url": "https://www.3dmgame.com/gl/3878436_28.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第九章：画廊",
           "url": "https://www.3dmgame.com/gl/3878436_29.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第九章：骑士厅",
           "url": "https://www.3dmgame.com/gl/3878436_30.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第九章：图书馆和灵寝宫",
           "url": "https://www.3dmgame.com/gl/3878436_31.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第9章 (P45)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_45.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P46)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_46.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P47)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_47.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P48)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_48.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P49)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_49.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P50)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_50.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P51)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_51.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第9章 (P52)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_52.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -233,7 +557,8 @@
           "name": "PowerPyx Chapter 9 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -244,19 +569,64 @@
           "name": "3DM 第十章：重返图书室和灵寝宫",
           "url": "https://www.3dmgame.com/gl/3878436_32.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十章：舞厅",
           "url": "https://www.3dmgame.com/gl/3878436_33.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十章：地下室研所",
           "url": "https://www.3dmgame.com/gl/3878436_34.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第10章 (P53)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_53.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第10章 (P54)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_54.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第10章 (P55)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_55.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第10章 (P56)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_56.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第10章 (P57)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_57.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第10章 (P58)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_58.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -264,7 +634,8 @@
           "name": "PowerPyx Chapter 10 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -275,19 +646,57 @@
           "name": "3DM 第十一章：矿洞入口",
           "url": "https://www.3dmgame.com/gl/3878436_35.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十一章：矿车之行",
           "url": "https://www.3dmgame.com/gl/3878436_36.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十一章：虫巢",
           "url": "https://www.3dmgame.com/gl/3878436_37.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第11章 (P59)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_59.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第11章 (P60)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_60.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第11章 (P61)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_61.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第11章 (P62)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_62.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第11章 (P63)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_63.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -295,7 +704,8 @@
           "name": "PowerPyx Chapter 11 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -306,19 +716,57 @@
           "name": "3DM 第十二章：王座厅",
           "url": "https://www.3dmgame.com/gl/3878436_38.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十二章：钟楼",
           "url": "https://www.3dmgame.com/gl/3878436_39.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十二章：钟楼外侧",
           "url": "https://www.3dmgame.com/gl/3878436_40.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第12章 (P64)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_64.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第12章 (P65)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_65.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第12章 (P66)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_66.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第12章 (P67)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_67.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第12章 (P68)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_68.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -326,7 +774,8 @@
           "name": "PowerPyx Chapter 12 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -337,31 +786,78 @@
           "name": "3DM 第十三章：码头",
           "url": "https://www.3dmgame.com/gl/3878436_41.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十三章：仓库",
           "url": "https://www.3dmgame.com/gl/3878436_42.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十三章：解剖室",
           "url": "https://www.3dmgame.com/gl/3878436_43.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十三章：冷冻室",
           "url": "https://www.3dmgame.com/gl/3878436_44.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十三章：培养室",
           "url": "https://www.3dmgame.com/gl/3878436_45.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第13章 (P69)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_69.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第13章 (P70)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_70.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第13章 (P71)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_71.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第13章 (P72)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_72.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第13章 (P73)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_73.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第13章 (P74)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_74.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -369,7 +865,8 @@
           "name": "PowerPyx Chapter 13 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -380,31 +877,92 @@
           "name": "3DM 第十四章：二号楼",
           "url": "https://www.3dmgame.com/gl/3878436_46.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十四章：废物处理厂",
           "url": "https://www.3dmgame.com/gl/3878436_47.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十四章：货物堆场",
           "url": "https://www.3dmgame.com/gl/3878436_48.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十四章：山顶",
           "url": "https://www.3dmgame.com/gl/3878436_49.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十四章：古遗迹",
           "url": "https://www.3dmgame.com/gl/3878436_50.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第14章 (P75)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_75.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P76)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_76.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P77)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_77.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P78)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_78.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P79)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_79.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P80)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_80.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P81)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_81.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第14章 (P82)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_82.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -412,7 +970,8 @@
           "name": "PowerPyx Chapter 14 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -423,19 +982,64 @@
           "name": "3DM 第十五章：要塞",
           "url": "https://www.3dmgame.com/gl/3878436_51.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十五章：样本储存室",
           "url": "https://www.3dmgame.com/gl/3878436_52.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十五章：圣殿之路",
           "url": "https://www.3dmgame.com/gl/3878436_53.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第15章 (P83)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_83.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第15章 (P84)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_84.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第15章 (P85)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_85.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第15章 (P86)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_86.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第15章 (P87)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_87.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第15章 (P88)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_88.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -443,7 +1047,8 @@
           "name": "PowerPyx Chapter 15 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     },
@@ -454,13 +1059,43 @@
           "name": "3DM 第十六章：路易斯的实验室",
           "url": "https://www.3dmgame.com/gl/3878436_54.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
         },
         {
           "name": "3DM 第十六章：逃离",
           "url": "https://www.3dmgame.com/gl/3878436_55.html",
           "lang": "zh",
-          "selector": ".news_warp_center"
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第16章 (P89)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_89.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第16章 (P90)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_90.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第16章 (P91)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_91.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第16章 (P92)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_92.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
         }
       ],
       "verify_sources": [
@@ -468,7 +1103,8 @@
           "name": "PowerPyx Chapter 16 Walkthrough",
           "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/",
           "lang": "en",
-          "selector": ".entry-content"
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
         }
       ]
     }
