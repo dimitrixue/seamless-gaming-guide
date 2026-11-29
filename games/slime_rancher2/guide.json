@@ -14,15 +14,47 @@
       "walkthrough": "在温室地下实验室打开制造机，进入升级列表，选中喷气背包。按界面项目收集材料，将可用原料存入精炼厂，再回来制作。"
     },
     "materials": [
-      {"name": "荧光史莱姆结晶", "ids": ["PhosphorPlort"], "required": 10},
-      {"name": "辐光矿", "ids": ["RadiantOre"], "required": 10},
-      {"name": "Newbucks", "kind": "currency", "required": 450}
+      {
+        "name": "荧光史莱姆结晶",
+        "ids": [
+          "PhosphorPlort"
+        ],
+        "required": 10,
+        "guide_id": "phosphor-plort"
+      },
+      {
+        "name": "辐光矿",
+        "ids": [
+          "RadiantOre"
+        ],
+        "required": 10,
+        "guide_id": "radiant-ore"
+      },
+      {
+        "name": "Newbucks",
+        "kind": "currency",
+        "required": 450
+      }
     ],
     "sources": [
       {
         "label": "Slime Rancher Wiki · Jetpack",
         "url": "https://slimerancher.wiki.gg/wiki/Jetpack_(Slime_Rancher_2)"
       }
+    ],
+    "english_name": "Jetpack",
+    "regions": [
+      "conservatory"
+    ],
+    "prerequisites": [
+      "能够使用温室地下制造机"
+    ],
+    "evidence": {
+      "status": "version_pending",
+      "game_version": null
+    },
+    "map_targets": [
+      "fabricator"
     ]
   },
   {
@@ -31,7 +63,9 @@
     "name": "辐光矿",
     "aliases": [
       "Radiant Ore",
-      "光辉矿"
+      "光辉矿",
+      "辉光矿",
+      "辐射矿"
     ],
     "verification": "区域线索 · 点位待核对",
     "hints": {
@@ -44,6 +78,20 @@
         "label": "Slime Rancher Wiki · Radiant Ore",
         "url": "https://slimerancher.wiki.gg/wiki/Radiant_Ore"
       }
+    ],
+    "english_name": "Radiant Ore",
+    "regions": [
+      "ember-valley"
+    ],
+    "prerequisites": [
+      "已制作资源采集器"
+    ],
+    "evidence": {
+      "status": "candidate",
+      "game_version": null
+    },
+    "map_targets": [
+      "radiant-ore-search"
     ]
   },
   {
@@ -66,16 +114,36 @@
         "label": "Touch, Tap, Play · Sun Sap locations",
         "url": "https://www.touchtapplay.com/all-sun-sap-locations-in-slime-rancher-2/"
       }
+    ],
+    "english_name": "Sun Sap",
+    "regions": [
+      "powderfall-bluffs"
+    ],
+    "prerequisites": [
+      "已抵达粉雪崖"
+    ],
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "map_targets": [
+      "sun-sap-search"
     ]
   },
   {
     "id": "powderfall-statues",
+    "confirmation": {
+      "name": "三座石像的机关",
+      "message": "如果你在灰烬山谷的瀑布洞穴里，先确认眼前是否有三座石像。",
+      "button": "我确认这里有三座石像"
+    },
     "type": "goal",
     "name": "粉雪崖石像门",
     "aliases": [
       "Powderfall Bluffs statue gate",
       "粉雪崖入口",
       "粉雪崖石像",
+      "灰烬山谷石像门",
       "石像门"
     ],
     "verification": "两份社区攻略交叉核对",
@@ -116,6 +184,219 @@
         "label": "Steam 社区指南",
         "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3030445325"
       }
+    ],
+    "english_name": "Powderfall Bluffs statue gate",
+    "regions": [
+      "ember-valley"
+    ],
+    "prerequisites": [
+      "已抵达灰烬山谷",
+      "喷气背包有助于抵达洞口"
+    ],
+    "evidence": {
+      "status": "cross_checked",
+      "game_version": null
+    },
+    "map_targets": [
+      "powderfall-gate-entry",
+      "powderfall-gate-effect"
     ]
+  },
+  {
+    "id": "resource-harvester",
+    "type": "recipe",
+    "name": "资源采集器",
+    "english_name": "Resource Harvester",
+    "aliases": [
+      "采集器",
+      "矿石吸不动",
+      "矿挖不了",
+      "矿石吸不起来"
+    ],
+    "regions": [
+      "conservatory"
+    ],
+    "prerequisites": [
+      "能够使用温室地下制造机"
+    ],
+    "hints": {
+      "direction": "先回温室地下实验室检查资源采集器升级。",
+      "approach": "如果制造机显示尚未制作，先查看并准备对应材料。",
+      "walkthrough": "在制造机中制作资源采集器后，再对着矿脉或其他资源节点吸取。"
+    },
+    "verification": "当前版本配方待复核",
+    "evidence": {
+      "status": "candidate",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "Slime Rancher Wiki · Resource Harvester",
+        "url": "https://slimerancher.wiki.gg/wiki/Resource_Harvester"
+      }
+    ],
+    "map_targets": [
+      "fabricator"
+    ]
+  },
+  {
+    "id": "phosphor-plort",
+    "type": "resource",
+    "name": "荧光史莱姆结晶",
+    "english_name": "Phosphor Plort",
+    "aliases": [
+      "荧光结晶",
+      "磷光史莱姆结晶",
+      "磷光结晶"
+    ],
+    "regions": [
+      "rainbow-fields"
+    ],
+    "prerequisites": [
+      "寻找夜间出现的荧光史莱姆"
+    ],
+    "hints": {
+      "direction": "天黑后在已到过的彩虹原野留意发光的史莱姆。",
+      "approach": "荧光史莱姆吃水果。遇到后可以投喂随身带的水果。",
+      "walkthrough": "夜间在彩虹原野找到荧光史莱姆，喂水果后用吸尘器收走产出的结晶。白天可优先检查阴暗处。"
+    },
+    "verification": "社区攻略线索",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "Touch, Tap, Play · All Slimes",
+        "url": "https://www.touchtapplay.com/slime-rancher-2-all-slimes-where-to-find-them/"
+      }
+    ]
+  },
+  {
+    "id": "silky-sand",
+    "type": "resource",
+    "name": "丝滑沙",
+    "english_name": "Silky Sand",
+    "aliases": [
+      "丝滑细沙",
+      "丝绒沙"
+    ],
+    "regions": [
+      "starlight-strand"
+    ],
+    "prerequisites": [
+      "已制作资源采集器"
+    ],
+    "hints": {
+      "direction": "如果你到过星光滨岸，可以先沿低处海岸寻找。",
+      "approach": "留意海岸附近的小型沙柱，并检查资源采集器是否已制作。",
+      "walkthrough": "在星光滨岸沿可到达的低处海岸找持续喷沙的节点，停在安全岸边用吸尘器采集。"
+    },
+    "verification": "攻略已核对 · 精确点位待录制",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "Touch, Tap, Play · Silky Sand",
+        "url": "https://www.touchtapplay.com/how-to-get-silky-sand-in-slime-rancher-2/"
+      }
+    ]
+  },
+  {
+    "id": "strange-diamond",
+    "type": "resource",
+    "name": "奇异钻石",
+    "english_name": "Strange Diamond",
+    "aliases": [
+      "奇怪钻石",
+      "奇异钻",
+      "钻石在哪"
+    ],
+    "regions": [
+      "rainbow-fields",
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "prerequisites": [
+      "野外晶体需资源采集器"
+    ],
+    "hints": {
+      "direction": "检查你已经到过的区域里的洞穴和岔路。",
+      "approach": "进洞后注意发亮的晶体和独特的提示音，确认资源采集器已制作。",
+      "walkthrough": "优先检查已探索的洞穴并留意岔路。野外刷新会变化，可以用巡查范围规划下一趟。"
+    },
+    "verification": "社区攻略线索 · 野外刷新会变",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "Pro Game Guides · Strange Diamond",
+        "url": "https://progameguides.com/slime-rancher-2/how-to-get-strange-diamond-in-slime-rancher-2/"
+      }
+    ]
+  },
+  {
+    "id": "yolky-slime",
+    "type": "resource",
+    "name": "蛋黄史莱姆",
+    "english_name": "Yolky Slime",
+    "aliases": [
+      "Yolky",
+      "蛋黄史莱姆在哪",
+      "鸡窝史莱姆"
+    ],
+    "regions": [],
+    "prerequisites": [
+      "能到达野外鸡窝"
+    ],
+    "hints": {
+      "direction": "找野外鸡窝，注意窝旁的小史莱姆。",
+      "approach": "蛋黄史莱姆很少在野外鸡窝附近出现，可以在已探索区域巡查多个鸡窝。",
+      "walkthrough": "找到后吸取并带回牧场，把它放在有鸡的鸡舍附近，留意偶尔出现的发光大蛋。"
+    },
+    "verification": "社区攻略线索 · 随机出现",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "Destructoid · Yolky Slime",
+        "url": "https://www.destructoid.com/where-to-find-yolky-slime-in-slime-rancher-2/"
+      }
+    ]
+  },
+  {
+    "id": "activated-pillar",
+    "type": "goal",
+    "name": "刚打开的柱子",
+    "english_name": "Activated pillar",
+    "aliases": [
+      "打开了一个柱子",
+      "打开了柱子",
+      "打开柱子",
+      "开启了柱子",
+      "柱子开了什么",
+      "柱子怎么开",
+      "启动了一个柱子",
+      "机关开启了什么"
+    ],
+    "regions": [],
+    "prerequisites": [],
+    "hints": {
+      "direction": "先看柱子旁的门缝、桥面或发光纹路有没有变化。",
+      "approach": "确认柱子的外观和所在区域。记下开关前后怎么变化，附近的门、桥和挡板可以逐一对照。",
+      "walkthrough": "拿到柱子位置和受影响位置的配对记录后，地图可以同时标出两处。当前请描述区域、柱子形状和刚才看到的变化。"
+    },
+    "verification": "具体机关待辨认",
+    "evidence": {
+      "status": "player_report",
+      "game_version": null
+    },
+    "sources": []
   }
 ]

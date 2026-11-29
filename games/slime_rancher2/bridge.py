@@ -13,7 +13,8 @@ from pydantic import ValidationError as ModelError
 
 from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
-from games.slime_rancher2.guide import search
+from games.slime_rancher2.guide import catalog_entry, search
+from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths
 
 ADAPTER = SlimeRancher2Adapter()
 MAX_AGE = 2.0
@@ -28,7 +29,7 @@ def fresh(timestamp: str) -> bool:
     return -MAX_AGE <= age <= MAX_AGE
 
 
-def create_sr2_app(*, relay: bool = True) -> web.Application:
+def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Application:
     app = create_app()
     hub = app[HUB_KEY]
 
@@ -69,10 +70,18 @@ def create_sr2_app(*, relay: bool = True) -> web.Application:
             return web.json_response({"error": str(exc)}, status=422)
         return web.json_response({"ok": True})
 
-    async def handle_state(_request: web.Request) -> web.Response:
+    def live_frame():
         frame = hub.latest_frames.get(ADAPTER.game_id)
-        active = frame if frame and fresh(frame.timestamp) else None
-        return web.json_response({"live": active is not None, "frame": active.model_dump(mode="json") if active else None})
+        return frame if frame and fresh(frame.timestamp) else None
+
+    async def handle_state(_request: web.Request) -> web.Response:
+        active = live_frame()
+        region = current_region(active)
+        return web.json_response({
+            "live": active is not None,
+            "frame": active.model_dump(mode="json") if active else None,
+            **({"region": REGIONS[region]["name"]} if region else {}),
+        })
 
     async def handle_search(request: web.Request) -> web.Response:
         query = request.query.get("q", "").strip()
@@ -82,8 +91,8 @@ def create_sr2_app(*, relay: bool = True) -> web.Application:
             "direction", "approach", "walkthrough"
         }:
             return web.json_response({"error": "Invalid query, intent or level"}, status=400)
-        frame = hub.latest_frames.get(ADAPTER.game_id)
-        extensions = frame.extensions if frame and fresh(frame.timestamp) else None
+        frame = live_frame()
+        extensions = frame.extensions if frame else None
         slots = (extensions or {}).get("vacpack_slots")
         if not isinstance(slots, list) or not all(
             isinstance(slot, dict) and type(slot.get("count")) is int and slot["count"] >= 0
@@ -91,7 +100,35 @@ def create_sr2_app(*, relay: bool = True) -> web.Application:
             for slot in slots
         ):
             slots = None
-        return web.json_response({"results": search(query, intent, level, slots, request.query.get("entry"))})
+        entry_id = request.query.get("entry")
+        if entry_id and not query:
+            entry = catalog_entry(entry_id)
+            query = entry["name"] if entry else ""
+        confirmed = request.query.get("confirmed") == "1" and entry_id is not None
+        return web.json_response({"results": search(query, intent, level, slots, entry_id, confirmed)})
+
+    async def handle_map(request: web.Request) -> web.Response:
+        entry = catalog_entry(request.match_info["entry_id"])
+        level = request.query.get("level", "direction")
+        if not entry or level not in {"direction", "approach", "walkthrough"}:
+            raise web.HTTPNotFound()
+        if entry.get("confirmation") and request.query.get("confirmed") != "1":
+            return web.json_response({"map": None})
+        data = await asyncio.to_thread(guide_map, entry.get("map_targets", []), level, live_frame(), maps_dir)
+        return web.json_response({"map": data})
+
+    async def handle_map_image(request: web.Request) -> web.StreamResponse:
+        region = request.match_info["region"]
+        if region != current_region(live_frame()):
+            raise web.HTTPNotFound()
+        _, path = map_paths(maps_dir, region)
+        try:
+            survey, _ = await asyncio.to_thread(load_calibrated_map, maps_dir, region)
+        except (OSError, ValueError):
+            raise web.HTTPNotFound()
+        if request.query.get("revision") != survey.image_sha256:
+            raise web.HTTPNotFound()
+        return web.FileResponse(path)
 
     async def handle_theme(_request: web.Request) -> web.Response:
         return web.FileResponse(Path(__file__).with_name("ui_theme.json"))
@@ -102,6 +139,8 @@ def create_sr2_app(*, relay: bool = True) -> web.Application:
         web.post("/v1/snapshot", handle_snapshot),
         web.get("/sr2/state", handle_state),
         web.get("/sr2/search", handle_search),
+        web.get("/sr2/map/{entry_id}", handle_map),
+        web.get("/sr2/maps/{region}", handle_map_image),
         web.get("/sr2/theme", handle_theme),
     ])
     return app

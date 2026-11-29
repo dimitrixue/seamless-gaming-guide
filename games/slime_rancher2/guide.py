@@ -9,15 +9,28 @@ def item_key(value: str | None) -> str:
     return "".join(character for character in (value or "").casefold() if character.isalnum())
 
 
-def search(query: str, intent: str, level: str, slots: list[dict] | None, entry_id: str | None = None) -> list[dict]:
+def search(query: str, intent: str, level: str, slots: list[dict] | None, entry_id: str | None = None,
+           confirmed: bool = False) -> list[dict]:
     query_key = item_key(query)
     if not query_key:
         return []
     results = []
+    # Prefer a named target (e.g. an ore) over a shorter alias in the same question.
+    matches = []
     for entry in CATALOG:
         if intent not in ("any", entry["type"]) or (entry_id and entry["id"] != entry_id):
             continue
-        if not any(item_key(alias) in query_key for alias in (entry["name"], *entry["aliases"])):
+        aliases = (entry["name"], entry["english_name"], *entry["aliases"])
+        score = max((len(item_key(alias)) for alias in aliases if item_key(alias) in query_key), default=0)
+        if score:
+            matches.append((score, entry))
+    for _, entry in sorted(matches, key=lambda match: -match[0]):
+        confirmation = entry.get("confirmation")
+        if confirmation and not confirmed:
+            results.append({
+                "id": entry["id"], "name": confirmation["name"],
+                "message": confirmation["message"], "confirmation": confirmation["button"],
+            })
             continue
         materials = []
         if level != "direction":
@@ -32,14 +45,20 @@ def search(query: str, intent: str, level: str, slots: list[dict] | None, entry_
                     )
                 materials.append({
                     "name": item["name"], "required": item.get("required"), "in_vacpack": current, "kind": kind,
+                    "guide_id": item.get("guide_id"),
                 })
         results.append({
             "id": entry["id"],
             "name": entry["name"],
             "message": entry["hints"][level],
             "verification": entry["verification"],
+            "prerequisites": entry["prerequisites"] if level != "direction" else [],
             "materials": materials,
             "inventory_note": "背包数量未包含精炼厂库存。" if materials and entry["type"] == "recipe" else None,
             "sources": entry.get("sources", []) if level == "walkthrough" else [],
         })
     return results
+
+
+def catalog_entry(entry_id: str) -> dict | None:
+    return next((entry for entry in CATALOG if entry["id"] == entry_id), None)

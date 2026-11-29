@@ -12,7 +12,24 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File games/slime_rancher2/sta
 
 已有 0.3.8 插件可以直接沿用。如果旧版接收器已占用 `43127`，启动脚本会用 `43128` 中继。若旧版浮窗也在运行，先按 `Ctrl+Shift+Q` 退出它以释放快捷键。没有旧接收器时，新版直接监听 `43127`。两个端口均绑定本机回环。
 
-进入游戏存档，按 **Ctrl+Shift+G** 呼出浮窗。可以输入“辐光矿在哪”“喷气背包怎么做”或“石像门打不开”。首次只显示方向，继续点击才展示方法与材料，以及完整步骤。再次按快捷键或按 Esc 收起。浮窗使用本目录的主题配置。坐标显示为 Unity 世界坐标。截图识别、地图坐标校准与精炼厂库存仍待接入。
+进入游戏存档，按 **Ctrl+Shift+G** 呼出浮窗。可以输入“辐光矿在哪”“喷气背包怎么做”或“石像门打不开”。首次显示方向，继续点击可以看方法和材料，再打开完整步骤。配方卡上的材料按钮直接打开对应的采集攻略，背包数量单列，精炼厂库存尚未读入。喷气背包配方标为待当前版本制造机核对。石像门会先请玩家确认现场。再次按快捷键或按 Esc 收起。
+
+本机录点和校准使用你提供的 PNG 地图。温室可录制制造机，灰烬山谷可录制矿物巡查范围和石像机关的两个地标。坐标仍在覆盖范围内时，浮窗第二层显示巡查范围，第三层显示已录制的固定标记。蓝点表示玩家，粉色表示目标。离开区域或遥测过期后，地图标记会收起。
+
+1. 选一张固定缩放和裁切的游戏内地图截图，按实际游戏版本登记。示例命令使用默认的中继端口 `43128`。直连模式在子命令前加 `--port 43127`。
+2. 选至少六个分布在地图不同位置的地标做 `fit`，另选至少三个独立地标做 `check`。量出它们在整张 PNG 中的像素坐标，进入游戏站到地标旁，运行录点命令。命令默认等待四秒让你切回游戏。
+3. 固定目标记录可到达的位置，例如制造机前或洞口。资源范围沿可巡查区域外围记录至少三个非共线位置。跨层时用 `--floor-y MIN MAX` 把目标限定在实测高度范围。
+4. 用 `check` 核对误差和目标覆盖范围。任一地标偏差超过图片宽度的 2% 时，浮窗会显示校准待完成。为温室和灰烬山谷分别登记地图并录制点位。
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -m games.slime_rancher2.survey init conservatory 'D:\截图\温室地图.png' --game-version 1.3.0
+& $py -m games.slime_rancher2.survey anchor conservatory landmark-one fit 320 240
+& $py -m games.slime_rancher2.survey target conservatory fabricator --evidence '制造机操作位置'
+& $py -m games.slime_rancher2.survey check conservatory
+```
+
+`anchor` 示例中的像素值仅演示命令格式。灰烬山谷的矿物目标 ID 是 `radiant-ore-search`。同一个范围 ID 可以重复执行 `target` 来录边界。地图截图和记录默认保存在 `data/runtime/sr2-maps/`。方向标签表示目标的相对方位。机关两点间的虚线表示触发关系。
 
 统一接口 `GET /api/v1/state/slime_rancher2` 提供最新遥测。浮窗接口 `GET /sr2/state` 仅返回未过期的帧。样例输入 `sample_snapshot.json` 使用合成值来演示 0.3.8 插件的协议。
 

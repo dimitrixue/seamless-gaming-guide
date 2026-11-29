@@ -1,0 +1,68 @@
+{
+  "regions": [
+    {
+      "id": "conservatory",
+      "name": "温室",
+      "scenes": [
+        "environmentConservatoryFields"
+      ]
+    },
+    {
+      "id": "ember-valley",
+      "name": "灰烬山谷",
+      "scenes": [
+        "environmentGorge"
+      ]
+    },
+    {
+      "id": "rainbow-fields",
+      "name": "彩虹原野",
+      "scenes": []
+    },
+    {
+      "id": "starlight-strand",
+      "name": "星光滨岸",
+      "scenes": [
+        "environmentStrand"
+      ]
+    },
+    {
+      "id": "powderfall-bluffs",
+      "name": "粉雪崖",
+      "scenes": []
+    }
+  ],
+  "targets": [
+    {
+      "id": "fabricator",
+      "region": "conservatory",
+      "kind": "point",
+      "name": "地下实验室的制造机"
+    },
+    {
+      "id": "radiant-ore-search",
+      "region": "ember-valley",
+      "kind": "area",
+      "name": "辐光矿巡查范围"
+    },
+    {
+      "id": "sun-sap-search",
+      "region": "powderfall-bluffs",
+      "kind": "area",
+      "name": "树干与倒木巡查范围"
+    },
+    {
+      "id": "powderfall-gate-entry",
+      "region": "ember-valley",
+      "kind": "point",
+      "name": "瀑布后的石像洞入口"
+    },
+    {
+      "id": "powderfall-gate-effect",
+      "region": "ember-valley",
+      "kind": "point",
+      "name": "石像开启的洞内通道",
+      "trigger": "powderfall-gate-entry"
+    }
+  ]
+}

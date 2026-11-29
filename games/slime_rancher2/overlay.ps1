@@ -33,6 +33,7 @@ $stateLabel = $window.FindName('State')
 $question = $window.FindName('Question')
 $cards = $window.FindName('Cards')
 $script:submittedQuery = ''
+$script:mapPanels = @()
 $script:returnFocus = [IntPtr]::Zero
 $script:labels = @{ direction = '方向提示'; approach = '方法与材料'; walkthrough = '完整步骤' }
 
@@ -89,6 +90,7 @@ function Update-State {
     }
     $location = $frame.pose.position
     $text = '位置 {0:F0}, {1:F0}, {2:F0}' -f $location.x, $location.y, $location.z
+    if ($data.region) { $text = $data.region + ' · ' + $text }
     if ($frame.capabilities.vacpack_inventory) {
       $text += '  ·  背包已同步'
     }
@@ -100,15 +102,106 @@ function Update-State {
   catch { $stateLabel.Text = '本机助手服务未连接' }
 }
 
-function Show-Results([string]$Level = 'direction', [string]$EntryId = '') {
+function Update-Map($Panel) {
+  $hostPanel = $Panel.Host
+  $hostPanel.Children.Clear()
+  try {
+    $map = (Read-GuideJson $Panel.Path).map
+    if (-not $map) { return }
+    if ($map.status -ne 'ready') {
+      $message = switch ($map.status) {
+        'survey_pending' { '这个区域还没有完成地图校准。' }
+        'outside_survey' { '你已离开地图核验范围。' }
+        'other_region' { '到达目标区域后可查看地图标记。' }
+        'target_pending' { '这一层暂无已核验的标记。' }
+        default { '等待确认游戏内区域。' }
+      }
+      Add-Label $hostPanel $message 12 'Muted'
+      return
+    }
+    if ($Panel.ImagePath -ne $map.image) {
+      $bitmap = [Windows.Media.Imaging.BitmapImage]::new([Uri]($baseUrl + $map.image))
+      $Panel.ImagePath = $map.image
+      $Panel.Bitmap = $bitmap
+    }
+    $width = [Math]::Min(345.0, 215.0 * $map.width / $map.height)
+    $height = $width * $map.height / $map.width
+    $canvas = [Windows.Controls.Canvas]::new()
+    $canvas.Width = $width
+    $canvas.Height = $height
+    $canvas.ClipToBounds = $true
+    $canvas.Margin = [Windows.Thickness]::new(0, 5, 0, 7)
+    $image = [Windows.Controls.Image]::new()
+    $image.Source = $Panel.Bitmap
+    $image.Width = $width
+    $image.Height = $height
+    [void]$canvas.Children.Add($image)
+    $centers = @{}
+    foreach ($target in $map.targets) {
+      if ($target.kind -eq 'area') {
+        $shape = [Windows.Shapes.Polygon]::new()
+        $shape.Fill = [Windows.Media.SolidColorBrush]::new([Windows.Media.Color]::FromArgb(75, 255, 117, 181))
+        $shape.Stroke = $window.Resources['Accent']
+        $shape.StrokeThickness = 2
+        foreach ($point in $target.points) {
+          $shape.Points.Add([Windows.Point]::new(($point[0] * $width), ($point[1] * $height)))
+        }
+        [void]$canvas.Children.Add($shape)
+      } else {
+        $centers[$target.id] = $target.points[0]
+      }
+    }
+    foreach ($link in $map.links) {
+      $from = $centers[$link[0]]
+      $to = $centers[$link[1]]
+      if ($null -eq $from -or $null -eq $to) { continue }
+      $line = [Windows.Shapes.Line]::new()
+      $line.X1 = $from[0] * $width
+      $line.Y1 = $from[1] * $height
+      $line.X2 = $to[0] * $width
+      $line.Y2 = $to[1] * $height
+      $line.Stroke = $window.Resources['Accent']
+      $line.StrokeThickness = 2
+      $line.StrokeDashArray = [Windows.Media.DoubleCollection]::new([double[]]@(3, 2))
+      [void]$canvas.Children.Add($line)
+    }
+    $dots = @($centers.GetEnumerator() | ForEach-Object { @{ XY = $_.Value; Color = 'Accent' } })
+    $dots += @{ XY = $map.player; Color = 'Border' }
+    foreach ($point in $dots) {
+      $dot = [Windows.Shapes.Ellipse]::new()
+      $dot.Width = 10
+      $dot.Height = 10
+      $dot.Fill = $window.Resources[$point.Color]
+      $dot.Stroke = [Windows.Media.Brushes]::White
+      [Windows.Controls.Canvas]::SetLeft($dot, ($point.XY[0] * $width - 5))
+      [Windows.Controls.Canvas]::SetTop($dot, ($point.XY[1] * $height - 5))
+      [void]$canvas.Children.Add($dot)
+    }
+    [void]$hostPanel.Children.Add($canvas)
+    Add-Label $hostPanel ($map.region + ' · 蓝点是你 · 粉色是目标') 11 'Muted'
+    foreach ($target in $map.targets) {
+      $caption = $target.label
+      if ($target.direction) { $caption += ' · ' + $target.direction }
+      if ($null -ne $target.height_delta -and [Math]::Abs($target.height_delta) -ge 3) {
+        $caption += ' · 有高度差'
+      }
+      Add-Label $hostPanel $caption 11 'Muted'
+    }
+  } catch {
+    Add-Label $hostPanel '地图暂不可用。' 12 'Muted'
+  }
+}
+
+function Show-Results([string]$Level = 'direction', [string]$EntryId = '', [bool]$Confirmed = $false) {
   $cards.Children.Clear()
-  if (-not $script:submittedQuery) {
+  $script:mapPanels = @()
+  if (-not $script:submittedQuery -and -not $EntryId) {
     Add-Label $cards '输入材料、装备或卡住的目标。' 14 'Muted'
     return
   }
   try {
     $encoded = [Uri]::EscapeDataString($script:submittedQuery)
-    $response = Read-GuideJson "/sr2/search?q=$encoded&level=$Level&entry=$EntryId"
+    $response = Read-GuideJson "/sr2/search?q=$encoded&level=$Level&entry=$EntryId&confirmed=$([int]$Confirmed)"
   }
   catch {
     Add-Label $cards '本机查询暂不可用。' 14 'Muted'
@@ -123,8 +216,9 @@ function Show-Results([string]$Level = 'direction', [string]$EntryId = '') {
     $card = [Windows.Controls.StackPanel]::new()
     $card.Margin = [Windows.Thickness]::new(0, 0, 0, 10)
     Add-Label $card $item.name 16 'Accent'
-    Add-Label $card $item.verification 11 'Muted'
+    if ($item.verification) { Add-Label $card $item.verification 11 'Muted' }
     Add-Label $card ($script:labels[$Level] + ' · ' + $item.message)
+    foreach ($prerequisite in $item.prerequisites) { Add-Label $card $prerequisite 12 'Muted' }
 
     foreach ($material in $item.materials) {
       $line = $material.name
@@ -132,17 +226,46 @@ function Show-Results([string]$Level = 'direction', [string]$EntryId = '') {
       if ($null -ne $material.in_vacpack) { $line += '  ·  背包 ' + $material.in_vacpack }
       elseif ($material.kind -ne 'currency') { $line += '  ·  背包未知' }
       Add-Label $card $line 12
+      if ($material.guide_id) {
+        $materialButton = [Windows.Controls.Button]::new()
+        $materialButton.Content = '查看' + $material.name + '的来源'
+        $materialButton.Tag = $material.guide_id
+        $materialButton.HorizontalAlignment = [Windows.HorizontalAlignment]::Left
+        $materialButton.Add_Click({
+          param($sender, $eventArgs)
+          $question.Clear()
+          $script:submittedQuery = ''
+          Show-Results 'direction' $sender.Tag
+        })
+        [void]$card.Children.Add($materialButton)
+      }
     }
     if ($item.inventory_note) { Add-Label $card $item.inventory_note 11 'Muted' }
     foreach ($reference in $item.sources) { Add-Label $card ('来源 · ' + $reference.label) 11 'Muted' }
 
-    if ($Level -ne 'walkthrough') {
+    if ($Level -ne 'direction' -and -not $item.confirmation) {
+      $mapHost = [Windows.Controls.StackPanel]::new()
+      [void]$card.Children.Add($mapHost)
+      $panel = @{
+        Host = $mapHost
+        Path = "/sr2/map/$($item.id)?level=$Level&confirmed=$([int]$Confirmed)"
+        ImagePath = ''
+        Bitmap = $null
+      }
+      $script:mapPanels += $panel
+      Update-Map $panel
+    }
+    if ($item.confirmation -or $Level -ne 'walkthrough') {
       $next = [Windows.Controls.Button]::new()
       $nextLevel = if ($Level -eq 'direction') { 'approach' } else { 'walkthrough' }
-      $next.Tag = @{ level = $nextLevel; id = $item.id }
-      $next.Content = '查看' + $script:labels[$nextLevel]
+      $next.Tag = @{ level = $nextLevel; id = $item.id; confirmed = $Confirmed }
+      if ($item.confirmation) {
+        $next.Content = $item.confirmation
+        $next.Tag.level = 'direction'
+        $next.Tag.confirmed = $true
+      } else { $next.Content = '查看' + $script:labels[$nextLevel] }
       $next.HorizontalAlignment = [Windows.HorizontalAlignment]::Left
-      $next.Add_Click({ param($sender, $eventArgs) Show-Results $sender.Tag.level $sender.Tag.id })
+      $next.Add_Click({ param($sender, $eventArgs) Show-Results $sender.Tag.level $sender.Tag.id $sender.Tag.confirmed })
       [void]$card.Children.Add($next)
     }
     [void]$cards.Children.Add($card)
@@ -179,7 +302,12 @@ $window.Add_PreviewKeyDown({
 })
 $timer = [Windows.Threading.DispatcherTimer]::new()
 $timer.Interval = [TimeSpan]::FromSeconds(1)
-$timer.Add_Tick({ if ($window.IsVisible) { Update-State } })
+$timer.Add_Tick({
+  if ($window.IsVisible) {
+    Update-State
+    foreach ($panel in $script:mapPanels) { Update-Map $panel }
+  }
+})
 
 $handle = [Windows.Interop.WindowInteropHelper]::new($window).EnsureHandle()
 $source = [Windows.Interop.HwndSource]::FromHwnd($handle)
