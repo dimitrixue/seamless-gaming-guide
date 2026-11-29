@@ -1,7 +1,155 @@
 {
   "game_id": "re4_remake",
   "primary_language": "zh",
+  "audit_keywords": {
+    "castellan": ["城主人偶", "发条人偶", "人偶", "Clockwork Castellan"],
+    "request": ["悬赏任务", "悬赏", "Merchant Request"],
+    "blue_medallion": ["蓝色徽章", "蓝牌", "Blue Medallion"],
+    "small_key": ["小钥匙", "Small Key"],
+    "shrine": ["神龛", "Wayshrine"],
+    "weapon": ["霰弹枪", "步枪", "冲锋枪", "马格南", "生物传感镜", "枪托", "瞄准镜", "W-870", "Red9", "LE 5", "CQBR", "Broken Butterfly", "Killer7"]
+  },
   "chapters": [
+    {
+      "chapter": 1,
+      "primary_sources": [
+        {
+          "name": "3DM 第一章：进入村庄",
+          "url": "https://www.3dmgame.com/gl/3878436_2.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 第一章：风车",
+          "url": "https://www.3dmgame.com/gl/3878436_3.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 第一章：河岸",
+          "url": "https://www.3dmgame.com/gl/3878436_4.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第1章 (P1)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第1章 (P2)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_2.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第1章 (P3)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_3.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第1章 (P4)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_4.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第1章 (P5)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_5.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 1 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "primary_sources": [
+        {
+          "name": "3DM 第二章：废弃工厂",
+          "url": "https://www.3dmgame.com/gl/3878436_5.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 第二章：溪谷",
+          "url": "https://www.3dmgame.com/gl/3878436_6.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 第二章：村长府邸",
+          "url": "https://www.3dmgame.com/gl/3878436_7.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "游民星空 第2章 (P6)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_6.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第2章 (P7)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_7.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第2章 (P8)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_8.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第2章 (P9)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_9.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        },
+        {
+          "name": "游民星空 第2章 (P10)",
+          "url": "https://www.gamersky.com/handbook/202303/1575258_10.shtml",
+          "lang": "zh",
+          "selector": ".Mid2L_con",
+          "source_group": "gamersky"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 2 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-2-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content",
+          "source_group": "powerpyx"
+        }
+      ]
+    },
     {
       "chapter": 3,
       "primary_sources": [

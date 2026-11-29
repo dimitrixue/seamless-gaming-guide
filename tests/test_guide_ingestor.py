@@ -16,8 +16,11 @@ from core.guide_ingestor import (
     _join_docs_text_by_group,
     align_and_validate_chapter_draft,
     apply_ingested_drafts,
+    audit_chapter_coverage,
     fetch_source_document,
     ingest_chapters,
+    render_pack_comparison_markdown,
+    validate_progressive_diversity,
     write_ingestion_outputs,
 )
 from core.knowledge import FileKnowledgeEngine, KnowledgeCard, StoryNode
@@ -231,27 +234,34 @@ class TestGuideIngestor(unittest.TestCase):
                         "story_nodes": [
                             {
                                 "objective_id": 1301,
-                                "title": "第 3 章 · 穿过墓地前往教堂",
+                                "title": "穿过墓地前往教堂",
                                 "preferred_zone_ids": ["45200"],
                                 "recommended_poi_ids": [],
                                 "hints": {
-                                    "direction": "沿墓地石径前往教堂正门。",
-                                    "approach": "教堂正门上锁后改走右侧采石场路线。",
-                                    "walkthrough": "1. 穿过墓地。\n2. 调查教堂大门后右转前往采石场。",
+                                    "direction": "沿墓地石径向北穿过林间空地前往教堂正门。",
+                                    "approach": "教堂正门上锁后先调查大门，随后改走右侧采石场路线绕行寻找燃料。",
+                                    "walkthrough": "1. 穿过墓地注意乌鸦与陷阱。\n2. 调查教堂大门后右转前往采石场。",
                                 },
-                                "missables": ["打破蓝色徽章2"],
+                                "missables": ["打破蓝色徽章"],
                                 "verification_status": "verified",
-                                "verification_note": "两源一致",
+                                "verification_note": "三源一致",
                             }
                         ],
+                        "conflicts": [],
+                    },
+                    {
                         "cards": [
                             {
                                 "card_id": "verified_card",
                                 "card_type": "tactic",
-                                "title": "墓地走位建议",
+                                "title": "墓地双屋走位策略",
                                 "zone_ids": ["45200"],
                                 "tags": ["墓地"],
-                                "hints": {"direction": "贴右走。", "approach": "躲开捕兽夹。", "walkthrough": "1. 贴右快速通过。"},
+                                "hints": {
+                                    "direction": "进入墓地主路后优先留意右侧石碑与房屋掩体。",
+                                    "approach": "利用石碑视野遮挡远程敌人，绕避脚下捕兽夹后迅速穿出墓地区。",
+                                    "walkthrough": "1. 贴右侧石墙前行。\n2. 拆掉或绕开草丛捕兽夹后直行。",
+                                },
                                 "verification_status": "verified",
                             },
                             {
@@ -260,12 +270,17 @@ class TestGuideIngestor(unittest.TestCase):
                                 "title": "冲突卡片不应自动合入",
                                 "zone_ids": ["45200"],
                                 "tags": ["冲突"],
-                                "hints": {"direction": "d", "approach": "a", "walkthrough": "1. w"},
+                                "hints": {
+                                    "direction": "观察门侧壁画提示的旋转方向后决定转盘位置。",
+                                    "approach": "对照墙面图案左右微调，先确定顶部基准图案后再锁定其余刻度。",
+                                    "walkthrough": "1. 查看壁画。\n2. 旋转机关对准符号。",
+                                },
                                 "verification_status": "conflict",
                             },
                         ],
                         "conflicts": [],
-                    }
+                    },
+                    {"cards": [], "conflicts": []},
                 ]
             )
             pack = FileKnowledgeEngine(games_dir=tmp_games).load_pack("re4_remake")
@@ -280,7 +295,8 @@ class TestGuideIngestor(unittest.TestCase):
                 )
             )
             out_dir = tmp / "ingested"
-            written = write_ingestion_outputs(result, out_dir)
+            written = write_ingestion_outputs(result, out_dir, existing_pack=pack)
+            self.assertIn("comparison", written)
             for p in written.values():
                 self.assertTrue(p.exists())
 
@@ -292,6 +308,401 @@ class TestGuideIngestor(unittest.TestCase):
             self.assertEqual(len(story_after), len(story_before) + 1)
             self.assertEqual(len(cards_after), len(cards_before) + 1)
             self.assertNotIn("re4_remake_ch3_conflict_card", {c["card_id"] for c in cards_after})
+
+    def test_validate_progressive_diversity_and_pass3_repair(self) -> None:
+        v1 = validate_progressive_diversity(
+            "村长宅邸阁楼机关",
+            {
+                "direction": "村长宅邸阁楼机关",
+                "approach": "村长宅邸阁楼机关",
+                "walkthrough": "去二楼开机关",
+            },
+        )
+        self.assertIn("direction_equals_title", v1)
+        self.assertIn("approach_equals_title", v1)
+        self.assertIn("walkthrough_missing_steps", v1)
+
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            src = tmp / "ch5.html"
+            src.write_text("<div class='news_warp_center'>村长宅邸二楼阁楼有隐藏通道。</div>", encoding="utf-8")
+            manifest = SourceManifest(
+                game_id="demo_game",
+                audit_keywords={"collectible": ["不存在的特殊词"]},
+                chapters=[
+                    ChapterSourceSpec(
+                        chapter=5,
+                        primary_sources=[GuideSourceEntry(name="p5", local_file=str(src))],
+                        verify_sources=[],
+                    )
+                ],
+            )
+            catalog_index = {
+                "game_id": "demo_game",
+                "zone_group_divisor": 100,
+                "zones_by_id": {"44110": {"zone_id": "44110", "display_name": "村长宅邸"}},
+                "chapters": {
+                    "5": {
+                        "chapter": 5,
+                        "skeleton_objectives": [{"objective_id": 2202, "title": "撤离", "preferred_zone_ids": ["44110"]}],
+                        "zones": [{"zone_id": "44110", "display_name": "村长宅邸"}],
+                        "pois": [],
+                    }
+                },
+                "items": [],
+                "quests": [],
+            }
+            llm = _FakeLlmClient(
+                [
+                    {
+                        "story_nodes": [
+                            {
+                                "objective_id": 2202,
+                                "title": "撤离村长宅邸",
+                                "preferred_zone_ids": ["44110"],
+                                "hints": {
+                                    "direction": "从二楼离开卧室前先环顾周边墙壁与高处。",
+                                    "approach": "注意墙面可互动的装饰机关开启阁楼暗梯，收集完毕再下楼撤离。",
+                                    "walkthrough": "1. 调查二楼墙面。\n2. 爬上阁楼搜刮后从正门离开。",
+                                },
+                                "verification_status": "verified",
+                            }
+                        ]
+                    },
+                    {"cards": []},
+                    {
+                        "cards": [
+                            {
+                                "card_id": "attic_secret",
+                                "card_type": "collectible",
+                                "title": "村长宅邸阁楼机关与防漏",
+                                "zone_ids": ["44110"],
+                                "hints": {
+                                    "direction": "村长宅邸阁楼机关与防漏",
+                                    "approach": "",
+                                    "walkthrough": "1. 二楼互动相框开阁楼。\n2. 贴左墙找木箱后收藏品。",
+                                },
+                                "verification_status": "verified",
+                            }
+                        ]
+                    },
+                    # Pass 3B repair response
+                    {
+                        "repaired_items": [
+                            {
+                                "id": "demo_game_ch5_attic_secret",
+                                "hints": {
+                                    "direction": "上二楼卧室先留意墙边歪斜相框，开启隐藏上层通道需要同伴协作。",
+                                    "approach": "相框暗格可打开天花板活板门，托举同伴放下木梯后注意木箱后方死角与可蹲伏洞口。",
+                                    "walkthrough": "1. 调查二楼卧室歪斜相框开启活板门。\n2. 托举同伴放下木梯后爬入阁楼搜刮木箱后隐藏点位。",
+                                },
+                            }
+                        ]
+                    },
+                ]
+            )
+            res = asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm,  # type: ignore[arg-type]
+                    chapters=[5],
+                )
+            )
+            self.assertEqual(len(llm.calls), 4)
+            rep = res["chapter_reports"][0]
+            self.assertGreaterEqual(rep["diversity_initial_issues"], 1)
+            self.assertEqual(rep["diversity_remaining_issues"], 0)
+            card = res["cards_draft"][0]
+            self.assertNotEqual(card["hints"]["direction"], card["title"])
+            self.assertEqual(validate_progressive_diversity(card["title"], card["hints"]), [])
+
+    def test_multipass_merge_quest_enemy_alignment_and_coverage_supplement(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            src = tmp / "ch4.html"
+            src.write_text(
+                "<div class='news_warp_center'>湖畔有蓝色徽章悬赏和发条城主人偶，山洞有巨人Boss，祭坛藏有免费红9手枪与六角石板谜题。</div>",
+                encoding="utf-8",
+            )
+            manifest = SourceManifest(
+                game_id="demo_game",
+                audit_keywords={
+                    "castellan": ["发条城主人偶", "城主人偶"],
+                    "quest": ["蓝色徽章", "悬赏"],
+                    "weapon": ["手枪", "免费"],
+                },
+                chapters=[
+                    ChapterSourceSpec(
+                        chapter=4,
+                        primary_sources=[GuideSourceEntry(name="p4", local_file=str(src))],
+                        verify_sources=[],
+                    )
+                ],
+            )
+            catalog_index = {
+                "game_id": "demo_game",
+                "zone_group_divisor": 100,
+                "zones_by_id": {"45100": {"zone_id": "45100", "display_name": "大湖"}},
+                "chapters": {
+                    "4": {
+                        "chapter": 4,
+                        "skeleton_objectives": [{"objective_id": 2101, "title": "探索大湖", "preferred_zone_ids": ["45100"]}],
+                        "zones": [{"zone_id": "45100", "display_name": "大湖"}],
+                        "pois": [],
+                    }
+                },
+                "items": [],
+                "quests": [{"quest_id": 10004, "enum_name": "Quest_Main_004", "complete_hint": "破坏全部蓝色徽章"}],
+                "enemies": [{"kind_id": 1, "kind_name": "ch1_e0z0"}],
+            }
+            llm = _FakeLlmClient(
+                [
+                    {
+                        "story_nodes": [
+                            {
+                                "objective_id": 2101,
+                                "title": "大湖自由探索寻宝",
+                                "preferred_zone_ids": ["45100"],
+                                "hints": {
+                                    "direction": "驾驶小艇优先环顾湖中央与东北角码头高处标志。",
+                                    "approach": "先乘船拿取两处洞穴钥匙石板再回湖心收集免费武器与蓝色徽章悬赏。",
+                                    "walkthrough": "1. 开船到东岸洞窟。\n2. 收集钥匙石板与武器后回主线。",
+                                },
+                                "verification_status": "verified",
+                            }
+                        ]
+                    },
+                    {
+                        "cards": [
+                            {
+                                "card_id": "giant_boss",
+                                "card_type": "boss",
+                                "title": "采石场巨人讨伐战术",
+                                "zone_ids": ["45100"],
+                                "enemy_kinds": ["ch1_e0z0", "FAKE_ENEMY"],
+                                "difficulty_variants": {"Standard": "3轮硬直可破", "Hardcore": "血量更高建议带闪光"},
+                                "hints": {
+                                    "direction": "进入开阔场前先准备高威力步枪与手榴弹，留意场边障碍。",
+                                    "approach": "攻击头部逼出背部寄生虫弱点，待援助吸引仇恨时输出并在倒地上背连刀。",
+                                    "walkthrough": "1. 枪击头部逼出弱点。\n2. 倒地后近身触发处决割虫。",
+                                },
+                                "verification_status": "verified",
+                            }
+                        ]
+                    },
+                    {
+                        "cards": [
+                            {
+                                "card_id": "lake_badges",
+                                "card_type": "quest",
+                                "title": "大湖蓝色徽章全点位",
+                                "zone_ids": ["45100"],
+                                "quest_ids": [10004, 99999],
+                                "hints": {
+                                    "direction": "接取大湖岸边蓝纸后驾船环绕湖区岸壁与沉船检查。",
+                                    "approach": "按逆时针方向逐个排查湖心沉船、小岛渔屋屋檐与洞窟码头高木梁。",
+                                    "walkthrough": "1. 沉船船头木架。\n2. 东北方小岛小屋房檐下。",
+                                },
+                                "verification_status": "verified",
+                            },
+                            {
+                                "card_id": "lake_weapon",
+                                "card_type": "weapon",
+                                "title": "湖心沉船免费手枪拿法",
+                                "zone_ids": ["45100"],
+                                "hints": {
+                                    "direction": "驾船前往湖泊正中央搁浅的破损大船甲板探索宝箱。",
+                                    "approach": "绕过船体中部缺口登上船头甲板打开红色木箱，旁边还有稀有金属宝物。",
+                                    "walkthrough": "1. 停靠湖心沉船梯口。\n2. 上船头开箱拿免费武器。",
+                                },
+                                "verification_status": "verified",
+                            },
+                        ]
+                    },
+                    # Pass 3A supplement for missing castellan!
+                    {
+                        "cards": [
+                            {
+                                "card_id": "ch4_castellan",
+                                "card_type": "collectible",
+                                "title": "森林祭坛发条城主人偶",
+                                "zone_ids": ["45100"],
+                                "hints": {
+                                    "direction": "乘船前往湖畔北侧上岸后的铁门后祭坛林区仔细听机械声。",
+                                    "approach": "绕到祭坛高台后方栅栏铁丝网边缘，向下望石坡阴影即可发现发条人偶。",
+                                    "walkthrough": "1. 穿过祭坛北侧铁门。\n2. 在栅栏边缘朝斜下方草丛开枪击碎城主人偶。",
+                                },
+                                "verification_status": "verified",
+                            }
+                        ]
+                    },
+                ]
+            )
+            res = asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm,  # type: ignore[arg-type]
+                    chapters=[4],
+                )
+            )
+            cards = res["cards_draft"]
+            self.assertEqual(len(cards), 4)
+            boss = next(c for c in cards if c["card_id"] == "demo_game_ch4_giant_boss")
+            self.assertEqual(boss["enemy_kinds"], ["ch1_e0z0"])
+            self.assertEqual(boss["difficulty_variants"]["Standard"], "3轮硬直可破")
+            quest_c = next(c for c in cards if c["card_id"] == "demo_game_ch4_lake_badges")
+            self.assertEqual(quest_c["quest_ids"], [10004])
+            self.assertTrue(any("城主人偶" in c["title"] for c in cards))
+            self.assertEqual(res["chapter_reports"][0]["audit_coverage"]["missing_categories"], [])
+
+    def test_checkpoint_resume_and_rebuild(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            src = tmp / "ch1.html"
+            src.write_text("<div class='news_warp_center'>第一章村庄攻略内容。</div>", encoding="utf-8")
+            manifest = SourceManifest(
+                game_id="demo_game",
+                audit_keywords={"collectible": ["不会触发"]},
+                chapters=[
+                    ChapterSourceSpec(
+                        chapter=1,
+                        primary_sources=[GuideSourceEntry(name="p1", local_file=str(src))],
+                    )
+                ],
+            )
+            catalog_index = {
+                "game_id": "demo_game",
+                "zone_group_divisor": 100,
+                "zones_by_id": {"40200": {"zone_id": "40200", "display_name": "村庄广场"}},
+                "chapters": {
+                    "1": {
+                        "chapter": 1,
+                        "skeleton_objectives": [{"objective_id": 1101, "title": "前往村庄", "preferred_zone_ids": ["40200"]}],
+                        "zones": [{"zone_id": "40200", "display_name": "村庄广场"}],
+                        "pois": [],
+                    }
+                },
+                "items": [],
+                "quests": [],
+            }
+            payload = [
+                {
+                    "story_nodes": [
+                        {
+                            "objective_id": 1101,
+                            "title": "潜入村庄外围",
+                            "preferred_zone_ids": ["40200"],
+                            "hints": {
+                                "direction": "沿林间土路向北经过木门进入前方农舍区。",
+                                "approach": "保持蹲伏留意草丛陷阱，先解决落单敌人节省初期手枪弹药。",
+                                "walkthrough": "1. 沿林路北进。\n2. 进入小屋查看线索。",
+                            },
+                            "verification_status": "verified",
+                        }
+                    ]
+                },
+                {"cards": []},
+                {"cards": []},
+            ]
+            ckpt_dir = tmp / "ckpts"
+            llm1 = _FakeLlmClient(payload)
+            res1 = asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm1,  # type: ignore[arg-type]
+                    chapters=[1],
+                    checkpoints_dir=ckpt_dir,
+                    rebuild=False,
+                )
+            )
+            self.assertEqual(len(llm1.calls), 3)
+            self.assertTrue((ckpt_dir / "ch_01.json").exists())
+
+            # Second run should reuse checkpoint and make 0 LLM calls
+            llm2 = _FakeLlmClient([])
+            res2 = asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm2,  # type: ignore[arg-type]
+                    chapters=[1],
+                    checkpoints_dir=ckpt_dir,
+                    rebuild=False,
+                )
+            )
+            self.assertEqual(len(llm2.calls), 0)
+            self.assertEqual(res2["story_nodes_draft"], res1["story_nodes_draft"])
+
+            # With rebuild=True, LLM should be called again
+            llm3 = _FakeLlmClient(payload)
+            asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm3,  # type: ignore[arg-type]
+                    chapters=[1],
+                    checkpoints_dir=ckpt_dir,
+                    rebuild=True,
+                )
+            )
+            self.assertEqual(len(llm3.calls), 3)
+
+    def test_render_pack_comparison_markdown(self) -> None:
+        pack = FileKnowledgeEngine().load_pack("re4_remake")
+        sample_result = {
+            "game_id": "re4_remake",
+            "generated_at": "2026-11-29T00:00:00Z",
+            "chapters": [1, 6],
+            "story_nodes_draft": [
+                {
+                    "node_id": "re4_remake_ch1_1101",
+                    "chapter": 1,
+                    "objective_ids": [1101],
+                    "title": "第 1 章 · 森林小道与猎人小屋",
+                    "hints": {
+                        "direction": "沿森林小道前往猎人小屋调查失踪线索。",
+                        "approach": "先取一楼桌面钥匙开门进地下室，利用体术节省弹药。",
+                        "walkthrough": "1. 钻过栅栏进屋。\n2. 拿钥匙进地下室。",
+                    },
+                    "missables": ["一楼走廊草药"],
+                }
+            ],
+            "cards_draft": [
+                {
+                    "card_id": "re4_remake_ch1_quest_farm",
+                    "card_type": "quest",
+                    "chapter": 1,
+                    "title": "农场蓝色徽章悬赏全点位",
+                    "zone_ids": ["43300"],
+                    "quest_ids": [10001],
+                    "hints": {
+                        "direction": "在打字机小屋前墙面撕下蓝纸，留意谷仓与风车高处。",
+                        "approach": "按屋檐、牛棚、东二楼与猪圈棚顺序逐个射击 5 个徽章。",
+                        "walkthrough": "1. 存档屋檐下。\n2. 牛棚梁后。",
+                    },
+                },
+                {
+                    "card_id": "re4_remake_ch1_new_castellan",
+                    "card_type": "collectible",
+                    "chapter": 1,
+                    "title": "第1章发条城主人偶（湖畔聚落）",
+                    "zone_ids": ["43400"],
+                    "hints": {
+                        "direction": "在湖畔聚落外侧废屋破损屋檐抬头寻找发声木偶。",
+                        "approach": "先清除巡逻村民，站在屋外道路仰视屋顶缺口即可精准击毁。",
+                        "walkthrough": "1. 清场湖畔。\n2. 仰视屋顶横梁击毁人偶。",
+                    },
+                },
+            ],
+        }
+        md = render_pack_comparison_markdown(sample_result, pack)
+        self.assertIn("第 1 章", md)
+        self.assertIn("第 6 章", md)
+        self.assertIn("re4_ch1_quest_10001_farm_medallions", md)
+        self.assertIn("第1章发条城主人偶", md)
 
 
 if __name__ == "__main__":
