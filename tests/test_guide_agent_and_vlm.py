@@ -113,6 +113,7 @@ class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
             REPO_ROOT / "core" / "discovery.py",
             REPO_ROOT / "core" / "coverage.py",
             REPO_ROOT / "core" / "skeleton.py",
+            REPO_ROOT / "core" / "guide_ingestor.py",
         ]
         for path in core_files:
             content = path.read_text(encoding="utf-8").lower()

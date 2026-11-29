@@ -1,0 +1,476 @@
+{
+  "game_id": "re4_remake",
+  "primary_language": "zh",
+  "chapters": [
+    {
+      "chapter": 3,
+      "primary_sources": [
+        {
+          "name": "3DM 第三章：教堂",
+          "url": "https://www.3dmgame.com/gl/3878436_8.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第三章：采石场",
+          "url": "https://www.3dmgame.com/gl/3878436_9.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第三章：渔场",
+          "url": "https://www.3dmgame.com/gl/3878436_10.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 3 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "primary_sources": [
+        {
+          "name": "3DM 第四章：祭坛钥匙",
+          "url": "https://www.3dmgame.com/gl/3878436_11.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第四章：探索大湖",
+          "url": "https://www.3dmgame.com/gl/3878436_12.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第四章：重返教堂",
+          "url": "https://www.3dmgame.com/gl/3878436_13.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 4 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "primary_sources": [
+        {
+          "name": "3DM 第五章：逃离教堂",
+          "url": "https://www.3dmgame.com/gl/3878436_14.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第五章：重返村长府邸",
+          "url": "https://www.3dmgame.com/gl/3878436_15.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第五章：山庄",
+          "url": "https://www.3dmgame.com/gl/3878436_16.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 5 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "primary_sources": [
+        {
+          "name": "3DM 第六章：山路",
+          "url": "https://www.3dmgame.com/gl/3878436_17.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第六章：关隘",
+          "url": "https://www.3dmgame.com/gl/3878436_18.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第六章：屠宰场",
+          "url": "https://www.3dmgame.com/gl/3878436_19.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 6 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "primary_sources": [
+        {
+          "name": "3DM 第七章：进入城堡",
+          "url": "https://www.3dmgame.com/gl/3878436_20.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第七章：觐见厅",
+          "url": "https://www.3dmgame.com/gl/3878436_21.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第七章：圣水大厅",
+          "url": "https://www.3dmgame.com/gl/3878436_22.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 7 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "primary_sources": [
+        {
+          "name": "3DM 第八章：酒窖",
+          "url": "https://www.3dmgame.com/gl/3878436_23.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第八章：装订室",
+          "url": "https://www.3dmgame.com/gl/3878436_24.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第八章：城墙堡垒",
+          "url": "https://www.3dmgame.com/gl/3878436_25.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 8 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-8-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "primary_sources": [
+        {
+          "name": "3DM 第九章：中庭",
+          "url": "https://www.3dmgame.com/gl/3878436_26.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第九章：大厅",
+          "url": "https://www.3dmgame.com/gl/3878436_27.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第九章：餐厅",
+          "url": "https://www.3dmgame.com/gl/3878436_28.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第九章：画廊",
+          "url": "https://www.3dmgame.com/gl/3878436_29.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第九章：骑士厅",
+          "url": "https://www.3dmgame.com/gl/3878436_30.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第九章：图书馆和灵寝宫",
+          "url": "https://www.3dmgame.com/gl/3878436_31.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 9 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "primary_sources": [
+        {
+          "name": "3DM 第十章：重返图书室和灵寝宫",
+          "url": "https://www.3dmgame.com/gl/3878436_32.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十章：舞厅",
+          "url": "https://www.3dmgame.com/gl/3878436_33.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十章：地下室研所",
+          "url": "https://www.3dmgame.com/gl/3878436_34.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 10 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 11,
+      "primary_sources": [
+        {
+          "name": "3DM 第十一章：矿洞入口",
+          "url": "https://www.3dmgame.com/gl/3878436_35.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十一章：矿车之行",
+          "url": "https://www.3dmgame.com/gl/3878436_36.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十一章：虫巢",
+          "url": "https://www.3dmgame.com/gl/3878436_37.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 11 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 12,
+      "primary_sources": [
+        {
+          "name": "3DM 第十二章：王座厅",
+          "url": "https://www.3dmgame.com/gl/3878436_38.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十二章：钟楼",
+          "url": "https://www.3dmgame.com/gl/3878436_39.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十二章：钟楼外侧",
+          "url": "https://www.3dmgame.com/gl/3878436_40.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 12 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 13,
+      "primary_sources": [
+        {
+          "name": "3DM 第十三章：码头",
+          "url": "https://www.3dmgame.com/gl/3878436_41.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十三章：仓库",
+          "url": "https://www.3dmgame.com/gl/3878436_42.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十三章：解剖室",
+          "url": "https://www.3dmgame.com/gl/3878436_43.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十三章：冷冻室",
+          "url": "https://www.3dmgame.com/gl/3878436_44.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十三章：培养室",
+          "url": "https://www.3dmgame.com/gl/3878436_45.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 13 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 14,
+      "primary_sources": [
+        {
+          "name": "3DM 第十四章：二号楼",
+          "url": "https://www.3dmgame.com/gl/3878436_46.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十四章：废物处理厂",
+          "url": "https://www.3dmgame.com/gl/3878436_47.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十四章：货物堆场",
+          "url": "https://www.3dmgame.com/gl/3878436_48.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十四章：山顶",
+          "url": "https://www.3dmgame.com/gl/3878436_49.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十四章：古遗迹",
+          "url": "https://www.3dmgame.com/gl/3878436_50.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 14 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 15,
+      "primary_sources": [
+        {
+          "name": "3DM 第十五章：要塞",
+          "url": "https://www.3dmgame.com/gl/3878436_51.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十五章：样本储存室",
+          "url": "https://www.3dmgame.com/gl/3878436_52.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十五章：圣殿之路",
+          "url": "https://www.3dmgame.com/gl/3878436_53.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 15 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    },
+    {
+      "chapter": 16,
+      "primary_sources": [
+        {
+          "name": "3DM 第十六章：路易斯的实验室",
+          "url": "https://www.3dmgame.com/gl/3878436_54.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        },
+        {
+          "name": "3DM 第十六章：逃离",
+          "url": "https://www.3dmgame.com/gl/3878436_55.html",
+          "lang": "zh",
+          "selector": ".news_warp_center"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "PowerPyx Chapter 16 Walkthrough",
+          "url": "https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/",
+          "lang": "en",
+          "selector": ".entry-content"
+        }
+      ]
+    }
+  ]
+}

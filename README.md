@@ -149,3 +149,19 @@ python -m games.re4_remake.tools.import_skeleton --apply-safe
 - `catalog_index.json`：按章节归类的目标/区域/地标与全量道具、敌人、悬赏字典（供后续攻略抽取与 ID 自动对齐消费）。
 - `story_nodes_skeleton.json`：未覆盖章节的 `StoryNode` 骨架草稿（仅作运行时草稿，**不会**直接写入 `story_graph.json`，避免阻塞未完善章节的 VLM 看图触发）。
 - `zone_names_new.json`、`pois_new.json`、`skeleton_report.md`。
+
+---
+
+## 中英双源攻略抽取与自动对齐（第 3–16 章）
+
+基于离线生成的 `catalog_index.json` 与 `games/<game>/knowledge/sources.json`（以中文图文攻略为主、英文 Wiki 交叉核对），可自动抽取结构化 `StoryNode` / `KnowledgeCard` 并完成真实 `objective_id`、`zone_id`、`poi_id` 对齐：
+
+```bash
+# 试跑第 3–5 章（仅生成草稿到 data/runtime/ingested/<game>/，不改动知识包）
+python -m core.guide_ingestor --game re4_remake --chapters 3,4,5
+
+# 人工审阅 ingestion_report.md 与 conflicts_review.json 无误后，安全增量合入（自动跳过冲突条目与已有节点）
+python -m core.guide_ingestor --game re4_remake --chapters 3,4,5 --apply
+```
+
+输出产物包括 `story_nodes_draft.json`、`cards_draft.json`、`conflicts_review.json`（标出中英来源存在分歧的条目）与 `ingestion_report.md`。
