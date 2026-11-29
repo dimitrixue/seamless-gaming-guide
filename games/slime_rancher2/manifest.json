@@ -2,25 +2,26 @@
   "game_id": "slime_rancher2",
   "display_name": "史莱姆农场 2 (Slime Rancher 2)",
   "engine": "Unity (IL2CPP)",
-  "adapter_type": "unity_mod_or_screen_fallback",
+  "adapter_type": "melonloader_read_only",
   "transport": "http_push",
-  "status": "scaffold",
+  "status": "prototype",
   "coord_system": {
     "up_axis": "y",
     "handedness": "left",
-    "unit": "meter",
+    "unit": "world-unit",
     "yaw_zero": "north_+z"
   },
   "capabilities": {
-    "position": false,
-    "heading": false,
+    "position": true,
+    "heading": true,
     "camera": false,
     "vitals": false,
     "objective": false,
     "region": false,
-    "economy": false,
+    "economy": true,
     "entities": false,
-    "screen_capture": true
+    "screen_capture": false,
+    "vacpack_inventory": true
   },
-  "notes": "Demonstrates honest screen-capture fallback when memory telemetry is unavailable; fill Unity IL2CPP fields when ready."
+  "notes": "Newbucks requires the installed Starlight dependency. Unity scene names and Vacpack slots are extensions. Coordinates are not calibrated to the player map."
 }

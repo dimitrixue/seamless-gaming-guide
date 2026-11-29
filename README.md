@@ -11,7 +11,7 @@
 | `re4_remake` | 生化危机 4 重制版 | RE Engine | REFramework Lua → HTTP Push | **完整参考实现（已实测跑通）** |
 | `gta5` | Grand Theft Auto V | RAGE | ScriptHookV / SHVDN → HTTP/WS | 标准适配骨架 |
 | `bannerlord2` | 骑马与砍杀 2：霸主 | TaleWorlds Engine | C# SubModule → HTTP/WS | 标准适配骨架 |
-| `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader/BepInEx 或纯画面降级 | 标准适配骨架 |
+| `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader → 本机 HTTP | [只读遥测与攻略浮窗原型](games/slime_rancher2/README.md) |
 
 > 本仓库已用统一的**多游戏基准接入层**彻底替代早期的演示 Demo。所有组员与 AI 编码助手请先阅读 [AGENTS.md](AGENTS.md)。
 

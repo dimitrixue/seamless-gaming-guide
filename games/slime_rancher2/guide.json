@@ -1,0 +1,121 @@
+[
+  {
+    "id": "jetpack",
+    "type": "recipe",
+    "name": "喷气背包",
+    "aliases": [
+      "Jetpack",
+      "飞行背包"
+    ],
+    "verification": "配方数量待当前版本核对",
+    "hints": {
+      "direction": "回温室下方的实验室，打开制造机查看喷气背包。",
+      "approach": "在制造机的升级列表找到喷气背包。可先对照下方材料，再以当前版本的制造机清单为准。",
+      "walkthrough": "在温室地下实验室打开制造机，进入升级列表，选中喷气背包。按界面项目收集材料，将可用原料存入精炼厂，再回来制作。"
+    },
+    "materials": [
+      {"name": "荧光史莱姆结晶", "ids": ["PhosphorPlort"], "required": 10},
+      {"name": "辐光矿", "ids": ["RadiantOre"], "required": 10},
+      {"name": "Newbucks", "kind": "currency", "required": 450}
+    ],
+    "sources": [
+      {
+        "label": "Slime Rancher Wiki · Jetpack",
+        "url": "https://slimerancher.wiki.gg/wiki/Jetpack_(Slime_Rancher_2)"
+      }
+    ]
+  },
+  {
+    "id": "radiant-ore",
+    "type": "resource",
+    "name": "辐光矿",
+    "aliases": [
+      "Radiant Ore",
+      "光辉矿"
+    ],
+    "verification": "区域线索 · 点位待核对",
+    "hints": {
+      "direction": "如果你已到过灰烬山谷，可以先在那里找发光矿石。",
+      "approach": "在已解锁的探索区留意突出的发光矿石节点。先确认制造机已制作资源采集器升级，再用吸尘器采集。",
+      "walkthrough": "在已解锁的灰烬山谷沿可到达的岩壁观察发光矿物。对着矿脉使用吸尘器。路线和精确点位尚未校准。"
+    },
+    "sources": [
+      {
+        "label": "Slime Rancher Wiki · Radiant Ore",
+        "url": "https://slimerancher.wiki.gg/wiki/Radiant_Ore"
+      }
+    ]
+  },
+  {
+    "id": "sun-sap",
+    "type": "resource",
+    "name": "太阳树液",
+    "aliases": [
+      "Sun Sap",
+      "阳光树液",
+      "日光树液"
+    ],
+    "verification": "攻略已核对 · 刷新位置会变",
+    "hints": {
+      "direction": "如果你已经到过粉雪崖，注意看树干。",
+      "approach": "沿粉雪崖的树一棵棵检查，也看倒下的树干。亮黄的树液可能长在树干侧面。",
+      "walkthrough": "到你已解锁的粉雪崖后，先沿一片树群逐棵绕树检查，再扫看倒木；发现亮黄树液后瞄准吸取。作者的地图圈出的是巡查范围。"
+    },
+    "sources": [
+      {
+        "label": "Touch, Tap, Play · Sun Sap locations",
+        "url": "https://www.touchtapplay.com/all-sun-sap-locations-in-slime-rancher-2/"
+      }
+    ]
+  },
+  {
+    "id": "powderfall-statues",
+    "type": "goal",
+    "name": "粉雪崖石像门",
+    "aliases": [
+      "Powderfall Bluffs statue gate",
+      "粉雪崖入口",
+      "粉雪崖石像",
+      "石像门"
+    ],
+    "verification": "两份社区攻略交叉核对",
+    "materials": [
+      {
+        "name": "爆炸史莱姆结晶",
+        "ids": [
+          "BoomPlort"
+        ],
+        "required": 1
+      },
+      {
+        "name": "虎斑史莱姆结晶",
+        "ids": [
+          "TabbyPlort"
+        ],
+        "required": 1
+      },
+      {
+        "name": "蝙蝠史莱姆结晶",
+        "ids": [
+          "BattyPlort"
+        ],
+        "required": 1
+      }
+    ],
+    "hints": {
+      "direction": "先观察 Crystal Gordo 附近的瀑布洞穴里，有没有三座可以投喂的石像。",
+      "approach": "辨认每座石像对应的史莱姆，把相应结晶射进石像口中。",
+      "walkthrough": "让三座石像分别收到爆炸、虎斑和蝙蝠史莱姆结晶。通道打开后沿雪洞向前，越过缺口并使用尽头的传送门。"
+    },
+    "sources": [
+      {
+        "label": "Touch, Tap, Play",
+        "url": "https://www.touchtapplay.com/all-sun-sap-locations-in-slime-rancher-2/"
+      },
+      {
+        "label": "Steam 社区指南",
+        "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3030445325"
+      }
+    ]
+  }
+]

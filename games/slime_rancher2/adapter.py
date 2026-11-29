@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from math import isfinite
 from typing import Any
 
 from core.adapter_base import BaseGameAdapter
@@ -26,6 +27,8 @@ SR2_COORD_SYSTEM = CoordSystem(
     yaw_zero="north_+z",
 )
 
+PLUGIN_COORD_SYSTEM = SR2_COORD_SYSTEM.model_copy(update={"unit": "world-unit"})
+
 
 def _vec3(data: Any) -> Vec3 | None:
     if not isinstance(data, dict):
@@ -37,9 +40,85 @@ def _vec3(data: Any) -> Vec3 | None:
 
 
 class SlimeRancher2Adapter(BaseGameAdapter):
-    """Slime Rancher 2 (Unity IL2CPP / Screen-Fallback) scaffold adapter."""
+    """Convert the 0.3.8 read-only plugin protocol or legacy scaffold fields."""
 
     game_id = "slime_rancher2"
+
+    def from_plugin(self, raw: dict[str, Any]) -> TelemetryFrame:
+        if not isinstance(raw, dict) or raw.get("gameId") != "slime-rancher-2" or raw.get("protocolVersion") != 2:
+            raise ValueError("Expected an SR2 protocol 2 snapshot")
+
+        timestamp = raw.get("capturedAtUtc") or raw.get("timestampUtc")
+        if not isinstance(timestamp, str):
+            raise ValueError("Missing capture timestamp")
+        captured_at = datetime.fromisoformat(timestamp)
+        if captured_at.utcoffset() is None:
+            raise ValueError("Capture timestamp must have a time zone")
+
+        player = raw.get("player") or {}
+        scene = raw.get("scene") or {}
+        inventory = raw.get("inventory") or {}
+        currency = raw.get("currencies") or {}
+        if not all(isinstance(value, dict) for value in (player, scene, inventory, currency)):
+            raise ValueError("Invalid snapshot objects")
+
+        position = player.get("position")
+        if position is not None and (
+            not isinstance(position, dict)
+            or not all(type(position.get(axis)) in (int, float) and isfinite(position[axis]) for axis in ("x", "y", "z"))
+        ):
+            raise ValueError("Invalid player position")
+        yaw = player.get("yaw") if position is not None else None
+        if yaw is not None and (type(yaw) not in (int, float) or not isfinite(yaw) or not 0 <= yaw <= 360):
+            raise ValueError("Invalid player heading")
+
+        slots = None
+        if inventory.get("available") is True:
+            slots = inventory.get("slots")
+            if not isinstance(slots, list) or len(slots) > 64:
+                raise ValueError("Invalid Vacpack slots")
+            indices = set()
+            for slot in slots:
+                if not isinstance(slot, dict) or any(
+                    type(slot.get(key)) is not int or not 0 <= slot[key] <= 2**31 - 1
+                    for key in ("index", "count", "capacity")
+                ):
+                    raise ValueError("Invalid Vacpack slot")
+                item_id = slot.get("itemId")
+                if slot["index"] in indices or (
+                    item_id is not None and (not isinstance(item_id, str) or not item_id.strip())
+                ) or (slot["count"] and not item_id):
+                    raise ValueError("Invalid Vacpack slot item or index")
+                indices.add(slot["index"])
+            slots = [{key: slot.get(key) for key in ("index", "itemId", "count", "capacity")} for slot in slots]
+
+        newbucks = None
+        if currency.get("available") is True:
+            newbucks = currency.get("newbucks", currency.get("Newbucks"))
+            if type(newbucks) is not int or not 0 <= newbucks <= 2**31 - 1:
+                raise ValueError("Invalid Newbucks value")
+
+        return validate_telemetry_dict({
+            "schema_version": "1.0",
+            "game_id": self.game_id,
+            "timestamp": captured_at.astimezone(timezone.utc).isoformat(timespec="microseconds"),
+            "source": SourceInfo(adapter="melonloader_read_only", transport="http_push", engine="Unity (IL2CPP)").model_dump(),
+            "capabilities": Capabilities(
+                position=position is not None, heading=yaw is not None, economy=newbucks is not None,
+                vacpack_inventory=slots is not None,
+            ).model_dump(),
+            "pose": Pose(
+                position=_vec3(position), heading_yaw_deg=yaw, coord_system=PLUGIN_COORD_SYSTEM,
+            ).model_dump() if position is not None else None,
+            "economy": EconomyState(currencies={"newbucks": newbucks}).model_dump() if newbucks is not None else None,
+            "extensions": {
+                "unity_scene": scene.get("name") if isinstance(scene.get("name"), str) else None,
+                "vacpack_slots": slots,
+                "bridge_status": raw.get("status"),
+                "mod_version": raw.get("modVersion"),
+            },
+        })
+
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
         pos = _vec3(raw.get("position"))

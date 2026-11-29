@@ -1,0 +1,476 @@
+using System.Collections;
+using System.Collections.Concurrent;
+using System.Net.Http;
+using System.Reflection;
+using System.Text.Json;
+using MelonLoader;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.3.8", "YinLuRen")]
+[assembly: MelonGame("MonomiPark", "SlimeRancher2")]
+
+namespace YinLuRen;
+
+public sealed class SR2ReadOnlyBridge : MelonMod
+{
+    private const string SnapshotUrl = "http://127.0.0.1:43127/v1/snapshot";
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMilliseconds(800) };
+    private readonly BlockingCollection<string> _outbox = new(8);
+    private readonly CancellationTokenSource _shutdown = new();
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+    private Thread _sender;
+    private float _nextSampleAt;
+    private float _nextDiagnosticAt;
+    private int _droppedSnapshots;
+
+    public override void OnInitializeMelon()
+    {
+        _sender = new Thread(SendLoop) { IsBackground = true, Name = "SR2 read-only IPC sender" };
+        _sender.Start();
+        LoggerInstance.Msg("Read-only bridge started. Starlight is optional; no game state will be modified.");
+    }
+
+    public override void OnUpdate()
+    {
+        if (Time.unscaledTime < _nextSampleAt) return;
+        _nextSampleAt = Time.unscaledTime + 0.5f;
+
+        try
+        {
+            var scene = SceneManager.GetActiveScene();
+            var errors = new List<string>();
+            var inGame = StarlightReader.IsInGame();
+            var player = StarlightReader.FindPlayer() ?? FindPlayerByTag();
+            var position = player ? player.transform.position : (Vector3?)null;
+            var yaw = player ? player.transform.eulerAngles.y : (float?)null;
+            var starlightLoaded = StarlightReader.IsAvailable;
+            var slots = player ? GameInventoryReader.Read(player, errors) : null;
+            if (slots == null && inGame && starlightLoaded)
+                slots = StarlightReader.ReadInventory(errors);
+            var newbucks = inGame && starlightLoaded
+                ? StarlightReader.ReadCurrency("Newbucks", errors)
+                : (int?)null;
+
+            if (!starlightLoaded) errors.Add("starlight-unavailable");
+            if (position == null) errors.Add("player-position-unavailable");
+            if (!inGame && starlightLoaded) errors.Add("no-active-save-detected");
+
+            var status = inGame && position.HasValue ? "in-game" : position.HasValue ? "partial" : "loading";
+            var snapshot = new Snapshot(
+                2,
+                "slime-rancher-2",
+                "0.3.8",
+                DateTime.UtcNow.ToString("O"),
+                status,
+                new SceneData(scene.IsValid() ? scene.name : "unknown"),
+                new PlayerData(position.HasValue
+                    ? new Position(position.Value.x, position.Value.y, position.Value.z)
+                    : null, yaw, "unity-world", player && StarlightReader.PlayerFromStarlight
+                        ? "starlight-scene-context-player"
+                        : "unity-player-tag-fallback"),
+                new InventoryData(slots != null, slots),
+                new CurrencyData(newbucks.HasValue, newbucks),
+                new CapabilityData(position.HasValue, slots != null, newbucks.HasValue),
+                errors);
+
+            var line = JsonSerializer.Serialize(snapshot, JsonOptions);
+            if (!_outbox.TryAdd(line)) Interlocked.Increment(ref _droppedSnapshots);
+
+            if (Time.unscaledTime >= _nextDiagnosticAt)
+            {
+                _nextDiagnosticAt = Time.unscaledTime + 5f;
+                LoggerInstance.Msg($"Probe status={status}; scene={snapshot.Scene.Name}; " +
+                    $"position={(position.HasValue ? $"{position.Value.x:F1},{position.Value.y:F1},{position.Value.z:F1}" : "unknown")}; " +
+                    $"inventory={(slots?.Length.ToString() ?? "unknown")}; newbucks={(newbucks?.ToString() ?? "unknown")}");
+            }
+        }
+        catch (System.Exception exception)
+        {
+            LoggerInstance.Warning($"Snapshot read failed: {exception.GetType().Name}");
+        }
+    }
+
+    public override void OnDeinitializeMelon()
+    {
+        _shutdown.Cancel();
+        if (_sender is null || _sender.Join(1000))
+        {
+            _outbox.Dispose();
+            _shutdown.Dispose();
+        }
+    }
+
+    private static GameObject FindPlayerByTag()
+    {
+        try { return GameObject.FindGameObjectWithTag("Player"); }
+        catch { return null; }
+    }
+
+    private static class GameInventoryReader
+    {
+        private static Il2Cpp.PlayerState _cachedPlayerState;
+        private static float _nextSceneSearchAt;
+
+        public static SlotSnapshot[] Read(GameObject player, List<string> errors)
+        {
+            try
+            {
+                var playerState = FindPlayerState(player);
+                if (playerState == null)
+                {
+                    errors.Add("inventory-player-state-not-found-in-scene");
+                    return null;
+                }
+                var ammo = playerState.Ammo;
+                if (ammo == null)
+                {
+                    errors.Add("inventory-ammo-manager-unavailable");
+                    return null;
+                }
+                var slots = ammo.Slots;
+                if (slots == null)
+                {
+                    errors.Add("inventory-slots-unavailable");
+                    return null;
+                }
+
+                var result = new List<SlotSnapshot>();
+                for (var index = 0; index < slots.Length; index++)
+                {
+                    var slot = slots[index];
+                    if (slot == null || !slot.IsUnlocked) continue;
+                    var identifiable = slot.Id;
+                    var itemId = identifiable == null ? null : identifiable.ReferenceId;
+                    result.Add(new SlotSnapshot(index, itemId, Math.Max(0, slot.Count), Math.Max(0, slot.MaxCount)));
+                }
+                return result.ToArray();
+            }
+            catch (System.Exception exception)
+            {
+                errors.Add($"inventory-read-failed:{exception.GetType().Name}:{exception.Message}");
+                return null;
+            }
+        }
+
+        private static Il2Cpp.PlayerState FindPlayerState(GameObject player)
+        {
+            if (_cachedPlayerState != null) return _cachedPlayerState;
+
+            _cachedPlayerState = player.GetComponent<Il2Cpp.PlayerState>()
+                ?? player.GetComponentInParent<Il2Cpp.PlayerState>()
+                ?? player.GetComponentInChildren<Il2Cpp.PlayerState>(true);
+            if (_cachedPlayerState != null) return _cachedPlayerState;
+            if (Time.unscaledTime < _nextSceneSearchAt) return null;
+
+            _nextSceneSearchAt = Time.unscaledTime + 2f;
+            var candidates = UnityEngine.Object.FindObjectsOfType<Il2Cpp.PlayerState>();
+            Il2Cpp.PlayerState firstCandidate = null;
+            for (var index = 0; index < candidates.Length; index++)
+            {
+                var candidate = candidates[index];
+                if (candidate == null) continue;
+                firstCandidate ??= candidate;
+                var ammo = candidate.Ammo;
+                if (ammo != null && ammo.Slots != null)
+                {
+                    _cachedPlayerState = candidate;
+                    return _cachedPlayerState;
+                }
+            }
+
+            _cachedPlayerState = firstCandidate;
+            return _cachedPlayerState;
+        }
+    }
+
+    private static class StarlightReader
+    {
+        private static Assembly StarlightAssembly => AppDomain.CurrentDomain.GetAssemblies()
+            .FirstOrDefault(assembly => assembly.GetName().Name == "Starlight");
+        private static Type ContextType => StarlightAssembly?.GetType("Starlight.ContextShortcuts");
+        private static Type InventoryType => StarlightAssembly?.GetType("Starlight.Utils.InventoryEUtil");
+        private static Type CurrencyType => StarlightAssembly?.GetType("Starlight.Utils.CurrencyEUtil");
+        public static bool IsAvailable => ContextType != null && InventoryType != null && CurrencyType != null;
+        public static bool PlayerFromStarlight { get; private set; }
+
+        public static bool IsInGame()
+        {
+            try { return ReadStatic(ContextType, "inGame") is true; }
+            catch { return false; }
+        }
+
+        public static GameObject FindPlayer()
+        {
+            PlayerFromStarlight = false;
+            try
+            {
+                var context = ReadStatic(ContextType, "sceneContext");
+                var player = ReadMember(context, "player");
+                var gameObject = player switch
+                {
+                    GameObject obj => obj,
+                    Component component => component.gameObject,
+                    _ => ReadMember(player, "gameObject") as GameObject,
+                };
+                PlayerFromStarlight = gameObject;
+                return gameObject;
+            }
+            catch { return null; }
+        }
+
+        public static SlotSnapshot[] ReadInventory(List<string> errors)
+        {
+            try
+            {
+                var getSlots = InventoryType!.GetMethod("GetUnlockedSlots", BindingFlags.Public | BindingFlags.Static);
+                var getInfo = InventoryType.GetMethod("GetStarlightSlotInfo", BindingFlags.Public | BindingFlags.Static);
+                var getCount = InventoryType.GetMethod("GetSlotItemCount", BindingFlags.Public | BindingFlags.Static);
+                var getCapacity = InventoryType.GetMethod("GetSlotMaxItemCount", BindingFlags.Public | BindingFlags.Static);
+                if (getSlots == null || getInfo == null || getCount == null || getCapacity == null)
+                    throw new MissingMethodException("Starlight inventory read API was not found.");
+
+                var result = new List<SlotSnapshot>();
+                if (getSlots.Invoke(null, null) is not IEnumerable indices)
+                    throw new InvalidOperationException("Starlight returned no inventory slot list.");
+
+                foreach (var value in indices)
+                {
+                    if (value == null) continue;
+                    var index = Convert.ToInt32(value);
+                    var info = getInfo.Invoke(null, new object[] { index });
+                    var identifiable = ReadMember(info, "IdentifiableType");
+                    var itemId = ReadMember(identifiable, "ReferenceId") as string;
+                    var count = Convert.ToInt32(getCount.Invoke(null, new object[] { index }));
+                    var capacity = Convert.ToInt32(getCapacity.Invoke(null, new object[] { index }));
+                    result.Add(new SlotSnapshot(index, itemId, count, capacity));
+                }
+                return result.ToArray();
+            }
+            catch (System.Exception exception)
+            {
+                errors.Add($"inventory-read-failed:{exception.GetType().Name}");
+                return null;
+            }
+        }
+
+        public static int? ReadCurrency(string currencyId, List<string> errors)
+        {
+            try
+            {
+                var method = CurrencyType!.GetMethod("GetCurrency", BindingFlags.Public | BindingFlags.Static,
+                    binder: null, types: new[] { typeof(string) }, modifiers: null);
+                if (method == null) throw new MissingMethodException("Starlight currency read API was not found.");
+                var value = Convert.ToInt32(method.Invoke(null, new object[] { currencyId }));
+                return value >= 0 ? value : null;
+            }
+            catch (System.Exception exception)
+            {
+                var cause = exception is TargetInvocationException { InnerException: not null } invocation
+                    ? invocation.InnerException
+                    : exception;
+                var detail = cause.Message.Length > 160 ? cause.Message[..160] : cause.Message;
+                errors.Add($"currency-read-failed:{cause.GetType().Name}:{detail}");
+                return ReadNativeCurrency(currencyId, errors);
+            }
+        }
+
+        private static int? ReadNativeCurrency(string currencyId, List<string> errors)
+        {
+            string stage = "game-context";
+            try
+            {
+                var gameContext = ReadStatic(ContextType, "gameContext");
+                if (gameContext == null) throw new InvalidOperationException("null");
+
+                stage = "lookup-director";
+                var lookupDirector = ReadMember(gameContext, "LookupDirector");
+                if (lookupDirector == null) throw new InvalidOperationException("null");
+
+                stage = "currency-list";
+                var currencyList = ReadMember(lookupDirector, "CurrencyList");
+                if (currencyList == null) throw new InvalidOperationException("null");
+
+                stage = "currency-definition";
+                var referenceId = $"CurrencyDefinition.{currencyId}";
+                var findCurrency = currencyList.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                    .FirstOrDefault(candidate => candidate.Name == "FindCurrencyByReferenceId" &&
+                        candidate.GetParameters().Length == 1 && candidate.GetParameters()[0].ParameterType == typeof(string));
+                if (findCurrency == null) throw new MissingMethodException("FindCurrencyByReferenceId(string)");
+                var definition = findCurrency.Invoke(currencyList, new object[] { referenceId });
+                if (definition == null)
+                {
+                    stage = "currency-list-enumeration";
+                    var currencies = ReadMember(currencyList, "Currencies") as IEnumerable;
+                    var referenceIds = new List<string>();
+                    if (currencies != null)
+                    {
+                        foreach (var candidate in currencies)
+                        {
+                            var candidateId = ReadMember(candidate, "ReferenceId") as string;
+                            if (string.IsNullOrWhiteSpace(candidateId)) continue;
+                            if (referenceIds.Count < 12) referenceIds.Add(candidateId);
+                            if (string.Equals(candidateId, currencyId, StringComparison.OrdinalIgnoreCase) ||
+                                candidateId.EndsWith($".{currencyId}", StringComparison.OrdinalIgnoreCase) ||
+                                (string.Equals(currencyId, "Newbucks", StringComparison.OrdinalIgnoreCase) &&
+                                    string.Equals(candidateId, "CurrencyDefinition.newbuck", StringComparison.OrdinalIgnoreCase)))
+                            {
+                                definition = candidate;
+                                break;
+                            }
+                        }
+                    }
+                    if (definition == null)
+                        throw new InvalidOperationException(referenceIds.Count == 0
+                            ? "not-found; currency list was empty or not enumerable"
+                            : $"not-found; available={string.Join(",", referenceIds)}");
+                }
+
+                stage = "scene-context-player-state";
+                var sceneContext = ReadStatic(ContextType, "sceneContext");
+                var playerState = ReadMember(sceneContext, "PlayerState");
+                if (playerState == null) throw new InvalidOperationException("null");
+
+                stage = "player-currency-model";
+                if (playerState is not Il2Cpp.PlayerState typedPlayerState)
+                    throw new InvalidCastException("sceneContext.PlayerState is not Il2Cpp.PlayerState");
+                if (definition is not Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase currencyObject)
+                    throw new InvalidCastException("Newbucks definition is not an IL2CPP object");
+                var currency = currencyObject.Cast<Il2CppMonomiPark.SlimeRancher.Economy.ICurrency>();
+                var amount = typedPlayerState.GetCurrency(currency);
+                return amount >= 0 ? amount : null;
+            }
+            catch (System.Exception exception)
+            {
+                var cause = exception is TargetInvocationException { InnerException: not null } invocation
+                    ? invocation.InnerException
+                    : exception;
+                var detail = cause.Message.Length > 100 ? cause.Message[..100] : cause.Message;
+                errors.Add($"currency-native-read-failed:{stage}:{cause.GetType().Name}:{detail}");
+                return null;
+            }
+        }
+
+        private static object ReadStatic(Type type, string name) =>
+            type?.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase)?.GetValue(null)
+            ?? type?.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase)?.GetValue(null);
+
+        private static object ReadMember(object target, string name)
+        {
+            if (target == null) return null;
+            var type = target.GetType();
+            return type.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(target)
+                ?? type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(target);
+        }
+    }
+
+    private void SendLoop()
+    {
+        var lastPipeWarningUtc = DateTime.MinValue;
+        while (!_shutdown.IsCancellationRequested)
+        {
+            try
+            {
+                var line = _outbox.Take(_shutdown.Token);
+                using var content = new StringContent(line, System.Text.Encoding.UTF8, "application/json");
+                using var response = Http.PostAsync(SnapshotUrl, content, _shutdown.Token).GetAwaiter().GetResult();
+                response.EnsureSuccessStatusCode();
+            }
+            catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { break; }
+            catch (System.Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            {
+                if (DateTime.UtcNow - lastPipeWarningUtc > TimeSpan.FromSeconds(10))
+                {
+                    LoggerInstance.Warning($"Local IPC send failed; will retry: {exception.GetType().Name}");
+                    lastPipeWarningUtc = DateTime.UtcNow;
+                }
+            }
+            catch (ObjectDisposedException) { return; }
+        }
+        var dropped = Interlocked.Exchange(ref _droppedSnapshots, 0);
+        if (dropped > 0) LoggerInstance.Warning($"Dropped {dropped} snapshots while the local bridge was unavailable.");
+    }
+
+    private sealed class Snapshot
+    {
+        public Snapshot(int protocolVersion, string gameId, string modVersion, string capturedAtUtc,
+            string status, SceneData scene, PlayerData player, InventoryData inventory,
+            CurrencyData currencies, CapabilityData capabilities, List<string> errors)
+        {
+            ProtocolVersion = protocolVersion; GameId = gameId; ModVersion = modVersion;
+            CapturedAtUtc = capturedAtUtc; Status = status; Scene = scene; Player = player;
+            Inventory = inventory; Currencies = currencies; Capabilities = capabilities; Errors = errors;
+        }
+        public int ProtocolVersion { get; }
+        public string GameId { get; }
+        public string ModVersion { get; }
+        public string CapturedAtUtc { get; }
+        public string Status { get; }
+        public SceneData Scene { get; }
+        public PlayerData Player { get; }
+        public InventoryData Inventory { get; }
+        public CurrencyData Currencies { get; }
+        public CapabilityData Capabilities { get; }
+        public List<string> Errors { get; }
+    }
+
+    private sealed class SceneData
+    {
+        public SceneData(string name) => Name = name;
+        public string Name { get; }
+    }
+
+    private sealed class PlayerData
+    {
+        public PlayerData(Position position, float? yaw, string positionSpace, string source)
+        { Position = position; Yaw = yaw; PositionSpace = positionSpace; Source = source; }
+        public Position Position { get; }
+        public float? Yaw { get; }
+        public string PositionSpace { get; }
+        public string Source { get; }
+    }
+
+    private sealed class Position
+    {
+        public Position(float x, float y, float z) { X = x; Y = y; Z = z; }
+        public float X { get; }
+        public float Y { get; }
+        public float Z { get; }
+    }
+
+    private sealed class InventoryData
+    {
+        public InventoryData(bool available, SlotSnapshot[] slots) { Available = available; Slots = slots; }
+        public bool Available { get; }
+        public SlotSnapshot[] Slots { get; }
+    }
+
+    private sealed class SlotSnapshot
+    {
+        public SlotSnapshot(int index, string itemId, int count, int capacity)
+        { Index = index; ItemId = itemId; Count = count; Capacity = capacity; }
+        public int Index { get; }
+        public string ItemId { get; }
+        public int Count { get; }
+        public int Capacity { get; }
+    }
+
+    private sealed class CurrencyData
+    {
+        public CurrencyData(bool available, int? newbucks) { Available = available; Newbucks = newbucks; }
+        public bool Available { get; }
+        public int? Newbucks { get; }
+    }
+
+    private sealed class CapabilityData
+    {
+        public CapabilityData(bool position, bool inventory, bool currency)
+        { Position = position; Inventory = inventory; Currency = currency; }
+        public bool Position { get; }
+        public bool Inventory { get; }
+        public bool Currency { get; }
+    }
+}
