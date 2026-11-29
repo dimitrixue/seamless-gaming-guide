@@ -5,10 +5,17 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 40501,
-    "position": {"x": -256.873, "y": 4.977, "z": 27.562},
+    "position": {
+      "x": -256.873,
+      "y": 4.977,
+      "z": 27.562
+    },
     "trigger_radius": 10.0,
     "summary": "第 1 章开局森林路段",
-    "tags": ["起点", "森林"]
+    "tags": [
+      "起点",
+      "森林"
+    ]
   },
   {
     "poi_id": "poi_ch1_hunter_basement",
@@ -16,10 +23,18 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 40510,
-    "position": {"x": -174.225, "y": 10.032, "z": 76.859},
+    "position": {
+      "x": -174.225,
+      "y": 10.032,
+      "z": 76.859
+    },
     "trigger_radius": 6.0,
     "summary": "需用一楼猎人小屋钥匙解锁进入的地下室",
-    "tags": ["猎人小屋", "钥匙", "地下室"]
+    "tags": [
+      "猎人小屋",
+      "钥匙",
+      "地下室"
+    ]
   },
   {
     "poi_id": "poi_ch1_hunter_exit",
@@ -27,10 +42,18 @@
     "category": "shortcut",
     "chapter": 1,
     "zone_id": 40510,
-    "position": {"x": -183.108, "y": 13.473, "z": 67.626},
+    "position": {
+      "x": -183.108,
+      "y": 13.473,
+      "z": 67.626
+    },
     "trigger_radius": 6.0,
     "summary": "遭遇围攻后跳窗撤离触发点",
-    "tags": ["猎人小屋", "逃离", "窗户"]
+    "tags": [
+      "猎人小屋",
+      "逃离",
+      "窗户"
+    ]
   },
   {
     "poi_id": "poi_ch1_forest_save",
@@ -38,10 +61,17 @@
     "category": "save_point",
     "chapter": 1,
     "zone_id": 40530,
-    "position": {"x": -116.231, "y": 7.318, "z": 54.088},
+    "position": {
+      "x": -116.231,
+      "y": 7.318,
+      "z": 54.088
+    },
     "trigger_radius": 6.0,
     "summary": "进入村庄广场前首个手动存档点",
-    "tags": ["打字机", "存档"]
+    "tags": [
+      "打字机",
+      "存档"
+    ]
   },
   {
     "poi_id": "poi_ch1_village_entrance",
@@ -49,11 +79,19 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 40200,
-    "position": {"x": -47.620, "y": 0.193, "z": 17.498},
+    "position": {
+      "x": -47.62,
+      "y": 0.193,
+      "z": 17.498
+    },
     "trigger_radius": 10.0,
     "ref_card_id": "re4_ch1_village_siege",
     "summary": "广场西侧入口，可潜行进入左侧房屋或沿外围观察",
-    "tags": ["村庄", "入口", "围攻"]
+    "tags": [
+      "村庄",
+      "入口",
+      "围攻"
+    ]
   },
   {
     "poi_id": "poi_ch1_w870_house",
@@ -61,11 +99,21 @@
     "category": "weapon",
     "chapter": 1,
     "zone_id": 40210,
-    "position": {"x": 3.458, "y": 4.784, "z": -21.439},
+    "position": {
+      "x": 3.458,
+      "y": 4.784,
+      "z": -21.439
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch1_w870_shotgun",
     "summary": "二楼墙架可免费拾取 W-870 霰弹枪，床头有破片手榴弹",
-    "tags": ["霰弹枪", "W-870", "武器", "手榴弹", "双层屋"]
+    "tags": [
+      "霰弹枪",
+      "W-870",
+      "武器",
+      "手榴弹",
+      "双层屋"
+    ]
   },
   {
     "poi_id": "poi_ch1_village_tower",
@@ -73,11 +121,19 @@
     "category": "hazard",
     "chapter": 1,
     "zone_id": 40200,
-    "position": {"x": 19.827, "y": 5.553, "z": -10.661},
+    "position": {
+      "x": 19.827,
+      "y": 5.553,
+      "z": -10.661
+    },
     "trigger_radius": 6.0,
     "ref_card_id": "re4_ch1_village_tower_hazard",
     "summary": "顶层有补给但木地板会坍塌，拿到物品后需尽快脱离",
-    "tags": ["高塔", "瞭望塔", "坍塌"]
+    "tags": [
+      "高塔",
+      "瞭望塔",
+      "坍塌"
+    ]
   },
   {
     "poi_id": "poi_ch1_well_necklace",
@@ -85,11 +141,19 @@
     "category": "treasure",
     "chapter": 1,
     "zone_id": 40200,
-    "position": {"x": 31.756, "y": 2.320, "z": -5.802},
+    "position": {
+      "x": 31.756,
+      "y": 2.32,
+      "z": -5.802
+    },
     "trigger_radius": 6.0,
     "ref_card_id": "re4_ch1_ornate_necklace_well",
     "summary": "先打断支撑木棒合上井盖再打落吊灯，可防止项链掉进污水贬值",
-    "tags": ["项链", "水井", "宝藏"]
+    "tags": [
+      "项链",
+      "水井",
+      "宝藏"
+    ]
   },
   {
     "poi_id": "poi_ch1_village_ruby_ledge",
@@ -97,10 +161,17 @@
     "category": "treasure",
     "chapter": 1,
     "zone_id": 40200,
-    "position": {"x": 26.354, "y": 3.028, "z": -31.351},
+    "position": {
+      "x": 26.354,
+      "y": 3.028,
+      "z": -31.351
+    },
     "trigger_radius": 6.0,
     "summary": "村庄东南角屋旁宝箱内的红宝石",
-    "tags": ["红宝石", "宝藏"]
+    "tags": [
+      "红宝石",
+      "宝藏"
+    ]
   },
   {
     "poi_id": "poi_ch1_village_east_gate",
@@ -108,10 +179,18 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 40201,
-    "position": {"x": 47.409, "y": 3.255, "z": -31.361},
+    "position": {
+      "x": 47.409,
+      "y": 3.255,
+      "z": -31.361
+    },
     "trigger_radius": 8.0,
     "summary": "围攻战结束后前往下一区域农场的正门通道",
-    "tags": ["农场", "出口", "大门"]
+    "tags": [
+      "农场",
+      "出口",
+      "大门"
+    ]
   },
   {
     "poi_id": "poi_ch1_farm_save",
@@ -119,11 +198,20 @@
     "category": "save_point",
     "chapter": 1,
     "zone_id": 43300,
-    "position": {"x": 48.886, "y": 2.745, "z": -55.301},
+    "position": {
+      "x": 48.886,
+      "y": 2.745,
+      "z": -55.301
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch1_quest_10001_farm_medallions",
     "summary": "存档点门口可撕下首个蓝色悬赏单（破坏农场 5 个蓝色徽章）",
-    "tags": ["打字机", "存档", "蓝色徽章", "悬赏"]
+    "tags": [
+      "打字机",
+      "存档",
+      "蓝色徽章",
+      "悬赏"
+    ]
   },
   {
     "poi_id": "poi_ch1_farm_windmill",
@@ -131,11 +219,20 @@
     "category": "puzzle",
     "chapter": 1,
     "zone_id": 43310,
-    "position": {"x": 65.864, "y": 6.700, "z": -78.008},
+    "position": {
+      "x": 65.864,
+      "y": 6.7,
+      "z": -78.008
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch1_farm_windmill_gear",
     "summary": "经二楼窗口进入风车塔拿木质齿轮，开启农场出口闸门",
-    "tags": ["风车", "齿轮", "谜题", "机关"]
+    "tags": [
+      "风车",
+      "齿轮",
+      "谜题",
+      "机关"
+    ]
   },
   {
     "poi_id": "poi_ch1_farm_bridge",
@@ -143,10 +240,17 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 43301,
-    "position": {"x": 53.281, "y": 4.079, "z": -132.367},
+    "position": {
+      "x": 53.281,
+      "y": 4.079,
+      "z": -132.367
+    },
     "trigger_radius": 8.0,
     "summary": "农场闸门开启后通往湖畔聚落的山路",
-    "tags": ["山路", "湖畔"]
+    "tags": [
+      "山路",
+      "湖畔"
+    ]
   },
   {
     "poi_id": "poi_ch1_lakeside_outer",
@@ -154,11 +258,18 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 43400,
-    "position": {"x": 173.444, "y": -5.708, "z": -109.008},
+    "position": {
+      "x": 173.444,
+      "y": -5.708,
+      "z": -109.008
+    },
     "trigger_radius": 10.0,
     "ref_card_id": "re4_ch1_lakeside_settlement",
     "summary": "注意地面捕兽夹与室内绊线炸弹",
-    "tags": ["湖畔聚落", "陷阱"]
+    "tags": [
+      "湖畔聚落",
+      "陷阱"
+    ]
   },
   {
     "poi_id": "poi_ch1_lakeside_house",
@@ -166,11 +277,19 @@
     "category": "puzzle",
     "chapter": 1,
     "zone_id": 43410,
-    "position": {"x": 230.147, "y": -3.548, "z": -127.328},
+    "position": {
+      "x": 230.147,
+      "y": -3.548,
+      "z": -127.328
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch1_lakeside_settlement",
     "summary": "推开室内左侧可移动书架即可进入地下室",
-    "tags": ["主屋", "书架", "暗门"]
+    "tags": [
+      "主屋",
+      "书架",
+      "暗门"
+    ]
   },
   {
     "poi_id": "poi_ch1_lakeside_basement",
@@ -178,11 +297,18 @@
     "category": "landmark",
     "chapter": 1,
     "zone_id": 43410,
-    "position": {"x": 244.653, "y": -7.074, "z": -142.942},
+    "position": {
+      "x": 244.653,
+      "y": -7.074,
+      "z": -142.942
+    },
     "trigger_radius": 6.0,
     "ref_card_id": "re4_ch1_lakeside_settlement",
     "summary": "调查地下室目标点触发剧情并结束第 1 章",
-    "tags": ["地下室", "终点"]
+    "tags": [
+      "地下室",
+      "终点"
+    ]
   },
   {
     "poi_id": "poi_ch2_factory_vent",
@@ -190,11 +316,19 @@
     "category": "landmark",
     "chapter": 2,
     "zone_id": 44210,
-    "position": {"x": -1.992, "y": -0.779, "z": 189.447},
+    "position": {
+      "x": -1.992,
+      "y": -0.779,
+      "z": 189.447
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch2_factory_spoiler_guard",
     "summary": "钻过储物室左侧破损墙缝夺回装备箱与战术小刀",
-    "tags": ["废弃工厂", "装备", "墙缝"]
+    "tags": [
+      "废弃工厂",
+      "装备",
+      "墙缝"
+    ]
   },
   {
     "poi_id": "poi_ch2_factory_merchant",
@@ -202,11 +336,19 @@
     "category": "save_point",
     "chapter": 2,
     "zone_id": 44200,
-    "position": {"x": 12.948, "y": -1.120, "z": 176.989},
+    "position": {
+      "x": 12.948,
+      "y": -1.12,
+      "z": 176.989
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch2_factory_spoiler_guard",
     "summary": "转轮铁门外打字机与神秘商人首遇点",
-    "tags": ["废弃工厂", "打字机", "商人"]
+    "tags": [
+      "废弃工厂",
+      "打字机",
+      "商人"
+    ]
   },
   {
     "poi_id": "poi_ch2_valley_emblem",
@@ -214,11 +356,19 @@
     "category": "puzzle",
     "chapter": 2,
     "zone_id": 44400,
-    "position": {"x": 60.779, "y": -5.535, "z": 207.956},
+    "position": {
+      "x": 60.779,
+      "y": -5.535,
+      "z": 207.956
+    },
     "trigger_radius": 10.0,
     "ref_card_id": "re4_ch2_valley_hex_emblem",
     "summary": "溪谷高处木屋顶层宝箱拿取六角徽章，再拉转轮开闸",
-    "tags": ["溪谷", "六角徽章", "宝箱"]
+    "tags": [
+      "溪谷",
+      "六角徽章",
+      "宝箱"
+    ]
   },
   {
     "poi_id": "poi_ch2_factory_sigil_gate",
@@ -226,11 +376,19 @@
     "category": "puzzle",
     "chapter": 2,
     "zone_id": 44201,
-    "position": {"x": 17.578, "y": -1.183, "z": 164.087},
+    "position": {
+      "x": 17.578,
+      "y": -1.183,
+      "z": 164.087
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch2_valley_hex_emblem",
     "summary": "嵌入六角徽章（顺时针转1次并前后翻转）开启大门",
-    "tags": ["六角徽章", "大门", "谜题"]
+    "tags": [
+      "六角徽章",
+      "大门",
+      "谜题"
+    ]
   },
   {
     "poi_id": "poi_ch2_chief_manor_save",
@@ -238,11 +396,19 @@
     "category": "puzzle",
     "chapter": 2,
     "zone_id": 44110,
-    "position": {"x": 13.757, "y": 12.866, "z": 98.218},
+    "position": {
+      "x": 13.757,
+      "y": 12.866,
+      "z": 98.218
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch2_chief_manor_puzzles",
     "summary": "一楼大厅密码挂锁柜（麦穗·猪·孩童）取水晶球",
-    "tags": ["村长宅邸", "密码", "水晶球"]
+    "tags": [
+      "村长宅邸",
+      "密码",
+      "水晶球"
+    ]
   },
   {
     "poi_id": "poi_ch2_chief_manor_chamber",
@@ -250,11 +416,19 @@
     "category": "puzzle",
     "chapter": 2,
     "zone_id": 44110,
-    "position": {"x": 7.905, "y": 12.867, "z": 106.494},
+    "position": {
+      "x": 7.905,
+      "y": 12.867,
+      "z": 106.494
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch2_chief_manor_puzzles",
     "summary": "二楼村长卧室门框嵌入水晶球旋转对齐纹章",
-    "tags": ["村长宅邸", "水晶球", "卧室"]
+    "tags": [
+      "村长宅邸",
+      "水晶球",
+      "卧室"
+    ]
   },
   {
     "poi_id": "poi_ch6_road_merchant",
@@ -262,10 +436,18 @@
     "category": "save_point",
     "chapter": 6,
     "zone_id": 47100,
-    "position": {"x": 99.784, "y": 8.125, "z": -162.438},
+    "position": {
+      "x": 99.784,
+      "y": 8.125,
+      "z": -162.438
+    },
     "trigger_radius": 7.0,
     "summary": "村落山道起点打字机与商人整备屋",
-    "tags": ["打字机", "商人", "村落山道"]
+    "tags": [
+      "打字机",
+      "商人",
+      "村落山道"
+    ]
   },
   {
     "poi_id": "poi_ch6_camp_arena",
@@ -273,11 +455,19 @@
     "category": "landmark",
     "chapter": 6,
     "zone_id": 47101,
-    "position": {"x": 80.368, "y": 7.988, "z": -185.124},
+    "position": {
+      "x": 80.368,
+      "y": 7.988,
+      "z": -185.124
+    },
     "trigger_radius": 9.0,
     "ref_card_id": "re4_ch6_camp_ambush",
     "summary": "前段山谷营地（村民与牛头蛮兵伏击区）",
-    "tags": ["营地", "牛头蛮兵", "伏击"]
+    "tags": [
+      "营地",
+      "牛头蛮兵",
+      "伏击"
+    ]
   },
   {
     "poi_id": "poi_ch6_upper_shack_gate",
@@ -285,11 +475,20 @@
     "category": "landmark",
     "chapter": 6,
     "zone_id": 47102,
-    "position": {"x": 98.415, "y": 7.996, "z": -233.344},
+    "position": {
+      "x": 98.415,
+      "y": 7.996,
+      "z": -233.344
+    },
     "trigger_radius": 9.0,
     "ref_card_id": "re4_ch6_upper_shack_gate",
     "summary": "后段侧屋（赎罪圣杯/人偶）与通往关隘的推车拉闸门",
-    "tags": ["侧屋", "拉闸", "赎罪圣杯", "人偶"]
+    "tags": [
+      "侧屋",
+      "拉闸",
+      "赎罪圣杯",
+      "人偶"
+    ]
   },
   {
     "poi_id": "poi_ch6_checkpoint_exterior",
@@ -297,11 +496,19 @@
     "category": "puzzle",
     "chapter": 6,
     "zone_id": 47200,
-    "position": {"x": 165.012, "y": 2.757, "z": -209.603},
+    "position": {
+      "x": 165.012,
+      "y": 2.757,
+      "z": -209.603
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch6_checkpoint_gate",
     "summary": "关隘检查站出口铁门摇柄插槽",
-    "tags": ["关隘", "铁门", "摇柄"]
+    "tags": [
+      "关隘",
+      "铁门",
+      "摇柄"
+    ]
   },
   {
     "poi_id": "poi_ch6_checkpoint_shack",
@@ -309,11 +516,19 @@
     "category": "landmark",
     "chapter": 6,
     "zone_id": 47200,
-    "position": {"x": 149.158, "y": 2.790, "z": -219.275},
+    "position": {
+      "x": 149.158,
+      "y": 2.79,
+      "z": -219.275
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch6_checkpoint_gate",
     "summary": "检查站内侧木屋（艾什莉储物柜与摇柄拾取处）",
-    "tags": ["摇柄", "储物柜", "电锯姐妹"]
+    "tags": [
+      "摇柄",
+      "储物柜",
+      "电锯姐妹"
+    ]
   },
   {
     "poi_id": "poi_ch6_slaughter_road",
@@ -321,11 +536,18 @@
     "category": "hazard",
     "chapter": 6,
     "zone_id": 47300,
-    "position": {"x": 214.644, "y": 3.619, "z": -209.776},
+    "position": {
+      "x": 214.644,
+      "y": 3.619,
+      "z": -209.776
+    },
     "trigger_radius": 10.0,
     "ref_card_id": "re4_ch6_mendez_slaughterhouse",
     "summary": "燃烧山道（门德斯追击，切紧跟全力冲刺）",
-    "tags": ["燃烧山道", "追击"]
+    "tags": [
+      "燃烧山道",
+      "追击"
+    ]
   },
   {
     "poi_id": "poi_ch6_slaughter_save",
@@ -333,11 +555,19 @@
     "category": "save_point",
     "chapter": 6,
     "zone_id": 47400,
-    "position": {"x": 280.867, "y": 9.680, "z": -241.103},
+    "position": {
+      "x": 280.867,
+      "y": 9.68,
+      "z": -241.103
+    },
     "trigger_radius": 7.0,
     "ref_card_id": "re4_ch6_mendez_slaughterhouse",
     "summary": "屠宰场外打字机与商人补给点",
-    "tags": ["打字机", "整备", "屠宰场"]
+    "tags": [
+      "打字机",
+      "整备",
+      "屠宰场"
+    ]
   },
   {
     "poi_id": "poi_ch6_slaughter_arena",
@@ -345,10 +575,2276 @@
     "category": "landmark",
     "chapter": 6,
     "zone_id": 47410,
-    "position": {"x": 287.039, "y": 13.895, "z": -236.350},
+    "position": {
+      "x": 287.039,
+      "y": 13.895,
+      "z": -236.35
+    },
     "trigger_radius": 8.0,
     "ref_card_id": "re4_ch6_mendez_slaughterhouse",
     "summary": "屠宰场主屋（村长门德斯两阶段决战）",
-    "tags": ["门德斯", "Boss", "屠宰场"]
+    "tags": [
+      "门德斯",
+      "Boss",
+      "屠宰场"
+    ]
+  },
+  {
+    "poi_id": "warp_ch01_43301_02",
+    "name": "农场山路",
+    "category": "landmark",
+    "chapter": 1,
+    "zone_id": 43301,
+    "position": {
+      "x": 86.459,
+      "y": 2.499,
+      "z": -116.469
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "农场山路（warp: farm before landslide）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch02_44410_01",
+    "name": "山涧小路",
+    "category": "landmark",
+    "chapter": 2,
+    "zone_id": 44410,
+    "position": {
+      "x": 3.829,
+      "y": -6.038,
+      "z": 231.452
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "山涧小路（warp: chap 2 start point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch02_44101_01",
+    "name": "村长宅邸外院（外侧）",
+    "category": "landmark",
+    "chapter": 2,
+    "zone_id": 44101,
+    "position": {
+      "x": -5.701,
+      "y": 8.609,
+      "z": 102.684
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村长宅邸外院（warp: village chief  house exterior）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch02_44102_01",
+    "name": "村长宅邸山路",
+    "category": "landmark",
+    "chapter": 2,
+    "zone_id": 44102,
+    "position": {
+      "x": -19.458,
+      "y": 4.911,
+      "z": 73.257
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村长宅邸山路（warp: between chief house and village）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_40212_01",
+    "name": "村庄集会所",
+    "category": "landmark",
+    "chapter": 3,
+    "zone_id": 40212,
+    "position": {
+      "x": 26.001,
+      "y": 1.026,
+      "z": 2.398
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村庄集会所（warp: community center）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_40213_01",
+    "name": "村庄集会所存档屋（存档点）",
+    "category": "save_point",
+    "chapter": 3,
+    "zone_id": 40213,
+    "position": {
+      "x": 36.823,
+      "y": 1.007,
+      "z": 22.334
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村庄集会所存档屋（warp: community center save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45200_01",
+    "name": "教堂墓地",
+    "category": "landmark",
+    "chapter": 3,
+    "zone_id": 45200,
+    "position": {
+      "x": 72.677,
+      "y": 3.873,
+      "z": 55.171
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂墓地（warp: cemetery）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45200_02",
+    "name": "教堂墓地（正门）",
+    "category": "gate",
+    "chapter": 3,
+    "zone_id": 45200,
+    "position": {
+      "x": 93.365,
+      "y": 10.069,
+      "z": 88.364
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂墓地（warp: church front door）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45401_01",
+    "name": "教堂（存档点）",
+    "category": "save_point",
+    "chapter": 3,
+    "zone_id": 45401,
+    "position": {
+      "x": 96.035,
+      "y": 9.746,
+      "z": 103.494
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂（warp: church save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45301_01",
+    "name": "教堂后石桥",
+    "category": "landmark",
+    "chapter": 3,
+    "zone_id": 45301,
+    "position": {
+      "x": 136.85,
+      "y": 9.081,
+      "z": 138.922
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂后石桥（warp: bridge after church）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45302_01",
+    "name": "采石场（入口）",
+    "category": "gate",
+    "chapter": 3,
+    "zone_id": 45302,
+    "position": {
+      "x": 179.297,
+      "y": 8.001,
+      "z": 154.496
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "采石场（warp: carrier entrance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45302_02",
+    "name": "采石场（战区）",
+    "category": "combat_arena",
+    "chapter": 3,
+    "zone_id": 45302,
+    "position": {
+      "x": 183.866,
+      "y": 8.001,
+      "z": 131.247
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "采石场（warp: carrier fight arena）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_46210_01",
+    "name": "采石场存档点与靶场",
+    "category": "save_point",
+    "chapter": 3,
+    "zone_id": 46210,
+    "position": {
+      "x": 209.506,
+      "y": 1.101,
+      "z": 110.92
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "采石场存档点与靶场（warp: carrier save point (shooting range access)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45500_01",
+    "name": "采石场湖畔出口",
+    "category": "gate",
+    "chapter": 3,
+    "zone_id": 45500,
+    "position": {
+      "x": 222.073,
+      "y": 3.604,
+      "z": 88.874
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "采石场湖畔出口（warp: carrier lac exit point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45400_01",
+    "name": "渔场（入口）",
+    "category": "gate",
+    "chapter": 3,
+    "zone_id": 45400,
+    "position": {
+      "x": 174.452,
+      "y": -0.3,
+      "z": 77.969
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "渔场（warp: fish farm entrance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch03_45410_01",
+    "name": "渔场燃料室",
+    "category": "landmark",
+    "chapter": 3,
+    "zone_id": 45410,
+    "position": {
+      "x": 112.197,
+      "y": -3.813,
+      "z": 46.827
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "渔场燃料室（warp: fish farm fuel room）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46111_01",
+    "name": "大湖壁画洞窟",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46111,
+    "position": {
+      "x": 337.783,
+      "y": -7.498,
+      "z": 85.847
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖壁画洞窟（warp: tp for after delago kill）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46201_01",
+    "name": "大湖神龛",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46201,
+    "position": {
+      "x": 309.285,
+      "y": -4.042,
+      "z": 157.689
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖神龛（warp: lac shrine）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46100_01",
+    "name": "大湖",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46100,
+    "position": {
+      "x": 409.678,
+      "y": -7.487,
+      "z": -22.976
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖（warp: lac eggs area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46100_02",
+    "name": "大湖",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46100,
+    "position": {
+      "x": 307.619,
+      "y": -7.461,
+      "z": -9.974
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖（warp: lac ships）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_45300_01",
+    "name": "大湖西岸码头（1区）",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 45300,
+    "position": {
+      "x": 119.143,
+      "y": -7.272,
+      "z": 144.241
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖西岸码头（warp: lac small area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46200_01",
+    "name": "大湖近端祭坛（1区）",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46200,
+    "position": {
+      "x": 217.306,
+      "y": -7.429,
+      "z": 166.75
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖近端祭坛（warp: lac objectiv 1 nearest）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch04_46110_01",
+    "name": "大湖远端祭坛（2区）",
+    "category": "landmark",
+    "chapter": 4,
+    "zone_id": 46110,
+    "position": {
+      "x": 403.528,
+      "y": -7.501,
+      "z": -135.741
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大湖远端祭坛（warp: lav objectiv 2 farthest）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch05_45401_01",
+    "name": "教堂（主厅）",
+    "category": "landmark",
+    "chapter": 5,
+    "zone_id": 45401,
+    "position": {
+      "x": 101.612,
+      "y": 11.186,
+      "z": 95.774
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂（warp: church main）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch05_45401_02",
+    "name": "教堂（上层）",
+    "category": "landmark",
+    "chapter": 5,
+    "zone_id": 45401,
+    "position": {
+      "x": 112.426,
+      "y": 16.225,
+      "z": 100.302
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂（warp: church upper）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch05_45401_03",
+    "name": "教堂（艾什莉托举点）",
+    "category": "coop_action",
+    "chapter": 5,
+    "zone_id": 45401,
+    "position": {
+      "x": 112.551,
+      "y": 22.28,
+      "z": 101.466
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "教堂（warp: church ashley boost area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch05_40200_01",
+    "name": "村庄广场（艾什莉托举点）",
+    "category": "coop_action",
+    "chapter": 5,
+    "zone_id": 40200,
+    "position": {
+      "x": -16.417,
+      "y": 0.169,
+      "z": -2.84
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村庄广场（warp: village ashley boost area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch05_43311_01",
+    "name": "农场小屋（主厅）",
+    "category": "landmark",
+    "chapter": 5,
+    "zone_id": 43311,
+    "position": {
+      "x": 59.804,
+      "y": 5.5,
+      "z": -157.243
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "农场小屋（warp: inside invade house）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch06_47100_01",
+    "name": "村落山道",
+    "category": "landmark",
+    "chapter": 6,
+    "zone_id": 47100,
+    "position": {
+      "x": 79.313,
+      "y": 9.501,
+      "z": -153.92
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "村落山道（warp: area after invaded house）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch06_47200_03",
+    "name": "关隘检查站（1区）",
+    "category": "landmark",
+    "chapter": 6,
+    "zone_id": 47200,
+    "position": {
+      "x": 163.137,
+      "y": 2.547,
+      "z": -197.43
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "关隘检查站（warp: road control post to butchery area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch06_47410_02",
+    "name": "屠宰场",
+    "category": "landmark",
+    "chapter": 6,
+    "zone_id": 47410,
+    "position": {
+      "x": 287.799,
+      "y": 9.895,
+      "z": -217.793
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "屠宰场（warp: slaughterhouse 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch06_47401_01",
+    "name": "通往城堡山路（1区）",
+    "category": "landmark",
+    "chapter": 6,
+    "zone_id": 47401,
+    "position": {
+      "x": 276.382,
+      "y": 9.895,
+      "z": -220.656
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "通往城堡山路（warp: road butchery to castel area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50200_01",
+    "name": "城堡入口",
+    "category": "gate",
+    "chapter": 7,
+    "zone_id": 50200,
+    "position": {
+      "x": -345.596,
+      "y": -7.218,
+      "z": 58.698
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡入口（warp: castel entrance (chapstarter)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50200_02",
+    "name": "城堡入口（存档点）",
+    "category": "save_point",
+    "chapter": 7,
+    "zone_id": 50200,
+    "position": {
+      "x": -309.756,
+      "y": -6.807,
+      "z": 65.196
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡入口（warp: castel entrance save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50201_01",
+    "name": "城堡礼拜堂",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50201,
+    "position": {
+      "x": -274.513,
+      "y": -4.899,
+      "z": 74.869
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡礼拜堂（warp: chapel）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50202_01",
+    "name": "礼拜堂通往城堡通道",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50202,
+    "position": {
+      "x": -251.472,
+      "y": -0.969,
+      "z": 52.468
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "礼拜堂通往城堡通道（warp: chapel to castel）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50300_01",
+    "name": "城堡大门",
+    "category": "gate",
+    "chapter": 7,
+    "zone_id": 50300,
+    "position": {
+      "x": -220.435,
+      "y": 4.128,
+      "z": 60.38
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡大门（warp: castel door）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50300_02",
+    "name": "城堡大门（加农炮台）",
+    "category": "gate",
+    "chapter": 7,
+    "zone_id": 50300,
+    "position": {
+      "x": -232.142,
+      "y": 2.048,
+      "z": 59.589
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡大门（warp: castel door canon）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50400_01",
+    "name": "觐见厅（存档点）",
+    "category": "save_point",
+    "chapter": 7,
+    "zone_id": 50400,
+    "position": {
+      "x": -171.947,
+      "y": 9.952,
+      "z": 58.698
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "觐见厅（warp: Audience chamber save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50401_01",
+    "name": "觐见厅上层（艾什莉托举点）",
+    "category": "coop_action",
+    "chapter": 7,
+    "zone_id": 50401,
+    "position": {
+      "x": -132.083,
+      "y": 11.952,
+      "z": 43.075
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "觐见厅上层（warp: Audience chamber ashley boost area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50500_01",
+    "name": "城堡地牢入口（厅室）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50500,
+    "position": {
+      "x": -130.476,
+      "y": 12.0,
+      "z": 36.278
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡地牢入口（warp: Audience chamber hole to dungeons）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50503_01",
+    "name": "城堡地牢",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50503,
+    "position": {
+      "x": -134.717,
+      "y": 4.5,
+      "z": 10.49
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡地牢（warp: dungeons cell）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50501_01",
+    "name": "地牢通往宝库通道",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50501,
+    "position": {
+      "x": -123.251,
+      "y": 8.536,
+      "z": 13.831
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "地牢通往宝库通道（warp: dungeon to treasury）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50504_01",
+    "name": "城堡宝库（1区）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50504,
+    "position": {
+      "x": -121.374,
+      "y": 17.952,
+      "z": 12.843
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡宝库（warp: treasury area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50504_02",
+    "name": "城堡宝库（2区）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50504,
+    "position": {
+      "x": -110.693,
+      "y": 17.952,
+      "z": 22.433
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡宝库（warp: treasury area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50505_01",
+    "name": "宝库返回觐见厅通道（厅室）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50505,
+    "position": {
+      "x": -121.423,
+      "y": 17.952,
+      "z": 34.457
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "宝库返回觐见厅通道（warp: treasury to audience chamber）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50401_02",
+    "name": "觐见厅上层（厅室）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50401,
+    "position": {
+      "x": -138.126,
+      "y": 17.952,
+      "z": 42.76
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "觐见厅上层（warp: upper audience chamber area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50401_03",
+    "name": "觐见厅上层（厅室）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50401,
+    "position": {
+      "x": -123.299,
+      "y": 20.284,
+      "z": 52.779
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "觐见厅上层（warp: upper audience chamber area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50600_01",
+    "name": "水厅前存档点",
+    "category": "save_point",
+    "chapter": 7,
+    "zone_id": 50600,
+    "position": {
+      "x": -110.718,
+      "y": 14.902,
+      "z": 62.26
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "水厅前存档点（warp: after audience chamber save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50601_01",
+    "name": "城堡水厅（1区）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50601,
+    "position": {
+      "x": -85.24,
+      "y": 13.937,
+      "z": 62.994
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡水厅（warp: water hall area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50601_02",
+    "name": "城堡水厅（2区）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50601,
+    "position": {
+      "x": -61.974,
+      "y": 8.505,
+      "z": 52.388
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡水厅（warp: water hall area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch07_50601_03",
+    "name": "城堡水厅（3区）",
+    "category": "landmark",
+    "chapter": 7,
+    "zone_id": 50601,
+    "position": {
+      "x": -55.693,
+      "y": 16.985,
+      "z": 62.929
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡水厅（warp: water hall area 3）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51100_01",
+    "name": "水厅出口通道",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51100,
+    "position": {
+      "x": 13.606,
+      "y": 20.951,
+      "z": 64.35
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "水厅出口通道（warp: water hall to courtyard）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51101_01",
+    "name": "水厅内廊",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51101,
+    "position": {
+      "x": 37.566,
+      "y": 20.952,
+      "z": 28.479
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "水厅内廊（warp: water hall start chap 8）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51403_01",
+    "name": "城堡酒窖（1区）",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51403,
+    "position": {
+      "x": 20.771,
+      "y": 24.942,
+      "z": -3.393
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡酒窖（warp: wine Cellar area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51502_01",
+    "name": "装订室",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51502,
+    "position": {
+      "x": -6.925,
+      "y": 26.869,
+      "z": -37.915
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "装订室（warp: bindery）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51503_01",
+    "name": "装订室后方解谜区",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51503,
+    "position": {
+      "x": -8.986,
+      "y": 26.868,
+      "z": -47.192
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "装订室后方解谜区（warp: after bindery enigme）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51504_01",
+    "name": "城墙前存档点",
+    "category": "save_point",
+    "chapter": 8,
+    "zone_id": 51504,
+    "position": {
+      "x": -30.088,
+      "y": 25.0,
+      "z": -86.811
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城墙前存档点（warp: after bindery save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51610_01",
+    "name": "城堡城墙西段（1区）",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51610,
+    "position": {
+      "x": 11.122,
+      "y": 19.0,
+      "z": -115.678
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡城墙西段（warp: castel battlements area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch08_51600_01",
+    "name": "城堡城墙东段（2区）",
+    "category": "landmark",
+    "chapter": 8,
+    "zone_id": 51600,
+    "position": {
+      "x": 76.843,
+      "y": 22.999,
+      "z": -33.552
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡城墙东段（warp: castel battlements area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_51200_01",
+    "name": "城堡中庭外围（1区）",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 51200,
+    "position": {
+      "x": 83.396,
+      "y": 26.952,
+      "z": 18.818
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡中庭外围（warp: courtyard area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_51201_01",
+    "name": "城堡中庭（存档点）",
+    "category": "save_point",
+    "chapter": 9,
+    "zone_id": 51201,
+    "position": {
+      "x": 53.646,
+      "y": 24.952,
+      "z": 18.219
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡中庭（warp: courtyard save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_51301_01",
+    "name": "中庭花园迷宫（主厅）",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 51301,
+    "position": {
+      "x": 68.343,
+      "y": 21.26,
+      "z": 41.078
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "中庭花园迷宫（warp: courtyard main）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_52101_01",
+    "name": "城堡大厅",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 52101,
+    "position": {
+      "x": 109.239,
+      "y": 24.15,
+      "z": 40.364
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡大厅（warp: grand hall）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_52303_01",
+    "name": "画廊（1区）",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 52303,
+    "position": {
+      "x": 97.67,
+      "y": 30.268,
+      "z": 62.807
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "画廊（warp: gallery area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_52202_01",
+    "name": "骑士厅（上层）",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 52202,
+    "position": {
+      "x": 113.486,
+      "y": 28.082,
+      "z": 9.609
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "骑士厅（warp: armory upper area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_52202_02",
+    "name": "骑士厅（下层）",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 52202,
+    "position": {
+      "x": 122.603,
+      "y": 24.097,
+      "z": 8.07
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "骑士厅（warp: armory lower area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_52401_01",
+    "name": "宴会厅",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 52401,
+    "position": {
+      "x": 140.682,
+      "y": 27.27,
+      "z": 25.164
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "宴会厅（warp: dining hall）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_53100_01",
+    "name": "图书馆前廊",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 53100,
+    "position": {
+      "x": 125.268,
+      "y": 27.291,
+      "z": 56.203
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "图书馆前廊（warp: Ashley before library）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_53102_01",
+    "name": "图书馆",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 53102,
+    "position": {
+      "x": 119.95,
+      "y": 27.295,
+      "z": 80.577
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "图书馆（warp: Ashley library）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_53202_01",
+    "name": "图书馆存档点",
+    "category": "save_point",
+    "chapter": 9,
+    "zone_id": 53202,
+    "position": {
+      "x": 133.572,
+      "y": 33.209,
+      "z": 53.693
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "图书馆存档点（warp: Ashley library save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch09_53302_01",
+    "name": "陵墓",
+    "category": "landmark",
+    "chapter": 9,
+    "zone_id": 53302,
+    "position": {
+      "x": 61.981,
+      "y": 12.128,
+      "z": 108.986
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "陵墓（warp: Ashley mausoleum）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54101_01",
+    "name": "大厅通往舞厅通道（1区）",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54101,
+    "position": {
+      "x": 158.408,
+      "y": 27.27,
+      "z": 56.574
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "大厅通往舞厅通道（warp: grand hall to ballroom area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54102_01",
+    "name": "舞厅",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54102,
+    "position": {
+      "x": 180.327,
+      "y": 32.552,
+      "z": 32.634
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "舞厅（warp: ballroom area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54300_01",
+    "name": "双瞎子前厅（厅室）",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54300,
+    "position": {
+      "x": 246.214,
+      "y": 29.488,
+      "z": 56.373
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "双瞎子前厅（warp: AnteChamber）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54400_01",
+    "name": "城堡深渊（1区）",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54400,
+    "position": {
+      "x": 299.891,
+      "y": -38.7,
+      "z": 56.747
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡深渊（warp: Depth area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54400_02",
+    "name": "城堡深渊（2区）",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54400,
+    "position": {
+      "x": 289.613,
+      "y": -38.915,
+      "z": 97.312
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡深渊（warp: Depth area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54400_03",
+    "name": "城堡深渊（3区）",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54400,
+    "position": {
+      "x": 275.87,
+      "y": -29.694,
+      "z": 61.605
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡深渊（warp: Depth area 3）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54402_01",
+    "name": "深渊存档点",
+    "category": "save_point",
+    "chapter": 10,
+    "zone_id": 54402,
+    "position": {
+      "x": 196.756,
+      "y": -30.001,
+      "z": 53.837
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "深渊存档点（warp: Depth save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54404_01",
+    "name": "地下水道电梯",
+    "category": "shortcut",
+    "chapter": 10,
+    "zone_id": 54404,
+    "position": {
+      "x": 202.397,
+      "y": -30.401,
+      "z": -8.109
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "地下水道电梯（warp: waterway elevator）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch10_54407_01",
+    "name": "地下水道发电机房",
+    "category": "landmark",
+    "chapter": 10,
+    "zone_id": 54407,
+    "position": {
+      "x": 130.508,
+      "y": -30.406,
+      "z": -18.535
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "地下水道发电机房（warp: waterway generator）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55100_01",
+    "name": "矿洞存档点与靶场",
+    "category": "save_point",
+    "chapter": 11,
+    "zone_id": 55100,
+    "position": {
+      "x": 208.329,
+      "y": -18.82,
+      "z": -1.645
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "矿洞存档点与靶场（warp: Mine save point (Shooting range)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55103_01",
+    "name": "矿洞炸药区（1区）",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55103,
+    "position": {
+      "x": 111.323,
+      "y": -4.882,
+      "z": -13.237
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "矿洞炸药区（warp: Mine Dynamite Area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55103_02",
+    "name": "矿洞炸药区（2区）",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55103,
+    "position": {
+      "x": 111.336,
+      "y": -5.123,
+      "z": -53.065
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "矿洞炸药区（warp: Mine Dynamite Area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55200_01",
+    "name": "地下矿洞高炉（战区）",
+    "category": "combat_arena",
+    "chapter": 11,
+    "zone_id": 55200,
+    "position": {
+      "x": 149.543,
+      "y": -11.695,
+      "z": 46.419
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "地下矿洞高炉（warp: Mine double giant arena (blast furnace)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55200_02",
+    "name": "地下矿洞高炉",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55200,
+    "position": {
+      "x": 151.026,
+      "y": -11.695,
+      "z": 56.142
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "地下矿洞高炉（warp: after blast furnace area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55201_01",
+    "name": "高炉后存档点",
+    "category": "save_point",
+    "chapter": 11,
+    "zone_id": 55201,
+    "position": {
+      "x": 99.693,
+      "y": -3.729,
+      "z": 70.554
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "高炉后存档点（warp: after blast furnace save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55202_01",
+    "name": "矿车轨道区（1区）",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55202,
+    "position": {
+      "x": 186.301,
+      "y": -30.537,
+      "z": -183.24
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "矿车轨道区（warp: minecart area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55300_01",
+    "name": "蜂巢洞穴（终点）",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55300,
+    "position": {
+      "x": 179.722,
+      "y": -74.305,
+      "z": 64.872
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "蜂巢洞穴（warp: minecart end）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55300_02",
+    "name": "蜂巢洞穴（1区）",
+    "category": "landmark",
+    "chapter": 11,
+    "zone_id": 55300,
+    "position": {
+      "x": 214.492,
+      "y": -82.397,
+      "z": 58.322
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "蜂巢洞穴（warp: hive area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55300_03",
+    "name": "蜂巢洞穴（存档点）",
+    "category": "save_point",
+    "chapter": 11,
+    "zone_id": 55300,
+    "position": {
+      "x": 152.226,
+      "y": -74.324,
+      "z": 69.615
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "蜂巢洞穴（warp: hive save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch11_55302_01",
+    "name": "克劳萨蜂巢战区",
+    "category": "combat_arena",
+    "chapter": 11,
+    "zone_id": 55302,
+    "position": {
+      "x": 179.483,
+      "y": 0.472,
+      "z": 58.628
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "克劳萨蜂巢战区（warp: Krauser hive arena）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56100_01",
+    "name": "舞厅存档点",
+    "category": "save_point",
+    "chapter": 12,
+    "zone_id": 56100,
+    "position": {
+      "x": 177.552,
+      "y": 26.27,
+      "z": 25.251
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "舞厅存档点（warp: ballroom save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56101_01",
+    "name": "钟楼（入口）",
+    "category": "gate",
+    "chapter": 12,
+    "zone_id": 56101,
+    "position": {
+      "x": 183.727,
+      "y": 28.061,
+      "z": -89.067
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "钟楼（warp: clock tower entrance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56103_01",
+    "name": "钟楼顶层与存档点（电梯顶部）",
+    "category": "shortcut",
+    "chapter": 12,
+    "zone_id": 56103,
+    "position": {
+      "x": 182.956,
+      "y": 66.0,
+      "z": -105.507
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "钟楼顶层与存档点（warp: clock tower elevator top）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56104_01",
+    "name": "钟楼外侧平台",
+    "category": "landmark",
+    "chapter": 12,
+    "zone_id": 56104,
+    "position": {
+      "x": 200.885,
+      "y": 59.118,
+      "z": -95.017
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "钟楼外侧平台（warp: clock tower exterior area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56103_02",
+    "name": "钟楼顶层与存档点",
+    "category": "save_point",
+    "chapter": 12,
+    "zone_id": 56103,
+    "position": {
+      "x": 194.34,
+      "y": 58.189,
+      "z": -111.842
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "钟楼顶层与存档点（warp: clock tower save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56200_01",
+    "name": "拉蒙决战厅（Boss战区）",
+    "category": "combat_arena",
+    "chapter": 12,
+    "zone_id": 56200,
+    "position": {
+      "x": 249.953,
+      "y": 50.146,
+      "z": -109.952
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "拉蒙决战厅（warp: ramon boos fight arena）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch12_56300_01",
+    "name": "城堡码头",
+    "category": "landmark",
+    "chapter": 12,
+    "zone_id": 56300,
+    "position": {
+      "x": 304.048,
+      "y": -3.263,
+      "z": -95.274
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "城堡码头（warp: castel dock）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_60100_01",
+    "name": "孤岛码头",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 60100,
+    "position": {
+      "x": -65.949,
+      "y": -0.49,
+      "z": 81.401
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛码头（warp: wharf start area）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_60101_01",
+    "name": "孤岛码头存档点",
+    "category": "save_point",
+    "chapter": 13,
+    "zone_id": 60101,
+    "position": {
+      "x": 1.343,
+      "y": 0.218,
+      "z": 29.893
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛码头存档点（warp: wharf save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_60110_01",
+    "name": "孤岛码头防线（1区）",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 60110,
+    "position": {
+      "x": -14.312,
+      "y": 6.631,
+      "z": 6.788
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛码头防线（warp: wharf area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_60103_01",
+    "name": "孤岛码头高台（2区）",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 60103,
+    "position": {
+      "x": -9.192,
+      "y": 6.968,
+      "z": 19.609
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛码头高台（warp: wharf area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_60200_01",
+    "name": "孤岛码头山道（3区）",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 60200,
+    "position": {
+      "x": 21.607,
+      "y": 16.924,
+      "z": -1.922
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛码头山道（warp: wharf area 3）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61100_01",
+    "name": "孤岛监控室",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 61100,
+    "position": {
+      "x": 25.07,
+      "y": 14.9,
+      "z": -52.726
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛监控室（warp: surveillance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61101_01",
+    "name": "设施一储藏室",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 61101,
+    "position": {
+      "x": 39.113,
+      "y": 14.903,
+      "z": -59.122
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施一储藏室（warp: facility 1 storage）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61504_01",
+    "name": "设施一上层通道",
+    "category": "gate",
+    "chapter": 13,
+    "zone_id": 61504,
+    "position": {
+      "x": 60.302,
+      "y": 16.512,
+      "z": -74.623
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施一上层通道（warp: facility 1 storage to utility,upper access）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61500_01",
+    "name": "杂物间存档点",
+    "category": "save_point",
+    "chapter": 13,
+    "zone_id": 61500,
+    "position": {
+      "x": 85.321,
+      "y": 16.509,
+      "z": -52.145
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "杂物间存档点（warp: utility save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61401_01",
+    "name": "解剖室",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 61401,
+    "position": {
+      "x": 116.108,
+      "y": 18.5,
+      "z": -97.793
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "解剖室（warp: dissection）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61204_01",
+    "name": "孤岛系统控制室",
+    "category": "landmark",
+    "chapter": 13,
+    "zone_id": 61204,
+    "position": {
+      "x": 114.024,
+      "y": 14.5,
+      "z": -44.023
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛系统控制室（warp: system）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61200_01",
+    "name": "培育室（下层）",
+    "category": "gate",
+    "chapter": 13,
+    "zone_id": 61200,
+    "position": {
+      "x": 63.239,
+      "y": 11.814,
+      "z": -53.216
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "培育室（warp: incubation lab to facility 1 lower access）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch13_61107_01",
+    "name": "设施一存档点与靶场",
+    "category": "save_point",
+    "chapter": 13,
+    "zone_id": 61107,
+    "position": {
+      "x": 63.347,
+      "y": 12.133,
+      "z": -89.108
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施一存档点与靶场（warp: facility 1 save point (shooting range)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_62100_01",
+    "name": "孤岛货站",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 62100,
+    "position": {
+      "x": 57.479,
+      "y": 12.142,
+      "z": -117.45
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛货站（warp: cargo depot 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63100_01",
+    "name": "设施二入口区（1区）",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 63100,
+    "position": {
+      "x": 16.7,
+      "y": 16.683,
+      "z": -107.34
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施二入口区（warp: facility 2 area 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63102_01",
+    "name": "设施二中段（2区）",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 63102,
+    "position": {
+      "x": 0.246,
+      "y": 21.779,
+      "z": -98.229
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施二中段（warp: facility 2 area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63106_01",
+    "name": "设施二走廊（3区）",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 63106,
+    "position": {
+      "x": -13.837,
+      "y": 21.78,
+      "z": -93.497
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "设施二走廊（warp: facility 2 area 3）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63108_01",
+    "name": "废料处理厂（4区）",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 63108,
+    "position": {
+      "x": -22.166,
+      "y": 21.773,
+      "z": -112.198
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "废料处理厂（warp: facility 2 area 4）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63108_02",
+    "name": "废料处理厂",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 63108,
+    "position": {
+      "x": 3.575,
+      "y": 21.773,
+      "z": -124.231
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "废料处理厂（warp: waste disposal after bridge）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_63109_01",
+    "name": "废料厂至货站存档点",
+    "category": "save_point",
+    "chapter": 14,
+    "zone_id": 63109,
+    "position": {
+      "x": 16.37,
+      "y": 21.406,
+      "z": -121.223
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "废料厂至货站存档点（warp: waster disposal to cargo depot save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_62201_01",
+    "name": "货站电梯底部",
+    "category": "shortcut",
+    "chapter": 14,
+    "zone_id": 62201,
+    "position": {
+      "x": 52.905,
+      "y": 16.404,
+      "z": -130.944
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "货站电梯底部（warp: cargo depot elevator bottom）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_64100_01",
+    "name": "货站电梯顶部",
+    "category": "shortcut",
+    "chapter": 14,
+    "zone_id": 64100,
+    "position": {
+      "x": 54.586,
+      "y": 25.737,
+      "z": -152.966
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "货站电梯顶部（warp: caro deport elevator top）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_64101_01",
+    "name": "琥珀储藏室",
+    "category": "landmark",
+    "chapter": 14,
+    "zone_id": 64101,
+    "position": {
+      "x": 59.338,
+      "y": 25.745,
+      "z": -169.192
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "琥珀储藏室（warp: amber store room）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_65100_01",
+    "name": "遗迹营地（存档点）",
+    "category": "save_point",
+    "chapter": 14,
+    "zone_id": 65100,
+    "position": {
+      "x": 123.746,
+      "y": 23.542,
+      "z": -131.195
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹营地（warp: camp site save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_65100_02",
+    "name": "遗迹营地（战区）",
+    "category": "combat_arena",
+    "chapter": 14,
+    "zone_id": 65100,
+    "position": {
+      "x": 146.837,
+      "y": 14.49,
+      "z": -174.653
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹营地（warp: krauser ruins fight arena 1）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_65100_03",
+    "name": "遗迹营地（战区）",
+    "category": "combat_arena",
+    "chapter": 14,
+    "zone_id": 65100,
+    "position": {
+      "x": 153.334,
+      "y": 13.867,
+      "z": -191.757
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹营地（warp: krauser ruins fight arena 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_65100_04",
+    "name": "遗迹营地（战区）",
+    "category": "combat_arena",
+    "chapter": 14,
+    "zone_id": 65100,
+    "position": {
+      "x": 164.375,
+      "y": 13.289,
+      "z": -136.992
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹营地（warp: krauser ruins fight arena 3）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch14_65100_05",
+    "name": "遗迹营地（战区）",
+    "category": "combat_arena",
+    "chapter": 14,
+    "zone_id": 65100,
+    "position": {
+      "x": 176.697,
+      "y": 25.489,
+      "z": -171.7
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹营地（warp: krauser ruins fight arena 4）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_66100_01",
+    "name": "遗迹后存档点",
+    "category": "save_point",
+    "chapter": 15,
+    "zone_id": 66100,
+    "position": {
+      "x": 188.377,
+      "y": 33.037,
+      "z": -206.475
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "遗迹后存档点（warp: after ruins save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_66102_01",
+    "name": "要塞入口",
+    "category": "gate",
+    "chapter": 15,
+    "zone_id": 66102,
+    "position": {
+      "x": 152.205,
+      "y": 33.409,
+      "z": -255.69
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "要塞入口（warp: stronghold entrance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_66103_01",
+    "name": "堡垒大门防线",
+    "category": "gate",
+    "chapter": 15,
+    "zone_id": 66103,
+    "position": {
+      "x": 92.518,
+      "y": 35.974,
+      "z": -231.034
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "堡垒大门防线（warp: bulwark gate）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_66105_01",
+    "name": "悬崖遗迹",
+    "category": "landmark",
+    "chapter": 15,
+    "zone_id": 66105,
+    "position": {
+      "x": 59.895,
+      "y": 39.411,
+      "z": -264.661
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "悬崖遗迹（warp: cliffside ruins）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_67101_01",
+    "name": "标本室入口",
+    "category": "gate",
+    "chapter": 15,
+    "zone_id": 67101,
+    "position": {
+      "x": 22.37,
+      "y": 39.654,
+      "z": -225.15
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "标本室入口（warp: specimen storage entrance）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_67102_01",
+    "name": "标本室主厅",
+    "category": "landmark",
+    "chapter": 15,
+    "zone_id": 67102,
+    "position": {
+      "x": -1.05,
+      "y": 39.232,
+      "z": -231.272
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "标本室主厅（warp: specimen storage main）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_67103_01",
+    "name": "标本室存档点与靶场",
+    "category": "save_point",
+    "chapter": 15,
+    "zone_id": 67103,
+    "position": {
+      "x": -8.483,
+      "y": 41.086,
+      "z": -231.528
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "标本室存档点与靶场（warp: specimen storage save point (shooting range)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch15_67104_01",
+    "name": "圣殿前防线",
+    "category": "landmark",
+    "chapter": 15,
+    "zone_id": 67104,
+    "position": {
+      "x": -72.116,
+      "y": 58.461,
+      "z": -171.121
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "圣殿前防线（warp: security approach）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_68101_01",
+    "name": "孤岛圣殿",
+    "category": "landmark",
+    "chapter": 16,
+    "zone_id": 68101,
+    "position": {
+      "x": -101.443,
+      "y": 60.52,
+      "z": -171.273
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "孤岛圣殿（warp: sanctuary）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_68102_01",
+    "name": "圣殿通往实验室通道",
+    "category": "landmark",
+    "chapter": 16,
+    "zone_id": 68102,
+    "position": {
+      "x": -133.96,
+      "y": 62.27,
+      "z": -152.804
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "圣殿通往实验室通道（warp: sanctuary to lab (save ashley)）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_68105_01",
+    "name": "路易斯实验室",
+    "category": "landmark",
+    "chapter": 16,
+    "zone_id": 68105,
+    "position": {
+      "x": -76.866,
+      "y": 61.519,
+      "z": -136.318
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "路易斯实验室（warp: Luis laboratory）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_68300_01",
+    "name": "圣殿二区（2区）",
+    "category": "landmark",
+    "chapter": 16,
+    "zone_id": 68300,
+    "position": {
+      "x": -121.128,
+      "y": 65.923,
+      "z": -179.86
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "圣殿二区（warp: sanctuary area 2）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_68205_01",
+    "name": "圣殿二区存档点",
+    "category": "save_point",
+    "chapter": 16,
+    "zone_id": 68205,
+    "position": {
+      "x": -174.364,
+      "y": 65.892,
+      "z": -176.687
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "圣殿二区存档点（warp: sanctuary area 2 save point）",
+    "tags": []
+  },
+  {
+    "poi_id": "warp_ch16_69100_01",
+    "name": "萨德勒最终决战区（Boss战区）",
+    "category": "combat_arena",
+    "chapter": 16,
+    "zone_id": 69100,
+    "position": {
+      "x": -217.682,
+      "y": 54.945,
+      "z": -204.928
+    },
+    "trigger_radius": 8.0,
+    "priority": 0,
+    "summary": "萨德勒最终决战区（warp: last boss arena）",
+    "tags": [
+      "unsafe_warp"
+    ]
   }
 ]

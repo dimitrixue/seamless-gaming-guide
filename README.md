@@ -130,3 +130,22 @@ python -m core.coverage --game re4_remake
 - `correction_hotspots`：结合 `data/runtime/corrections.jsonl` 统计的玩家高频纠偏热点。
 
 > 生成的 `stub` 仅为待审核草稿，**不会自动修改知识包**；确认内容无误后再人工或通过后续流水线并入对应游戏知识库。
+
+---
+
+## 离线知识库骨架构建（全章目录与地标导出）
+
+无需手打游戏即可先构建全章 ID 骨架与地标坐标库（以 RE4 为例，从游戏导出的 `re4_catalog.json` 与 `warp.csv` 离线导入）：
+
+```bash
+# 生成全 16 章骨架草稿到 data/runtime/skeleton/re4_remake/
+python -m games.re4_remake.tools.import_skeleton
+
+# 加上 --apply-safe 会安全地仅向 config.json 补充缺失中文地名、向 pois.json 追加去重地标
+python -m games.re4_remake.tools.import_skeleton --apply-safe
+```
+
+输出目录 `data/runtime/skeleton/re4_remake/` 包含：
+- `catalog_index.json`：按章节归类的目标/区域/地标与全量道具、敌人、悬赏字典（供后续攻略抽取与 ID 自动对齐消费）。
+- `story_nodes_skeleton.json`：未覆盖章节的 `StoryNode` 骨架草稿（仅作运行时草稿，**不会**直接写入 `story_graph.json`，避免阻塞未完善章节的 VLM 看图触发）。
+- `zone_names_new.json`、`pois_new.json`、`skeleton_report.md`。
