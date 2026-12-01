@@ -384,7 +384,11 @@ class FileKnowledgeEngine:
                 else:
                     rank = 0.0
             else:
-                if pref_zone_hit:
+                if obj_hit and pref_zone_hit:
+                    rank = 1.8
+                elif obj_hit and zone_hit:
+                    rank = 1.6
+                elif pref_zone_hit:
                     rank = 1.5
                 elif zone_hit:
                     rank = 1.0
@@ -411,8 +415,18 @@ class FileKnowledgeEngine:
         for card in unlocked_cards:
             if card.requires_partner and not has_partner:
                 continue
+            is_global_card = len(card.zone_ids) == 0
+            zone_matched = bool(
+                current_zone is not None and any(zones_match(current_zone, z, divisor) for z in card.zone_ids)
+            )
+            exact_zone_matched = bool(
+                current_zone is not None and any(str(current_zone) == str(z) for z in card.zone_ids)
+            )
+            enemy_hit = any(ek.lower() in active_enemy_names for ek in card.enemy_kinds)
+            quest_hit = any(str(qid) in active_quests for qid in card.quest_ids)
+
             score = 0.0
-            if card.requires_partner and has_partner:
+            if card.requires_partner and has_partner and (is_global_card or zone_matched or current_zone is None):
                 score += 2.2
             if current_chapter is not None and card.chapter == current_chapter:
                 score += 1.5
@@ -421,23 +435,36 @@ class FileKnowledgeEngine:
             elif card.card_id in nearby_card_ids:
                 score += 2.5
 
-            if current_zone is not None and any(zones_match(current_zone, z, divisor) for z in card.zone_ids):
+            if zone_matched:
                 score += 2.0
-                if any(str(current_zone) == str(z) for z in card.zone_ids):
+                if exact_zone_matched:
                     score += 2.5
-            if any(ek.lower() in active_enemy_names for ek in card.enemy_kinds):
+            if enemy_hit:
                 score += 4.0
-            if any(str(qid) in active_quests for qid in card.quest_ids):
+            if quest_hit:
                 score += 1.0
+
+            has_local_signal = (
+                is_global_card
+                or current_zone is None
+                or zone_matched
+                or card.card_id in triggered_card_ids
+                or card.card_id in nearby_card_ids
+                or enemy_hit
+                or quest_hit
+            )
 
             if tokens:
                 title_tags = " ".join([card.title, *card.tags]).lower()
                 searchable = f"{title_tags} {card.hints.direction} {card.hints.approach}".lower()
+                direct_title_hits = sum(1 for tok in tokens if tok in card.title.lower())
                 title_hits = sum(1 for tok in tokens if tok in title_tags)
                 body_hits = sum(1 for tok in tokens if tok in searchable)
-                if body_hits > 0:
-                    score += body_hits * 5.0 + title_hits * 4.0
-                elif card.card_id not in triggered_card_ids and not card.requires_partner:
+                if body_hits > 0 and (has_local_signal or title_hits > 0):
+                    score += body_hits * 5.0 + title_hits * 4.0 + direct_title_hits * 2.0
+                elif card.card_id not in triggered_card_ids and not (
+                    card.requires_partner and (is_global_card or zone_matched)
+                ):
                     score -= 3.0
 
             if score >= 2.0:

@@ -130,13 +130,13 @@ class TestHotkeysAndHud(unittest.IsolatedAsyncioTestCase):
         engine = FileKnowledgeEngine()
         farm_frame = _make_re4_frame("43300", 1103)
         farm_ctx = engine.build_context(farm_frame, query="下一步方向", hint_level="direction")
-        self.assertEqual(farm_ctx["active_story_node"]["node_id"], "re4_ch1_1105")
+        self.assertEqual(farm_ctx["active_story_node"]["node_id"], "re4_remake_ch1_1105_farm")
         missables_joined = " ".join(farm_ctx["active_story_node"]["missables"])
         self.assertNotIn("华贵的项链", missables_joined)
 
         village_frame = _make_re4_frame("40200", 1103)
         village_ctx = engine.build_context(village_frame, query="下一步方向", hint_level="direction")
-        self.assertEqual(village_ctx["active_story_node"]["node_id"], "re4_ch1_1103")
+        self.assertEqual(village_ctx["active_story_node"]["node_id"], "re4_remake_ch1_1103_village_square")
 
     async def test_screen_keyword_and_runtime_capability_note(self) -> None:
         llm = _FakeLlmClient([{"title": "画面识别", "body": "已通过截屏查看当前画面。", "need_screen": False}])
@@ -254,7 +254,7 @@ class TestHotkeysAndHud(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(bundle.tiers["approach"].hud_hint.source_ref)
         self.assertEqual(bundle.tiers["walkthrough"].hud_hint.source_ref, "RE4 Remake Chapter 1 Puzzles")
         prompt_text = llm.calls[0][-1]["content"][0]["text"]
-        self.assertNotIn("re4_ch2_factory_spoiler_guard", prompt_text)
+        self.assertNotIn("re4_remake_ch2_factory_stealth_knife", prompt_text)
 
     def test_hud_countdown_bar_and_3s_fade_out(self) -> None:
         app = QApplication.instance() or QApplication([])
@@ -1041,16 +1041,16 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         engine = FileKnowledgeEngine()
         ch1_ctx = engine.build_context(frame, query="蓝色徽章 位置", hint_level="walkthrough")
         ch1_ids = {c["card_id"] for c in ch1_ctx["matched_cards"]}
-        self.assertIn("re4_ch1_quest_10001_farm_medallions", ch1_ids)
-        self.assertNotIn("re4_ch3_quest_quarry_fishfarm_medallions", ch1_ids)
-        self.assertNotIn("re4_ch7_quest_castle_gate_medallions", ch1_ids)
+        self.assertIn("re4_remake_ch1_farm_blue_medallions_quest", ch1_ids)
+        self.assertNotIn("re4_remake_ch3_quarry_blue_request", ch1_ids)
+        self.assertNotIn("re4_remake_ch7_blue_medallion_3_quest", ch1_ids)
 
         # In Ch3, Quarry/Fish Farm medallion card unlocks
         raw_ch3 = dict(raw_medallions, stage_id="45302", stage_name="st45_302")
         raw_ch3["campaign"] = {"chapter_number": 3, "difficulty_label": "标准"}
         ch3_ctx = engine.build_context(Re4RemakeAdapter().transform(raw_ch3), query="蓝色徽章 采石场", hint_level="approach")
         ch3_ids = {c["card_id"] for c in ch3_ctx["matched_cards"]}
-        self.assertIn("re4_ch3_quest_quarry_fishfarm_medallions", ch3_ids)
+        self.assertIn("re4_remake_ch3_quarry_blue_request", ch3_ids)
 
     def test_bella_sisters_zone_disambiguation_over_salvador(self) -> None:
         engine = FileKnowledgeEngine()
@@ -1294,10 +1294,10 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         ctx_partner = engine.build_context(frame_partner, query="怎么配合推进？", hint_level="approach")
         matched_ids = {c["card_id"] for c in ctx_partner["matched_cards"]}
         self.assertIn("re4_ch5_ashley_commands", matched_ids)
-        self.assertIn("re4_ch6_camp_ambush", matched_ids)
+        self.assertIn("re4_remake_ch6_village_road_camp_ambush", matched_ids)
         self.assertEqual(ctx_partner["zone_display_name"], "村落山道营地")
         self.assertIsNotNone(ctx_partner["active_story_node"])
-        self.assertEqual(ctx_partner["active_story_node"]["node_id"], "re4_ch6_camp_path")
+        self.assertEqual(ctx_partner["active_story_node"]["node_id"], "re4_remake_ch6_2301_mountain_ambush")
 
         frame_solo = Re4RemakeAdapter().transform(_make_ch6_raw(has_partner=False, zone_id="47101"))
         ctx_solo = engine.build_context(frame_solo, query="怎么配合推进？", hint_level="approach")
@@ -1392,8 +1392,8 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         self.assertEqual(frame_ch6.extensions["ambient_creatures"][0]["name"], "ch8_g3z0")
 
         ctx_ch6 = engine.build_context(frame_ch6, query="怎么推进", hint_level="approach")
-        self.assertEqual(ctx_ch6["active_story_node"]["node_id"], "re4_ch6_camp_path")
-        self.assertIn("re4_ch6_camp_ambush", {c["card_id"] for c in ctx_ch6["matched_cards"]})
+        self.assertEqual(ctx_ch6["active_story_node"]["node_id"], "re4_remake_ch6_2301_mountain_ambush")
+        self.assertIn("re4_remake_ch6_village_road_camp_ambush", {c["card_id"] for c in ctx_ch6["matched_cards"]})
         self.assertEqual([e["enemy_id"] for e in ctx_ch6["matched_enemies"]], ["re4_enemy_brute"])
 
         # In Ch10, ch1_c8z0 still maps to Brute (not Novistador), while ch1_d2z0 maps to Novistador
@@ -1461,12 +1461,12 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             unmapped_frame = Re4RemakeAdapter().transform(
                 {
                     "timestamp": "2026-11-28T13:40:00Z",
-                    "stage_id": "51403",
-                    "stage_name": "st51_403",
+                    "stage_id": "59999",
+                    "stage_name": "st59_999",
                     "position": {"x": 20.7, "y": 24.9, "z": -3.4},
                     "heading_yaw_deg": 0.0,
                     "campaign": {"chapter_number": 8, "difficulty_label": "标准"},
-                    "objective": {"purpose_id": 3102, "purpose_text": "前往中庭"},
+                    "objective": {"purpose_id": 8999, "purpose_text": "未知区域"},
                 }
             )
             bundle_gap = await agent_gap.ask_progressive_bundle(
@@ -1490,7 +1490,7 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             self.assertTrue(controller._request_in_flight)
             self.assertTrue(controller.hud.isVisible())
             self.assertEqual(controller._desired_tier_idx, 0)
-            self.assertEqual(controller.hud._title_label.text(), "第 6 章 · 穿过村落山道营地")
+            self.assertEqual(controller.hud._title_label.text(), "山路伏击与秘藏")
 
             # Pressing Alt+G while AI request is in-flight steps to local L2 immediately
             controller._handle_hotkey_action("progressive_guide")
@@ -1556,9 +1556,9 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         self.assertEqual(frame_warp.entities.allies, [])
 
         ctx_warp = engine.build_context(frame_warp, query="接下来怎么走", hint_level="approach")
-        self.assertEqual(ctx_warp["active_story_node"]["node_id"], "re4_ch2_abandoned_factory")
+        self.assertEqual(ctx_warp["active_story_node"]["node_id"], "re4_remake_ch2_1202_factory_escape")
         warp_card_ids = [c["card_id"] for c in ctx_warp["matched_cards"]]
-        self.assertIn("re4_ch2_factory_spoiler_guard", warp_card_ids)
+        self.assertIn("re4_remake_ch2_factory_stealth_knife", warp_card_ids)
         self.assertNotIn("re4_ch5_ashley_commands", warp_card_ids)
 
         # 2) Ch1 anti-spoiler MUST still block Ch2 Factory even if stage_id=44200
@@ -1571,9 +1571,9 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             query="废弃工厂",
             hint_level="walkthrough",
         )
-        self.assertNotIn("re4_ch2_factory_spoiler_guard", [c["card_id"] for c in ctx_ch1_block["matched_cards"]])
+        self.assertNotIn("re4_remake_ch2_factory_stealth_knife", [c["card_id"] for c in ctx_ch1_block["matched_cards"]])
         if ctx_ch1_block["active_story_node"] is not None:
-            self.assertNotEqual(ctx_ch1_block["active_story_node"]["node_id"], "re4_ch2_abandoned_factory")
+            self.assertNotEqual(ctx_ch1_block["active_story_node"]["node_id"], "re4_remake_ch2_1202_factory_escape")
 
         # 3) Ch6 47101 (camp) vs 47102 (upper shack + gate) sub-zone separation
         def _ch6_subzone(zid: str, pos: dict[str, float]) -> object:
@@ -1603,8 +1603,8 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             query="怎么走",
             hint_level="approach",
         )
-        self.assertEqual(ctx_47101["active_story_node"]["node_id"], "re4_ch6_camp_path")
-        self.assertEqual(ctx_47101["matched_cards"][0]["card_id"], "re4_ch6_camp_ambush")
+        self.assertEqual(ctx_47101["active_story_node"]["node_id"], "re4_remake_ch6_2301_mountain_ambush")
+        self.assertIn("re4_remake_ch6_village_road_camp_ambush", {c["card_id"] for c in ctx_47101["matched_cards"]})
         self.assertIn("poi_ch6_camp_arena", [p["poi_id"] for p in ctx_47101["poi_match"]["nearby_pois"]])
 
         ctx_47102 = engine.build_context(
@@ -1612,8 +1612,13 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             query="怎么走",
             hint_level="approach",
         )
-        self.assertEqual(ctx_47102["active_story_node"]["node_id"], "re4_ch6_upper_gate")
-        self.assertEqual(ctx_47102["matched_cards"][0]["card_id"], "re4_ch6_upper_shack_gate")
+        self.assertEqual(ctx_47102["active_story_node"]["node_id"], "re4_remake_ch6_2301_mountain_ambush")
+        ctx_47102_cids = {c["card_id"] for c in ctx_47102["matched_cards"]}
+        self.assertTrue(
+            "re4_remake_ch6_shack_chalice_atonement" in ctx_47102_cids
+            or "re4_remake_ch6_mutated_villager_shack" in ctx_47102_cids
+        )
+        self.assertNotEqual(ctx_47102["matched_cards"][0]["card_id"], "re4_remake_ch6_village_road_camp_ambush")
         self.assertIn("poi_ch6_upper_shack_gate", [p["poi_id"] for p in ctx_47102["poi_match"]["nearby_pois"]])
 
         # 4) mechanic-only match (re4_ch5_ashley_commands) must NOT block knowledge_gap VLM capture
@@ -1625,9 +1630,9 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
                         "direction_deg": None,
                         "detected_enemy_ids": [],
                         "missables": [],
-                        "direction": {"title": "沿酒窖往前", "body": "穿过前方酒窖通道继续推进。"},
+                        "direction": {"title": "沿未知区域往前", "body": "穿过前方通道继续推进。"},
                         "approach": {"title": "观察门锁", "body": "注意通道尽头机关与敌人动向。"},
-                        "walkthrough": {"title": "酒窖步骤", "body": "1. 清理杂兵。\n2. 从出口门离开。", "source_ref": None},
+                        "walkthrough": {"title": "探索步骤", "body": "1. 清理杂兵。\n2. 从出口门离开。", "source_ref": None},
                     }
                 ]
             )
@@ -1636,17 +1641,17 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             unmapped_with_partner = Re4RemakeAdapter().transform(
                 {
                     "timestamp": "2026-11-28T14:20:00Z",
-                    "stage_id": "51403",
-                    "stage_name": "st51_403",
+                    "stage_id": "59999",
+                    "stage_name": "st59_999",
                     "position": {"x": 20.7, "y": 24.9, "z": -3.4},
                     "heading_yaw_deg": 0.0,
                     "campaign": {"chapter_number": 8, "difficulty_label": "标准"},
-                    "objective": {"purpose_id": 3102, "purpose_text": "前往中庭"},
+                    "objective": {"purpose_id": 8999, "purpose_text": "未知区域"},
                     "partner": {
                         "found": True,
                         "kind_id": 200030,
                         "kind_name": "ch2_a1z0",
-                        "stage_id": 51403,
+                        "stage_id": 59999,
                         "position": {"x": 21.0, "y": 24.9, "z": -4.0},
                         "distance": 1.8,
                     },

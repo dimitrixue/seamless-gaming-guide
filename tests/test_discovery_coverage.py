@@ -185,8 +185,8 @@ class TestDiscoveryAndCoverage(unittest.TestCase):
                         chapter=3,
                         stage_id="40200",
                         stage_name="st40_200",
-                        purpose_id=1105,
-                        purpose_text="前往湖畔",
+                        purpose_id=1301,
+                        purpose_text="前往教堂",
                         enemies=[
                             {
                                 "kind_id": 209999,

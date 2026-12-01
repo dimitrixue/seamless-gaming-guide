@@ -1,77 +1,138 @@
 [
   {
-    "node_id": "re4_ch1_1101",
+    "node_id": "re4_remake_ch1_1101_lodge_search",
     "chapter": 1,
-    "objective_ids": [1101],
-    "title": "第 1 章 · 寻找未归的警察",
-    "allowed_zone_groups": [405],
+    "objective_ids": [
+      1101
+    ],
+    "title": "猎人小屋警官搜寻",
+    "preferred_zone_ids": [
+      "40501",
+      "40510"
+    ],
+    "allowed_zone_groups": [
+      405
+    ],
     "hints": {
-      "direction": "沿森林小道向北推进，穿过铁门进入前方的猎人小屋调查。",
-      "approach": "路上可先用小刀或手枪熟悉潜行与体术；进入猎人小屋后先在一楼右侧桌面上拿到小屋钥匙。",
-      "walkthrough": "1. 沿林间土路前行并钻过栅栏缺口进入猎人小屋。\n2. 在一楼走廊右侧桌台拿取『猎人小屋钥匙』，用它打开旁边上锁的门进入地下室触发剧情。\n3. 遭遇首位狂暴村民后，优先打头或打膝盖接体术节省手枪弹药。"
-    },
-    "missables": ["猎人小屋一楼走廊有手枪弹药与草药，离开前可顺手搜刮。"],
-    "recommended_poi_ids": ["poi_ch1_forest_start", "poi_ch1_hunter_basement"],
-    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Hunter's Lodge"
-  },
-  {
-    "node_id": "re4_ch1_1102",
-    "chapter": 1,
-    "objective_ids": [1102],
-    "title": "第 1 章 · 逃离猎人小屋",
-    "allowed_zone_groups": [405],
-    "hints": {
-      "direction": "原路返回猎人小屋二楼，从窗口区域翻出撤离。",
-      "approach": "无需恋战全清二楼增援村民，优先拉开身位并留意窗边的撤离互动点。",
-      "walkthrough": "1. 击败或绕过地下室村民，拾取地下室门边的警官证件并沿着楼梯返回一楼、上二楼。\n2. 当楼下涌入多名村民时，往二楼右侧尽头的窗户冲刺触发过场动画即可逃离猎人小屋。"
-    },
-    "missables": [],
-    "recommended_poi_ids": ["poi_ch1_hunter_exit", "poi_ch1_forest_save"],
-    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Escape the Lodge"
-  },
-  {
-    "node_id": "re4_ch1_1103",
-    "chapter": 1,
-    "objective_ids": [1103],
-    "title": "第 1 章 · 潜入村庄广场前",
-    "allowed_zone_groups": [405, 402],
-    "hints": {
-      "direction": "穿过林间小路存档点向前方村庄广场推进；目前可先利用望远镜观察广场动静。",
-      "approach": "进入村庄广场后左前方民宅外墙与草丛有潜行路线，先偷袭外围落单村民可大幅降低后续围攻压力。",
-      "walkthrough": "1. 在林间小路打字机处可先存档，继续往前穿过木门抵达村庄广场西入口。\n2. 沿着左侧墙边潜行可暗杀巡逻女村民，随后准备进入村庄广场核心区域（触发围攻后建议第一时间冲入正前方的双层屋）。"
+      "direction": "从森林小道北端穿过栅栏进入农舍，一路穿到走廊尽头的厨房触发剧情；先别急着走，看清床边与地面掉落物。",
+      "approach": "厨房剧情后先拾取警官证与猎人小屋的钥匙，再用钥匙打开涂红漆的门下到地下室确认警员下落；返程走廊会刷新变异村民，优先打腿使其跪倒再贴身绕过，别把手枪子弹浪费在头部。",
+      "walkthrough": "1. 沿森林小道进入农舍，走廊一侧房间的床上取日志【简陋的咒符】。\n2. 走到走廊尽头厨房触发剧情，拾取地上的【警察证】与【猎人小屋的钥匙】。\n3. 用钥匙开红漆门上二楼前先开柜取绿色草药，下地下室看剧情后打腿绕过变异村民撤离。"
     },
     "missables": [
-      "进入村庄广场前务必先检查手提箱弹药与草药。",
-      "广场东北角水井旁的『华贵的项链』记得先打断支撑木棒合上井盖再拿！"
+      "日志【简陋的咒符】在农舍走廊侧房床上，错过需重开章节",
+      "日志【警察证】与【猎人小屋的钥匙】在厨房剧情后掉落地面，务必先捡再走",
+      "上楼前的柜子里有绿色草药，容易漏"
     ],
-    "recommended_poi_ids": ["poi_ch1_village_entrance", "poi_ch1_w870_house", "poi_ch1_well_necklace"],
-    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Square Approach"
+    "recommended_poi_ids": [
+      "poi_ch1_forest_start",
+      "poi_ch1_hunter_basement"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
   },
   {
-    "node_id": "re4_ch1_1104",
+    "node_id": "re4_remake_ch1_1102_lodge_escape",
     "chapter": 1,
-    "objective_ids": [1104],
-    "title": "第 1 章 · 抵御村庄围攻",
-    "allowed_zone_groups": [402],
+    "objective_ids": [
+      1102
+    ],
+    "title": "猎人小屋破窗撤离",
+    "preferred_zone_ids": [
+      "40510",
+      "40530"
+    ],
+    "allowed_zone_groups": [
+      405
+    ],
     "hints": {
-      "direction": "先冲进广场北侧较大的双层木屋，上二楼拿取更强力武器后再拖延时间。",
-      "approach": "本场战斗的目标是『拖过足够时间或消灭足够数量敌人』直到教堂钟声响起，不要在空旷广场中央被四面包夹。",
-      "walkthrough": "1. 进入双层屋触发剧情并封住一楼窗户后，立刻上二楼墙架拿『W-870 霰弹枪』，床头还有『破片手榴弹』。\n2. 若电锯人萨尔瓦多破门上楼，可跳出二楼窗户绕圈拖时间，或利用广场炸药桶/闪光手榴弹配合霰弹枪压制。\n3. 坚持约 4 分钟或击杀 15 名敌人（高塔屋顶也可用手枪提前敲响教堂大钟跳过）即可结束围攻。"
+      "direction": "离开地下室回到一层走廊，楼梯通向阁楼；留意走廊尽头新出现的门与楼上的柜子。",
+      "approach": "回程不必恋战，沿走廊避开入屋的两名村民，走楼梯上阁楼触发剧情后从窗户跳下脱离；落地后过吊桥直奔森林小屋的打字机存档，顺手用体术砸开涂黄漆的木桶补弹药。",
+      "walkthrough": "1. 离开地下室沿走廊上楼，楼梯前柜中取绿色草药。\n2. 阁楼触发剧情，破窗跳出猎人小屋。\n3. 过吊桥进入森林小屋，用打字机存档并整理手提箱与挂件。"
     },
     "missables": [
-      "双层屋二楼『W-870 霰弹枪』是前期核心主武器，强烈建议在围攻结束前拿到。",
-      "钟楼顶层地板会塌陷，注意不要在顶层被围堵。"
+      "森林小屋打字机是本章首个存档点，建议先存档再推进",
+      "涂黄漆木桶与木箱用体术或刀砸开才有补给，容易直接跑过"
     ],
-    "recommended_poi_ids": ["poi_ch1_w870_house", "poi_ch1_village_tower", "poi_ch1_well_necklace"],
-    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Fight"
+    "recommended_poi_ids": [
+      "poi_ch1_hunter_exit",
+      "poi_ch1_forest_save"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch1_1103_village_square",
+    "chapter": 1,
+    "objective_ids": [
+      1103
+    ],
+    "title": "村庄广场搜刮与东门",
+    "preferred_zone_ids": [
+      "40200",
+      "40201"
+    ],
+    "allowed_zone_groups": [
+      402
+    ],
+    "hints": {
+      "direction": "沿山路经过废旧皮卡与破屋抵达村庄广场西入口；广场中央火堆、瞭望高塔与双层屋是三个定位锚点。",
+      "approach": "进村后优先拿下双层屋二层的 W-870 霰弹枪并破窗上屋顶取紫馨石，再补井边铁箱与水井旁的珍宝；东北侧高塔顶物品趁地板塌陷前捡完。东门通道留到搜刮结束再走，避免边打边漏。",
+      "walkthrough": "1. 山路皮卡旁清掉两只村民，进屋取手枪弹药、红色草药与闪光手榴弹。\n2. 绕到双层屋，二楼墙上取【W-870】，破窗上屋顶取【紫馨石】。\n3. 井边铁箱取【华贵的项链】，北侧小屋箱中取【红宝石】，爬上瞭望高塔速取物品。\n4. 搜刮完毕从东北侧东门穿过，进入农场方向。"
+    },
+    "missables": [
+      "W-870 霰弹枪在双层屋二层墙上，首要目标",
+      "紫馨石需从楼梯口窗户翻出屋顶才能拿到",
+      "瞭望高塔地板会塌陷，塔上物品必须一次捡完"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch1_village_entrance",
+      "poi_ch1_w870_house",
+      "poi_ch1_village_east_gate"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch1_1104_village_siege",
+    "chapter": 1,
+    "objective_ids": [
+      1104
+    ],
+    "title": "村庄广场围攻战",
+    "preferred_zone_ids": [
+      "40200"
+    ],
+    "allowed_zone_groups": [
+      402
+    ],
+    "hints": {
+      "direction": "钟声未响前整个广场都是巡逻村民；以火堆与瞭望高塔为圆心活动，听到电锯声即代表进入第二阶段。",
+      "approach": "围攻以撑到钟响为目标，不必清空全场：退进双层屋用楼梯与窗口卡位，霰弹枪近距打断、手雷炸群，重点处理电锯村民；血量见底就上屋顶绕圈，钟响后村民会自行从东门撤离。",
+      "walkthrough": "1. 被村民发现后不要停在开阔广场，退回双层屋守楼梯与窗口。\n2. 用霰弹枪近距射击电锯村民与聚集人群，手雷留在人多时投掷。\n3. 血量低时上屋顶绕圈脱战，听到钟声停手，等村民离场再继续搜刮。"
+    },
+    "missables": [
+      "击败电锯村民掉落祖母绿，钟响前未击杀即错过",
+      "钟响前不要在广场乱跑，捕兽夹与围攻会双重消耗血量"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch1_village_tower",
+      "poi_ch1_w870_house"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
   },
   {
     "node_id": "re4_ch1_1105_village_cleanup",
     "chapter": 1,
-    "objective_ids": [1105],
+    "objective_ids": [
+      1105
+    ],
     "title": "第 1 章 · 村庄广场战后搜刮与东门离开",
-    "preferred_zone_ids": [40200, 40201, 40210, 40211],
-    "allowed_zone_groups": [402],
+    "preferred_zone_ids": [
+      40200,
+      40201,
+      40210,
+      40211
+    ],
+    "allowed_zone_groups": [
+      402
+    ],
     "hints": {
       "direction": "围攻结束后敌群已撤退，先检查北侧双层木屋二楼是否漏拿『W-870 霰弹枪』，再走东北侧双扇木门离开村庄。",
       "approach": "钟声响起后本区进入安全搜刮期；优先取走北侧双层木屋二楼的『W-870 霰弹枪』与手榴弹，再顺手收集箱罐和井口宝箱，最后从东北侧大门前往农场。",
@@ -81,142 +142,2737 @@
       "W-870 霰弹枪位于村庄广场北侧双层木屋二楼墙面，离开村庄前未捡取需靠后续商人购买。",
       "村庄广场水井盖上的悬吊宝箱需先射击打断支撑木棒再拾取。"
     ],
-    "recommended_poi_ids": ["poi_ch1_w870_house", "poi_ch1_well_necklace", "poi_ch1_village_east_gate"],
+    "recommended_poi_ids": [
+      "poi_ch1_w870_house",
+      "poi_ch1_well_necklace",
+      "poi_ch1_village_east_gate"
+    ],
     "source_ref": "RE4 Remake Chapter 1 Walkthrough · Village Post-Siege"
   },
   {
-    "node_id": "re4_ch1_1105",
+    "node_id": "re4_remake_ch1_1105_farm",
     "chapter": 1,
-    "objective_ids": [1103, 1105],
-    "title": "第 1 章 · 穿越农场与湖畔聚落",
-    "allowed_zone_groups": [433, 434],
+    "objective_ids": [
+      1103,
+      1105
+    ],
+    "title": "农场风车与徽章悬赏",
+    "preferred_zone_ids": [
+      "43300",
+      "43310",
+      "43301"
+    ],
+    "allowed_zone_groups": [
+      433
+    ],
     "hints": {
-      "direction": "搜索完村庄广场的宝藏后，从广场东侧铁门前往农场，再穿过风车闸门前往湖畔聚落。",
-      "approach": "农场区域有首张蓝色悬赏单与风车齿轮机关；通往湖畔聚落的路上注意牛头怪与房屋里的绊雷陷阱。",
-      "walkthrough": "1. 围攻结束后广场安全，先拿水井旁『华贵的项链』与东侧屋顶『红宝石』，再从东北门进入农场。\n2. 在农场打字机旁接取悬赏『破坏蓝色徽章』，绕到风车二楼放下木桥并取得『木质齿轮』装到一楼转轴开启闸门。\n3. 经过桥梁与山路进入湖畔聚落（留意地面捕兽夹与室内绊线炸弹），清场后进入主屋推开书架下地下室即可结束第 1 章。"
+      "direction": "出村庄东门沿路即到农场，入口处有打字机安全屋，北侧大门墙上贴着蓝色悬赏单，风车谷仓是本区机关核心。",
+      "approach": "农场以蓝色徽章悬赏与木质齿轮开闸为主线：先在安全屋存档接单射齐五块徽章，再射下小风车挂件取珍珠吊坠（务必等挂件转离污水井一侧再开枪），最后进谷仓射锁引出牛头蛮兵，蹲避抡锤、爆头速杀后取齿轮回风车装复。",
+      "walkthrough": "1. 农场安全屋用打字机存档，门口墙上接【破坏蓝色徽章】悬赏并射齐 5 块。\n2. 等小风车挂件转离污水井一侧再射击，取【珍珠吊坠】避免变成脏臭版本。\n3. 大风车一层取黄色草药，进谷仓射锁，蹲下避开牛头蛮兵抡锤并爆头击杀，桌上取【木质齿轮】与菜刀。\n4. 回风车装上齿轮拉杆开城门，顺路取宝箱【酒壶】与抽屉【红宝石】。"
     },
     "missables": [
-      "离开农场前建议顺路打掉 5 个蓝色徽章完成首个商人悬赏（奖励尖晶石）。",
-      "农场门外木亭旁的『红宝石』与风车二楼的『珍珠手镯』不要漏拿。"
+      "珍珠吊坠若掉进污水井会变成脏臭的珍珠吊坠，售价大幅缩水",
+      "大风车一层的黄色草药可提升生命上限，容易漏",
+      "木质齿轮与菜刀都在牛头蛮兵那间谷仓的桌上"
     ],
     "recommended_poi_ids": [
-      "poi_ch1_village_east_gate",
       "poi_ch1_farm_save",
       "poi_ch1_farm_windmill",
+      "poi_ch1_farm_bridge"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch1_1105_lakeside",
+    "chapter": 1,
+    "objective_ids": [
+      1103,
+      1105
+    ],
+    "title": "湖畔聚落与地下室",
+    "preferred_zone_ids": [
+      "43400",
+      "43410"
+    ],
+    "allowed_zone_groups": [
+      434
+    ],
+    "hints": {
+      "direction": "过石桥、推开挡路推车后沿山路走，从炸石处支路穿隧道抵达湖畔聚落，码头与“湖”字路牌是入口锚点。",
+      "approach": "聚落内村民会投掷雷管，趁其点燃时射击手部可反炸自己；进主屋前先绕码头西侧破屋搜发条领主与高处蓝宝石，主屋内推书架、拆掉走廊绊雷后从地板洞口跳下，即可见到路易斯结束本章。",
+      "walkthrough": "1. 山路炸石处从支路绕行，穿隧道进入湖畔聚落，清掉投掷雷管的村民。\n2. 码头西侧破屋破窗进入，抬头射击房梁上的【发条领主】，屋外树上取【蓝宝石】。\n3. 主屋桌上取文件【烧焦的相架】，推动书架、拆掉绊雷，打开地板洞跳下与路易斯对话。"
+    },
+    "missables": [
+      "发条领主在破屋破损房梁上，地图不标记，靠近有机械声",
+      "抽屉缺小钥匙，需留到后续章节再回来开",
+      "主屋走廊绊雷不拆会直接扣血"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch1_lakeside_outer",
+      "poi_ch1_lakeside_house",
       "poi_ch1_lakeside_basement"
     ],
-    "source_ref": "RE4 Remake Chapter 1 Walkthrough · Farm & Lakeside Settlement"
+    "source_ref": "https://www.3dmgame.com/gl/3878436_2.html | https://www.3dmgame.com/gl/3878436_3.html | https://www.3dmgame.com/gl/3878436_4.html | https://www.gamersky.com/handbook/202303/1575258.shtml | https://www.gamersky.com/handbook/202303/1575258_2.shtml | https://www.gamersky.com/handbook/202303/1575258_3.shtml | https://www.gamersky.com/handbook/202303/1575258_4.shtml | https://www.gamersky.com/handbook/202303/1575258_5.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-1-walkthrough/"
   },
   {
-    "node_id": "re4_ch2_abandoned_factory",
+    "node_id": "re4_remake_ch2_1202_factory_escape",
     "chapter": 2,
-    "objective_ids": [1201, 1202],
-    "title": "第 2 章 · 废弃工厂夺回装备",
-    "preferred_zone_ids": [44210, 44200, 44201, 44410],
-    "allowed_zone_groups": [442, 444],
+    "objective_ids": [
+      1202
+    ],
+    "title": "废弃工厂脱困",
+    "preferred_zone_ids": [
+      "44210",
+      "44200"
+    ],
+    "allowed_zone_groups": [
+      442
+    ],
     "hints": {
-      "direction": "钻过工厂储物室破墙缝拿回装备箱，沿高架台推开铁门离开废弃工厂。",
-      "approach": "开局无枪时可潜行暗杀或用门边格斗匕首反击；夺回手提箱后外面大厅转轮铁门需先穿过溪谷取徽章。",
-      "walkthrough": "1. 钻过储物室左侧破洞拿回小刀与手提箱。\n2. 出屋与商人整备后推开转轮铁门进入溪谷。\n3. 取回『六角徽章』后返回徽章大门嵌入开门。"
+      "direction": "从更衣室尸体旁取菜刀，沿工厂通道朝商人摊位方向推进，留意锅炉与墙洞。",
+      "approach": "本段以潜行与招架清出通路，先取回被扣押的装备再接触商人；鼠害治理的三只老鼠分布在必经通道和主厅，顺路击杀可省折返。",
+      "walkthrough": "1. 尸体上拿菜刀，蹲伏暗杀首敌，被逼近时用小刀格挡反击。\n2. 第二个锅炉处取蓝宝石，转动转盘后迅速跑回物品室取回装备。\n3. 出工厂见商人，接鼠害治理并回厂击杀3只老鼠，交付换尖晶石，购买藏宝图。"
     },
-    "missables": ["工厂门口旁首次解锁商人商店与蓝牌悬赏『害虫防治』。"],
-    "recommended_poi_ids": ["poi_ch2_factory_vent", "poi_ch2_factory_merchant", "poi_ch2_factory_sigil_gate"],
-    "source_ref": "RE4 Remake Chapter 2 Walkthrough · Abandoned Factory"
+    "missables": [
+      "工厂第二个锅炉内的蓝宝石",
+      "鼠害治理三只老鼠（通道1只、主厅2只）",
+      "回物品室抽屉时保留小钥匙"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch2_factory_vent",
+      "poi_ch2_factory_merchant"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_5.html | https://www.3dmgame.com/gl/3878436_6.html | https://www.3dmgame.com/gl/3878436_7.html | https://www.gamersky.com/handbook/202303/1575258_6.shtml | https://www.gamersky.com/handbook/202303/1575258_7.shtml | https://www.gamersky.com/handbook/202303/1575258_8.shtml | https://www.gamersky.com/handbook/202303/1575258_9.shtml | https://www.gamersky.com/handbook/202303/1575258_10.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-2-walkthrough/"
   },
   {
-    "node_id": "re4_ch2_valley_emblem",
+    "node_id": "re4_remake_ch2_1202_valley_emblem",
     "chapter": 2,
-    "objective_ids": [1202],
-    "title": "第 2 章 · 溪谷取得六角徽章",
-    "preferred_zone_ids": [44400],
-    "allowed_zone_groups": [444],
+    "objective_ids": [
+      1202
+    ],
+    "title": "溪谷浮雕回收",
+    "preferred_zone_ids": [
+      "44410",
+      "44400"
+    ],
+    "allowed_zone_groups": [
+      444
+    ],
     "hints": {
-      "direction": "登上溪谷中央最高处木屋顶层拿到开关钥匙物，再从左侧高台拉闸返回工厂。",
-      "approach": "溪谷分上下两层且敌人数多，利用屋顶与炸药桶卡位后再取宝箱里的『六角徽章』，最后拉动门上方铁台转轮开捷径。",
-      "walkthrough": "1. 沿右路或桥梁清敌登上溪谷最高木屋二楼。\n2. 打开红色宝箱拿取『六角徽章』。\n3. 跳到对侧木台拉动转轮升起铁门返回废弃工厂。"
+      "direction": "沿山涧小路进入溪谷，目标锁定高台风车与带木窗的大屋，先观察敌人分布。",
+      "approach": "溪谷敌人多且会增援，先远程点杀并利用油桶；搜刮动线围绕高台风车小屋、隔间宝箱和屋顶，取得钥匙与浮雕后开回程门。",
+      "walkthrough": "1. 山涧小路清敌后下到溪谷，翻窗入高台小屋取红宝石与黄色草药。\n2. 进低处房屋搜刮，隔间盒子取小钥匙，爬梯上屋顶取六边形浮雕。\n3. 到风车旁木箱取红宝石，转动机关打开溪谷入口大门，返回商人处。"
     },
-    "missables": ["溪谷高台屋顶角落有一座可破坏的发条人偶。"],
-    "recommended_poi_ids": ["poi_ch2_valley_emblem", "poi_ch2_factory_sigil_gate"],
-    "source_ref": "RE4 Remake Chapter 2 Walkthrough · The Valley"
+    "missables": [
+      "高台小屋隔间的小钥匙",
+      "屋顶的六边形浮雕",
+      "风车旁木箱的红宝石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch02_44410_01",
+      "poi_ch2_valley_emblem"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_5.html | https://www.3dmgame.com/gl/3878436_6.html | https://www.3dmgame.com/gl/3878436_7.html | https://www.gamersky.com/handbook/202303/1575258_6.shtml | https://www.gamersky.com/handbook/202303/1575258_7.shtml | https://www.gamersky.com/handbook/202303/1575258_8.shtml | https://www.gamersky.com/handbook/202303/1575258_9.shtml | https://www.gamersky.com/handbook/202303/1575258_10.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-2-walkthrough/"
   },
   {
-    "node_id": "re4_ch2_chief_manor",
+    "node_id": "re4_remake_ch2_1202_emblem_gate_road",
     "chapter": 2,
-    "objective_ids": [1202],
-    "title": "第 2 章 · 村长宅邸解谜通关",
-    "preferred_zone_ids": [44101, 44110, 44102],
-    "allowed_zone_groups": [441],
+    "objective_ids": [
+      1202
+    ],
+    "title": "徽章门与山路",
+    "preferred_zone_ids": [
+      "44201",
+      "44102",
+      "44101"
+    ],
+    "allowed_zone_groups": [
+      442,
+      441
+    ],
     "hints": {
-      "direction": "穿过山路进入村长宅邸，解开一楼密码锁并开启二楼卧室即可结束本章。",
-      "approach": "先在宅邸一楼客厅解开三符号密码柜拿『水晶球』，再上二楼将球体嵌入卧室门框旋转对齐纹章。",
-      "walkthrough": "1. 在宅邸一楼挂锁柜输入『麦穗·猪·孩童』取出『水晶球』。\n2. 上二楼将『水晶球』嵌入卧室门框并转至纹理与门框完全对齐。\n3. 进入卧室桌旁拿取『徽记钥匙』触发剧情通关第 2 章。"
+      "direction": "回到商人摊位对面，检查墙上的浮雕凹槽与铁门；开通后沿宅邸山路向村长宅邸外院推进。",
+      "approach": "先回工厂物品室用小钥匙开抽屉取奢华的面具，再按凹槽镜像旋转并翻转六边形浮雕开门；山路先清杂兵，井边先射木撑再射吊坠以免污损。",
+      "walkthrough": "1. 回工厂物品室用小钥匙开抽屉，取得奢华的面具。\n2. 在商人对面铁门安装六边形浮雕，旋转成镜像后翻转放入，转动曲柄开门。\n3. 山路先射井盖木撑再射吊坠，清掉电锯村民后经外院进宅邸。"
     },
-    "missables": ["一楼挂锁柜旁抽屉与二楼阁楼有小钥匙和宝藏。"],
-    "recommended_poi_ids": ["poi_ch2_chief_manor_save", "poi_ch2_chief_manor_chamber"],
-    "source_ref": "RE4 Remake Chapter 2 Walkthrough · Village Chief's Manor"
+    "missables": [
+      "回工厂抽屉的奢华的面具",
+      "井边先射木撑再射珍珠吊坠",
+      "钻洞木箱的蓝宝石"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch2_factory_sigil_gate",
+      "warp_ch02_44102_01",
+      "warp_ch02_44101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_5.html | https://www.3dmgame.com/gl/3878436_6.html | https://www.3dmgame.com/gl/3878436_7.html | https://www.gamersky.com/handbook/202303/1575258_6.shtml | https://www.gamersky.com/handbook/202303/1575258_7.shtml | https://www.gamersky.com/handbook/202303/1575258_8.shtml | https://www.gamersky.com/handbook/202303/1575258_9.shtml | https://www.gamersky.com/handbook/202303/1575258_10.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-2-walkthrough/"
   },
   {
-    "node_id": "re4_ch6_camp_path",
+    "node_id": "re4_remake_ch2_1202_chief_manor",
+    "chapter": 2,
+    "objective_ids": [
+      1202
+    ],
+    "title": "村长宅邸机关",
+    "preferred_zone_ids": [
+      "44110"
+    ],
+    "allowed_zone_groups": [
+      441
+    ],
+    "hints": {
+      "direction": "进入宅邸后，先搜一楼餐桌与墙角，再上二楼走廊查看文件与机关门。",
+      "approach": "一楼密码柜线索来自二楼文件，按谷物、猪、婴儿解锁取水晶球会触发变异敌人；二楼用水晶球旋转颗粒图案对齐门上符号，再取徽记钥匙推进剧情。",
+      "walkthrough": "1. 一楼抽屉取红宝石，墙角取小钥匙，餐桌拿村民一家的合照，二楼取光明教典。\n2. 回一楼柜子按谷物-猪-婴儿开锁，取水晶球并击退变异敌人。\n3. 上二楼将水晶球放入机关门，旋转颗粒图案与门上符号重合。\n4. 进屋取村庄纪事，扳墙上机关放下折叠梯，最后开抽屉拿徽记钥匙触发剧情。"
+    },
+    "missables": [
+      "一楼抽屉红宝石与墙角小钥匙",
+      "二楼文件提示的密码柜水晶球",
+      "抽屉里的徽记钥匙（先读文件再开）"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch2_chief_manor_save",
+      "poi_ch2_chief_manor_chamber"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_5.html | https://www.3dmgame.com/gl/3878436_6.html | https://www.3dmgame.com/gl/3878436_7.html | https://www.gamersky.com/handbook/202303/1575258_6.shtml | https://www.gamersky.com/handbook/202303/1575258_7.shtml | https://www.gamersky.com/handbook/202303/1575258_8.shtml | https://www.gamersky.com/handbook/202303/1575258_9.shtml | https://www.gamersky.com/handbook/202303/1575258_10.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-2-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1301_village_return",
+    "chapter": 3,
+    "objective_ids": [
+      1301
+    ],
+    "title": "广场钟楼与集会厅",
+    "preferred_zone_ids": [
+      "40212",
+      "40213"
+    ],
+    "allowed_zone_groups": [
+      402
+    ],
+    "hints": {
+      "direction": "离开村长宅邸后，先绕到宅邸后侧查看被捕兽夹夹住的狼，再从宅邸对面铁门返回村庄广场。",
+      "approach": "广场上的钟楼会突然倒塌并引来狼群，别在广场中央硬拼，用巷道分割引怪逐个击杀；通往集会厅有穿屋射锁与水井地道两条路，都值得搜刮后再走。",
+      "walkthrough": "1. 用【徽记钥匙】开铁门回到广场，进二层民居用小钥匙开上锁抽屉拿【老式指南针】。\n2. 钟楼倒塌后清完狼群，任选穿屋或水井地道进入集会厅，抬头射下高处挂件得【紫馨石】。\n3. 侧屋木箱打碎捉【蝰蛇】，出门见商人接悬赏并补给。"
+    },
+    "missables": [
+      "【老式指南针】需用第二章遗留的小钥匙开民居上锁抽屉",
+      "集会厅长桌文件与高处挂件【紫馨石】",
+      "木箱里的【蝰蛇】留着交悬赏，别当回血食材吃掉"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_40212_01",
+      "warp_ch03_40213_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1301_church_graveyard",
+    "chapter": 3,
+    "objective_ids": [
+      1301
+    ],
+    "title": "教堂墓园与地下暗道",
+    "preferred_zone_ids": [
+      "45200",
+      "45401"
+    ],
+    "allowed_zone_groups": [
+      452,
+      454
+    ],
+    "hints": {
+      "direction": "沿集会厅外的土路向教堂方向走，墓地里的两座并排石碑与教堂正门是这条路的地标。",
+      "approach": "墓地并排双碑刻有徽记，打掉即完成悬赏；教堂正门需剧情钥匙无法直接进入，先绕教堂后侧棚屋取宝，再进存档屋看地图并钻地板暗门。",
+      "walkthrough": "1. 墓地找到并排双碑，击碎其上的徽记完成悬赏。\n2. 绕到教堂后侧棚屋开箱拿【萤石发饰】，爬梯收刮上层物资。\n3. 进存档屋读墙上【湖畔地图】触发新目标，与打字机旁地板暗门互动下到地下暗道。"
+    },
+    "missables": [
+      "【萤石发饰】在教堂后侧杂物棚的木箱内",
+      "存档屋桌上的【阿什莉的照片】与墙上【湖畔地图】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_45200_01",
+      "warp_ch03_45200_02",
+      "warp_ch03_45401_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1302_quarry",
+    "chapter": 3,
+    "objective_ids": [
+      1302
+    ],
+    "title": "采石场与射击靶场",
+    "preferred_zone_ids": [
+      "45301",
+      "45302",
+      "46210"
+    ],
+    "allowed_zone_groups": [
+      453,
+      462
+    ],
+    "hints": {
+      "direction": "走教堂后侧吊桥离开村落，沿路向采石场推进，路口巨型铁锤旁贴着悬赏单。",
+      "approach": "采石场以火把村民为主，被点燃的地面伤害极高，优先点射持火把者；竞技场先在门外清完狼群，入场后抬头处理绳索上的蓝色徽章与铃铛，再乘电梯下靶场换代币挂件。",
+      "walkthrough": "1. 巨锤旁取悬赏“破坏蓝色徽章2”，进采石场抬头射落蓝色徽章1与铃铛（【红宝石】）。\n2. 商人对面红箱拿【六边形拼图A】，乘电梯下靶场打靶换代币换挂件。\n3. 商人下方山洞码头的缝隙里搜出【发条城主】，途中房屋木箱打碎得【蝰蛇】。"
+    },
+    "missables": [
+      "路边房屋木箱里的【蝰蛇】",
+      "【六边形拼图A】与靶场电梯口扭蛋机挂件",
+      "山洞码头暗角的【发条城主】人偶"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_45301_01",
+      "warp_ch03_45302_01",
+      "warp_ch03_45302_02",
+      "warp_ch03_46210_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1302_docks",
+    "chapter": 3,
+    "objective_ids": [
+      1302
+    ],
+    "title": "湖畔码头与小艇燃料",
+    "preferred_zone_ids": [
+      "45500"
+    ],
+    "allowed_zone_groups": [
+      455
+    ],
+    "hints": {
+      "direction": "商人正对的大木门通往湖畔观景点与码头，崖边望远镜与木栈桥是这片区域的地标。",
+      "approach": "先用崖边望远镜确认湖中巨物与船坞方位；码头栈桥底部藏着一枚蓝色徽章，小艇缺燃料无法发动，需从拐角山洞隧道转往渔场取油。",
+      "walkthrough": "1. 崖边望远镜观察湖面，看清大鱼与对岸城堡。\n2. 下到码头，从栈桥底部射落蓝色徽章2，墙上取【小艇燃料不足时】。\n3. 废旧木屋取黄色草药，与小艇互动确认缺燃料后走隧道去渔场。"
+    },
+    "missables": [
+      "栈桥下方的蓝色徽章2",
+      "废旧木屋里的黄色草药"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_45500_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1302_fish_farm",
+    "chapter": 3,
+    "objective_ids": [
+      1302
+    ],
+    "title": "渔场搜刮与燃料室",
+    "preferred_zone_ids": [
+      "45400",
+      "45410"
+    ],
+    "allowed_zone_groups": [
+      454
+    ],
+    "hints": {
+      "direction": "从码头拐角的山洞隧道进入渔场，落脚点在水域最低层，木栈道逐层向上延伸。",
+      "approach": "落水层会刷出狂热村民与牛头蛮兵，用手雷或霰弹枪速清；三枚蓝色徽章分别在小屋天花板、木条缝隙与木地板下方，蝰蛇靠听声辨位，别把蛇皮当回血食材。",
+      "walkthrough": "1. 清场后打掉三处蓝色徽章，小屋天花板旁与地板下木箱处可拿【六边形拼图B】。\n2. 沿途猎杀蝰蛇凑够三只，打落木棚上方铃铛得【老式烟斗】。\n3. 侧屋抽屉取【小钥匙】，深处房屋破锁拿小艇燃料，回程开商人下方上锁抽屉得【黄铜怀表】。"
+    },
+    "missables": [
+      "蛇皮别吃，凑满3条交“蝰蛇猎人”悬赏",
+      "侧屋抽屉的【小钥匙】与商人下方抽屉的【黄铜怀表】",
+      "【六边形拼图B】与悬挂的【老式烟斗】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_45400_01",
+      "warp_ch03_45410_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch3_1303_del_lago",
+    "chapter": 3,
+    "objective_ids": [
+      1303
+    ],
+    "title": "湖之主小艇战",
+    "preferred_zone_ids": [
+      "45500"
+    ],
+    "allowed_zone_groups": [
+      455
+    ],
+    "hints": {
+      "direction": "给码头小艇灌满燃料后驶离岸边，小艇在湖心抛锚的瞬间就会被拖拽，留意船体耐久。",
+      "approach": "全程站在船上朝湖之主本体投掷鱼叉累积伤害，被拖行时用方向微调避开浮木；它下潜后加速扑咬时改射其张开的嘴，可直接打断攻击并保住船体。",
+      "walkthrough": "1. 上船后持续朝大鱼身体投掷鱼叉，被拖行时避开水面障碍物。\n2. 它下潜后重新冲来时，瞄准张开的嘴射鱼叉打断扑咬。\n3. 反复循环直至其血量耗尽，剧情结束并关闭本章。"
+    },
+    "missables": [
+      "登船前回商人处卖掉蝰蛇并交付悬赏",
+      "出海后无法返回补给，确认弹药与治疗品充足"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch03_45500_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_8.html | https://www.3dmgame.com/gl/3878436_9.html | https://www.3dmgame.com/gl/3878436_10.html | https://www.gamersky.com/handbook/202303/1575258_11.shtml | https://www.gamersky.com/handbook/202303/1575258_12.shtml | https://www.gamersky.com/handbook/202303/1575258_13.shtml | https://www.gamersky.com/handbook/202303/1575258_14.shtml | https://www.gamersky.com/handbook/202303/1575258_15.shtml | https://www.gamersky.com/handbook/202303/1575258_16.shtml | https://www.gamersky.com/handbook/202303/1575258_17.shtml | https://www.gamersky.com/handbook/202303/1575258_18.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-3-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2101_boathouse_mural",
+    "chapter": 4,
+    "objective_ids": [
+      2101
+    ],
+    "title": "船屋壁画洞窟线索",
+    "preferred_zone_ids": [
+      "45300",
+      "46111"
+    ],
+    "allowed_zone_groups": [
+      453,
+      461
+    ],
+    "hints": {
+      "direction": "从船屋码头沿栈道向洞窟方向深入，留意岔路与水面停靠点，壁画洞窟入口在路径尽头的岩壁处。",
+      "approach": "先搜刮船屋拿日志，再沿主路清掉变异村民；洞窟内石手装置缺两件头雕，需查看墙上壁画标记出两处祭坛方位，暂不强行解谜。",
+      "walkthrough": "1. 登陆船屋，进屋拿【破烂的警帽】并搜刮各岔路补给。\n2. 沿栈道进入壁画洞窟，清掉变异村民。\n3. 在石手装置前查看墙上壁画，标记两处祭坛位置，离开洞窟去开船探索湖面。"
+    },
+    "missables": [
+      "船屋文件【破烂的警帽】可收集",
+      "洞外河边拾取【老旧的神龛钥匙】并接悬赏任务“寻蛋启事”",
+      "变异村民掉落补给与弹药"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_45300_01",
+      "warp_ch04_46111_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2102_small_cave_shrine",
+    "chapter": 4,
+    "objective_ids": [
+      2102
+    ],
+    "title": "小洞窟祭坛取头雕",
+    "preferred_zone_ids": [
+      "46100",
+      "46200"
+    ],
+    "allowed_zone_groups": [
+      461,
+      462
+    ],
+    "hints": {
+      "direction": "驾驶小艇前往大湖东北侧的洞窟码头，祭坛建筑藏在岩壁内，留意墙上黄色符号标记。",
+      "approach": "根据三处黄色符号组合按下对应按钮开门，取亵渎者头雕；别漏门内宝箱的六边形拼图C和梯顶红宝石，搜刮时注意高处的悬挂铁笼。",
+      "walkthrough": "1. 小艇停靠湖东北洞窟码头，进入小洞窟祭坛。\n2. 观察墙上三处黄色符号，按组合按下按钮开门。\n3. 取走【亵渎者头雕】，开旁边宝箱拿【六边形拼图C】，爬梯射落铁笼得红宝石。"
+    },
+    "missables": [
+      "门内宝箱必拿【六边形拼图C】",
+      "爬上梯子射击悬挂铁笼得【红宝石】",
+      "扩展藏宝图DLC可抬头射击高处【红宝石】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_46100_01",
+      "warp_ch04_46200_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2102_large_cave_shrine",
+    "chapter": 4,
+    "objective_ids": [
+      2102
+    ],
+    "title": "大洞窟祭坛取头雕",
+    "preferred_zone_ids": [
+      "46100",
+      "46110"
+    ],
+    "allowed_zone_groups": [
+      461
+    ],
+    "hints": {
+      "direction": "驾驶小艇进入湖西南侧山洞水道，沿内部小河北上到“大洞窟祭坛”码头，祭坛本体在洞窟深处。",
+      "approach": "洞内敌人会投掷爆炸物，优先清掉高处投手；三处黄色图案分别位于桥对面、梯旁和石柱上，按对应按钮开门取叛教者头雕，顺手射铃铛拿紫馨石。",
+      "walkthrough": "1. 停靠大洞窟祭坛码头，清掉沿途投掷敌人。\n2. 记录桥对面、梯旁、石柱三处黄色图案，按组合按下按钮。\n3. 开门取【叛教者头雕】，射落上层桥边铃铛得【紫馨石】，搜刮草药。"
+    },
+    "missables": [
+      "上层小木桥射击铃铛得【紫馨石】",
+      "洞内黄色草药与木桶补给",
+      "扩展藏宝图DLC在高处可拿【银质代币】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_46100_02",
+      "warp_ch04_46110_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2103_church_insignia",
+    "chapter": 4,
+    "objective_ids": [
+      2103
+    ],
+    "title": "壁画洞窟合成教堂徽记",
+    "preferred_zone_ids": [
+      "46111"
+    ],
+    "allowed_zone_groups": [
+      461
+    ],
+    "hints": {
+      "direction": "返回大湖壁画洞窟，回到洞内两只石制手掌的装置前，将两枚头雕分别放入左右手掌。",
+      "approach": "两件头雕放入石手后自动合成教堂徽记（即教堂钥匙），同时确认湖面支线收集已清空，一旦乘船离开湖区多数点位不可回访。",
+      "walkthrough": "1. 驾船返回壁画洞窟，进入石手装置房间。\n2. 将【亵渎者头雕】与【叛教者头雕】分别放入两只石手。\n3. 拾取【教堂徽记】，确认湖周码头搜刮完毕再离开。"
+    },
+    "missables": [
+      "离开湖区前搜刮完所有码头与支线",
+      "回程可顺路开神龛拿【珍珠手镯】等宝物",
+      "错过湖周点位将不可返回"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_46111_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2104_return_to_quarry",
+    "chapter": 4,
+    "objective_ids": [
+      2104
+    ],
+    "title": "返回采石场方向",
+    "preferred_zone_ids": [
+      "45300"
+    ],
+    "allowed_zone_groups": [
+      453
+    ],
+    "hints": {
+      "direction": "从湖区驶回靶场商人对岸的码头，上岸后沿采石场方向的土路向教堂推进。",
+      "approach": "这是离开湖区的最后补给点，在商人处整理武器、买足弹药和恢复品，用打字机存档；途中经过的神龛顺手打开拿妖光蝶提灯，随后进入采石场触发巨人战。",
+      "walkthrough": "1. 驾船返回商人所在码头，买卖整理装备并存档。\n2. 打开码头附近神龛取【妖光蝶提灯】。\n3. 沿采石场方向前进，进入巨人战场区域。"
+    },
+    "missables": [
+      "商人处补给并手动存档",
+      "码头附近神龛可开【妖光蝶提灯】",
+      "西岸码头石台用六边形拼图A/B/C解谜得【堕落神像】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_45300_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2105_defeat_giant",
+    "chapter": 4,
+    "objective_ids": [
+      2105
+    ],
+    "title": "采石场巨人战",
+    "preferred_zone_ids": [
+      "45300"
+    ],
+    "allowed_zone_groups": [
+      453
+    ],
+    "hints": {
+      "direction": "采石场开阔地中央触发巨人（艾尔吉甘特）战，利用周围小屋和石柱作掩体，与巨人保持距离。",
+      "approach": "前期用手雷和枪械点头消耗，避免被扑抓；当它背后寄生虫暴露时优先射击，打趴后冲上体术用小刀割虫；若第三章救过狗，狗会吸引注意力创造输出窗口。",
+      "walkthrough": "1. 开战先用手雷/步枪点头，绕场奔跑躲扑抓。\n2. 寄生虫暴露后集中火力射虫，打趴巨人后上前体术+小刀割虫。\n3. 反复3-5次击败，拾取【黄钻石】，搜刮小屋和隐藏区拿【饲养记录】与【紫馨石】。"
+    },
+    "missables": [
+      "击败后拾取【黄钻石】",
+      "战场隐藏区文件【饲养记录】与【紫馨石】",
+      "战场小屋有补给可拿"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch04_45300_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2106_church_gate",
+    "chapter": 4,
+    "objective_ids": [
+      2106
+    ],
+    "title": "教堂大门",
+    "preferred_zone_ids": [
+      "45401"
+    ],
+    "allowed_zone_groups": [
+      454
+    ],
+    "hints": {
+      "direction": "巨人战后采石场大门开启，继续沿主路行进到教堂正门，用教堂徽记开启大门。",
+      "approach": "教堂徽记即钥匙，开门后先探索一层右侧偏路获取解谜所需的光晕转轮（蓝色转盘）；注意桌上还有小钥匙，可开教堂外安全屋抽屉拿黄钻石。",
+      "walkthrough": "1. 从采石场沿路到教堂正门，使用【教堂徽记】开门。\n2. 进教堂后向右探索，在书桌柜中拿【光晕转轮（蓝色转盘）】。\n3. 拾取讲台旁桌上的【小钥匙】，出门到安全屋抽屉取【黄钻石】。"
+    },
+    "missables": [
+      "教堂右侧书桌下柜中必拿【光晕转轮（蓝色转盘）】",
+      "讲台旁桌上拿【小钥匙】",
+      "用【小钥匙】开安全屋抽屉得【黄钻石】"
+    ],
+    "recommended_poi_ids": [],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch4_2107_church_puzzle",
+    "chapter": 4,
+    "objective_ids": [
+      2107
+    ],
+    "title": "教堂讲台三色转盘",
+    "preferred_zone_ids": [
+      "45401"
+    ],
+    "allowed_zone_groups": [
+      454
+    ],
+    "hints": {
+      "direction": "回到教堂主厅讲台前，将光晕转轮安装到讲台装置，随后操作讲台两侧的彩色玻璃转盘。",
+      "approach": "转动蓝、绿、红三色玻璃，使三块彩色区域正好填满中央怪物图案且互不重叠；拼合完成后拉动讲台旁墙上的机关，打开左侧铁门。",
+      "walkthrough": "1. 在讲台装置安装【光晕转轮（蓝色转盘）】。\n2. 旋转三个彩色转盘，使玻璃颜色拼合完整且不重叠。\n3. 拼图完成后拉下墙边机关，打开左侧铁门并沿楼梯上二楼。"
+    },
+    "missables": [
+      "拼图前确认已取得【光晕转轮（蓝色转盘）】",
+      "拼图需使三色玻璃互不重叠",
+      "拉动机打开左侧铁门后不要漏上二楼"
+    ],
+    "recommended_poi_ids": [],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_11.html | https://www.3dmgame.com/gl/3878436_12.html | https://www.3dmgame.com/gl/3878436_13.html | https://www.gamersky.com/handbook/202303/1575258_19.shtml | https://www.gamersky.com/handbook/202303/1575258_20.shtml | https://www.gamersky.com/handbook/202303/1575258_21.shtml | https://www.gamersky.com/handbook/202303/1575258_22.shtml | https://www.gamersky.com/handbook/202303/1575258_23.shtml | https://www.gamersky.com/handbook/202303/1575258_24.shtml | https://www.gamersky.com/handbook/202303/1575258_25.shtml | https://www.gamersky.com/handbook/202303/1575258_26.shtml | https://www.gamersky.com/handbook/202303/1575258_27.shtml | https://www.gamersky.com/handbook/202303/1575258_28.shtml | https://www.gamersky.com/handbook/202303/1575258_29.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-4-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch5_2201_church_escape",
+    "chapter": 5,
+    "objective_ids": [
+      2201
+    ],
+    "title": "教堂阁楼脱出",
+    "preferred_zone_ids": [
+      "45401"
+    ],
+    "allowed_zone_groups": [
+      454
+    ],
+    "hints": {
+      "direction": "章节开始在教堂主厅，先回上一章关押艾什莉的房间抬头找悬挂铁笼，再到主厅侧廊寻找托举点。",
+      "approach": "阁楼路线以艾什莉托举放梯为核心；先在高处搜刮宝箱与木桶，再开窗脱离。教堂门口敌人密集，可布置弩箭雷后潜行绕开，节省弹药。",
+      "walkthrough": "1. 回起始房间射击天花板铁笼取黄钻石。\n2. 让艾什莉在托举点爬高放下梯子，登阁楼开箱。\n3. 搜刮木桶后从窗口跳出教堂。"
+    },
+    "missables": [
+      "黄钻石（起始房间天花板铁笼）",
+      "阁楼金色宝箱内扩展藏宝（需DLC藏宝图）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch05_45401_01",
+      "warp_ch05_45401_02",
+      "warp_ch05_45401_03"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_14.html | https://www.3dmgame.com/gl/3878436_15.html | https://www.3dmgame.com/gl/3878436_16.html | https://www.gamersky.com/handbook/202303/1575258_30.shtml | https://www.gamersky.com/handbook/202303/1575258_31.shtml | https://www.gamersky.com/handbook/202303/1575258_32.shtml | https://www.gamersky.com/handbook/202303/1575258_33.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch5_2202_village_square",
+    "chapter": 5,
+    "objective_ids": [
+      2202
+    ],
+    "title": "村庄广场搜刮",
+    "preferred_zone_ids": [
+      "40200"
+    ],
+    "allowed_zone_groups": [
+      402
+    ],
+    "hints": {
+      "direction": "离开教堂后穿过墓地进入村庄广场，商人摊位在集会厅外侧，西北角有此前无法进入的锁屋。",
+      "approach": "广场以搜集与接悬赏为主：先走水井地道潜行减少交火，再让艾什莉从高墙缺口开门取宝箱；残暴之狼会在广场刷新，击杀可完成悬赏。",
+      "walkthrough": "1. 途经墓地搜刮木箱，回村庄广场商人处接悬赏。\n2. 到广场西北锁屋，托举艾什莉开门，取精致的手镯。\n3. 在广场击败残暴之狼，完成悬赏后南行。"
+    },
+    "missables": [
+      "精致的手镯（西北锁屋宝箱）",
+      "扩展藏宝银质代币（锁屋屋顶，需DLC）",
+      "悬赏任务（击败残暴之狼）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch05_40200_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_14.html | https://www.3dmgame.com/gl/3878436_15.html | https://www.3dmgame.com/gl/3878436_16.html | https://www.gamersky.com/handbook/202303/1575258_30.shtml | https://www.gamersky.com/handbook/202303/1575258_31.shtml | https://www.gamersky.com/handbook/202303/1575258_32.shtml | https://www.gamersky.com/handbook/202303/1575258_33.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch5_2202_manor",
+    "chapter": 5,
+    "objective_ids": [
+      2202
+    ],
+    "title": "村长宅邸阁楼",
+    "preferred_zone_ids": [
+      "44110"
+    ],
+    "allowed_zone_groups": [
+      441
+    ],
+    "hints": {
+      "direction": "由村庄广场南侧进入村长宅邸，上二楼到曾取得徽记钥匙的卧室，墙上有倾斜照片可互动。",
+      "approach": "照片机关打开天花板活板后托举艾什莉放梯；阁楼沿同一侧墙搜刮，可穿过矮洞进入里间，取老式相机与多份文件。",
+      "walkthrough": "1. 二楼卧室互动歪斜照片，拉机关开阁楼活板。\n2. 托举艾什莉放梯，登阁楼取黄色草药与文件。\n3. 蹲行钻洞进里间，搜老式相机；杂物后找到发条领主。"
+    },
+    "missables": [
+      "老式相机（阁楼里间柜上）",
+      "黄色草药",
+      "村庄纪事与照片文件"
+    ],
+    "recommended_poi_ids": [],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_14.html | https://www.3dmgame.com/gl/3878436_15.html | https://www.3dmgame.com/gl/3878436_16.html | https://www.gamersky.com/handbook/202303/1575258_30.shtml | https://www.gamersky.com/handbook/202303/1575258_31.shtml | https://www.gamersky.com/handbook/202303/1575258_32.shtml | https://www.gamersky.com/handbook/202303/1575258_33.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch5_2202_farm",
+    "chapter": 5,
+    "objective_ids": [
+      2202
+    ],
+    "title": "农场撤离路线",
+    "preferred_zone_ids": [
+      "43311"
+    ],
+    "allowed_zone_groups": [
+      433
+    ],
+    "hints": {
+      "direction": "离开村长宅邸后向风车方向穿过农场，第二座谷仓旁有神龛，终点在吊桥后的撤离屋。",
+      "approach": "农场刷出牛头蛮兵等敌人，优先远程点杀再开神龛；风车商人处是本章最后补给点，过桥前补满霰弹与治疗。",
+      "walkthrough": "1. 清理农场敌人，开第二谷仓旁神龛取老式烟斗。\n2. 到风车商人处整理装备并存档。\n3. 过吊桥进入撤离屋触发防守战。"
+    },
+    "missables": [
+      "老式烟斗（农场神龛，需老旧的神龛钥匙）",
+      "风车商人最后补给点"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch05_43311_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_14.html | https://www.3dmgame.com/gl/3878436_15.html | https://www.3dmgame.com/gl/3878436_16.html | https://www.gamersky.com/handbook/202303/1575258_30.shtml | https://www.gamersky.com/handbook/202303/1575258_31.shtml | https://www.gamersky.com/handbook/202303/1575258_32.shtml | https://www.gamersky.com/handbook/202303/1575258_33.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch5_2203_house_defense",
+    "chapter": 5,
+    "objective_ids": [
+      2203
+    ],
+    "title": "山庄小屋防守",
+    "preferred_zone_ids": [
+      "43311"
+    ],
+    "allowed_zone_groups": [
+      433
+    ],
+    "hints": {
+      "direction": "吊桥尽头的小屋内与路易斯共同防守，阿什莉被安置在墙洞，敌人会从一层窗户与二层窗口涌入。",
+      "approach": "防守分阶段：先木板封一楼窗，再用柜子拖延；敌人掉木板就补封。二层架梯后上楼踹梯，牛头蛮兵破窗即最后一波。",
+      "walkthrough": "1. 开局搜桌上木板，封楼梯旁窗户，推柜挡另一窗。\n2. 靠近路易斯领取弹药，拾取掉落木板补封剩余窗。\n3. 二层出现梯子就上楼踹落，反复阻止敌人攀爬。\n4. 牛头蛮兵破窗后坚持到剧情，阿什莉开门即过关。"
+    },
+    "missables": [
+      "屋内桌上与木桶的弹药补给",
+      "路易斯给予的弹药支援（靠近触发）",
+      "敌人掉落木板"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch05_43311_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_14.html | https://www.3dmgame.com/gl/3878436_15.html | https://www.3dmgame.com/gl/3878436_16.html | https://www.gamersky.com/handbook/202303/1575258_30.shtml | https://www.gamersky.com/handbook/202303/1575258_31.shtml | https://www.gamersky.com/handbook/202303/1575258_32.shtml | https://www.gamersky.com/handbook/202303/1575258_33.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-5-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2301_mountain_ambush",
     "chapter": 6,
-    "objective_ids": [2301],
-    "title": "第 6 章 · 穿过村落山道营地",
-    "preferred_zone_ids": [47100, 47101],
-    "allowed_zone_groups": [471],
+    "objective_ids": [
+      2301
+    ],
+    "title": "山路伏击与秘藏",
+    "preferred_zone_ids": [
+      "47100",
+      "47101",
+      "47102"
+    ],
+    "allowed_zone_groups": [
+      471
+    ],
     "hints": {
-      "direction": "带艾什莉穿过前段山谷营地，沿尽头上坡路往后段关隘闸门推进。",
-      "approach": "营地无储物柜，接战切『松开』：依托坡前木框卡位清理杂兵，或直接丢闪光弹硬控后冲向上坡。",
-      "walkthrough": "1. 进入营地先将艾什莉切为『松开』避免被围。\n2. 借助木框周旋清敌或闪光弹控场突围。\n3. 威胁解除后切『紧跟』沿上坡道前往后段侧屋闸门。"
+      "direction": "从紫色篝火盆旁的商人屋出发，沿村落山道向关隘方向推进，营地木台与上坡侧屋是交火锚点。",
+      "approach": "商人屋先补给并取日志，随后潜行接近营地；优先点掉木台投掷火把村民，再清理锤兵。木箱与路旁小屋分别有黄钻石、救赎圣杯，搜完再进山洞。",
+      "walkthrough": "1. 商人屋存档补给，取【夜旅良伴】【加强防卫】。\n2. 潜行至营地，先射木台投火把村民，再清锤兵。\n3. 上坡木箱取【黄钻石】，路旁小屋宝箱取【救赎圣杯】。\n4. 搜完木桶后沿山道进关隘。"
+    },
+    "missables": [
+      "上坡木箱内的【黄钻石】",
+      "路旁小屋宝箱的【救赎圣杯】",
+      "商人屋旁日志容易漏读"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_road_merchant",
+      "poi_ch6_camp_arena",
+      "poi_ch6_upper_shack_gate"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2301_checkpoint",
+    "chapter": 6,
+    "objective_ids": [
+      2301
+    ],
+    "title": "关隘摇柄争夺",
+    "preferred_zone_ids": [
+      "47200"
+    ],
+    "allowed_zone_groups": [
+      472
+    ],
+    "hints": {
+      "direction": "进入关隘检查站后，以木屋储物柜和出口铁门为锚点；摇柄在建筑下层南墙，取物会触发伏击。",
+      "approach": "先让阿什莉躲进木屋储物柜，再下到下层南墙取【关隘大门摇柄】；电锯姐妹破墙时用手雷集中削血，退到上层木板长廊用狙击枪点杀。",
+      "walkthrough": "1. 清理检查站杂兵，上楼让阿什莉躲进储物柜。\n2. 到上层平台神龛取【萤石发饰】。\n3. 下到下层南墙取摇柄，用手雷与狙击枪解决电锯姐妹。\n4. 拾取摇柄，到出口铁门使用开门。"
+    },
+    "missables": [
+      "神龛需【老旧的神龛钥匙】，别漏【萤石发饰】",
+      "电锯姐妹掉落的【关隘大门摇柄】必须拾取",
+      "先安置阿什莉再取摇柄"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_checkpoint_exterior",
+      "poi_ch6_checkpoint_shack"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2302_burning_chase",
+    "chapter": 6,
+    "objective_ids": [
+      2302
+    ],
+    "title": "燃烧山道逃亡",
+    "preferred_zone_ids": [
+      "47300"
+    ],
+    "allowed_zone_groups": [
+      473
+    ],
+    "hints": {
+      "direction": "推开关隘铁门后，沿燃烧的屠宰场山道向屠宰场方向疾跑，油桶与独木桥是脱身节点。",
+      "approach": "不要恋战村长比托雷斯·门德斯，闪光弹可同时迟滞村民与追兵；见远处油桶即射爆清路，接近独木桥时保持移动，过桥触发坍塌脱身。",
+      "walkthrough": "1. 出门前合成闪光弹，沿山道持续前跑。\n2. 遇村民群投闪光弹绕行，射爆路中油桶。\n3. 通过独木桥入口，触发坍塌结束追逐。"
+    },
+    "missables": [
+      "路边小屋有闪光手榴弹可补给",
+      "不要回头硬拼门德斯"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_slaughter_road"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2302_slaughter_save",
+    "chapter": 6,
+    "objective_ids": [
+      2302
+    ],
+    "title": "屠宰场前存档点",
+    "preferred_zone_ids": [
+      "47400"
+    ],
+    "allowed_zone_groups": [
+      474
+    ],
+    "hints": {
+      "direction": "独木桥坍塌后进入屠宰场外围，紫色篝火盆旁的存档小屋与商人可作最后整备锚点。",
+      "approach": "此处是BOSS前最后补给点，优先强化主力武器并补弹药；卖掉不再需要的旧钥匙和珍宝，存盘后再进主屋触发村长比托雷斯·门德斯战。",
+      "walkthrough": "1. 到紫色篝火盆旁找商人补给、改造武器。\n2. 使用打字机存档。\n3. 整理手雷与狙击弹药，进屠宰场主屋。"
+    },
+    "missables": [
+      "BOSS前务必存档",
+      "可出售【老旧的神龛钥匙】腾空间"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_slaughter_save"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2303_mendez_boss",
+    "chapter": 6,
+    "objective_ids": [
+      2303
+    ],
+    "title": "村长门德斯决战",
+    "preferred_zone_ids": [
+      "47410"
+    ],
+    "allowed_zone_groups": [
+      474
+    ],
+    "hints": {
+      "direction": "进入屠宰场主屋即触发决战，场地中央与两侧梯子通往上层木板，门德斯会在地面与梁架间切换。",
+      "approach": "第一阶段爬上上层平台向下打头，倒地后下跳用小刀插背后眼睛；第二阶段沿平台横移躲火棍，专门射爆他举起的汽油桶，等他靠近平台再闪避。",
+      "walkthrough": "1. 开局爬梯上二层，居高射击门德斯头部。\n2. 其倒地后跳下，按小刀提示插背眼。\n3. 二阶段横移躲火棍，射爆汽油桶。\n4. 击败后拾取【门德斯的义眼】。"
+    },
+    "missables": [
+      "【门德斯的义眼】必捡，可高价出售",
+      "二阶段优先打油桶省弹药"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_slaughter_arena",
+      "warp_ch06_47410_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2304_slaughterhouse_exit",
+    "chapter": 6,
+    "objective_ids": [
+      2304
+    ],
+    "title": "屠宰场脱出",
+    "preferred_zone_ids": [
+      "47410"
+    ],
+    "allowed_zone_groups": [
+      474
+    ],
+    "hints": {
+      "direction": "门德斯倒下后，主屋窗边出现撤离点；先确认战利品再翻窗离开屠宰场。",
+      "approach": "击败门德斯后不要直接跳窗，先绕场拾取【门德斯的义眼】与掉落补给；窗外即通往城堡山路，离开主屋后本章进入收尾路段。",
+      "walkthrough": "1. 捡起门德斯掉落的【门德斯的义眼】。\n2. 搜完主屋弹药与补给。\n3. 到窗边与阿什莉翻窗离开。"
+    },
+    "missables": [
+      "漏捡【门德斯的义眼】会少一笔高额收入",
+      "翻窗前再扫一圈主屋"
+    ],
+    "recommended_poi_ids": [
+      "poi_ch6_slaughter_arena"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch6_2305_castle_path",
+    "chapter": 6,
+    "objective_ids": [
+      2305
+    ],
+    "title": "通往城堡山道",
+    "preferred_zone_ids": [
+      "47401"
+    ],
+    "allowed_zone_groups": [
+      474
+    ],
+    "hints": {
+      "direction": "离开屠宰场后沿通往城堡山路前行，废旧卡车与路旁高树是最后收集锚点，城堡大门在道路尽头。",
+      "approach": "进城堡前抬头射击高树上的悬挂容器取【祖母绿】，再检查卡车车厢金色宝箱；随后沿石路直行触发城堡大门关闭，完成本章。",
+      "walkthrough": "1. 到废旧卡车前，射击路旁高树悬挂物取【祖母绿】。\n2. 打开卡车车厢宝箱，取配方与【金质代币】。\n3. 沿石路进入城堡，触发章节结束。"
+    },
+    "missables": [
+      "高树悬挂物内的【祖母绿】",
+      "卡车车厢金色宝箱容易漏开"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch06_47401_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_17.html | https://www.3dmgame.com/gl/3878436_18.html | https://www.3dmgame.com/gl/3878436_19.html | https://www.gamersky.com/handbook/202303/1575258_34.shtml | https://www.gamersky.com/handbook/202303/1575258_35.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-6-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3102_castle_entrance",
+    "chapter": 7,
+    "objective_ids": [
+      3102
+    ],
+    "title": "城堡入口与礼拜堂",
+    "preferred_zone_ids": [
+      "50200",
+      "50201",
+      "50202"
+    ],
+    "allowed_zone_groups": [
+      502
+    ],
+    "hints": {
+      "direction": "从城堡入口存档点出发，先到商人小屋补给，再沿石阶进入礼拜堂与通往城堡的通道。",
+      "approach": "先在商人处兑换藏宝图并取老式指南针，礼拜堂内打碎瓶罐搜刮；通道首次出现头部寄生虫敌人，保持中距离清理并拾取掉落的耐用小刀。",
+      "walkthrough": "1. 存档点旁拿文件并进商人屋兑换藏宝图。\n2. 商人屋后箱取老式指南针。\n3. 沿石阶进礼拜堂，打碎瓶罐后穿过通道。"
+    },
+    "missables": [
+      "老式指南针",
+      "首次掉落的耐用小刀"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50200_02",
+      "warp_ch07_50201_01",
+      "warp_ch07_50202_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3102_castle_gate",
+    "chapter": 7,
+    "objective_ids": [
+      3102
+    ],
+    "title": "城堡正门炮台",
+    "preferred_zone_ids": [
+      "50300"
+    ],
+    "allowed_zone_groups": [
+      503
+    ],
+    "hints": {
+      "direction": "抵达城堡大门后先观察投石机与炮台分布，沿圆形楼梯向上，注意蓝色徽章与炸药桶。",
+      "approach": "优先用狙击枪射爆各投石机旁炸药桶减少炮火；到炮台处击落黄漆悬挂物升起大炮，再轰开城门并清剿头盔敌人。若从楼梯窗口提前射黄漆吊篮可少跑一趟。",
+      "walkthrough": "1. 圆形楼梯前射第一枚蓝色徽章。\n2. 射爆炸药桶摧毁投石机，开宝箱取精致的手镯。\n3. 打黄漆悬挂物升炮，轰门后进内接悬赏并补徽章。"
+    },
+    "missables": [
+      "精致的手镯",
+      "蓝色徽章6处",
+      "大炮击杀奖杯时机"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50300_01",
+      "warp_ch07_50300_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3103_audience_chamber",
+    "chapter": 7,
+    "objective_ids": [
+      3103
+    ],
+    "title": "觐见厅突围",
+    "preferred_zone_ids": [
+      "50400",
+      "50401"
+    ],
+    "allowed_zone_groups": [
+      504
+    ],
+    "hints": {
+      "direction": "进入觐见厅触发剧情后，先应对持盾与头盔异教徒，随后寻找大厅高墙空洞送阿什莉上去开门。",
+      "approach": "持盾敌人可打脚或绕背爆头，头盔敌人改打身体；清场后取锁门旁柜中黄色草药，送阿什莉开铁门，再搜走廊宝箱与屏风后红宝石。",
+      "walkthrough": "1. 清场后取锁门旁柜中黄色草药。\n2. 送阿什莉钻高墙洞开铁门。\n3. 先到走廊尽头开宝箱取优雅的香水瓶，再钻狭缝打碎屏风取红宝石。"
+    },
+    "missables": [
+      "优雅的香水瓶",
+      "红宝石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50400_01",
+      "warp_ch07_50401_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3103_dungeon",
+    "chapter": 7,
+    "objective_ids": [
+      3103
+    ],
+    "title": "地牢与盲眼铁爪",
+    "preferred_zone_ids": [
+      "50500",
+      "50503",
+      "50501"
+    ],
+    "allowed_zone_groups": [
+      505
+    ],
+    "hints": {
+      "direction": "从觐见厅下层进入刑具房，沿尸体方向取得地牢钥匙，木地板会塌落到地牢下层。",
+      "approach": "盲眼铁爪（加拉多）无视觉但听觉灵敏，蹲行避开铁链；绕到背后刺击背部寄生虫，反复背刺可低风险击杀，之后扳机关开铁门返回阿什莉处。",
+      "walkthrough": "1. 刑具床取文件，左拐到底取地牢钥匙。\n2. 塌落后蹲行避铁链，绕背刺加拉多。\n3. 扳把手开铁门，用地牢钥匙开双扇铁门并爬梯。"
+    },
+    "missables": [
+      "地牢钥匙",
+      "加拉多掉落宝石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50500_01",
+      "warp_ch07_50503_01",
+      "warp_ch07_50501_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3103_treasury",
+    "chapter": 7,
+    "objective_ids": [
+      3103
+    ],
+    "title": "宝库四剑谜题",
+    "preferred_zone_ids": [
+      "50504",
+      "50505"
+    ],
+    "allowed_zone_groups": [
+      505
+    ],
+    "hints": {
+      "direction": "沿地牢铁门后的梯子进入珍藏室，先收柜上尖晶石，再进四面墙画房间取三把剑并观察铁门图案。",
+      "approach": "拉铃绳后射铁门内鹰与蛇铁牌开侧门取血剑；按浮雕从左到右放铁剑、金剑、血剑、锈剑，出门后走廊宝箱取金手镯并返回觐见厅上层。",
+      "walkthrough": "1. 柜上取尖晶石，墙画取锈剑、铁剑、金剑。\n2. 拉铃绳，射鹰与蛇铁牌，取血剑。\n3. 石像从左到右放铁、金、血、锈剑，走廊开宝箱取金手镯。"
+    },
+    "missables": [
+      "尖晶石",
+      "血剑",
+      "金手镯"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50504_01",
+      "warp_ch07_50504_02",
+      "warp_ch07_50505_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3104_audience_upper",
+    "chapter": 7,
+    "objective_ids": [
+      3104
+    ],
+    "title": "觐见厅上层吊灯",
+    "preferred_zone_ids": [
+      "50401"
+    ],
+    "allowed_zone_groups": [
+      504
+    ],
+    "hints": {
+      "direction": "从宝库通道回到觐见厅二层看台，先放下铁梯形成捷径，再观察两盏可跳跃吊灯与两侧铜锣。",
+      "approach": "射响门旁铜锣后借吊灯横跨看台，另一侧再射铜锣开龙蛇铁门；跳下地板孔可取金沙漏，之后返回二层进入水厅前休息厅。",
+      "walkthrough": "1. 放下铁梯，射亮一侧铜锣。\n2. 借吊灯到对侧射另一铜锣，开门前跳孔取金沙漏。\n3. 回二层进龙蛇门，到休息厅存档并取寄生虫日志。"
+    },
+    "missables": [
+      "金沙漏",
+      "寄生虫日志"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50401_02",
+      "warp_ch07_50401_03"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch7_3104_water_hall",
+    "chapter": 7,
+    "objective_ids": [
+      3104
+    ],
+    "title": "圣水大厅转轮",
+    "preferred_zone_ids": [
+      "50600",
+      "50601"
+    ],
+    "allowed_zone_groups": [
+      506
+    ],
+    "hints": {
+      "direction": "进入圣水大厅先清上层异教徒，沿大厅边缘跳落到下层，中央雕像处取得光晕转轮。",
+      "approach": "转轮先降楼梯回上层，再开中央台阶；末段转动转轮只升起三分之一桥面，需送阿什莉上高台转另外两个转轮并保护她，桥成后从出口送她翻墙。",
+      "walkthrough": "1. 下层雕像取光晕转轮，插机关降楼梯。\n2. 回上层用转轮开中央台阶，清二楼弓手。\n3. 转动转轮升桥，送阿什莉上高台转两轮并护住她，最后翻墙结束本章。"
+    },
+    "missables": [
+      "光晕转轮",
+      "存档点外DLC尖晶石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch07_50600_01",
+      "warp_ch07_50601_01",
+      "warp_ch07_50601_02",
+      "warp_ch07_50601_03"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_20.html | https://www.3dmgame.com/gl/3878436_21.html | https://www.3dmgame.com/gl/3878436_22.html | https://www.gamersky.com/handbook/202303/1575258_36.shtml | https://www.gamersky.com/handbook/202303/1575258_37.shtml | https://www.gamersky.com/handbook/202303/1575258_38.shtml | https://www.gamersky.com/handbook/202303/1575258_39.shtml | https://www.gamersky.com/handbook/202303/1575258_40.shtml | https://www.gamersky.com/handbook/202303/1575258_41.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-7-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch8_3201_wine_cellar",
+    "chapter": 8,
+    "objective_ids": [
+      3201
+    ],
+    "title": "酒窖祭祀场与绯红提灯",
+    "preferred_zone_ids": [
+      "51100",
+      "51101",
+      "51403"
+    ],
+    "allowed_zone_groups": [
+      511,
+      514
+    ],
+    "hints": {
+      "direction": "从水厅出口通道沿回廊深入，见到紫色火把的商人安全屋后继续向仪式场地推进。",
+      "approach": "商人处可购护甲背心并射屋顶鸟窝取刮花的祖母绿；仪式场内优先远程点杀红衣召唤者，阻止其吟唱让敌人集体寄生。清场时引敌至炸药桶、拉吊灯机关省弹药，取绯红提灯后放回出口旁石像开门。",
+      "walkthrough": "1. 进商人屋购护甲背心，射屋顶鸟窝取刮花的祖母绿。\n2. 到仪式场地从布帘缝隙狙杀红衣召唤者，拾取绯红提灯。\n3. 清怪时利用炸药桶和吊灯机关，搜红衣者身后宝箱得珍珠红宝石镜，吊灯落点捡黄钻石。\n4. 将绯红提灯放到出口旁石像开门，开右侧木门捷径后走左侧长廊。"
+    },
+    "missables": [
+      "射屋顶鸟窝获得刮花的祖母绿",
+      "红衣召唤者身后宝箱的珍珠红宝石镜",
+      "拉吊灯机关后落点可捡黄钻石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch08_51100_01",
+      "warp_ch08_51101_01",
+      "warp_ch08_51403_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_23.html | https://www.3dmgame.com/gl/3878436_24.html | https://www.3dmgame.com/gl/3878436_25.html | https://www.gamersky.com/handbook/202303/1575258_42.shtml | https://www.gamersky.com/handbook/202303/1575258_43.shtml | https://www.gamersky.com/handbook/202303/1575258_44.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-8-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch8_3201_bindery",
+    "chapter": 8,
+    "objective_ids": [
+      3201
+    ],
+    "title": "装订室版画石板门",
+    "preferred_zone_ids": [
+      "51502",
+      "51503",
+      "51504"
+    ],
+    "allowed_zone_groups": [
+      515
+    ],
+    "hints": {
+      "direction": "从酒窖长廊进入装订室触发艾达剧情，以火堆和壁炉为地标搜刮并解门谜。",
+      "approach": "对话后先取火堆旁宝箱与三块版画石板；谜题要同时匹配红/蓝颜色和方形/六边形外框，把头盔、盾牌、剑、铠甲嵌入正确槽位。开门后取文件与小钥匙，再返回装订室开抽屉。",
+      "walkthrough": "1. 火堆旁宝箱取豪华的时钟，拾三块版画石板。\n2. 门谜题按左槽橙头盔六边形、上槽橙盾牌方形、右槽蓝剑方形、下槽蓝铠甲六边形摆放。\n3. 前进取光明教典第三章第二节与小钥匙，回装订室开抽屉得黄铜怀表。\n4. 推木柜后速杀蜘蛛寄生教徒，下楼到城墙前存档点整备。"
+    },
+    "missables": [
+      "火堆旁宝箱的豪华的时钟",
+      "拐角柜子的小钥匙（用于回开装订室抽屉）",
+      "抽屉内的黄铜怀表"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch08_51502_01",
+      "warp_ch08_51503_01",
+      "warp_ch08_51504_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_23.html | https://www.3dmgame.com/gl/3878436_24.html | https://www.3dmgame.com/gl/3878436_25.html | https://www.gamersky.com/handbook/202303/1575258_42.shtml | https://www.gamersky.com/handbook/202303/1575258_43.shtml | https://www.gamersky.com/handbook/202303/1575258_44.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-8-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch8_3201_battlements",
+    "chapter": 8,
+    "objective_ids": [
+      3201
+    ],
+    "title": "城墙太阳月门与大炮",
+    "preferred_zone_ids": [
+      "51610",
+      "51600"
+    ],
+    "allowed_zone_groups": [
+      516
+    ],
+    "hints": {
+      "direction": "从城墙前存档点经吊桥和塔楼进入太阳/月亮闸门区，远处塔顶有投石巨人。",
+      "approach": "核心是切换太阳/月亮闸门开对应铁门并绕塔收集；投石巨人装甲厚，普通枪械无效，需射悬挂物把大炮逐层升起，再用大炮轰落巨人并轰开城门。第一处开关可不动，上二楼从地板洞绕行更稳。",
+      "walkthrough": "1. 第一处太阳/月闸门可先上二楼，从地板洞跳下穿侧门；下区拉月亮开关，穿开启门爬瓦砾后从破洞落一层。\n2. 不上梯子，入对面门取华贵的项链；再上顶层躲投石，跳回塔楼外梯至塔顶宝箱取祖母绿。\n3. 沿城墙至中段下跳，拉太阳开关后落底层，抬头射铁笼取红宝石。\n4. 大炮塔射两层悬挂物升炮，轰落巨人后转炮轰开城门，跳下沿路找阿什莉。"
+    },
+    "missables": [
+      "地板洞尽头宝箱的华贵的项链",
+      "塔顶宝箱的祖母绿",
+      "中段底层铁笼内的红宝石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch08_51610_01",
+      "warp_ch08_51600_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_23.html | https://www.3dmgame.com/gl/3878436_24.html | https://www.3dmgame.com/gl/3878436_25.html | https://www.gamersky.com/handbook/202303/1575258_42.shtml | https://www.gamersky.com/handbook/202303/1575258_43.shtml | https://www.gamersky.com/handbook/202303/1575258_44.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-8-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3301_courtyard_maze",
+    "chapter": 9,
+    "objective_ids": [
+      3301
+    ],
+    "title": "中庭花园三塔闸刀",
+    "preferred_zone_ids": [
+      "51200",
+      "51201",
+      "51301"
+    ],
+    "allowed_zone_groups": [
+      512,
+      513
+    ],
+    "hints": {
+      "direction": "存档点旁窗台可取黄色药草，沿下行阶梯进入中庭花园迷宫，三座圆塔的闸刀是唯一出路。",
+      "approach": "迷宫主干道呈南北两条线路，逐座圆塔攀爬拉闸降旗；铁笼野狼会破门扑咬，听声辨位后再反击。三闸全落后东侧大门开启，但先别急着走——折返酒窖可补拿一处极易漏掉的珍宝。",
+      "walkthrough": "1. 存档点旁窗台取【黄色药草】，出门下阶梯进入中庭。\n2. 攀三座圆塔逐一拉闸降旗，途中清掉铁笼野狼，迷宫西北角杂物后取发条城主。\n3. 迷宫东侧小室宝箱取【华美的棋盘】；西南角令阿什莉按住闸刀，再登最后一塔。\n4. 三旗尽降后先西返酒窖，让阿什莉钻墙缝开铁门，取【堕落神像】与《萨拉扎家族族谱》。"
+    },
+    "missables": [
+      "【华美的棋盘】位于迷宫东侧拐角墙体小室宝箱内",
+      "发条城主藏在迷宫西北角杂物堆后",
+      "酒窖【堕落神像】本章不通关前折返即永久错过"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_51200_01",
+      "warp_ch09_51201_01",
+      "warp_ch09_51301_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3301_grand_hall",
+    "chapter": 9,
+    "objective_ids": [
+      3301
+    ],
+    "title": "大厅无头雕像与轨道车",
+    "preferred_zone_ids": [
+      "52101"
+    ],
+    "allowed_zone_groups": [
+      521
+    ],
+    "hints": {
+      "direction": "穿过迷宫东门进入城堡大厅，商人安全屋在挂紫色火盆的房间，厅心无头石像缺三颗兽头。",
+      "approach": "先在打字机旁接「破坏蓝色徽章4」与「鼠害再治理」两份悬赏，商人处解锁五级改造并可下靶场练枪。轨道车可往返觐见厅清红衣牧师、开方形锁柜，兽头未集齐前不必回石像处送死。",
+      "walkthrough": "1. 击落大厅雕像手上悬挂的金属笼，得【亚历山大石】。\n2. 安全屋开方形锁柜取【妖光蝶提灯】，乘轨道车回觐见厅清场，取【正义女神像】并用小钥匙开抽屉拿【金条】。\n3. 蓝徽章三处：迷宫门口墙内凹槽、无头雕像后、三楼吊灯内。"
+    },
+    "missables": [
+      "【亚历山大石】需射击雕像手上的金属笼才会掉落",
+      "【正义女神像】与【金条】须借轨道车回觐见厅才能取",
+      "悬赏「破坏蓝色徽章4」纸条在打字机旁，过时不补"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_52101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3301_dining_armory",
+    "chapter": 9,
+    "objective_ids": [
+      3301
+    ],
+    "title": "宴会厅与骑士厅兽头",
+    "preferred_zone_ids": [
+      "52401",
+      "52202"
+    ],
+    "allowed_zone_groups": [
+      524,
+      522
+    ],
+    "hints": {
+      "direction": "大厅北侧门通往宴会厅，南侧楼梯上二楼通往骑士厅，两处分别存放蛇头与狮头雕像。",
+      "approach": "宴会厅照着国王与王后画像比对餐具数量与摆放，两人落座后按铃开笼；骑士厅一跳下取狮头就触发铠甲围攻，先打颈部寄生虫逼其跪地体术破盔，再补头部，聚堆时用闪光弹一次清场。",
+      "walkthrough": "1. 宴会厅进门先清老鼠，比对画像令阿什莉坐右侧第二座、里昂坐左侧末座，按铃取【蛇头雕像】。\n2. 骑士厅柜中取【小钥匙】，先收帘后蓝徽章再跳下取【狮头雕像】。\n3. 铠甲战打颈部→体术破盔→打头，清场后接阿什莉下来，按马形雕像开门。\n4. 走廊宝箱取【立方雕】，顺路清第二只老鼠。"
+    },
+    "missables": [
+      "【小钥匙】在骑士厅后侧柜中，用于开觐见厅上锁抽屉",
+      "【立方雕】在骑士厅出口走廊宝箱，是开全城堡方形锁柜的钥匙",
+      "骑士厅蓝徽章在帘布后，跳下触发战斗前先取"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_52401_01",
+      "warp_ch09_52202_01",
+      "warp_ch09_52202_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3301_gallery_heads",
+    "chapter": 9,
+    "objective_ids": [
+      3301
+    ],
+    "title": "画廊羊头与三兽归位",
+    "preferred_zone_ids": [
+      "52303"
+    ],
+    "allowed_zone_groups": [
+      523
+    ],
+    "hints": {
+      "direction": "大厅另一侧楼梯南行进入画廊，红毯尽头的展台供奉羊头雕像，桥面会被上层敌人拉闸坠落。",
+      "approach": "开战即优先解决二层红衣召唤师，否则杂兵被强化；从侧梯上二层扳机关升桥，桥下暗格另有珍宝。兽头集齐后回大厅无头雕像归位，剧情即转入阿什莉篇章。",
+      "walkthrough": "1. 清场后在下层柱后取蓝徽章，沿侧梯上二层扳机关升起红毯桥。\n2. 桥底宝箱取【黄钻石】，过桥取【羊头雕像】并清理围攻敌人。\n3. 回大厅将狮头、羊头、蛇头嵌入无头雕像，触发里昂被囚剧情。"
+    },
+    "missables": [
+      "【黄钻石】在升桥后的桥底宝箱，遗漏需重跑",
+      "画廊蓝徽章在下层角柱背面，战斗结束后再取容易漏"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_52303_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3302_library_keys",
+    "chapter": 9,
+    "objective_ids": [
+      3302
+    ],
+    "title": "图书室提灯与钥匙串",
+    "preferred_zone_ids": [
+      "53100",
+      "53102",
+      "53202"
+    ],
+    "allowed_zone_groups": [
+      531,
+      532
+    ],
+    "hints": {
+      "direction": "转为操作阿什莉，穿过漆黑走廊进入图书室，钟门旁的桌上有《通往隐秘的灵寝宫之路》，电梯与华丽锁宝箱都需钥匙串。",
+      "approach": "先把提灯放上石台转动书架、扳摇杆放下隐藏楼梯，上楼取钥匙串再折回取灯；蓝灯照射可定住复活的铠甲。钟表密码写在书架后字条上，务必先看字条再调钟，提前输答案会跳过收集。",
+      "walkthrough": "1. 取提灯后到南侧石台放灯移书架，扳摇杆放下楼梯，回取提灯上楼拿【钥匙串】。\n2. 用钥匙串开华丽锁宝箱得【优雅的香水瓶】与【蓝宝石】，再开电梯下行。\n3. 书架后字条得密码，两侧钟表均调至11:04（硬核/专家难度为7:00）。"
+    },
+    "missables": [
+      "【优雅的香水瓶】与【蓝宝石】仅阿什莉能开箱，换成里昂后不可再取",
+      "必须先读到书架后字条再输钟表时间，否则跳过大段收集",
+      "图书馆电梯需钥匙串开启，漏拿要多跑一趟"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_53100_01",
+      "warp_ch09_53102_01",
+      "warp_ch09_53202_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch9_3302_mausoleum",
+    "chapter": 9,
+    "objective_ids": [
+      3302
+    ],
+    "title": "灵寝宫灯谜与家族徽记",
+    "preferred_zone_ids": [
+      "53302"
+    ],
+    "allowed_zone_groups": [
+      533
+    ],
+    "hints": {
+      "direction": "电梯直下灵寝宫，四角灯绳全部点亮后墓室大门才解锁，蓝火房间内另有祖母绿宝箱。",
+      "approach": "每拉一条灯绳都会唤醒一具铠甲，建议自西北角起顺时针拉满四条，最后一条正好靠近大门。三盏提灯按太阳、月亮、星星投影归位取徽记，此后蓝灯消失，返程只走直线不纠缠。",
+      "walkthrough": "1. 顺时针点亮四处灯绳，进门后绕木墙宝箱取【祖母绿】。\n2. 调三盏提灯投影对应日、月、星，取【萨拉扎家族徽记】。\n3. 全程奔跑返回图书室存档点，把徽记嵌入墙面凹槽救出里昂。"
+    },
+    "missables": [
+      "【祖母绿】仅在灵寝宫由阿什莉开启，回头无门",
+      "拉绳顺序混乱会被多具铠甲夹击，取徽记后须立刻奔跑撤离"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch09_53302_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_26.html | https://www.3dmgame.com/gl/3878436_27.html | https://www.3dmgame.com/gl/3878436_28.html | https://www.3dmgame.com/gl/3878436_29.html | https://www.3dmgame.com/gl/3878436_30.html | https://www.3dmgame.com/gl/3878436_31.html | https://www.gamersky.com/handbook/202303/1575258_45.shtml | https://www.gamersky.com/handbook/202303/1575258_46.shtml | https://www.gamersky.com/handbook/202303/1575258_47.shtml | https://www.gamersky.com/handbook/202303/1575258_48.shtml | https://www.gamersky.com/handbook/202303/1575258_49.shtml | https://www.gamersky.com/handbook/202303/1575258_50.shtml | https://www.gamersky.com/handbook/202303/1575258_51.shtml | https://www.gamersky.com/handbook/202303/1575258_52.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-9-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch10_4101_ballroom",
+    "chapter": 10,
+    "objective_ids": [
+      4101
+    ],
+    "title": "舞厅机关与过桥",
+    "preferred_zone_ids": [
+      "54101",
+      "54102"
+    ],
+    "allowed_zone_groups": [
+      541
+    ],
+    "hints": {
+      "direction": "从牢笼出来后先在大门旁拾取阿什莉留下的宝物，经挂满动物头的走廊朝舞厅方向前进；舞厅正门锁着，改走侧边楼梯上二层阳台。",
+      "approach": "舞厅内隐形虫（诺维斯塔多）会伪装在地面和墙上，优先打面部使其坠地。二层阳台与南侧楼梯各有一个机关拉杆，全部拉下才能开启东侧大门。下楼到中央坍塌石板下射击金属笼取红宝石，东北货架后宝箱取华丽的甲虫；之后到过桥口射吊桥两侧配重石袋（其中一袋藏在桥下，需往桥外走一段才看得到）放下吊桥。",
+      "walkthrough": "1. 出牢笼拿宝物，接悬赏后经动物头走廊进入舞厅侧梯。\n2. 清理隐形虫，拉二层阳台与南侧楼梯两个机关。\n3. 取红宝石与华丽的甲虫，到过桥口射两侧石袋放下吊桥。"
+    },
+    "missables": [
+      "牢笼旁大门处的阿什莉拾取宝物，若不拿将永久错过。",
+      "舞厅坍塌石板下的红宝石，需射击金属笼使其掉落。",
+      "舞厅东北货架后的华丽甲虫宝箱。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch10_54101_01",
+      "warp_ch10_54102_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_32.html | https://www.3dmgame.com/gl/3878436_33.html | https://www.3dmgame.com/gl/3878436_34.html | https://www.gamersky.com/handbook/202303/1575258_53.shtml | https://www.gamersky.com/handbook/202303/1575258_54.shtml | https://www.gamersky.com/handbook/202303/1575258_55.shtml | https://www.gamersky.com/handbook/202303/1575258_56.shtml | https://www.gamersky.com/handbook/202303/1575258_57.shtml | https://www.gamersky.com/handbook/202303/1575258_58.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch10_4101_antechamber",
+    "chapter": 10,
+    "objective_ids": [
+      4101
+    ],
+    "title": "候见厅双铁爪",
+    "preferred_zone_ids": [
+      "54300"
+    ],
+    "allowed_zone_groups": [
+      543
+    ],
+    "hints": {
+      "direction": "放下吊桥后进入候见厅，厅内有多处悬挂铃铛；两只盲眼铁爪（加拉多）与教徒混战其中。",
+      "approach": "盲眼铁爪（加拉多）看不见但听觉敏锐，可射击角落铃铛引其冲撞卡墙，或蹲下潜行到背后攻击背部寄生虫；普通教徒会被它们误杀，可省弹药。击败两只后拾取两个独角兽之角，嵌入厅尾大门两侧的独角兽雕像，开门即触发王座厅剧情。",
+      "walkthrough": "1. 进厅先蹲行，打铃引盲眼铁爪撞墙或误杀教徒。\n2. 绕背攻击寄生虫，解决两只后捡两个独角兽之角。\n3. 将角放入大门独角兽雕像，开门推进剧情。"
+    },
+    "missables": [
+      "两只盲眼铁爪（加拉多）掉落的独角兽之角务必拾取，否则无法开门。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch10_54300_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_32.html | https://www.3dmgame.com/gl/3878436_33.html | https://www.3dmgame.com/gl/3878436_34.html | https://www.gamersky.com/handbook/202303/1575258_53.shtml | https://www.gamersky.com/handbook/202303/1575258_54.shtml | https://www.gamersky.com/handbook/202303/1575258_55.shtml | https://www.gamersky.com/handbook/202303/1575258_56.shtml | https://www.gamersky.com/handbook/202303/1575258_57.shtml | https://www.gamersky.com/handbook/202303/1575258_58.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch10_4102_abyss_sewer",
+    "chapter": 10,
+    "objective_ids": [
+      4102
+    ],
+    "title": "深渊水道与安全屋",
+    "preferred_zone_ids": [
+      "54400",
+      "54402"
+    ],
+    "allowed_zone_groups": [
+      544
+    ],
+    "hints": {
+      "direction": "坠入城堡深渊后沿污水河岸前行，注意水下移动的黄绿色眼光；上岸后进入石屋，沿路寻找骸骨与可踹开的墙缝。",
+      "approach": "水中隐形虫（诺维斯塔多）伤害不高，贴岸走可减少接战。上岸石屋骸骨旁拿囚徒笔记和高贵的王冠，踹开墙缝拿黄草药，爬木梯下到下水道。沿下水道走，射击墙顶铃铛拿红色线柱石，到紫火盆安全屋存档；商人房门外对面栅栏洞内有城主人偶。",
+      "walkthrough": "1. 贴岸穿过污水河，上岸进石屋收高贵的王冠与囚徒笔记。\n2. 踹墙缝取黄草药，爬梯下下水道，射铃铛拿红色线柱石。\n3. 到安全屋存档，出商人房门后看对面栅栏洞射城主人偶。"
+    },
+    "missables": [
+      "石屋骸骨旁的高贵的王冠。",
+      "下水道墙顶铃铛后的红色线柱石。",
+      "商人房门外栅栏洞内的城主人偶。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch10_54400_01",
+      "warp_ch10_54400_02",
+      "warp_ch10_54400_03",
+      "warp_ch10_54402_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_32.html | https://www.3dmgame.com/gl/3878436_33.html | https://www.3dmgame.com/gl/3878436_34.html | https://www.gamersky.com/handbook/202303/1575258_53.shtml | https://www.gamersky.com/handbook/202303/1575258_54.shtml | https://www.gamersky.com/handbook/202303/1575258_55.shtml | https://www.gamersky.com/handbook/202303/1575258_56.shtml | https://www.gamersky.com/handbook/202303/1575258_57.shtml | https://www.gamersky.com/handbook/202303/1575258_58.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch10_4102_lab_elevator",
+    "chapter": 10,
+    "objective_ids": [
+      4102
+    ],
+    "title": "实验所电力与电梯",
+    "preferred_zone_ids": [
+      "54404",
+      "54407"
+    ],
+    "allowed_zone_groups": [
+      544
+    ],
+    "hints": {
+      "direction": "离开安全屋继续沿下水道铁门前进，进入电力中断的地下实验所；在通道尽头寻找配电开关与液氮喷淋装置。",
+      "approach": "先进入通道旁房间拉闸打开深处铁门，到发电机房恢复电力，触发右手处刑者（维尔杜戈）追击。将它引到墙边红色液氮喷淋管处按按钮冻结，趁冻结时用强力武器输出；若不想硬拼，可趁其迟缓转轮开门，等待电梯直接离开。恢复电力后返回首个拉闸房间对面，开宝箱拿黄钻石。",
+      "walkthrough": "1. 拉闸开门，到发电机房开关恢复电力。\n2. 引右手处刑者到液氮管冻结，输出或转轮开门。\n3. 回首个拉闸房间对面开宝箱拿黄钻石，乘电梯返回地面。"
+    },
+    "missables": [
+      "恢复电力后首个拉闸房间对面的黄钻石宝箱。",
+      "电梯前吊着的扩展藏宝祖母绿（需DLC藏宝图）。",
+      "击败右手处刑者（维尔杜戈）可获宝物与成就。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch10_54404_01",
+      "warp_ch10_54407_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_32.html | https://www.3dmgame.com/gl/3878436_33.html | https://www.3dmgame.com/gl/3878436_34.html | https://www.gamersky.com/handbook/202303/1575258_53.shtml | https://www.gamersky.com/handbook/202303/1575258_54.shtml | https://www.gamersky.com/handbook/202303/1575258_55.shtml | https://www.gamersky.com/handbook/202303/1575258_56.shtml | https://www.gamersky.com/handbook/202303/1575258_57.shtml | https://www.gamersky.com/handbook/202303/1575258_58.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-10-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4201_mines_start",
+    "chapter": 11,
+    "objective_ids": [
+      4201
+    ],
+    "title": "矿洞入口与靶场",
+    "preferred_zone_ids": [
+      "55100"
+    ],
+    "allowed_zone_groups": [
+      551
+    ],
+    "hints": {
+      "direction": "章节开始处商人立在矿洞存档点旁，商人身后电梯可上靶场，铁轨方向需从商人对侧黄色铁梯下行。",
+      "approach": "先在存档点旁取文件并检查商人新配件，再乘电梯完成第三轮射击挑战换取代币；装备整理后从黄色铁梯下到矿洞铁轨，沿轨推进至TNT爆破点。",
+      "walkthrough": "1. 存档点旁商人处取文件【工头的记录】，查看新枪械配件。\n2. 乘电梯上靶场完成第三轮射击挑战，兑换挑战代币。\n3. 返回乘黄色铁梯下矿洞，沿铁轨找到TNT标识爆破点。"
+    },
+    "missables": [
+      "文件【工头的记录】",
+      "靶场第三轮挑战",
+      "商人新配件"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4201_dynamite",
+    "chapter": 11,
+    "objective_ids": [
+      4201
+    ],
+    "title": "采掘场炸药与吊桥",
+    "preferred_zone_ids": [
+      "55103"
+    ],
+    "allowed_zone_groups": [
+      551
+    ],
+    "hints": {
+      "direction": "沿铁轨到TNT爆破点后，从岔路进入标有M-4的采掘场，控制室位于场地南侧建筑二楼。",
+      "approach": "清光采掘场敌人后上南侧建筑二楼拉闸降桥；过桥左转房间取开矿炸药，蓝宝石在降桥后楼梯顶悬挂铁笼，金沙漏在回程侧洞宝箱；安放炸药后立刻撤到路易斯身边。",
+      "walkthrough": "1. 清光采掘场敌人，上南侧建筑二楼拉红色闸刀降桥。\n2. 射击楼梯顶悬挂铁笼拿【蓝宝石】，过桥左转房间取【开矿炸药】。\n3. 回程侧洞开宝箱拿【金沙漏】，到爆破点安放炸药后撤到路易斯身边。"
+    },
+    "missables": [
+      "蓝宝石",
+      "金沙漏",
+      "文件【关于爆炸物管理场所变更的通知】"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55103_01",
+      "warp_ch11_55103_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4202_giants",
+    "chapter": 11,
+    "objective_ids": [
+      4202
+    ],
+    "title": "高炉双巨人战",
+    "preferred_zone_ids": [
+      "55200"
+    ],
+    "allowed_zone_groups": [
+      552
+    ],
+    "hints": {
+      "direction": "炸开岩石后沿通道进入火炉区，场地中央有加热格栅，控制台位于格栅附近。",
+      "approach": "无甲巨人先打头逼出寄生体，引到中央格栅上方打寄生体使其倒地，立刻拉控制台开关；有甲巨人等路易斯挂炸药后射爆背甲，再重复格栅流程。",
+      "walkthrough": "1. 优先打无甲巨人头部，出寄生体后引至中央格栅，打寄生体倒地后拉控制台。\n2. 有甲巨人出现后等路易斯挂炸药，射击背部炸药破甲。\n3. 露出寄生体后引至格栅打倒地，再拉控制台；也可直接输出击杀。"
+    },
+    "missables": [
+      "周围木箱补给",
+      "若用熔炉击杀可能少拿巨人掉落宝石"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55200_01",
+      "warp_ch11_55200_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4203_minecart",
+    "chapter": 11,
+    "objective_ids": [
+      4203
+    ],
+    "title": "矿车轨道区",
+    "preferred_zone_ids": [
+      "55201",
+      "55202"
+    ],
+    "allowed_zone_groups": [
+      552
+    ],
+    "hints": {
+      "direction": "高炉战斗后从铁门离开，高炉后存档点旁有铁轨矿车，路易斯会在矿车边等候。",
+      "approach": "矿车段遇弯道向同侧倾斜，射击木板与黄色岔道牌换轨，优先击杀弓弩手；中转站上楼开宝箱取酒壶，破屋顶取城主人偶，再坐第二段矿车提防电锯男。",
+      "walkthrough": "1. 高炉后存档点整备，与路易斯上矿车。\n2. 弯道同向倾斜，射击木板和黄色岔道牌；遇敌优先击杀弓弩手。\n3. 中转站上楼开宝箱拿【酒壶】，破屋顶取城主人偶，再坐第二段矿车注意电锯男。"
+    },
+    "missables": [
+      "酒壶",
+      "城主人偶",
+      "矿车段不受伤可获成就"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55201_01",
+      "warp_ch11_55202_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4203_hive",
+    "chapter": 11,
+    "objective_ids": [
+      4203
+    ],
+    "title": "蜂巢洞穴与虫巢悬赏",
+    "preferred_zone_ids": [
+      "55300"
+    ],
+    "allowed_zone_groups": [
+      553
+    ],
+    "hints": {
+      "direction": "矿车终点虫巢存档点后，沿木板路到破损木屋，悬赏任务蓝条在木屋内，四个黄色虫巢悬于中央高处。",
+      "approach": "先接悬赏并从木屋视角打虫巢1；沿路绕行打剩余虫巢，西侧隧道打爆红色油桶炸开岩石取金条；最后到隐藏山洞商人处整备乘电梯。",
+      "walkthrough": "1. 木屋处接悬赏【虫巢】并拿黄色草药。\n2. 绕中央高台射击4个黄色虫巢入口，每个约5-6枪。\n3. 西侧隧道打爆红色油桶，进洞取【金条（大）】，再到商人处存档乘电梯。"
+    },
+    "missables": [
+      "悬赏任务【虫巢】",
+      "金条（大）",
+      "黄色草药"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55300_01",
+      "warp_ch11_55300_02",
+      "warp_ch11_55300_03"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch11_4204_krauser",
+    "chapter": 11,
+    "objective_ids": [
+      4204
+    ],
+    "title": "克劳萨刀战",
+    "preferred_zone_ids": [
+      "55302"
+    ],
+    "allowed_zone_groups": [
+      553
+    ],
+    "hints": {
+      "direction": "乘电梯返回地面触发剧情后，即进入克劳萨所在战斗平台，平台边缘可被击落。",
+      "approach": "此战只能用刀，看准克劳萨攻击瞬间精确招架，招架后趁硬直砍击；他跳劈时按闪避，被击落平台需快速连按爬回，打够伤害即触发剧情。",
+      "walkthrough": "1. 拾取木架上的刀，全程只用刀与体术。\n2. 克劳萨攻击瞬间按招架，成功后连砍；跳劈时按闪避。\n3. 被打落边缘时快速连按爬回，打够伤害触发剧情结束。"
+    },
+    "missables": [
+      "刀战前木架武器",
+      "剧情后获得钥匙"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch11_55302_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_35.html | https://www.3dmgame.com/gl/3878436_36.html | https://www.3dmgame.com/gl/3878436_37.html | https://www.gamersky.com/handbook/202303/1575258_59.shtml | https://www.gamersky.com/handbook/202303/1575258_60.shtml | https://www.gamersky.com/handbook/202303/1575258_61.shtml | https://www.gamersky.com/handbook/202303/1575258_62.shtml | https://www.gamersky.com/handbook/202303/1575258_63.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-11-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4301_surface_return",
+    "chapter": 12,
+    "objective_ids": [
+      4301
+    ],
+    "title": "地面电梯与安全屋",
+    "preferred_zone_ids": [
+      "56100"
+    ],
+    "allowed_zone_groups": [
+      561
+    ],
+    "hints": {
+      "direction": "从地下电梯升回舞厅北侧，轨道车与商人安全屋之间的墙面是支线字条锚点。",
+      "approach": "先接取墙面悬赏并取轨道车旁小钥匙，再决定是否回溯王座厅补金壳鸡蛋与污损画像；整理装备后乘轨道车，避免漏掉城堡最后收集。",
+      "walkthrough": "1. 出电梯到舞厅北侧商人安全屋，互动墙面两张字条接悬赏。\n2. 轨道车旁桌上小箱子取小钥匙。\n3. 存档后按需回溯王座厅开方形锁柜拿金壳鸡蛋并完成画像悬赏。\n4. 返回轨道车准备前往钟楼。"
+    },
+    "missables": [
+      "轨道车旁小钥匙易漏；污损拉蒙的画像需用蛋砸对画像；刮花的祖母绿与华丽的甲虫在回溯收集。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4302_gondola_to_clocktower",
+    "chapter": 12,
+    "objective_ids": [
+      4302
+    ],
+    "title": "轨道车驶向钟楼",
+    "preferred_zone_ids": [
+      "56101"
+    ],
+    "allowed_zone_groups": [
+      561
+    ],
+    "hints": {
+      "direction": "从舞厅北侧轨道车出发，沿缆车轨道抵达钟楼入口，入口雕像与旋转楼梯是下一阶段地标。",
+      "approach": "本章一旦乘轨道车离场，城堡自由探索基本结束；上车前确认小钥匙、悬赏与珍宝已结算。抵达钟楼入口后确认存档与装备，再进入攀爬阶段。",
+      "walkthrough": "1. 在舞厅北侧启动轨道车前往钟楼。\n2. 抵达钟楼入口，确认城堡剩余收集已完成。\n3. 进入钟楼，准备沿旋转楼梯上行。"
+    },
+    "missables": [
+      "乘轨道车前完成城堡最后收集；钟楼入口是本章返回城堡的最后节点；确认小钥匙已使用。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56100_01",
+      "warp_ch12_56101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4303_clocktower_climb",
+    "chapter": 12,
+    "objective_ids": [
+      4303
+    ],
+    "title": "钟楼内部攀升",
+    "preferred_zone_ids": [
+      "56101"
+    ],
+    "allowed_zone_groups": [
+      561
+    ],
+    "hints": {
+      "direction": "进入钟楼后沿旋转楼梯逐层上行，喷火雕像与滚石楼梯是两处关键地标。",
+      "approach": "先取底层金条，再在第二层射铃取亚历山大石；喷火雕像先观察节奏，可把持盾镰刀敌人引到火焰中。滚石段利用半圆平台凹位躲避，到控制杆后等敌人聚拢再放石。",
+      "walkthrough": "1. 钟楼底层雕像旁开宝箱取金条。\n2. 第二层尽头射下悬挂铃铛，取得亚历山大石。\n3. 借喷火间隙过木架爬铁梯，滚石段躲进楼梯凹位。\n4. 到控制杆清敌并放滚石，取机关后过道宝箱与下方豪华的时钟。"
+    },
+    "missables": [
+      "控制杆后方隐蔽过道藏珍珠红宝石镜；梯子下方宝箱为豪华的时钟；亚历山大石需射铃取得。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4303_elevator_ascent",
+    "chapter": 12,
+    "objective_ids": [
+      4303
+    ],
+    "title": "升降梯上升突围",
+    "preferred_zone_ids": [
+      "56103"
+    ],
+    "allowed_zone_groups": [
+      561
+    ],
+    "hints": {
+      "direction": "钟楼高层拉动升降梯拉杆后进入不可回头的上升段，顶部钟表小门是出口。",
+      "approach": "拉杆前确认城堡与钟楼收集完毕。上升途中优先用马格南/步枪点杀高处施法敌人，射击爆炸桶清理跳台敌人；到顶层从钟表后小门离开。",
+      "walkthrough": "1. 取齐珍珠红宝石镜与豪华的时钟后，扳动升降梯拉杆。\n2. 上升时优先点杀高处施法敌人，射击爆炸桶清理跳台敌人。\n3. 到顶层后从钟表后小门离开，进入钟楼外侧。"
+    },
+    "missables": [
+      "拉杆后永久无法返回城堡；上升前完成所有收集；电梯若被敌人踩停需读档重试奖杯。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56103_01",
+      "warp_ch12_56103_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4304_outer_platform",
+    "chapter": 12,
+    "objective_ids": [
+      4304
+    ],
+    "title": "钟楼外侧木桥",
+    "preferred_zone_ids": [
+      "56104"
+    ],
+    "allowed_zone_groups": [
+      561
+    ],
+    "hints": {
+      "direction": "从钟楼顶层小门踏上外侧铁架台，脆弱木板桥与悬挂鸟笼是路线锚点。",
+      "approach": "木板桥不能奔跑，保持步行/蹲行避免踏空；过第一段后抬头射下悬挂鸟笼取得黄钻石。继续沿外侧到商人安全屋，这是本章最后一个存档点，进Boss房前整理弹药。",
+      "walkthrough": "1. 出钟楼小门沿铁架台走，木桥段保持慢速通过。\n2. 过桥后射击高处悬挂鸟笼，取得黄钻石。\n3. 进入商人安全屋存档，拿取黄色草药并合成马格南弹药。\n4. 离开安全屋沿路进入拉蒙决战厅。"
+    },
+    "missables": [
+      "木桥奔跑会坠落；黄钻石需射落鸟笼；Boss前最后存档点别错过。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56104_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4305_ramon_fight",
+    "chapter": 12,
+    "objective_ids": [
+      4305
+    ],
+    "title": "拉蒙决战厅",
+    "preferred_zone_ids": [
+      "56200"
+    ],
+    "allowed_zone_groups": [
+      562
+    ],
+    "hints": {
+      "direction": "进入决战厅后，城主拉蒙·萨拉扎会悬浮游走并喷吐黑色污染物，场地柱体是主要掩体。",
+      "approach": "利用柱子遮挡黑墨汁与地面气泡，见到气泡先打爆。等他喷吐直线污染物后短暂露出真身，集中马格南射击头部/口部；击倒后近战刀捅真身眼睛。反复三次。",
+      "walkthrough": "1. 绕柱周旋，打爆地面气泡，避开黑墨汁与冲撞。\n2. 抓拉蒙喷射直线污染物后的硬直，用马格南打头部/口部。\n3. 他倒地后冲上刀捅眼睛，循环至击败。\n4. 拾取尸体上的胭脂口红，从新通道离开。"
+    },
+    "missables": [
+      "胭脂口红在拉蒙尸体上；手雷可扔进嘴完成奖杯；别浪费子弹打非弱点。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56200_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch12_4306_boathouse",
+    "chapter": 12,
+    "objective_ids": [
+      4306
+    ],
+    "title": "城堡码头小艇",
+    "preferred_zone_ids": [
+      "56300"
+    ],
+    "allowed_zone_groups": [
+      563
+    ],
+    "hints": {
+      "direction": "从决战厅新通道下行到海边，沿路可见升降梯与码头船屋，小艇是章节终点。",
+      "approach": "沿路搜刮补给，乘升降梯到船坞；驾驶小艇前先拿桌上管家的笔记1。互动小艇即结束本章并进入下一大区，出发前确认装备与珍宝已处理。",
+      "walkthrough": "1. 离开决战厅沿新通道下行，乘升降梯到船坞。\n2. 在码头桌上取得管家的笔记1。\n3. 互动小艇离开，触发与艾达剧情并结束第十二章。"
+    },
+    "missables": [
+      "管家的笔记1在桌上；扩展藏宝黄钻石在隧道顶（DLC）；小艇互动不可回头。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch12_56300_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_38.html | https://www.3dmgame.com/gl/3878436_39.html | https://www.3dmgame.com/gl/3878436_40.html | https://www.gamersky.com/handbook/202303/1575258_64.shtml | https://www.gamersky.com/handbook/202303/1575258_65.shtml | https://www.gamersky.com/handbook/202303/1575258_66.shtml | https://www.gamersky.com/handbook/202303/1575258_67.shtml | https://www.gamersky.com/handbook/202303/1575258_68.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-12-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5101_docks",
+    "chapter": 13,
+    "objective_ids": [
+      5101
+    ],
+    "title": "码头防线突破",
+    "preferred_zone_ids": [
+      "60100",
+      "60110",
+      "60101"
+    ],
+    "allowed_zone_groups": [
+      601
+    ],
+    "hints": {
+      "direction": "上岛后沿码头主路推进，留意高处探照灯与红色激光的机枪炮塔，商人藏在主路右侧岔路尽头。",
+      "approach": "先不要硬闯红光区域，绕到炮塔背后互动可改变其扫描方向；利用出现的猪脸变异人与其他敌人互殴，再回头清理残余并搜刮建筑内宝箱。",
+      "walkthrough": "1. 沿路触发警报后，先到右侧岔路找商人买孤岛藏宝图并存档。\n2. 返回炮塔背后互动转开，穿过原被红光封锁的道路。\n3. 进入建筑爬上梯子转第二台炮塔，从屋顶跳下开宝箱拿珍珠手镯，再绕到门口楼梯旁转第三台炮塔开门。"
+    },
+    "missables": [
+      "珍珠手镯（炮塔旁宝箱）",
+      "日志【海蚀洞中的碑文】（洞窟深处石碑）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_60100_01",
+      "warp_ch13_60101_01",
+      "warp_ch13_60110_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5101_upper_path",
+    "chapter": 13,
+    "objective_ids": [
+      5101
+    ],
+    "title": "高台洞窟与山道",
+    "preferred_zone_ids": [
+      "60103",
+      "60200"
+    ],
+    "allowed_zone_groups": [
+      601,
+      602
+    ],
+    "hints": {
+      "direction": "登上高台后沿山道深入洞窟，注意远处火箭筒敌人与通道旁的油桶。",
+      "approach": "洞窟内射爆油桶可炸开隐藏宝箱拿金山猫像；山道尽头铁门后清敌，在卡车下找发条城主，附近宝箱拿高贵的王冠，进门前先解除绊雷。",
+      "walkthrough": "1. 高台洞窟深处拿黄色草药，射油桶炸开石块开宝箱得金山猫像。\n2. 沿山道清敌，进铁门后卡车下拿发条城主，附近宝箱拿高贵的王冠。\n3. 上铁梯离开，门口解除绊雷，进入监控室建筑。"
+    },
+    "missables": [
+      "金山猫像（油桶炸开宝箱）",
+      "高贵的王冠（卡车附近宝箱）",
+      "城主人偶（卡车下）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_60103_01",
+      "warp_ch13_60200_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5102_monitor_room",
+    "chapter": 13,
+    "objective_ids": [
+      5102
+    ],
+    "title": "监控室与仓库搜寻",
+    "preferred_zone_ids": [
+      "61100",
+      "61500",
+      "61504"
+    ],
+    "allowed_zone_groups": [
+      611,
+      615
+    ],
+    "hints": {
+      "direction": "进入建筑后先到监控室存档，留意桌上公文包，然后从二层绕过敌人前往上层通道。",
+      "approach": "监控室楼上按红色按钮打开特殊标识门，经仓库爬梯子到杂物间，小房间箱子拿紫馨石，再穿过商人房间沿走廊往解剖室方向。",
+      "walkthrough": "1. 进监控室存档，桌上公文包拿紫馨石，上楼按按钮开门。\n2. 从楼梯下到仓库区，爬梯子经杂物间，小房间开箱拿紫馨石。\n3. 穿过商人房间，沿走廊前往解剖室区域。"
+    },
+    "missables": [
+      "紫馨石（监控室桌上公文包）",
+      "扩展藏宝【尖晶石】（商人房，需DLC）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_61100_01",
+      "warp_ch13_61500_01",
+      "warp_ch13_61504_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5102_to_dissection",
+    "chapter": 13,
+    "objective_ids": [
+      5102
+    ],
+    "title": "拘留室与解剖室通路",
+    "preferred_zone_ids": [
+      "61500",
+      "61401"
+    ],
+    "allowed_zone_groups": [
+      615,
+      614
+    ],
+    "hints": {
+      "direction": "从监控室下层沿线性通道经过杂物间，穿过商人房间后抵达解剖室入口。",
+      "approach": "途中注意绊雷与巡逻敌人，不必恋战；进入解剖室后先拉配电杆恢复东侧电力，为后续解谜做准备。",
+      "walkthrough": "1. 从监控室下层跳下，潜行清理两名敌人，爬梯子进入杂物间通道。\n2. 经过商人房间，继续沿线性路径到解剖室。\n3. 到达解剖室先拉配电杆恢复东侧电力，并拿桌上日志【研究所联络板】。"
+    },
+    "missables": [
+      "日志【研究所联络板】（配电杆旁桌上）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_61500_01",
+      "warp_ch13_61401_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5103_dissection_power",
+    "chapter": 13,
+    "objective_ids": [
+      5103
+    ],
+    "title": "解剖室电力与1级卡",
+    "preferred_zone_ids": [
+      "61401"
+    ],
+    "allowed_zone_groups": [
+      614
+    ],
+    "hints": {
+      "direction": "进入解剖室区域后，先操作配电杆恢复东侧电力，再逐一探索通电后开放的房间。",
+      "approach": "解电路谜题拿1级钥匙卡，拿卡会激活再生者，此时缺乏生物传感镜，建议击腿或爆头减速后避开；搜刮红色线柱石与金砖。",
+      "walkthrough": "1. 拉配电杆恢复东侧电力，打开卷帘门，拿桌上日志。\n2. 进左侧小房间打碎玻璃拿红色线柱石，北面房间解电路谜题拿1级钥匙卡。\n3. 东南角房间打碎玻璃拿金砖，离开时避开再生者。"
+    },
+    "missables": [
+      "红色线柱石（左侧小房间玻璃柜）",
+      "金砖（东南角房间玻璃柜）",
+      "1级钥匙卡"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_61401_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5103_freezer",
+    "chapter": 13,
+    "objective_ids": [
+      5103
+    ],
+    "title": "冷冻室与2级卡",
+    "preferred_zone_ids": [
+      "61401",
+      "61204"
+    ],
+    "allowed_zone_groups": [
+      614,
+      612
+    ],
+    "hints": {
+      "direction": "返回配电杆切换电力到西侧，用1级卡进入冷冻室，找最里面的复写装置。",
+      "approach": "先搜刮小隔间解电路谜题拿LE5，再插入1级卡等待升级，期间躲避尸袋掉落的再生者；拿到2级卡后往南开门去系统控制室。",
+      "walkthrough": "1. 配电杆切换电力到西侧，用1级卡进冷冻室。\n2. 小隔间解电路谜题拿LE5，主房间插入1级卡等待升级，躲避再生者。\n3. 拿到2级卡后往南开门，经过系统控制室拿黄色草药，前往培育室。"
+    },
+    "missables": [
+      "LE5冲锋枪（冷冻室小隔间）",
+      "黄色草药（系统控制室楼梯下）",
+      "扩展藏宝【银质代币】（系统室楼梯，需DLC）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_61401_01",
+      "warp_ch13_61204_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5103_incubation",
+    "chapter": 13,
+    "objective_ids": [
+      5103
+    ],
+    "title": "培育室与3级卡",
+    "preferred_zone_ids": [
+      "61200",
+      "61204"
+    ],
+    "allowed_zone_groups": [
+      612
+    ],
+    "hints": {
+      "direction": "进入培育室后先别打培养罐，绕到后侧台面拿生物传感镜和日志，再处理罐中再生者。",
+      "approach": "用生物传感镜透视找出含扳手的再生者，击杀拿扳手；顺便可完成一石二虫奖杯，再用扳手打开北侧复写装置插入2级卡清怪等3级卡。",
+      "walkthrough": "1. 培育室后侧拿生物传感镜和日志【事件#2002-f】，安装到狙击枪。\n2. 透视培养罐，击杀含扳手的再生者拿扳手，可顺便完成一石二虫。\n3. 用扳手打开北侧复写装置，插入2级卡，清剿敌人后拿3级卡。"
+    },
+    "missables": [
+      "生物传感镜（培育室后侧台面）",
+      "扳手（含扳手的再生者掉落）",
+      "3级钥匙卡"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch13_61200_01",
+      "warp_ch13_61204_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch13_5104_rescue_ashley",
+    "chapter": 13,
+    "objective_ids": [
+      5104
+    ],
+    "title": "返回拘留室救出阿什莉",
+    "preferred_zone_ids": [
+      "61401",
+      "61500",
+      "61100"
+    ],
+    "allowed_zone_groups": [
+      614,
+      615,
+      611
+    ],
+    "hints": {
+      "direction": "拿到3级卡后沿原路返回，经解剖室、杂物间回到监控室下层的拘留室。",
+      "approach": "途中可能遭遇残余敌人，保留弹药快速通过；用3级卡打开拘留室门触发剧情，为阿什莉注射抑制剂。",
+      "walkthrough": "1. 从培育室原路返回，经解剖室、杂物间回到监控室下层。\n2. 用3级钥匙卡打开拘留室门，触发剧情。\n3. 剧情后本章结束。"
     },
     "missables": [],
-    "recommended_poi_ids": ["poi_ch6_camp_arena", "poi_ch6_upper_shack_gate"],
-    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Village Road Camp"
+    "recommended_poi_ids": [
+      "warp_ch13_61401_01",
+      "warp_ch13_61500_01",
+      "warp_ch13_61100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_41.html | https://www.3dmgame.com/gl/3878436_42.html | https://www.3dmgame.com/gl/3878436_43.html | https://www.3dmgame.com/gl/3878436_44.html | https://www.3dmgame.com/gl/3878436_45.html | https://www.gamersky.com/handbook/202303/1575258_69.shtml | https://www.gamersky.com/handbook/202303/1575258_70.shtml | https://www.gamersky.com/handbook/202303/1575258_71.shtml | https://www.gamersky.com/handbook/202303/1575258_72.shtml | https://www.gamersky.com/handbook/202303/1575258_73.shtml | https://www.gamersky.com/handbook/202303/1575258_74.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-13-walkthrough/"
   },
   {
-    "node_id": "re4_ch6_upper_gate",
-    "chapter": 6,
-    "objective_ids": [2301],
-    "title": "第 6 章 · 侧屋搜刮与推车拉闸",
-    "preferred_zone_ids": [47102],
-    "allowed_zone_groups": [471],
+    "node_id": "re4_remake_ch14_5201_cargo_yard",
+    "chapter": 14,
+    "objective_ids": [
+      5201
+    ],
+    "title": "货站与蓝色徽章",
+    "preferred_zone_ids": [
+      "62100"
+    ],
+    "allowed_zone_groups": [
+      621
+    ],
     "hints": {
-      "direction": "推开尽头铁门旁的障碍推车并拉动开关，进入下一区域关隘检查站。",
-      "approach": "门旁高脚木屋藏有可交互宝藏与带锁红漆抽屉（需小钥匙），拉闸前先搜刮侧屋再带艾什莉过门。",
-      "walkthrough": "1. 上木楼梯进侧屋拿取箱内『赎罪圣杯』（抽屉需小钥匙）。\n2. 下楼走到铁门旁搬开障碍推车。\n3. 拉动大门开关并让艾什莉『紧跟』进入关隘检查站。"
+      "direction": "在拘留室醒来后，先搜刮牢房角落，再让阿什莉从出口旁的墙洞钻出打开铁门。",
+      "approach": "货物堆场区域分布五枚蓝色徽章，建议先接商人门外的悬赏任务，再按高处、垃圾箱、集装箱外侧的顺序清理，顺路拿亚历山大石和金手镯。",
+      "walkthrough": "1. 调查拘留室拿【水晶矿石】与文件【被囚禁的研究者笔记】。\n2. 让阿什莉钻墙洞开门，到商人处接“破坏全部蓝色徽章”并进入射击训练场。\n3. 在货物堆场射击五枚蓝色徽章，开垃圾箱拿【金手镯】，高处铁笼打落【亚历山大石】。"
     },
-    "missables": ["侧屋木楼梯下带锁红漆抽屉（需小钥匙），门前高架也有发条人偶。"],
-    "recommended_poi_ids": ["poi_ch6_upper_shack_gate", "poi_ch6_checkpoint_exterior"],
-    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Checkpoint Gate"
+    "missables": [
+      "【水晶矿石】在拘留室角落，错过可回头但需绕路。",
+      "【金手镯】藏在垃圾箱内，外观似垃圾桶。",
+      "悬赏任务“破坏全部蓝色徽章”需在离开区域前接取。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_62100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
   },
   {
-    "node_id": "re4_ch6_checkpoint",
-    "chapter": 6,
-    "objective_ids": [2301, 6001],
-    "title": "第 6 章 · 突破关隘检查站",
-    "preferred_zone_ids": [47200, 47210, 47211],
-    "allowed_zone_groups": [472],
+    "node_id": "re4_remake_ch14_5201_facility_two",
+    "chapter": 14,
+    "objective_ids": [
+      5201
+    ],
+    "title": "二号楼合作解谜",
+    "preferred_zone_ids": [
+      "63100",
+      "63102",
+      "63106"
+    ],
+    "allowed_zone_groups": [
+      631
+    ],
     "hints": {
-      "direction": "进检查站内侧木屋找到开门摇柄，插入出口铁门机关升起大门撤离。",
-      "approach": "拾取摇柄会触发伏击；可先让艾什莉躲进附近可交互储物柜，拿摇柄后退回空旷区周旋或丢闪光弹直接插门逃课。",
-      "walkthrough": "1. 让艾什莉躲入可交互储物柜后进木屋拿『关隘大门摇柄』。\n2. 冲出窄屋用闪光弹或炸药桶拉开身位。\n3. 在出口铁门旁插入摇柄升门并切『紧跟』离开检查站。"
+      "direction": "从货物堆场进入二号楼，在控制室让阿什莉推动闸刀，随后注意她所在位置遭袭。",
+      "approach": "救回阿什莉后，沿污水池下层搜刮祖母绿，再合作转轮开门；遭遇首只铁处女时让阿什莉躲进衣柜，用生物传感镜锁定寄生虫弱点。",
+      "walkthrough": "1. 到二楼让阿什莉推闸开门，迅速穿过铁门到尽头打开反锁铁门返回。\n2. 阿什莉被绑走后上楼救她，顺路在污水池角落捡【祖母绿】。\n3. 合作转轮停红区开门，让阿什莉躲衣柜，用生物传感镜击杀铁处女，再解第二道电路门。"
+    },
+    "missables": [
+      "【祖母绿】在污水池西南角落，需蹲下穿过栅栏。",
+      "铁处女会复活并自爆，保持距离。",
+      "第二道电路门红色区域更窄，提前半秒拉杆。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_63100_01",
+      "warp_ch14_63102_01",
+      "warp_ch14_63106_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5201_waste_disposal",
+    "chapter": 14,
+    "objective_ids": [
+      5201
+    ],
+    "title": "废料厂鼠害治理",
+    "preferred_zone_ids": [
+      "63108"
+    ],
+    "allowed_zone_groups": [
+      631
+    ],
+    "hints": {
+      "direction": "穿过二号楼走廊进入废料处理厂，先让阿什莉转动转轮升起铁桥，再往控制台方向推进。",
+      "approach": "过桥后搜刮控制室拿华贵的项链；切换电力后立刻隔铁栏清理扑向阿什莉的敌人，再回头处理再生者，最后解电路谜题开门。",
+      "walkthrough": "1. 让阿什莉转轮升桥，过桥后在控制室银色手提箱拿【华贵的项链】。\n2. 到尽头拉电力开关，立即隔铁栏清掉扑向阿什莉的四个敌人。\n3. 返回时遭遇再生者，可跑回阿什莉处让她放下桥摔死它；到商人处接“消灭全部老鼠”并打完四只老鼠。"
+    },
+    "missables": [
+      "【华贵的项链】在过桥后控制室柜台。",
+      "四只老鼠分布在入口、桥后、控制台区域，漏掉需重跑。",
+      "电力切换后优先救阿什莉，否则被抓需额外战斗。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_63108_01",
+      "warp_ch14_63108_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5202_crane_defense",
+    "chapter": 14,
+    "objective_ids": [
+      5202
+    ],
+    "title": "铁球砸墙保卫战",
+    "preferred_zone_ids": [
+      "63109",
+      "62201"
+    ],
+    "allowed_zone_groups": [
+      631,
+      622
+    ],
+    "hints": {
+      "direction": "从废料厂存档商人处补给后，下到货物堆场上层，阿什莉会进入拆球车操作位。",
+      "approach": "战斗沿场地来回巡逻，优先清理攀上拆球车侧面的敌人；闪光弹可解围，并留意锤子蛮兵与火箭筒兵，墙倒后先清场再让阿什莉下车。",
+      "walkthrough": "1. 在存档商人处补闪光弹和霰弹枪弹药，下到砸墙区让阿什莉启动拆球车。\n2. 沿场地南北来回跑动，优先射杀扒住拆球车的敌人，用闪光弹控住虫群。\n3. 墙倒后清掉剩余敌人，到拆球车旁接阿什莉下车，在箱子接“击败精英敌人”支线。"
+    },
+    "missables": [
+      "墙倒后立刻在附近箱子接“击败精英敌人”支线，错过无法返回。",
+      "锤子蛮兵和火箭筒兵出现时优先处理。",
+      "闪光弹对虫群围攻有效。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_63109_01",
+      "warp_ch14_62201_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5203_wandering_dead",
+    "chapter": 14,
+    "objective_ids": [
+      5203
+    ],
+    "title": "游荡的尸体支线",
+    "preferred_zone_ids": [
+      "62100"
+    ],
+    "allowed_zone_groups": [
+      621
+    ],
+    "hints": {
+      "direction": "接取支线后，从墙外侧附近铁门返回一号楼仓库方向，回到培养室。",
+      "approach": "精英再生者全身寄生虫且带刺，用生物传感镜在门外窗口点射，等它爬窗追出就换到对面房间，重复放风筝；不要近身。",
+      "walkthrough": "1. 在砸墙区箱子接“击败精英敌人”支线，推开旁边铁门返回培养室。\n2. 让阿什莉躲进培养室衣柜，在走廊窗外用生物传感镜标记寄生虫。\n3. 它在窗内时逐个点射，等它爬窗就跑到对面房间窗口继续输出，击败后回商人处交任务。"
+    },
+    "missables": [
+      "支线“击败精英敌人”仅在此阶段可接，错过无法补。",
+      "精英再生者死后会自爆，保持距离。",
+      "利用窗口卡位可无伤。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_62100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5203_amber_storeroom",
+    "chapter": 14,
+    "objective_ids": [
+      5203
+    ],
+    "title": "琥珀仓库搜刮",
+    "preferred_zone_ids": [
+      "64100",
+      "64101"
+    ],
+    "allowed_zone_groups": [
+      641
+    ],
+    "hints": {
+      "direction": "打完精英再生者回到货物堆场，乘斜行电梯升到顶部，推门进入琥珀仓库。",
+      "approach": "先绕开大琥珀石搜刮架子与木箱，拿日志、黄色草药和水晶矿石，最后再调查大琥珀触发剧情，避免漏拿。",
+      "walkthrough": "1. 出电梯进琥珀仓库，架子上拿文件【关于琥珀的搬运】。\n2. 大琥珀石对面架子拿【黄色草药】，木箱上拿【水晶矿石】，角落拿文件【良种投产报告】。\n3. 最后调查大琥珀触发剧情，阿什莉被抓走。"
+    },
+    "missables": [
+      "【水晶矿石】在仓库木箱上。",
+      "【黄色草药】在大琥珀石对面架子。",
+      "两份日志文件可补全档案。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_64100_01",
+      "warp_ch14_64101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5204_campsite_ruins",
+    "chapter": 14,
+    "objective_ids": [
+      5204
+    ],
+    "title": "宿营地与古遗迹追踪",
+    "preferred_zone_ids": [
+      "65100"
+    ],
+    "allowed_zone_groups": [
+      651
+    ],
+    "hints": {
+      "direction": "剧情后沿隧道向南，贴右墙进入小屋拿发条城主，再下到宿营地帐篷区搜刮。",
+      "approach": "宿营地帐篷有金条（大）和数份文件，先清杂兵再搜刮；进入古遗迹后利用掩体躲克劳萨的火箭，转轮开门，注意绊雷与机枪炮塔。",
+      "walkthrough": "1. 隧道贴右墙进小屋，柜顶拿【发条城主】，桌上拿文件【防御改造进度报告】。\n2. 下宿营地清敌，帐篷宝箱拿【金条（大）】，收集【里昂的照片】等文件。\n3. 进入古遗迹，用掩体躲克劳萨，转轮开大门，打掉绊雷和炮塔，到上层触发正式战斗。"
+    },
+    "missables": [
+      "【发条城主】在隧道右侧小屋柜顶。",
+      "【金条（大）】在宿营地帐篷宝箱。",
+      "克劳萨沿途会偷袭，注意QTE。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_65100_01",
+      "warp_ch14_65100_02"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5205_krauser_boss",
+    "chapter": 14,
+    "objective_ids": [
+      5205
+    ],
+    "title": "克劳萨变身决战",
+    "preferred_zone_ids": [
+      "65100"
+    ],
+    "allowed_zone_groups": [
+      651
+    ],
+    "hints": {
+      "direction": "在古遗迹上层平台与变身后的杰克·克劳萨正面交锋，他会在场地中央发动突进和抓取。",
+      "approach": "刀反突进后接体术；射击时打脚可造成硬直，别打翅膀；他跳上山崖时立刻爬梯上二层躲落地冲击，再回下层输出。",
+      "walkthrough": "1. 用匕首格挡克劳萨的刀击，接体术或霰弹枪近距离反击。\n2. 他跳上山崖时，立刻爬两侧铁梯到二层，躲开落地震荡，趁机打脚。\n3. 重复格挡与爬梯，击败后自动获得【战斗匕首】。"
+    },
+    "missables": [
+      "击败后自动获得【战斗匕首】，不要遗漏拾取。",
+      "别浪费子弹打翅膀，打脚和背后更有效。",
+      "挂边缘时用小刀割腿可反击。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_65100_03",
+      "warp_ch14_65100_04",
+      "warp_ch14_65100_05"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch14_5206_final_bridge",
+    "chapter": 14,
+    "objective_ids": [
+      5206
+    ],
+    "title": "吊桥撤离",
+    "preferred_zone_ids": [
+      "65100"
+    ],
+    "allowed_zone_groups": [
+      651
+    ],
+    "hints": {
+      "direction": "击败克劳萨后，从上层平台进入塔楼，沿吊桥方向离开古遗迹。",
+      "approach": "先确认已自动获得战斗匕首，再沿塔楼楼梯上行，进入吊桥触发章节结算；本章结束前无额外战斗。",
+      "walkthrough": "1. 确认背包已获得【战斗匕首】。\n2. 从克劳萨战场上层进入塔楼，沿楼梯上到吊桥。\n3. 过吊桥触发剧情，第十四章结束。"
+    },
+    "missables": [
+      "【战斗匕首】是自动获得的关键武器，确认背包有。",
+      "吊桥前无补给点，如需整备可回商人处。"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch14_65100_05"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_46.html | https://www.3dmgame.com/gl/3878436_47.html | https://www.3dmgame.com/gl/3878436_48.html | https://www.3dmgame.com/gl/3878436_49.html | https://www.3dmgame.com/gl/3878436_50.html | https://www.gamersky.com/handbook/202303/1575258_75.shtml | https://www.gamersky.com/handbook/202303/1575258_76.shtml | https://www.gamersky.com/handbook/202303/1575258_77.shtml | https://www.gamersky.com/handbook/202303/1575258_78.shtml | https://www.gamersky.com/handbook/202303/1575258_79.shtml | https://www.gamersky.com/handbook/202303/1575258_80.shtml | https://www.gamersky.com/handbook/202303/1575258_81.shtml | https://www.gamersky.com/handbook/202303/1575258_82.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-14-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5301_start_tower",
+    "chapter": 15,
+    "objective_ids": [
+      5301
+    ],
+    "title": "遗迹高塔与商人",
+    "preferred_zone_ids": [
+      "66100"
+    ],
+    "allowed_zone_groups": [
+      661
+    ],
+    "hints": {
+      "direction": "章节起始位于遗迹高处，沿石阶向下可见远处城堡与商人摊位。",
+      "approach": "先用望远镜观察阿什莉被带入圣殿的剧情，然后到商人处修理装备、整理背包并保存进度，再朝堡垒方向推进。",
+      "walkthrough": "1. 从塔顶下来，使用望远镜观察阿什莉被带走。\n2. 沿路找到商人，修理装备并保存。\n3. 继续向前，触发直升机空中支援。"
     },
     "missables": [],
-    "recommended_poi_ids": ["poi_ch6_checkpoint_shack", "poi_ch6_checkpoint_exterior"],
-    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Checkpoint"
+    "recommended_poi_ids": [
+      "warp_ch15_66100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
   },
   {
-    "node_id": "re4_ch6_slaughterhouse",
-    "chapter": 6,
-    "objective_ids": [2302, 2303, 2304, 2305],
-    "title": "第 6 章 · 逃往屠宰场与门德斯决战",
-    "preferred_zone_ids": [47300, 47400, 47410],
-    "allowed_zone_groups": [473, 474],
+    "node_id": "re4_remake_ch15_5301_fortress_assault",
+    "chapter": 15,
+    "objective_ids": [
+      5301
+    ],
+    "title": "要塞入口空中支援",
+    "preferred_zone_ids": [
+      "66102"
+    ],
+    "allowed_zone_groups": [
+      661
+    ],
     "hints": {
-      "direction": "沿燃烧村道一路前冲进入屠宰场安全屋整备，准备门德斯 Boss 战。",
-      "approach": "燃烧山道保持『紧跟』全力冲刺勿恋战；在屠宰场打字机补满状态后走进主屋迎战门德斯（艾什莉会在屋外安全区不参战）。",
-      "walkthrough": "1. 保持『紧跟』带艾什莉全速跑完燃烧山道进屋。\n2. 在屠宰场打字机旁存档并备好霰弹枪与步枪。\n3. 走进燃烧木屋击败门德斯两阶段结束第 6 章。"
+      "direction": "从商人处沿山路下行至要塞入口，空中出现直升机火力支援。",
+      "approach": "不要急于冲入开阔地，等直升机消灭暴露的敌人以节省弹药；绕到建筑后方射击悬挂铁笼，爬梯子上层后注意高处铃铛。",
+      "walkthrough": "1. 在开阔地边缘等待直升机清理敌人。\n2. 绕到建筑后方，射击铁笼取得红色线柱石。\n3. 沿路前进，爬左侧梯子上层，射击高处铁笼取得紫馨石。\n4. 继续过桥，触发防空炮出现。"
+    },
+    "missables": [
+      "红色线柱石（建筑后方铁笼）",
+      "紫馨石（上层高处铁笼）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch15_66102_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5302_destroy_aa_gun",
+    "chapter": 15,
+    "objective_ids": [
+      5302
+    ],
+    "title": "高射炮塔楼突袭",
+    "preferred_zone_ids": [
+      "66102"
+    ],
+    "allowed_zone_groups": [
+      661
+    ],
+    "hints": {
+      "direction": "过桥后前方大门被高射炮封锁，炮口正在追击直升机。",
+      "approach": "不要正面强攻，沿建筑侧面的楼梯向上绕行，途中会有敌人出现；到达顶部后操作朝向高射炮的机枪塔将其摧毁。",
+      "walkthrough": "1. 沿建筑侧面楼梯向上，清理沿途敌人。\n2. 到达顶部机枪塔，互动后对准高射炮持续射击。\n3. 摧毁高射炮后返回地面，通过被炸开的大门。"
     },
     "missables": [],
-    "recommended_poi_ids": ["poi_ch6_slaughter_save", "poi_ch6_slaughter_arena"],
-    "source_ref": "RE4 Remake Chapter 6 Walkthrough · Slaughterhouse"
+    "recommended_poi_ids": [
+      "warp_ch15_66102_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5303_fortress_gate",
+    "chapter": 15,
+    "objective_ids": [
+      5303
+    ],
+    "title": "堡垒大门双开关",
+    "preferred_zone_ids": [
+      "66103"
+    ],
+    "allowed_zone_groups": [
+      661
+    ],
+    "hints": {
+      "direction": "穿过炸开的大门进入第二处要塞阵地，大门上方有两座机枪塔。",
+      "approach": "先躲入左侧区域清除机枪手，再爬梯子上平台拉第一个开关；拉动后会有大量敌人刷新，可利用机枪塔压制；随后从另一侧梯子上去拉第二个开关，注意出现的牛头蛮兵。",
+      "walkthrough": "1. 进入区域后躲入左侧掩体，清除上方机枪塔敌人。\n2. 爬左侧梯子到上层，拉下第一个开关。\n3. 跳下后从右侧梯子爬上去，注意牛头蛮兵，拉下第二个开关。\n4. 大门开启后穿过，触发剧情。"
+    },
+    "missables": [],
+    "recommended_poi_ids": [
+      "warp_ch15_66103_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5303_cliff_ruins",
+    "chapter": 15,
+    "objective_ids": [
+      5303
+    ],
+    "title": "悬崖遗迹徽章收集",
+    "preferred_zone_ids": [
+      "66105"
+    ],
+    "allowed_zone_groups": [
+      661
+    ],
+    "hints": {
+      "direction": "大门后进入悬崖遗迹，入口建筑门边贴着悬赏任务“破坏蓝色徽章6”。",
+      "approach": "务必在进入标本室建筑前完成所有收集，因为进门后无法返回；蓝色徽章分散在塔楼、脚手架和远处岩石上，建议用带倍镜的武器射击；下层宝箱有皇家权杖，石碑有文件。",
+      "walkthrough": "1. 在入口接悬赏任务，射击上方塔楼和脚手架上的徽章。\n2. 下到下层，开宝箱取得皇家权杖，读石碑取得崖边碑文。\n3. 通过柱子缝隙射击远处岩石上的徽章，回上层射击高塔上的最后徽章。\n4. 确认五个徽章全部击碎后，再进入标本室建筑。"
+    },
+    "missables": [
+      "皇家权杖（下层宝箱）",
+      "崖边碑文（石碑文件）",
+      "五个蓝色徽章（进入建筑前完成）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch15_66105_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5304_specimen_storage",
+    "chapter": 15,
+    "objective_ids": [
+      5304
+    ],
+    "title": "标本储存室潜行",
+    "preferred_zone_ids": [
+      "67101",
+      "67102",
+      "67103"
+    ],
+    "allowed_zone_groups": [
+      671
+    ],
+    "hints": {
+      "direction": "从悬崖遗迹进入标本室，室内遍布藏尸袋，黑暗中有再生者徘徊。",
+      "approach": "优先潜行避免触碰藏尸袋，先击杀第一只再生者；在侧室搜刮文件、华贵的手镯和房梁上的发条城主；转动转轮后无法返回，进入内区后快速转动中央转轮并逃离。",
+      "walkthrough": "1. 进门后潜行击杀第一只再生者，搜刮桌上文件“生物样本的转移”。\n2. 在小隔间开宝箱取得华贵的手镯，抬头射击房梁上的发条城主。\n3. 转动转轮打开木门，进入内区，避开藏尸袋，转动中央转轮后立即冲向出口。\n4. 离开后在商人房间提交悬赏任务，使用靶场。"
+    },
+    "missables": [
+      "华贵的手镯（小隔间宝箱）",
+      "发条城主（房梁）",
+      "生物样本的转移（文件）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch15_67101_01",
+      "warp_ch15_67102_01",
+      "warp_ch15_67103_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5304_temple_approach",
+    "chapter": 15,
+    "objective_ids": [
+      5304
+    ],
+    "title": "圣殿前防线突破",
+    "preferred_zone_ids": [
+      "67104"
+    ],
+    "allowed_zone_groups": [
+      671
+    ],
+    "hints": {
+      "direction": "离开商人房间后沿圣殿之路前进，楼梯两侧有建筑和无人机枪塔。",
+      "approach": "先清理楼梯两侧建筑内的敌人，再绕到右侧建筑上层，从背后关闭机枪塔；注意左侧建筑内有牛头蛮兵，可先手偷袭。",
+      "walkthrough": "1. 沿路清理敌人，在右侧建筑内取得黄色草药。\n2. 从右侧建筑上层绕到机枪塔后方，互动关闭。\n3. 进入圣殿走到尽头，触发阿什莉被放在石棺上的剧情。"
+    },
+    "missables": [
+      "黄色草药（右侧建筑内）"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch15_67104_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch15_5305_luis_lab",
+    "chapter": 15,
+    "objective_ids": [
+      5305
+    ],
+    "title": "前往路易斯实验室",
+    "preferred_zone_ids": [
+      "67104"
+    ],
+    "allowed_zone_groups": [
+      671
+    ],
+    "hints": {
+      "direction": "圣殿剧情结束后，里昂抱着阿什莉沿通道向北走，途中出现幻象。",
+      "approach": "无需战斗，沿唯一道路前进即可，幻象不影响行动，一直走到实验室触发剧情。",
+      "walkthrough": "1. 剧情结束后，抱着阿什莉沿通道一直走。\n2. 无视沿途幻象，直到抵达路易斯的实验室。\n3. 触发剧情，使用医疗装置清除寄生虫，章节结束。"
+    },
+    "missables": [],
+    "recommended_poi_ids": [],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_51.html | https://www.3dmgame.com/gl/3878436_52.html | https://www.3dmgame.com/gl/3878436_53.html | https://www.gamersky.com/handbook/202303/1575258_83.shtml | https://www.gamersky.com/handbook/202303/1575258_84.shtml | https://www.gamersky.com/handbook/202303/1575258_85.shtml | https://www.gamersky.com/handbook/202303/1575258_86.shtml | https://www.gamersky.com/handbook/202303/1575258_87.shtml | https://www.gamersky.com/handbook/202303/1575258_88.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-15-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch16_5401_lab_collect",
+    "chapter": 16,
+    "objective_ids": [
+      5401
+    ],
+    "title": "实验室日志清点",
+    "preferred_zone_ids": [
+      "68105",
+      "68102",
+      "68101"
+    ],
+    "allowed_zone_groups": [
+      681
+    ],
+    "hints": {
+      "direction": "从路易斯实验室工具桌与开机的电脑开始，沿通道返回孤岛圣殿，留意高处吊笼与石碑区域。",
+      "approach": "先清点实验室内多份日志与文件，再让阿什莉放下梯子返回圣殿；圣殿内优先取石碑正面的光明吊坠与背面碑文，并射击高处吊笼拿下紫馨石，避免漏掉可错过珍宝。",
+      "walkthrough": "1. 路易斯实验室依次拿取工具桌、工作台、两台电脑上的日志与文件。\n2. 让阿什莉上梯子放下梯子，返回圣殿途中射落高处吊笼取紫馨石。\n3. 到圣殿大石碑正面取光明吊坠，背面读缘起碑文，台座书取光明教典终章。"
+    },
+    "missables": [
+      "实验室五份日志文件（萨德勒的真意、合照、根除普拉卡的方法、电子邮件、琥珀）",
+      "高处吊笼内的紫馨石",
+      "石碑正面的光明吊坠"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch16_68105_01",
+      "warp_ch16_68102_01",
+      "warp_ch16_68101_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_54.html | https://www.3dmgame.com/gl/3878436_55.html | https://www.gamersky.com/handbook/202303/1575258_89.shtml | https://www.gamersky.com/handbook/202303/1575258_90.shtml | https://www.gamersky.com/handbook/202303/1575258_91.shtml | https://www.gamersky.com/handbook/202303/1575258_92.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch16_5401_sanctuary_prep",
+    "chapter": 16,
+    "objective_ids": [
+      5401
+    ],
+    "title": "圣殿二区备战",
+    "preferred_zone_ids": [
+      "68300",
+      "68205"
+    ],
+    "allowed_zone_groups": [
+      683,
+      682
+    ],
+    "hints": {
+      "direction": "返回圣殿后转向高处路径，前往存档点与商人房间，途中留意高挂的扩展藏宝与宝箱。",
+      "approach": "该段以备战为主：沿途清掉残余敌人，优先拿高处尖晶石和商人房外宝箱金砖；在最终商人处补齐弹药、恢复品并手动存档，再前往决战区。",
+      "walkthrough": "1. 从圣殿走高处路径进入圣殿二区，沿途处理零星敌人。\n2. 留意高处扩展藏宝尖晶石，并在商人房间外开宝箱取金砖。\n3. 到最终商人处购买或改造装备，手动存盘后经观察点进入决战。"
+    },
+    "missables": [
+      "高处扩展藏宝尖晶石（需DLC藏宝图）",
+      "商人房外宝箱金砖",
+      "最终商人处手动存档"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch16_68300_01",
+      "warp_ch16_68205_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_54.html | https://www.3dmgame.com/gl/3878436_55.html | https://www.gamersky.com/handbook/202303/1575258_89.shtml | https://www.gamersky.com/handbook/202303/1575258_90.shtml | https://www.gamersky.com/handbook/202303/1575258_91.shtml | https://www.gamersky.com/handbook/202303/1575258_92.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch16_5402_saddler_boss",
+    "chapter": 16,
+    "objective_ids": [
+      5402
+    ],
+    "title": "萨德勒最终战",
+    "preferred_zone_ids": [
+      "69100"
+    ],
+    "allowed_zone_groups": [
+      691
+    ],
+    "hints": {
+      "direction": "在最终商人存盘后进入户外决战区，与观察点互动救援艾达，随即触发最终头目战。",
+      "approach": "第一阶段优先打爆奥斯蒙德·萨德勒四条腿上的眼睛，使其力竭后贴近嘴部弱点近战重创；期间侧移躲黑液并清掉飞虫。第二阶段专注中央核心眼，等艾达投下火箭筒后一发终结。",
+      "walkthrough": "1. 与观察点互动救下艾达，进入决战区并迅速下到下层平台。\n2. 依次射爆四条腿眼，趁力竭贴近嘴部眼睛近战；重复至阶段转换。\n3. 第二阶段躲触手横扫与砸击，持续打中央核心眼，拾取艾达的火箭筒终结。"
+    },
+    "missables": [
+      "BOSS战前最终商人处补满恢复品与弹药",
+      "第一阶段利用转盘按钮保持距离",
+      "第二阶段拾取艾达投下的火箭筒"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch16_69100_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_54.html | https://www.3dmgame.com/gl/3878436_55.html | https://www.gamersky.com/handbook/202303/1575258_89.shtml | https://www.gamersky.com/handbook/202303/1575258_90.shtml | https://www.gamersky.com/handbook/202303/1575258_91.shtml | https://www.gamersky.com/handbook/202303/1575258_92.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/"
+  },
+  {
+    "node_id": "re4_remake_ch16_5403_final_escape",
+    "chapter": 16,
+    "objective_ids": [
+      5403
+    ],
+    "title": "孤岛计时逃亡",
+    "preferred_zone_ids": [
+      "69100",
+      "68300",
+      "68205"
+    ],
+    "allowed_zone_groups": [
+      691,
+      683,
+      682
+    ],
+    "hints": {
+      "direction": "萨德勒战后回到阿什莉身边，沿唯一通路穿过铁门与车库，直奔山洞湖水边的摩托艇停靠点。",
+      "approach": "全程不要与丧失战意的敌人纠缠，利用倒计时沿主路冲刺；进铁门后记得到绿色叉车旁拿最后一个发条城主，再推开储物箱登艇，驾驶时避让岩石与水中障碍。",
+      "walkthrough": "1. 战后跟随阿什莉沿通道前进，被敌人抓脖时按提示挣脱。\n2. 进入车库房间到绿色叉车旁取发条城主，继续沿路到山洞水边。\n3. 推开储物箱登上摩托艇，驾驶时减速避让岩石与障碍冲出山洞。"
+    },
+    "missables": [
+      "车库绿色叉车旁的发条城主（第16个）",
+      "摩托艇段避免受损可拿无伤逃亡奖杯",
+      "不要恋战，保留时间给艇段"
+    ],
+    "recommended_poi_ids": [
+      "warp_ch16_69100_01",
+      "warp_ch16_68300_01",
+      "warp_ch16_68205_01"
+    ],
+    "source_ref": "https://www.3dmgame.com/gl/3878436_54.html | https://www.3dmgame.com/gl/3878436_55.html | https://www.gamersky.com/handbook/202303/1575258_89.shtml | https://www.gamersky.com/handbook/202303/1575258_90.shtml | https://www.gamersky.com/handbook/202303/1575258_91.shtml | https://www.gamersky.com/handbook/202303/1575258_92.shtml | https://www.powerpyx.com/resident-evil-4-remake-chapter-16-walkthrough/"
   }
 ]

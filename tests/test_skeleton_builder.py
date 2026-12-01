@@ -65,6 +65,16 @@ class TestSkeletonBuilder(unittest.TestCase):
             tmp_re4 = tmp_games / "re4_remake"
             shutil.copytree(src_re4, tmp_re4)
             kdir = tmp_re4 / "knowledge"
+            # Strip Chapter 8 from the temp copy so 3201 acts as an unmapped skeleton objective
+            filtered_stories = [
+                n
+                for n in json.loads((kdir / "story_graph.json").read_text(encoding="utf-8"))
+                if n.get("chapter") != 8
+            ]
+            (kdir / "story_graph.json").write_text(
+                json.dumps(filtered_stories, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
             story_before = (kdir / "story_graph.json").read_text(encoding="utf-8")
             cards_before = (kdir / "cards.json").read_text(encoding="utf-8")
             enemies_before = (kdir / "enemies.json").read_text(encoding="utf-8")
@@ -167,7 +177,8 @@ class TestSkeletonBuilder(unittest.TestCase):
         s = result["summary"]
         self.assertEqual(s["chapters_covered"], 16)
         self.assertEqual(s["catalog_objectives_total"], 60)
-        self.assertGreater(s["skeleton_nodes_new"], 40)
+        self.assertGreaterEqual(s["existing_story_nodes"], 60)
+        self.assertEqual(s["skeleton_nodes_new"], 0)
         self.assertGreaterEqual(s["merged_zone_names"], 130)
         self.assertGreaterEqual(s["merged_pois"], 170)
         for node_raw in result["story_nodes_skeleton"]:

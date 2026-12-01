@@ -192,7 +192,12 @@ class TestGuideIngestor(unittest.TestCase):
             tmp_games = tmp / "games"
             shutil.copytree(repo_root / "games" / "re4_remake", tmp_games / "re4_remake")
             kdir = tmp_games / "re4_remake" / "knowledge"
-            story_before = json.loads((kdir / "story_graph.json").read_text(encoding="utf-8"))
+            story_before = [
+                n
+                for n in json.loads((kdir / "story_graph.json").read_text(encoding="utf-8"))
+                if n.get("chapter") != 3
+            ]
+            (kdir / "story_graph.json").write_text(json.dumps(story_before, ensure_ascii=False, indent=2), encoding="utf-8")
             cards_before = json.loads((kdir / "cards.json").read_text(encoding="utf-8"))
 
             zh_html = tmp / "ch3_zh.html"
@@ -701,7 +706,7 @@ class TestGuideIngestor(unittest.TestCase):
         md = render_pack_comparison_markdown(sample_result, pack)
         self.assertIn("第 1 章", md)
         self.assertIn("第 6 章", md)
-        self.assertIn("re4_ch1_quest_10001_farm_medallions", md)
+        self.assertIn("re4_remake_ch1_farm_blue_medallions_quest", md)
         self.assertIn("第1章发条城主人偶", md)
 
     def test_zone_scoped_subnodes_egocentric_validation_and_rebuild_nodes_only(self) -> None:

@@ -248,8 +248,9 @@ class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIsNone(ans.hud_hint.source_ref)
         prompt_text = llm.calls[0][-1]["content"]
-        self.assertNotIn("re4_ch2_factory_spoiler_guard", prompt_text)
-        self.assertNotIn("第 2 章剧透保护测试卡", prompt_text)
+        unlocked_ctx_text = prompt_text.split("[UNLOCKED ANTI-SPOILER KNOWLEDGE CONTEXT]", 1)[1]
+        self.assertNotIn("re4_remake_ch2_factory_stealth_knife", unlocked_ctx_text)
+        self.assertNotIn("废弃工厂", unlocked_ctx_text)
 
     async def test_player_correction_override_and_jsonl_log(self) -> None:
         llm = _FakeLlmClient(

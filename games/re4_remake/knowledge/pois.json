@@ -85,7 +85,7 @@
       "z": 17.498
     },
     "trigger_radius": 10.0,
-    "ref_card_id": "re4_ch1_village_siege",
+    "ref_card_id": "re4_remake_ch1_village_square_siege",
     "summary": "广场西侧入口，可潜行进入左侧房屋或沿外围观察",
     "tags": [
       "村庄",
@@ -105,7 +105,7 @@
       "z": -21.439
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch1_w870_shotgun",
+    "ref_card_id": "re4_remake_ch1_w870_shotgun_village",
     "summary": "二楼墙架可免费拾取 W-870 霰弹枪，床头有破片手榴弹",
     "tags": [
       "霰弹枪",
@@ -127,7 +127,7 @@
       "z": -10.661
     },
     "trigger_radius": 6.0,
-    "ref_card_id": "re4_ch1_village_tower_hazard",
+    "ref_card_id": "re4_remake_ch1_village_tower_collapse",
     "summary": "顶层有补给但木地板会坍塌，拿到物品后需尽快脱离",
     "tags": [
       "高塔",
@@ -147,7 +147,7 @@
       "z": -5.802
     },
     "trigger_radius": 6.0,
-    "ref_card_id": "re4_ch1_ornate_necklace_well",
+    "ref_card_id": "re4_remake_ch1_village_east_necklace",
     "summary": "先打断支撑木棒合上井盖再打落吊灯，可防止项链掉进污水贬值",
     "tags": [
       "项链",
@@ -204,7 +204,7 @@
       "z": -55.301
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch1_quest_10001_farm_medallions",
+    "ref_card_id": "re4_remake_ch1_farm_blue_medallions_quest",
     "summary": "存档点门口可撕下首个蓝色悬赏单（破坏农场 5 个蓝色徽章）",
     "tags": [
       "打字机",
@@ -225,7 +225,7 @@
       "z": -78.008
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch1_farm_windmill_gear",
+    "ref_card_id": "re4_remake_ch1_farm_wooden_cog_gate",
     "summary": "经二楼窗口进入风车塔拿木质齿轮，开启农场出口闸门",
     "tags": [
       "风车",
@@ -264,7 +264,7 @@
       "z": -109.008
     },
     "trigger_radius": 10.0,
-    "ref_card_id": "re4_ch1_lakeside_settlement",
+    "ref_card_id": "re4_remake_ch1_lakeside_bookshelf_basement",
     "summary": "注意地面捕兽夹与室内绊线炸弹",
     "tags": [
       "湖畔聚落",
@@ -283,7 +283,7 @@
       "z": -127.328
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch1_lakeside_settlement",
+    "ref_card_id": "re4_remake_ch1_lakeside_bookshelf_basement",
     "summary": "推开室内左侧可移动书架即可进入地下室",
     "tags": [
       "主屋",
@@ -303,7 +303,7 @@
       "z": -142.942
     },
     "trigger_radius": 6.0,
-    "ref_card_id": "re4_ch1_lakeside_settlement",
+    "ref_card_id": "re4_remake_ch1_lakeside_bookshelf_basement",
     "summary": "调查地下室目标点触发剧情并结束第 1 章",
     "tags": [
       "地下室",
@@ -322,7 +322,7 @@
       "z": 189.447
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch2_factory_spoiler_guard",
+    "ref_card_id": "re4_remake_ch2_factory_stealth_knife",
     "summary": "钻过储物室左侧破损墙缝夺回装备箱与战术小刀",
     "tags": [
       "废弃工厂",
@@ -342,7 +342,7 @@
       "z": 176.989
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch2_factory_spoiler_guard",
+    "ref_card_id": "re4_remake_ch2_factory_stealth_knife",
     "summary": "转轮铁门外打字机与神秘商人首遇点",
     "tags": [
       "废弃工厂",
@@ -362,7 +362,7 @@
       "z": 207.956
     },
     "trigger_radius": 10.0,
-    "ref_card_id": "re4_ch2_valley_hex_emblem",
+    "ref_card_id": "re4_remake_ch2_hex_emblem_gate",
     "summary": "溪谷高处木屋顶层宝箱拿取六角徽章，再拉转轮开闸",
     "tags": [
       "溪谷",
@@ -382,7 +382,7 @@
       "z": 164.087
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch2_valley_hex_emblem",
+    "ref_card_id": "re4_remake_ch2_hex_emblem_gate",
     "summary": "嵌入六角徽章（顺时针转1次并前后翻转）开启大门",
     "tags": [
       "六角徽章",
@@ -402,7 +402,7 @@
       "z": 98.218
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch2_chief_manor_puzzles",
+    "ref_card_id": "re4_remake_ch2_manor_password_lock",
     "summary": "一楼大厅密码挂锁柜（麦穗·猪·孩童）取水晶球",
     "tags": [
       "村长宅邸",
@@ -422,7 +422,7 @@
       "z": 106.494
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch2_chief_manor_puzzles",
+    "ref_card_id": "re4_remake_ch2_manor_password_lock",
     "summary": "二楼村长卧室门框嵌入水晶球旋转对齐纹章",
     "tags": [
       "村长宅邸",
@@ -461,7 +461,7 @@
       "z": -185.124
     },
     "trigger_radius": 9.0,
-    "ref_card_id": "re4_ch6_camp_ambush",
+    "ref_card_id": "re4_remake_ch6_village_road_camp_ambush",
     "summary": "前段山谷营地（村民与牛头蛮兵伏击区）",
     "tags": [
       "营地",
@@ -481,7 +481,7 @@
       "z": -233.344
     },
     "trigger_radius": 9.0,
-    "ref_card_id": "re4_ch6_upper_shack_gate",
+    "ref_card_id": "re4_remake_ch6_shack_chalice_atonement",
     "summary": "后段侧屋（赎罪圣杯/人偶）与通往关隘的推车拉闸门",
     "tags": [
       "侧屋",
@@ -502,7 +502,7 @@
       "z": -209.603
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch6_checkpoint_gate",
+    "ref_card_id": "re4_remake_ch6_checkpoint_crank_gate",
     "summary": "关隘检查站出口铁门摇柄插槽",
     "tags": [
       "关隘",
@@ -522,7 +522,7 @@
       "z": -219.275
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch6_checkpoint_gate",
+    "ref_card_id": "re4_remake_ch6_checkpoint_crank_gate",
     "summary": "检查站内侧木屋（艾什莉储物柜与摇柄拾取处）",
     "tags": [
       "摇柄",
@@ -542,7 +542,7 @@
       "z": -209.776
     },
     "trigger_radius": 10.0,
-    "ref_card_id": "re4_ch6_mendez_slaughterhouse",
+    "ref_card_id": "re4_remake_ch6_mendez_boss_phase1",
     "summary": "燃烧山道（门德斯追击，切紧跟全力冲刺）",
     "tags": [
       "燃烧山道",
@@ -561,7 +561,7 @@
       "z": -241.103
     },
     "trigger_radius": 7.0,
-    "ref_card_id": "re4_ch6_mendez_slaughterhouse",
+    "ref_card_id": "re4_remake_ch6_mendez_boss_phase1",
     "summary": "屠宰场外打字机与商人补给点",
     "tags": [
       "打字机",
@@ -581,7 +581,7 @@
       "z": -236.35
     },
     "trigger_radius": 8.0,
-    "ref_card_id": "re4_ch6_mendez_slaughterhouse",
+    "ref_card_id": "re4_remake_ch6_mendez_boss_phase1",
     "summary": "屠宰场主屋（村长门德斯两阶段决战）",
     "tags": [
       "门德斯",

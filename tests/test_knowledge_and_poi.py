@@ -153,7 +153,7 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         # Querying Chapter 2 content while in Chapter 1 MUST NOT return Chapter 2 cards
         ctx_dir = self.engine.build_context(self.frame, query="废弃工厂", hint_level="direction")
         card_ids = [c["card_id"] for c in ctx_dir["matched_cards"]]
-        self.assertNotIn("re4_ch2_factory_spoiler_guard", card_ids)
+        self.assertNotIn("re4_remake_ch2_factory_stealth_knife", card_ids)
 
         # Progressive levels: direction must not expose walkthrough
         node_hints = ctx_dir["active_story_node"]["hints"]
@@ -163,15 +163,15 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         self.assertIsNone(ctx_dir["active_story_node"]["source_ref"])
 
         ctx_walk = self.engine.build_context(self.frame, query="霰弹枪在哪", hint_level="walkthrough")
-        self.assertEqual(ctx_walk["matched_cards"][0]["card_id"], "re4_ch1_w870_shotgun")
+        self.assertEqual(ctx_walk["matched_cards"][0]["card_id"], "re4_remake_ch1_w870_shotgun_village")
         self.assertIn("walkthrough", ctx_walk["matched_cards"][0]["hints"])
         self.assertIsNotNone(ctx_walk["matched_cards"][0]["source_ref"])
-        self.assertEqual(ctx_walk["suggested_hud_hint"]["title"], "免费获取 W-870 霰弹枪与破片手榴弹")
+        self.assertEqual(ctx_walk["suggested_hud_hint"]["title"], "W-870霰弹枪")
         self.assertIsNotNone(ctx_walk["suggested_hud_hint"]["direction_deg"])
 
     def test_necklace_query_and_recorder_tool(self) -> None:
         ctx = self.engine.build_context(self.frame, query="项链怎么拿", hint_level="approach")
-        self.assertEqual(ctx["matched_cards"][0]["card_id"], "re4_ch1_ornate_necklace_well")
+        self.assertEqual(ctx["matched_cards"][0]["card_id"], "re4_remake_ch1_village_east_necklace")
         self.assertIn("approach", ctx["matched_cards"][0]["hints"])
         self.assertNotIn("walkthrough", ctx["matched_cards"][0]["hints"])
 
@@ -261,7 +261,7 @@ class TestKnowledgeServerEndpoints(AioHTTPTestCase):
         self.assertEqual(ctx_resp.status, 200)
         ctx_body = await ctx_resp.json()
         self.assertEqual(ctx_body["zone_display_name"], "村庄广场")
-        self.assertEqual(ctx_body["active_story_node"]["node_id"], "re4_ch1_1103")
+        self.assertEqual(ctx_body["active_story_node"]["node_id"], "re4_remake_ch1_1103_village_square")
 
         async with self.client.ws_connect("/ws/stream") as ws:
             initial = await ws.receive_json()
@@ -278,7 +278,7 @@ class TestKnowledgeServerEndpoints(AioHTTPTestCase):
             )
             self.assertEqual(query_resp.status, 200)
             query_body = await query_resp.json()
-            self.assertEqual(query_body["matched_cards"][0]["card_id"], "re4_ch1_w870_shotgun")
+            self.assertEqual(query_body["matched_cards"][0]["card_id"], "re4_remake_ch1_w870_shotgun_village")
 
             ws_msg = await ws.receive_json()
             self.assertEqual(ws_msg["type"], "hud_hint")
