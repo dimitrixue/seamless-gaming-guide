@@ -495,11 +495,13 @@ def build_supply_navigation(
         for k in (valuable_kinds if valuable_kinds is not None else ["valuable"])
         if str(k).strip()
     }
-    prio_kinds = {
+    prio_list = [
         str(k).strip().lower()
         for k in (priority_kinds or [])
         if str(k).strip()
-    }
+    ]
+    prio_rank = {k: (-len(prio_list) + idx) for idx, k in enumerate(prio_list)}
+    prio_kinds = set(prio_rank.keys())
     urgent_kinds: set[str] = set()
     urgent_item_ids: set[str] = set()
     deprioritized_item_ids: set[str] = set()
@@ -527,8 +529,8 @@ def build_supply_navigation(
     def _priority_tier(it: CollectibleNavItem) -> int:
         if it.item_id in deprioritized_item_ids:
             return 4
-        if it.kind in prio_kinds:
-            return -1
+        if it.kind in prio_rank:
+            return prio_rank[it.kind]
         if it.item_id in urgent_item_ids or it.kind in urgent_kinds:
             return 0
         if it.kind in val_kinds:

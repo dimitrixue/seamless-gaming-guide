@@ -159,8 +159,10 @@ def _classify_re4_item_kind(item_id: Any) -> str:
         return "treasure"
     if 116000000 <= iid <= 116009600:
         return "attachment"
-    if 274835456 <= iid <= 275800000:
+    if (274835456 <= iid <= 275800000) or (276275456 <= iid <= 276280000) or (278035456 <= iid <= 278040000):
         return "weapon"
+    if 276435456 <= iid <= 276446000:
+        return "melee_weapon"
     if iid in (119244800, 119256000):
         return "small_key"
     if 118880000 <= iid <= 119288000:

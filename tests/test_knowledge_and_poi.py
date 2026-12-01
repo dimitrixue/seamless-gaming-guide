@@ -12,12 +12,13 @@ from core.models import TelemetryFrame
 from core.poi_matcher import (
     PoiEntry,
     bearing_to_direction_label,
+    build_supply_navigation,
     match_pois,
     vertical_delta_to_label,
     zones_match,
 )
 from core.server import create_app
-from games.re4_remake.adapter import Re4RemakeAdapter
+from games.re4_remake.adapter import Re4RemakeAdapter, _classify_re4_item_kind
 from games.re4_remake.tools.record_poi import record_poi, save_snapshot
 
 
@@ -189,6 +190,62 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
             self.assertEqual(len(saved), 1)
             snap = save_snapshot(self.frame.model_dump(mode="json"), "ch1_test", tmp)
             self.assertTrue(snap.is_file())
+
+    def test_melee_knife_and_launcher_supply_priority_order(self) -> None:
+        self.assertEqual(_classify_re4_item_kind(276438656), "melee_weapon")  # 菜刀
+        self.assertEqual(_classify_re4_item_kind(276440256), "melee_weapon")  # 靴刀
+        self.assertEqual(_classify_re4_item_kind(276435456), "melee_weapon")  # 格斗匕首
+        self.assertEqual(_classify_re4_item_kind(276437056), "melee_weapon")  # 战斗匕首
+        self.assertEqual(_classify_re4_item_kind(276275456), "weapon")        # 火箭发射器
+
+        raw = _village_square_raw()
+        raw["world_items"] = {
+            "nearby_items": [
+                {
+                    "item_id": 112800000,
+                    "name": "手枪弹药",
+                    "stage_id": 40200,
+                    "distance": 1.0,
+                    "position": {"x": -29.0, "y": 0.0, "z": 8.0},
+                },
+                {
+                    "item_id": 120830400,
+                    "name": "红宝石",
+                    "stage_id": 40200,
+                    "distance": 2.0,
+                    "position": {"x": -28.0, "y": 0.0, "z": 8.0},
+                },
+                {
+                    "item_id": 276438656,
+                    "name": "菜刀",
+                    "stage_id": 40200,
+                    "distance": 9.0,
+                    "position": {"x": -22.0, "y": 0.0, "z": 12.0},
+                },
+                {
+                    "item_id": 274995456,
+                    "name": "W-870",
+                    "stage_id": 40200,
+                    "distance": 14.0,
+                    "position": {"x": -18.0, "y": 0.0, "z": 16.0},
+                },
+            ],
+        }
+        frame = Re4RemakeAdapter().transform(raw)
+        cfg = self.engine.load_pack("re4_remake").config
+        nav = build_supply_navigation(
+            frame,
+            supply_kinds=cfg.supply_kinds,
+            kind_labels=cfg.collectible_kind_labels,
+            zone_names=cfg.zone_names,
+            zone_group_divisor=cfg.zone_group_divisor,
+            valuable_kinds=cfg.valuable_kinds,
+            priority_kinds=cfg.priority_supply_kinds,
+        )
+        ordered_names = [it.name for it in nav.items]
+        self.assertEqual(ordered_names[:3], ["W-870", "菜刀", "红宝石"])
+        self.assertEqual(nav.items[1].kind, "melee_weapon")
+        self.assertEqual(nav.items[1].kind_label, "近战")
 
 
 class TestKnowledgeServerEndpoints(AioHTTPTestCase):

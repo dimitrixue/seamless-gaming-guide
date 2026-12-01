@@ -92,11 +92,17 @@ _DEFAULT_AUDIT_KEYWORDS: dict[str, list[str]] = {
     "locked_container": ["钥匙", "抽屉", "锁盒", "key", "locked"],
 }
 
-_PROGRESSIVE_HINT_RULES = """- **渐进式三层信息梯度（节点与卡片均强制遵守，严禁 L1/L2 复制标题或互相复读）**：
+_SPATIAL_NEUTRAL_RULE = (
+    "- **空间方位去视角化**：严禁在静态文案（L1/L2）中出现“左前方 / 右前方 / 正前方 / 左后方 / 右后方 / 正后方”等假设玩家朝向的相对方位词；"
+    "请改用绝对地理方位（如“广场北侧”“二楼南窗”“东岸码头”）或地标锚点（如“火堆旁的高塔与双层木屋”），把“往哪转”交由游戏内实时坐标指针动态提示。"
+)
+
+_PROGRESSIVE_HINT_RULES = f"""- **渐进式三层信息梯度（节点与卡片均强制遵守，严禁 L1/L2 复制标题或互相复读）**：
   - `title`（4–16字）：纯短名词标题（如 `村长宅邸阁楼机关`），绝不能直接抄进 `direction` 或 `approach`；
   - `hints.direction`（L1 · 15–50字）：只提供观察方位、地标锚点、触发预警或前去方位；**禁止剧透具体密码/转法步骤**，且不得与 `title` 雷同；
   - `hints.approach`（L2 · 30–110字）：讲清解谜原理、Boss 弱点/克制打法、搜刮动线或路线取舍；**不要写成 `1. 2.` 编号流水账**，且必须比 `direction` 提供实质新增战术/逻辑信息；
-  - `hints.walkthrough`（L3 · 2–6 条编号步骤）：以 `1. ` / `2. ` / `3. ` 换行的保姆级可执行点位、密码步数与防漏收尾。"""
+  - `hints.walkthrough`（L3 · 2–6 条编号步骤）：以 `1. ` / `2. ` / `3. ` 换行的保姆级可执行点位、密码步数与防漏收尾。
+{_SPATIAL_NEUTRAL_RULE}"""
 
 _SYSTEM_PROMPT = f"""你是一个单机剧情/策略游戏的“多源攻略融合与三源交叉核对引擎”。
 你的任务是根据给定的：
@@ -406,8 +412,16 @@ def _text_similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, na, nb).ratio()
 
 
-def validate_progressive_diversity(title: str, hints: dict[str, Any]) -> list[str]:
-    """Deterministically enforce progressive L1 -> L2 -> L3 non-duplication rules."""
+_EGOCENTRIC_DIRECTION_RE = re.compile(r"左前方|右前方|正前方|左后方|右后方|正后方")
+
+
+def validate_progressive_diversity(
+    title: str,
+    hints: dict[str, Any],
+    *,
+    is_story_node: bool = False,
+) -> list[str]:
+    """Deterministically enforce progressive L1 -> L2 -> L3 non-duplication and spatial neutrality."""
     t_str = str(title or "").strip()
     direction = str((hints or {}).get("direction") or "").strip()
     approach = str((hints or {}).get("approach") or "").strip()
@@ -450,6 +464,12 @@ def validate_progressive_diversity(title: str, hints: dict[str, Any]) -> list[st
 
     if a_norm and w_norm and SequenceMatcher(None, a_norm, w_norm).ratio() >= 0.78:
         violations.append("walkthrough_duplicates_approach")
+
+    if _EGOCENTRIC_DIRECTION_RE.search(f"{direction} {approach}"):
+        violations.append("egocentric_direction_in_hints")
+
+    if is_story_node and len(walkthrough) > 220:
+        violations.append("walkthrough_too_long")
 
     return violations
 
@@ -625,21 +645,27 @@ def _build_story_nodes_prompt(
     verify_text: str,
 ) -> str:
     return (
-        "【任务阶段 1/3：主线目标推进流 (`story_nodes`)】\n"
-        "请基于以下游戏本章内部字典与完整三源攻略原文，为上方 `objectives` 中的**每一个** `objective_id` 融合抽取结构化主线推进节点。\n\n"
+        "【任务阶段 1/3：主线目标推进流与按区拆分 (`story_nodes`)】\n"
+        "请基于以下游戏本章内部字典与完整三源攻略原文，为上方 `objectives` 中的**每一个** `objective_id` 融合抽取结构化主线推进节点。\n"
+        "**按区域自动拆分大目标（关键规则）**：\n"
+        "- 若某一个 `objective_id` 在同一目标下横跨 **>= 3 个不同区域**或包含多个连续玩法阶段（例如整章仅有一个 `objective_id`，或包含“战后搜刮当前区 → 穿过下一个大区 → 最终决战/终点”多个明显路段），"
+        "**必须按区域/阶段将其拆分成 2–4 个共享该 `objective_id` 的独立子节点**！\n"
+        "- 拆分后的每个子节点通过不同的 `sub_slug`（纯英文短标识，如 `factory`、`valley`、`manor`、`village_cleanup`）与互不重叠的 `preferred_zone_ids`（每个节点仅填该小阶段实际所在的 **1–3 个核心 `zone_id`**）严格区分，确保玩家走到哪个区域就只触发对应节点，绝不把整章塞进单个 `L3`。\n"
+        "- 每个节点（无论是否拆分）的 `hints.walkthrough`（L3）必须精炼聚焦本小阶段：**2–4 条短编号步骤，总字数严格控制在 <= 180 字**（深度机关细节已由知识卡片承接，主线节点只写推进主轴）。\n"
+        "- L1/L2 文案严禁使用“左前方/右前方/正前方/左后方/右后方”等相对玩家朝向词，一律改用绝对地理方位或地标锚点。\n\n"
         f"### 本章内部字典\n```json\n{json.dumps(context_obj, ensure_ascii=False, indent=1)}\n```\n\n"
         f"### 中文主攻略原文（按来源均分）\n{primary_text}\n\n"
         f"### 英文核对攻略原文\n{verify_text}\n\n"
         "### 输出 JSON 格式要求\n"
         "只输出一个 JSON 对象，包含 `story_nodes` 与 `conflicts` 两个数组：\n"
-        "- `story_nodes`: 必须 1:1 覆盖 `objectives` 中的所有 `objective_id`。每个元素包含：\n"
-        "  - `objective_id`、`title`（<=16字纯名词短标题）\n"
-        "  - `preferred_zone_ids`（只选该子目标实际经过的 1-4 个核心 `zone_id`）\n"
+        "- `story_nodes`: 覆盖 `objectives` 中的全部 `objective_id`（大跨度目标按区域拆为多条）。每个元素包含：\n"
+        "  - `objective_id`、`sub_slug`（可选但拆分大目标时必填，小写英文下划线，如 `village_cleanup` / `valley`）、`title`（<=16字纯名词短标题）\n"
+        "  - `preferred_zone_ids`（仅选本子节点实际经过的 1-3 个核心 `zone_id`，拆分节点间尽量不重叠）\n"
         "  - `recommended_poi_ids`（<=4 个，必须来自 `pois`）\n"
-        "  - `hints`: `{\"direction\": \"L1 15-50字：当前方向与地标锚点，不与title相同，不剧透机关解法\", "
-        "\"approach\": \"L2 30-110字：路线取舍与核心战术逻辑，不写编号步骤，不复读L1\", "
-        "\"walkthrough\": \"L3 3-5条编号可执行步骤（1. ...\\n2. ...）\"}`\n"
-        "  - `missables`: <=3 条阶段核心防漏提醒（免费武器优先，其次关键道具与过场可错过珍宝）\n"
+        "  - `hints`: `{\"direction\": \"L1 15-50字：当前方向与地标锚点（用绝对方位/地标，禁用左前方等视角词），不与title相同\", "
+        "\"approach\": \"L2 30-100字：本小阶段路线取舍与核心战术逻辑，不写编号步骤，不复读L1\", "
+        "\"walkthrough\": \"L3 2-4条短编号可执行步骤（1. ...\\n2. ...，总计<=180字）\"}`\n"
+        "  - `missables`: <=3 条本小阶段核心防漏提醒（免费枪械与小刀等近战武器优先，其次关键道具与可错过珍宝）\n"
         "  - `verification_status` (`\"verified\"` / `\"primary_only\"` / `\"conflict\"`)、`verification_note`。\n"
         "- `conflicts`: 若三源比对后仍有无法达成 2:1 多数共识的实质分歧，列出 `{target, primary_claim, verify_claim, resolution_note}`；无分歧则 `[]`。\n"
     )
@@ -666,8 +692,8 @@ def _build_tactic_puzzle_cards_prompt(
         "- `card_type`（`puzzle` / `boss` / `encounter` / `tactic` / `hazard` / `mechanic`）\n"
         "- `title`（4-16字短标题，禁止当 L1/L2 复读）\n"
         "- `zone_ids`（1-4 个对应 `zone_id`）、`enemy_kinds`（可选，来自 `reference_enemies`）、`requires_partner`（布尔值）、`difficulty_variants`（可选字典）、`tags`\n"
-        "- `hints`: 严格三层递增，严禁互相复制：\n"
-        "  - `direction`（L1 · 15-50字：只给观察方向/触发线索，不直接报密码或步数，不可等于标题）\n"
+        "- `hints`: 严格三层递增，严禁互相复制，且**L1/L2 禁用“左前方/右前方/正前方/左后方/右后方”等相对视角词**：\n"
+        "  - `direction`（L1 · 15-50字：只给绝对地理方位/地标触发线索，不直接报密码或步数，不可等于标题）\n"
         "  - `approach`（L2 · 30-110字：只讲机关机制原理、Boss 弱点/克制思路或走位原则，禁止编号流水账，不可复读 L1）\n"
         "  - `walkthrough`（L3 · 2-6条 `1. ...\\n2. ...` 编号可执行步骤，给出完整解法/实操步骤）\n"
         "- `verification_status` (`\"verified\"` / `\"primary_only\"` / `\"conflict\"`)。\n"
@@ -699,8 +725,8 @@ def _build_collectible_cards_prompt(
         "每张卡必须包含：\n"
         "- `card_id`（小写英文下划线）、`card_type`（`weapon` / `quest` / `collectible` / `treasure`）、`title`（4-16字短标题）\n"
         "- `zone_ids`（1-4个 `zone_id`）、`quest_ids`（若为悬赏/委托必填，来自 `reference_quests`）、`requires_partner`（仅纯双人托举卡为 true）、`tags`\n"
-        "- `hints`: 严格三层递增，严禁互相复制或抄标题：\n"
-        "  - `direction`（L1 · 15-50字：前置条件、大方位或防错过警告，不可等于标题）\n"
+        "- `hints`: 严格三层递增，严禁互相复制或抄标题，且**L1/L2 禁用“左前方/右前方/正前方/左后方/右后方”等相对视角词**：\n"
+        "  - `direction`（L1 · 15-50字：前置条件、绝对地理方位/地标或防错过警告，不可等于标题）\n"
         "  - `approach`（L2 · 30-110字：排查区域范围、先后动线或技巧原理，不写编号清单，不可复读 L1）\n"
         "  - `walkthrough`（L3 · 2-6条 `1. ...\\n2. ...` 编号逐点定位列表）\n"
         "- `verification_status` (`\"verified\"` / `\"primary_only\"` / `\"conflict\"`)。\n"
@@ -734,12 +760,13 @@ def _build_diversity_repair_prompt(
     verify_text: str,
 ) -> str:
     return (
-        "【任务阶段 3B：L1/L2/L3 梯度与去重返修】\n"
-        "以下条目未通过三层渐进式文案质量门禁（出现复制标题、L1/L2 复读、过短或缺少编号步骤）。\n"
+        "【任务阶段 3B：L1/L2/L3 梯度、空间去视角化与精炼返修】\n"
+        "以下条目未通过三层渐进式文案质量门禁（可能原因：复制标题、L1/L2 复读、过短、缺少编号步骤、"
+        "含 `egocentric_direction_in_hints`（出现了“左前方/右前方/正前方/左后方/右后方”等相对玩家朝向词），或 `walkthrough_too_long`（主线节点 L3 超过 220 字））。\n"
         "请保持原本标题与攻略事实完全准确，结合攻略原文为每一条重写规范的 `hints`：\n"
-        "- `direction`（L1）：15–50 字，只给观察方位/地标/预警，**不剧透密码、不等于标题**\n"
-        "- `approach`（L2）：30–110 字，讲清机制原理/战术克制/路线逻辑，**不写编号流水账、不等于 L1 或标题**\n"
-        "- `walkthrough`（L3）：至少 2 条 `1. ...\\n2. ...` 编号可执行步骤\n\n"
+        "- `direction`（L1）：15–50 字，只给绝对地理方位或地标预警（**严禁“左前方/右前方/正前方/左后方/右后方”**），**不剧透密码、不等于标题**\n"
+        "- `approach`（L2）：30–110 字，讲清机制原理/战术克制/路线逻辑（同样禁用“左前方”等视角词），**不写编号流水账、不等于 L1 或标题**\n"
+        "- `walkthrough`（L3）：至少 2 条 `1. ...\\n2. ...` 编号可执行步骤；若为 `story_node`（主线节点），务必精炼为 2–4 条短步骤且**总字数 <= 180 字**\n\n"
         f"### 待返修条目\n```json\n{json.dumps(failing_items, ensure_ascii=False, indent=1)}\n```\n\n"
         f"### 攻略参考原文\n{primary_text}\n\n{verify_text}\n\n"
         "只输出一个 JSON 对象：`{\"repaired_items\": [{\"id\": \"原始id\", \"hints\": {\"direction\": \"...\", \"approach\": \"...\", \"walkthrough\": \"...\"}}]}`。\n"
@@ -1202,10 +1229,12 @@ def align_and_validate_chapter_draft(
     joined_source_ref = " | ".join(source_refs) if source_refs else f"{game_id}_ch{chapter}_ingested"
 
     aligned_nodes: list[dict[str, Any]] = []
-    seen_obj_ids: set[str] = set()
     conflicts_review: list[dict[str, Any]] = []
 
     raw_nodes = raw_draft.get("story_nodes") if isinstance(raw_draft.get("story_nodes"), list) else []
+    prepared_nodes: list[tuple[dict[str, Any], str, list[str], str]] = []
+    seen_oid_zone_keys: set[tuple[str, tuple[str, ...]]] = set()
+
     for raw_node in raw_nodes:
         if not isinstance(raw_node, dict):
             continue
@@ -1213,9 +1242,8 @@ def align_and_validate_chapter_draft(
         if oid_raw is None:
             continue
         oid_str = str(oid_raw).strip()
-        if oid_str not in chapter_objs or oid_str in seen_obj_ids:
+        if oid_str not in chapter_objs:
             continue
-        seen_obj_ids.add(oid_str)
 
         skel_obj = chapter_objs[oid_str]
         raw_pref_zones = [str(z).strip() for z in (raw_node.get("preferred_zone_ids") or []) if str(z).strip()]
@@ -1226,6 +1254,35 @@ def align_and_validate_chapter_draft(
                 for z in (skel_obj.get("preferred_zone_ids") or [])
                 if str(z) in valid_zones
             ][:4]
+
+        oid_zone_key = (oid_str, tuple(sorted(filtered_zones)))
+        if oid_zone_key in seen_oid_zone_keys:
+            continue
+        seen_oid_zone_keys.add(oid_zone_key)
+
+        sub_slug = re.sub(r"[^a-z0-9_]+", "_", str(raw_node.get("sub_slug") or "").strip().lower()).strip("_")
+        prepared_nodes.append((raw_node, oid_str, filtered_zones, sub_slug))
+
+    oid_counts = Counter(item[1] for item in prepared_nodes)
+    oid_seq: Counter[str] = Counter()
+    seen_node_ids: set[str] = set()
+
+    for raw_node, oid_str, filtered_zones, sub_slug in prepared_nodes:
+        skel_obj = chapter_objs[oid_str]
+        oid_seq[oid_str] += 1
+        if oid_counts[oid_str] == 1 and not sub_slug:
+            base_nid = f"{game_id}_ch{chapter}_{oid_str}"
+        else:
+            suffix_part = sub_slug or str(oid_seq[oid_str])
+            base_nid = f"{game_id}_ch{chapter}_{oid_str}_{suffix_part}"
+        node_id = base_nid
+        if node_id in seen_node_ids:
+            dup_k = 2
+            while f"{base_nid}_{dup_k}" in seen_node_ids:
+                dup_k += 1
+            node_id = f"{base_nid}_{dup_k}"
+        seen_node_ids.add(node_id)
+
         allowed_groups = _derive_zone_groups(filtered_zones, divisor)
 
         raw_pois = [str(p).strip() for p in (raw_node.get("recommended_poi_ids") or []) if str(p).strip()]
@@ -1248,7 +1305,7 @@ def align_and_validate_chapter_draft(
         title = title_raw if title_raw else f"第 {chapter} 章 · {skel_obj.get('title')}"
 
         node_dict: dict[str, Any] = {
-            "node_id": f"{game_id}_ch{chapter}_{oid_str}",
+            "node_id": node_id,
             "chapter": int(chapter),
             "objective_ids": [_coerce_id(oid_str)],
             "title": title,
@@ -1320,6 +1377,7 @@ def align_and_validate_chapter_draft(
     return {
         "chapter": int(chapter),
         "expected_objectives": len(chapter_objs),
+        "aligned_objectives": len({str(o) for n in aligned_nodes for o in (n.get("objective_ids") or [])}),
         "story_nodes": aligned_nodes,
         "cards": aligned_cards,
         "conflicts": conflicts_review,
@@ -1340,8 +1398,9 @@ async def _run_pass3_audit_and_repair(
     audit_keywords: dict[str, list[str]] | None,
     llm_client: OpenAICompatibleLlmClient,
     llm_metrics: dict[str, Any],
+    run_coverage: bool = True,
 ) -> dict[str, Any]:
-    """Pass 3A (coverage supplement) and Pass 3B (progressive L1/L2/L3 diversity auto-repair)."""
+    """Pass 3A (coverage supplement) and Pass 3B (progressive L1/L2/L3 diversity & spatial auto-repair)."""
     context_obj = _build_chapter_context_obj(
         game_id=game_id,
         chapter=chapter,
@@ -1353,64 +1412,65 @@ async def _run_pass3_audit_and_repair(
     keywords_map = audit_keywords or _DEFAULT_AUDIT_KEYWORDS
 
     # Pass 3A: coverage audit & targeted supplement
-    initial_audit = audit_chapter_coverage(primary_docs, verify_docs, aligned["cards"], keywords_map)
-    missing_cats = list(initial_audit.get("missing_categories") or [])
-    if missing_cats and (primary_docs or verify_docs):
-        missing_kw_subset = {k: keywords_map[k] for k in missing_cats if k in keywords_map}
-        existing_titles = [str(c.get("title") or "") for c in aligned["cards"]]
-        try:
-            supp_raw, m_supp = await _call_llm_json(
-                llm_client,
-                [
-                    {"role": "system", "content": _SYSTEM_PROMPT},
-                    {
-                        "role": "user",
-                        "content": _build_coverage_supplement_prompt(
-                            context_obj=context_obj,
-                            primary_text=primary_text,
-                            verify_text=verify_text,
-                            existing_titles=existing_titles,
-                            missing_categories=missing_cats,
-                            missing_keywords=missing_kw_subset,
-                        ),
-                    },
-                ],
-                label=f"Ch{chapter} Pass3A(coverage_supplement)",
-            )
-            _accumulate_metrics(llm_metrics, m_supp)
-            supp_cards_raw = supp_raw.get("cards") if isinstance(supp_raw.get("cards"), list) else []
-            if supp_cards_raw:
-                vocab = _build_valid_vocab(catalog_index, existing_pack)
-                chapter_fallback_zones = [
-                    str(z.get("zone_id"))
-                    for z in (chapter_index.get("zones") or [])
-                    if isinstance(z, dict) and z.get("zone_id") is not None
-                ][:3]
-                source_refs = aligned["source_refs"]
-                joined_source_ref = " | ".join(source_refs) if source_refs else f"{game_id}_ch{chapter}_ingested"
-                seen_ids = {str(c.get("card_id")) for c in aligned["cards"]}
-                extra_cards, extra_conflicts = _align_raw_cards(
-                    raw_cards=supp_cards_raw,
-                    game_id=game_id,
-                    chapter=chapter,
-                    vocab=vocab,
-                    chapter_fallback_zones=chapter_fallback_zones,
-                    joined_source_ref=joined_source_ref,
-                    source_refs=source_refs,
-                    seen_card_ids=seen_ids,
+    if run_coverage:
+        initial_audit = audit_chapter_coverage(primary_docs, verify_docs, aligned["cards"], keywords_map)
+        missing_cats = list(initial_audit.get("missing_categories") or [])
+        if missing_cats and (primary_docs or verify_docs):
+            missing_kw_subset = {k: keywords_map[k] for k in missing_cats if k in keywords_map}
+            existing_titles = [str(c.get("title") or "") for c in aligned["cards"]]
+            try:
+                supp_raw, m_supp = await _call_llm_json(
+                    llm_client,
+                    [
+                        {"role": "system", "content": _SYSTEM_PROMPT},
+                        {
+                            "role": "user",
+                            "content": _build_coverage_supplement_prompt(
+                                context_obj=context_obj,
+                                primary_text=primary_text,
+                                verify_text=verify_text,
+                                existing_titles=existing_titles,
+                                missing_categories=missing_cats,
+                                missing_keywords=missing_kw_subset,
+                            ),
+                        },
+                    ],
+                    label=f"Ch{chapter} Pass3A(coverage_supplement)",
                 )
-                aligned["cards"] = _dedupe_aligned_cards([*aligned["cards"], *extra_cards])
-                aligned["conflicts"].extend(extra_conflicts)
-        except Exception:
-            pass
+                _accumulate_metrics(llm_metrics, m_supp)
+                supp_cards_raw = supp_raw.get("cards") if isinstance(supp_raw.get("cards"), list) else []
+                if supp_cards_raw:
+                    vocab = _build_valid_vocab(catalog_index, existing_pack)
+                    chapter_fallback_zones = [
+                        str(z.get("zone_id"))
+                        for z in (chapter_index.get("zones") or [])
+                        if isinstance(z, dict) and z.get("zone_id") is not None
+                    ][:3]
+                    source_refs = aligned["source_refs"]
+                    joined_source_ref = " | ".join(source_refs) if source_refs else f"{game_id}_ch{chapter}_ingested"
+                    seen_ids = {str(c.get("card_id")) for c in aligned["cards"]}
+                    extra_cards, extra_conflicts = _align_raw_cards(
+                        raw_cards=supp_cards_raw,
+                        game_id=game_id,
+                        chapter=chapter,
+                        vocab=vocab,
+                        chapter_fallback_zones=chapter_fallback_zones,
+                        joined_source_ref=joined_source_ref,
+                        source_refs=source_refs,
+                        seen_card_ids=seen_ids,
+                    )
+                    aligned["cards"] = _dedupe_aligned_cards([*aligned["cards"], *extra_cards])
+                    aligned["conflicts"].extend(extra_conflicts)
+            except Exception:
+                pass
 
     final_audit = audit_chapter_coverage(primary_docs, verify_docs, aligned["cards"], keywords_map)
 
-    # Pass 3B: deterministic diversity validation + targeted repair
+    # Pass 3B: deterministic diversity + spatial neutrality validation + targeted repair
     def _collect_failing() -> list[dict[str, Any]]:
         failing: list[dict[str, Any]] = []
         for nd in aligned["story_nodes"]:
-            v = validate_progressive_diversity(nd["title"], nd["hints"])
+            v = validate_progressive_diversity(nd["title"], nd["hints"], is_story_node=True)
             if v:
                 failing.append(
                     {
@@ -1422,7 +1482,7 @@ async def _run_pass3_audit_and_repair(
                     }
                 )
         for cd in aligned["cards"]:
-            v = validate_progressive_diversity(cd["title"], cd["hints"])
+            v = validate_progressive_diversity(cd["title"], cd["hints"], is_story_node=False)
             if v:
                 failing.append(
                     {
@@ -1507,6 +1567,7 @@ async def ingest_chapters(
     refresh_cache: bool = False,
     checkpoints_dir: Path | None = None,
     rebuild: bool = False,
+    rebuild_nodes_only: bool = False,
     fetch_sleep_sec: float = 0.5,
 ) -> dict[str, Any]:
     """Fetch sources, extract multi-pass verified drafts, align IDs, audit/repair, and summarize."""
@@ -1528,31 +1589,35 @@ async def ingest_chapters(
                 continue
 
             ckpt_path = (checkpoints_dir / f"ch_{ch_spec.chapter:02d}.json") if checkpoints_dir is not None else None
-            if ckpt_path is not None and not rebuild and ckpt_path.exists():
+            ckpt_data: dict[str, Any] | None = None
+            if ckpt_path is not None and ckpt_path.exists():
                 try:
-                    ckpt_data = json.loads(ckpt_path.read_text(encoding="utf-8"))
+                    loaded = json.loads(ckpt_path.read_text(encoding="utf-8"))
                     if (
-                        isinstance(ckpt_data, dict)
-                        and isinstance(ckpt_data.get("aligned"), dict)
-                        and isinstance(ckpt_data.get("chapter_report"), dict)
+                        isinstance(loaded, dict)
+                        and isinstance(loaded.get("aligned"), dict)
+                        and isinstance(loaded.get("chapter_report"), dict)
                     ):
-                        aligned_ckpt = ckpt_data["aligned"]
-                        all_nodes.extend(aligned_ckpt.get("story_nodes") or [])
-                        all_cards.extend(aligned_ckpt.get("cards") or [])
-                        all_conflicts.extend(
-                            c
-                            for c in (aligned_ckpt.get("conflicts") or [])
-                            if isinstance(c, dict)
-                            and any(
-                                str(c.get(k) or "").strip()
-                                for k in ("primary_claim", "verify_claim", "resolution_note")
-                            )
-                        )
-                        chapter_reports.append(ckpt_data["chapter_report"])
-                        print(f"[guide_ingestor] ch={ch_spec.chapter} loaded from checkpoint", flush=True)
-                        continue
+                        ckpt_data = loaded
                 except Exception:
-                    pass
+                    ckpt_data = None
+
+            if ckpt_data is not None and not rebuild and not rebuild_nodes_only:
+                aligned_ckpt = ckpt_data["aligned"]
+                all_nodes.extend(aligned_ckpt.get("story_nodes") or [])
+                all_cards.extend(aligned_ckpt.get("cards") or [])
+                all_conflicts.extend(
+                    c
+                    for c in (aligned_ckpt.get("conflicts") or [])
+                    if isinstance(c, dict)
+                    and any(
+                        str(c.get(k) or "").strip()
+                        for k in ("primary_claim", "verify_claim", "resolution_note")
+                    )
+                )
+                chapter_reports.append(ckpt_data["chapter_report"])
+                print(f"[guide_ingestor] ch={ch_spec.chapter} loaded from checkpoint", flush=True)
+                continue
 
             ch_key = str(ch_spec.chapter)
             ch_index = chapters_map.get(ch_key) or {
@@ -1586,39 +1651,119 @@ async def ingest_chapters(
                 if src.url and not doc.cached and fetch_sleep_sec > 0:
                     await asyncio.sleep(fetch_sleep_sec)
 
-            raw_draft, llm_metrics = await extract_chapter_draft(
-                game_id=manifest.game_id,
-                chapter=ch_spec.chapter,
-                chapter_index=ch_index,
-                catalog_index=catalog_index,
-                primary_docs=primary_docs,
-                verify_docs=verify_docs,
-                llm_client=llm_client,
-                existing_pack=existing_pack,
-            )
-            aligned = align_and_validate_chapter_draft(
-                game_id=manifest.game_id,
-                chapter=ch_spec.chapter,
-                raw_draft=raw_draft,
-                chapter_index=ch_index,
-                catalog_index=catalog_index,
-                existing_pack=existing_pack,
-                primary_docs=primary_docs,
-                verify_docs=verify_docs,
-            )
-            pass3_stats = await _run_pass3_audit_and_repair(
-                game_id=manifest.game_id,
-                chapter=ch_spec.chapter,
-                aligned=aligned,
-                chapter_index=ch_index,
-                catalog_index=catalog_index,
-                existing_pack=existing_pack,
-                primary_docs=primary_docs,
-                verify_docs=verify_docs,
-                audit_keywords=audit_keywords,
-                llm_client=llm_client,
-                llm_metrics=llm_metrics,
-            )
+            if rebuild_nodes_only and not rebuild and ckpt_data is not None:
+                # Preserve existing verified cards while re-extracting zone-scoped StoryNodes & running Pass 3B repair.
+                context_obj = _build_chapter_context_obj(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    existing_pack=existing_pack,
+                )
+                primary_text, verify_text = _join_chapter_sources(primary_docs, verify_docs)
+                llm_metrics: dict[str, Any] = {
+                    "passes": 0,
+                    "latency_ms": 0,
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "total_tokens": 0,
+                }
+                p1_raw, m1 = await _call_llm_json(
+                    llm_client,
+                    [
+                        {"role": "system", "content": _SYSTEM_PROMPT},
+                        {"role": "user", "content": _build_story_nodes_prompt(context_obj, primary_text, verify_text)},
+                    ],
+                    label=f"Ch{ch_spec.chapter} Pass1(rebuild_nodes)",
+                )
+                _accumulate_metrics(llm_metrics, m1)
+                aligned = align_and_validate_chapter_draft(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    raw_draft={
+                        "story_nodes": p1_raw.get("story_nodes") if isinstance(p1_raw.get("story_nodes"), list) else [],
+                        "cards": [],
+                        "conflicts": p1_raw.get("conflicts") if isinstance(p1_raw.get("conflicts"), list) else [],
+                    },
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    existing_pack=existing_pack,
+                    primary_docs=primary_docs,
+                    verify_docs=verify_docs,
+                )
+                ckpt_aligned = ckpt_data["aligned"]
+                preserved_cards = list(ckpt_aligned.get("cards") or [])
+                old_node_ids = {str(n.get("node_id")) for n in (ckpt_aligned.get("story_nodes") or [])}
+                preserved_card_conflicts = [
+                    c
+                    for c in (ckpt_aligned.get("conflicts") or [])
+                    if isinstance(c, dict)
+                    and str(c.get("target") or "") not in old_node_ids
+                    and any(
+                        str(c.get(k) or "").strip()
+                        for k in ("primary_claim", "verify_claim", "resolution_note")
+                    )
+                ]
+                aligned["cards"] = preserved_cards
+                seen_conf_keys = {
+                    (str(c.get("target") or ""), str(c.get("primary_claim") or ""))
+                    for c in aligned["conflicts"]
+                }
+                for cc in preserved_card_conflicts:
+                    ckey = (str(cc.get("target") or ""), str(cc.get("primary_claim") or ""))
+                    if ckey not in seen_conf_keys:
+                        aligned["conflicts"].append(cc)
+                        seen_conf_keys.add(ckey)
+
+                pass3_stats = await _run_pass3_audit_and_repair(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    aligned=aligned,
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    existing_pack=existing_pack,
+                    primary_docs=primary_docs,
+                    verify_docs=verify_docs,
+                    audit_keywords=audit_keywords,
+                    llm_client=llm_client,
+                    llm_metrics=llm_metrics,
+                    run_coverage=False,
+                )
+            else:
+                raw_draft, llm_metrics = await extract_chapter_draft(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    primary_docs=primary_docs,
+                    verify_docs=verify_docs,
+                    llm_client=llm_client,
+                    existing_pack=existing_pack,
+                )
+                aligned = align_and_validate_chapter_draft(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    raw_draft=raw_draft,
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    existing_pack=existing_pack,
+                    primary_docs=primary_docs,
+                    verify_docs=verify_docs,
+                )
+                pass3_stats = await _run_pass3_audit_and_repair(
+                    game_id=manifest.game_id,
+                    chapter=ch_spec.chapter,
+                    aligned=aligned,
+                    chapter_index=ch_index,
+                    catalog_index=catalog_index,
+                    existing_pack=existing_pack,
+                    primary_docs=primary_docs,
+                    verify_docs=verify_docs,
+                    audit_keywords=audit_keywords,
+                    llm_client=llm_client,
+                    llm_metrics=llm_metrics,
+                    run_coverage=True,
+                )
 
             all_nodes.extend(aligned["story_nodes"])
             all_cards.extend(aligned["cards"])
@@ -1642,6 +1787,10 @@ async def ingest_chapters(
             ch_report = {
                 "chapter": ch_spec.chapter,
                 "expected_objectives": aligned["expected_objectives"],
+                "aligned_objectives": aligned.get(
+                    "aligned_objectives",
+                    len({str(o) for n in aligned["story_nodes"] for o in (n.get("objective_ids") or [])}),
+                ),
                 "story_nodes_count": len(aligned["story_nodes"]),
                 "cards_count": len(aligned["cards"]),
                 "card_type_counts": card_type_counts,
@@ -1741,8 +1890,14 @@ def render_ingestion_markdown(result: dict[str, Any]) -> str:
             f"{cr.get('diversity_repaired_count', 0)} / "
             f"{cr.get('diversity_remaining_issues', 0)}"
         )
+        aligned_obj_cnt = cr.get("aligned_objectives", cr["story_nodes_count"])
+        obj_col = (
+            f"{aligned_obj_cnt}/{cr['expected_objectives']} ({cr['story_nodes_count']}节点)"
+            if cr["story_nodes_count"] != aligned_obj_cnt
+            else f"{aligned_obj_cnt}/{cr['expected_objectives']}"
+        )
         lines.append(
-            f"| 第 {cr['chapter']} 章 | {cr['story_nodes_count']}/{cr['expected_objectives']} | "
+            f"| 第 {cr['chapter']} 章 | {obj_col} | "
             f"**{cr['cards_count']}** ({ct_str}) | {src_summary} | {audit_str} | "
             f"{div_str} | {sc.get('verified', 0)}/{sc.get('primary_only', 0)}/{sc.get('conflict', 0)} | "
             f"{lm.get('latency_ms', '-')}ms / {lm.get('total_tokens', '-')} |"
@@ -1887,22 +2042,41 @@ def render_pack_comparison_markdown(result: dict[str, Any], existing_pack: Any |
         ex_cards = ex_cards_by_ch.get(ch, [])
         new_cards = new_cards_by_ch.get(ch, [])
 
-        # Pair StoryNodes by objective_ids
-        used_new_node_ids: set[str] = set()
-        node_pairs: list[tuple[Any, dict[str, Any] | None]] = []
-        for ex_n in ex_nodes:
+        # Pair StoryNodes greedily by shared objective_ids, shared zone_ids/groups, and title similarity
+        node_cands: list[tuple[tuple[int, int, int, float], int, int]] = []
+        for i, ex_n in enumerate(ex_nodes):
             ex_oids = {str(o) for o in (ex_n.objective_ids or [])}
-            matched_n = None
-            for nw_n in new_nodes:
-                if nw_n["node_id"] in used_new_node_ids:
-                    continue
+            ex_pz = {str(z) for z in (ex_n.preferred_zone_ids or [])}
+            ex_grps = set(ex_n.allowed_zone_groups or [])
+            for j, nw_n in enumerate(new_nodes):
                 nw_oids = {str(o) for o in (nw_n.get("objective_ids") or [])}
-                if ex_oids & nw_oids:
-                    matched_n = nw_n
-                    used_new_node_ids.add(nw_n["node_id"])
-                    break
-            node_pairs.append((ex_n, matched_n))
-        unmatched_new_nodes = [nw_n for nw_n in new_nodes if nw_n["node_id"] not in used_new_node_ids]
+                shared_objs = len(ex_oids & nw_oids)
+                if shared_objs == 0:
+                    continue
+                nw_pz = {str(z) for z in (nw_n.get("preferred_zone_ids") or [])}
+                nw_grps = set(nw_n.get("allowed_zone_groups") or [])
+                score_key = (
+                    shared_objs,
+                    len(ex_pz & nw_pz),
+                    len(ex_grps & nw_grps),
+                    _text_similarity(ex_n.title, str(nw_n.get("title") or "")),
+                )
+                node_cands.append((score_key, i, j))
+        node_cands.sort(key=lambda item: item[0], reverse=True)
+        matched_node_ex_idx: dict[int, int] = {}
+        used_new_node_idx: set[int] = set()
+        for _, i, j in node_cands:
+            if i not in matched_node_ex_idx and j not in used_new_node_idx:
+                matched_node_ex_idx[i] = j
+                used_new_node_idx.add(j)
+
+        node_pairs: list[tuple[Any, dict[str, Any] | None]] = [
+            (ex_n, new_nodes[matched_node_ex_idx[i]] if i in matched_node_ex_idx else None)
+            for i, ex_n in enumerate(ex_nodes)
+        ]
+        unmatched_new_nodes = [
+            nw_n for j, nw_n in enumerate(new_nodes) if j not in used_new_node_idx
+        ]
 
         # Pair KnowledgeCards greedily 1-to-1 with score >= 3.0
         candidates: list[tuple[float, int, int]] = []
@@ -2126,6 +2300,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, default=None, help="HTML fetch cache directory")
     parser.add_argument("--refresh-cache", action="store_true", help="Ignore existing HTML cache and re-fetch")
     parser.add_argument("--rebuild", action="store_true", help="Ignore per-chapter checkpoints and re-extract")
+    parser.add_argument(
+        "--rebuild-nodes",
+        action="store_true",
+        help="Re-extract StoryNodes with zone-scoped splitting and repair hints while preserving checkpoint cards",
+    )
     parser.add_argument("--sleep-sec", type=float, default=0.5, help="Polite sleep between uncached HTTP fetches")
     parser.add_argument("--apply", action="store_true", help="Append verified drafts into story_graph.json and cards.json")
     args = parser.parse_args(argv)
@@ -2174,6 +2353,7 @@ def main(argv: list[str] | None = None) -> int:
             refresh_cache=args.refresh_cache,
             checkpoints_dir=checkpoints_dir,
             rebuild=args.rebuild,
+            rebuild_nodes_only=args.rebuild_nodes,
             fetch_sleep_sec=max(0.0, float(args.sleep_sec)),
         )
     )

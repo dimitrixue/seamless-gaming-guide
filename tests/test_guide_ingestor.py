@@ -704,6 +704,183 @@ class TestGuideIngestor(unittest.TestCase):
         self.assertIn("re4_ch1_quest_10001_farm_medallions", md)
         self.assertIn("第1章发条城主人偶", md)
 
+    def test_zone_scoped_subnodes_egocentric_validation_and_rebuild_nodes_only(self) -> None:
+        v_ego = validate_progressive_diversity(
+            "村庄广场围攻",
+            {
+                "direction": "进入广场后，左前方有可进入的双层木屋。",
+                "approach": "围攻核心是拖延时间到钟声响起，进入北侧双层屋拿枪后沿屋顶周旋。",
+                "walkthrough": "1. 进入北侧双层屋拿枪。\n2. 翻窗上屋顶兜圈等钟声。",
+            },
+            is_story_node=True,
+        )
+        self.assertIn("egocentric_direction_in_hints", v_ego)
+
+        v_long = validate_progressive_diversity(
+            "第2章全流程",
+            {
+                "direction": "沿山路向东南前往溪谷再折返工厂开启大门。",
+                "approach": "在溪谷高处取六角浮雕后再回工厂嵌合开启大门前往村长宅邸。",
+                "walkthrough": "1. " + ("详细步骤描述一段很长的流程文本。" * 14) + "\n2. 结束本章。",
+            },
+            is_story_node=True,
+        )
+        self.assertIn("walkthrough_too_long", v_long)
+
+        catalog_index = {
+            "game_id": "demo_game",
+            "zone_group_divisor": 100,
+            "zones_by_id": {
+                "44200": {"zone_id": "44200", "display_name": "废弃工厂"},
+                "44400": {"zone_id": "44400", "display_name": "溪谷"},
+                "44110": {"zone_id": "44110", "display_name": "村长宅邸"},
+            },
+            "chapters": {
+                "2": {
+                    "chapter": 2,
+                    "skeleton_objectives": [{"objective_id": 1202, "title": "前往教堂", "preferred_zone_ids": ["44200"]}],
+                    "zones": [
+                        {"zone_id": "44200", "display_name": "废弃工厂"},
+                        {"zone_id": "44400", "display_name": "溪谷"},
+                        {"zone_id": "44110", "display_name": "村长宅邸"},
+                    ],
+                    "pois": [],
+                }
+            },
+            "items": [],
+            "quests": [],
+        }
+        split_raw = {
+            "story_nodes": [
+                {
+                    "objective_id": 1202,
+                    "sub_slug": "factory",
+                    "title": "废弃工厂夺回装备",
+                    "preferred_zone_ids": ["44200"],
+                    "hints": {
+                        "direction": "沿主通道潜行取菜刀并折返西北角装备室夺回手提箱。",
+                        "approach": "注意限时阀门时限，拿回装备后先见商人再推进至溪谷入口。",
+                        "walkthrough": "1. 尸体取菜刀潜行绕背。\n2. 开转盘限时门拿回手提箱并见商人。",
+                    },
+                    "verification_status": "verified",
+                },
+                {
+                    "objective_id": 1202,
+                    "sub_slug": "valley",
+                    "title": "溪谷取六边形浮雕",
+                    "preferred_zone_ids": ["44400"],
+                    "hints": {
+                        "direction": "翻窗进入溪谷东侧高台木屋并登上屋顶宝箱取浮雕。",
+                        "approach": "利用高台木屋错位卡点，拿小钥匙与浮雕后扭转出口绞盘捷径。",
+                        "walkthrough": "1. 翻窗进东侧大屋拿小钥匙。\n2. 爬梯上屋顶拿六边形浮雕后开绞盘回工厂。",
+                    },
+                    "verification_status": "verified",
+                },
+            ],
+            "cards": [],
+        }
+        aligned = align_and_validate_chapter_draft(
+            game_id="demo_game",
+            chapter=2,
+            raw_draft=split_raw,
+            chapter_index=catalog_index["chapters"]["2"],
+            catalog_index=catalog_index,
+            existing_pack=None,
+            primary_docs=[],
+            verify_docs=[],
+        )
+        self.assertEqual(len(aligned["story_nodes"]), 2)
+        self.assertEqual(aligned["aligned_objectives"], 1)
+        self.assertEqual(
+            [n["node_id"] for n in aligned["story_nodes"]],
+            ["demo_game_ch2_1202_factory", "demo_game_ch2_1202_valley"],
+        )
+
+        # Test rebuild_nodes_only preserves checkpoint cards and fixes egocentric wording on them
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            src = tmp / "ch2.html"
+            src.write_text("<div class='news_warp_center'>第2章 工厂、溪谷、村长宅邸。</div>", encoding="utf-8")
+            manifest = SourceManifest(
+                game_id="demo_game",
+                audit_keywords={"collectible": ["不会触发"]},
+                chapters=[ChapterSourceSpec(chapter=2, primary_sources=[GuideSourceEntry(name="p2", local_file=str(src))])],
+            )
+            ckpt_dir = tmp / "ckpts"
+            ckpt_dir.mkdir()
+            (ckpt_dir / "ch_02.json").write_text(
+                json.dumps(
+                    {
+                        "chapter": 2,
+                        "saved_at": "2026-12-01T00:00:00Z",
+                        "aligned": {
+                            "chapter": 2,
+                            "expected_objectives": 1,
+                            "aligned_objectives": 1,
+                            "story_nodes": [],
+                            "cards": [
+                                {
+                                    "card_id": "demo_game_ch2_old_card",
+                                    "card_type": "tactic",
+                                    "chapter": 2,
+                                    "title": "旧卡片方位修复测试",
+                                    "zone_ids": ["44200"],
+                                    "tags": ["测试"],
+                                    "hints": {
+                                        "direction": "进入厂房后，左前方锅炉附近可发现贵重品。",
+                                        "approach": "趁敌人背对时蹲行接近厂房深处锅炉旁拾取蓝宝石再撤离。",
+                                        "walkthrough": "1. 蹲行贴墙进入主厂房。\n2. 打开北侧第二座锅炉取蓝宝石。",
+                                    },
+                                    "source_ref": "cached",
+                                    "verification_status": "verified",
+                                }
+                            ],
+                            "conflicts": [],
+                            "source_refs": [str(src)],
+                        },
+                        "chapter_report": {"chapter": 2},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            llm = _FakeLlmClient(
+                [
+                    # Pass 1 only
+                    {"story_nodes": split_raw["story_nodes"], "conflicts": []},
+                    # Pass 3B repair fixes egocentric card
+                    {
+                        "repaired_items": [
+                            {
+                                "id": "demo_game_ch2_old_card",
+                                "hints": {
+                                    "direction": "进入主厂房深处后，留意北墙排成一列的旧锅炉炉膛。",
+                                    "approach": "趁巡逻敌人背对时蹲行接近北侧第二座锅炉拾取蓝宝石再撤离。",
+                                    "walkthrough": "1. 蹲行贴墙进入主厂房。\n2. 打开北侧第二座锅炉取蓝宝石。",
+                                },
+                            }
+                        ]
+                    },
+                ]
+            )
+            res = asyncio.run(
+                ingest_chapters(
+                    manifest=manifest,
+                    catalog_index=catalog_index,
+                    llm_client=llm,  # type: ignore[arg-type]
+                    chapters=[2],
+                    checkpoints_dir=ckpt_dir,
+                    rebuild_nodes_only=True,
+                )
+            )
+            self.assertEqual(len(llm.calls), 2)
+            self.assertEqual(len(res["story_nodes_draft"]), 2)
+            self.assertEqual(len(res["cards_draft"]), 1)
+            self.assertEqual(
+                validate_progressive_diversity(res["cards_draft"][0]["title"], res["cards_draft"][0]["hints"]),
+                [],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
