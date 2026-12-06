@@ -8,12 +8,12 @@
 
 | `game_id` | 游戏名称 | 引擎 | 接入路径 | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| `re4_remake` | 生化危机 4 重制版 | RE Engine | REFramework Lua → HTTP Push | **完整参考实现（已实测跑通）** |
+| `re4_remake` | 生化危机 4 重制版 | RE Engine | REFramework Lua → HTTP Push | **完整参考实现（全 16 章知识包 + 实机跑通）** |
 | `gta5` | Grand Theft Auto V | RAGE | ScriptHookV / SHVDN → HTTP/WS | 标准适配骨架 |
 | `bannerlord2` | 骑马与砍杀 2：霸主 | TaleWorlds Engine | C# SubModule → HTTP/WS | 标准适配骨架 |
 | `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader/BepInEx 或纯画面降级 | 标准适配骨架 |
 
-> 本仓库已用统一的**多游戏基准接入层**彻底替代早期的演示 Demo。所有组员与 AI 编码助手请先阅读 [AGENTS.md](AGENTS.md)。
+> 本仓库已用统一的**多游戏基准接入层**彻底替代早期的演示 Demo。所有组员与 AI 编码助手请先阅读 [AGENTS.md](AGENTS.md)，最新开发进展与工程经验复盘见 [docs/DEV_EXPERIENCE_AND_PROGRESS.md](docs/DEV_EXPERIENCE_AND_PROGRESS.md)。
 
 ---
 
@@ -38,22 +38,30 @@ seamless-gaming-guide/
 │   ├── screen_capture.py       # 按需单帧游戏窗口截屏服务
 │   ├── guide_agent.py          # 三层渐进式攻略 Agent（支持玩家纠偏与按需看图）
 │   ├── guide_cli.py            # 交互式 CLI 调试客户端
-│   ├── hotkeys.py              # Win32 全局热键与三层渐进状态机
+│   ├── hotkeys.py              # Win32 全局热键与三层渐进状态机（含冲突降级轮询）
 │   ├── hud_overlay.py          # PyQt6 主题自适应透明穿透 HUD、全收集导航与托盘设置
+│   ├── discovery.py            # 实机遥测自动发现记录器（跨会话累积未知 ID/地名/精英）
+│   ├── coverage.py             # 知识库覆盖率审计与待审 stub 草稿生成器
+│   ├── skeleton.py             # 离线游戏目录骨架与地标 POI 增量构建器
+│   ├── guide_ingestor.py       # 三源多数表决 4-Pass 攻略抽取、自动 ID 对齐与梯度修复流水线
 │   └── server.py               # aiohttp 统一接入与攻略服务 (HTTP + WebSocket)
 ├── games/
-│   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 知识包 + 启动/评测工具）
+│   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 全 16 章知识包 + 工具）
 │   ├── gta5/                   # GTA V 接入骨架
 │   ├── bannerlord2/            # 骑砍 2 接入骨架
 │   └── slime_rancher2/         # 史莱姆农场 2 接入骨架
 ├── docs/
 │   ├── ARCHITECTURE.md         # 统一接入层架构与数据流
-│   └── ADAPTER_GUIDE.md        # 多引擎适配与直推接入指南
+│   ├── ADAPTER_GUIDE.md        # 多引擎适配与直推接入指南
+│   └── DEV_EXPERIENCE_AND_PROGRESS.md # 项目进展总览与工程开发经验总结
 └── tests/
     ├── test_unified_layer.py
     ├── test_knowledge_and_poi.py
     ├── test_guide_agent_and_vlm.py
-    └── test_hud_and_hotkeys.py
+    ├── test_hud_and_hotkeys.py
+    ├── test_discovery_coverage.py
+    ├── test_skeleton_builder.py
+    └── test_guide_ingestor.py
 ```
 
 ---
@@ -152,16 +160,16 @@ python -m games.re4_remake.tools.import_skeleton --apply-safe
 
 ---
 
-## 中英双源攻略抽取与自动对齐（第 3–16 章）
+## 三源多数表决 4-Pass 攻略抽取与自动对齐（全 1–16 章）
 
-基于离线生成的 `catalog_index.json` 与 `games/<game>/knowledge/sources.json`（以中文图文攻略为主、英文 Wiki 交叉核对），可自动抽取结构化 `StoryNode` / `KnowledgeCard` 并完成真实 `objective_id`、`zone_id`、`poi_id` 对齐：
+基于离线生成的 `catalog_index.json` 与 `games/<game>/knowledge/sources.json`（游民星空 + 3DM + PowerPyx 三源交叉核对），通过 4-Pass 穷举抽取、zone-scoped 节点拆分与 L1/L2/L3 梯度多样性修复，可自动构建结构化 `StoryNode` / `KnowledgeCard` 并完成真实 `objective_id`、`zone_id`、`poi_id` 对齐（RE4 全 16 章已合并产出 99 节点 / 543 卡片，0 冲突、0 梯度残留）：
 
 ```bash
-# 试跑第 3–5 章（仅生成草稿到 data/runtime/ingested/<game>/，不改动知识包）
-python -m core.guide_ingestor --game re4_remake --chapters 3,4,5
+# 试跑指定章节（仅生成草稿与对比报告到 data/runtime/ingested/<game>/，不改动正式知识包）
+python -m core.guide_ingestor --game re4_remake --chapters 1,2,3
 
-# 人工审阅 ingestion_report.md 与 conflicts_review.json 无误后，安全增量合入（自动跳过冲突条目与已有节点）
-python -m core.guide_ingestor --game re4_remake --chapters 3,4,5 --apply
+# 人工审阅 ingestion_report.md、comparison_existing_vs_ingested.md 与 conflicts_review.json 无误后合入
+python -m core.guide_ingestor --game re4_remake --chapters 1,2,3 --apply
 ```
 
-输出产物包括 `story_nodes_draft.json`、`cards_draft.json`、`conflicts_review.json`（标出中英来源存在分歧的条目）与 `ingestion_report.md`。
+输出产物包括 `story_nodes_draft.json`、`cards_draft.json`、`conflicts_review.json`、`ingestion_report.md` 与 `comparison_existing_vs_ingested.md`。
