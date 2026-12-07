@@ -35,14 +35,26 @@ $cards = $window.FindName('Cards')
 $script:submittedQuery = ''
 $script:mapPanels = @()
 $script:currentMapView = $false
+$script:podProfile = '默认存档'
+$script:includeOpenedPods = $false
+$script:podDistanceLabels = @{}
 $script:returnFocus = [IntPtr]::Zero
 $script:labels = @{ direction = '方向提示'; approach = '方法与材料'; walkthrough = '完整步骤' }
 
-function Read-GuideJson([string]$Path) {
+function Read-GuideJson([string]$Path, [string]$Method = 'GET', $Body = $null) {
   $request = [System.Net.HttpWebRequest]::Create($baseUrl + $Path)
   $request.Proxy = $null
   $request.Timeout = 700
   $request.ReadWriteTimeout = 700
+  $request.Method = $Method
+  if ($null -ne $Body) {
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Compress))
+    $request.ContentType = 'application/json; charset=utf-8'
+    $request.ContentLength = $bytes.Length
+    $stream = $request.GetRequestStream()
+    try { $stream.Write($bytes, 0, $bytes.Length) }
+    finally { $stream.Dispose() }
+  }
   $response = $request.GetResponse()
   try {
     $reader = [IO.StreamReader]::new($response.GetResponseStream(), [Text.Encoding]::UTF8)
@@ -198,6 +210,7 @@ function Update-Map($Panel) {
 function Show-CurrentMap {
   $script:currentMapView = $true
   $cards.Children.Clear()
+  $script:podDistanceLabels = @{}
   $hostPanel = [Windows.Controls.StackPanel]::new()
   [void]$cards.Children.Add($hostPanel)
   $panel = @{ Host = $hostPanel; Path = '/sr2/map/current'; ImagePath = ''; Bitmap = $null }
@@ -205,10 +218,151 @@ function Show-CurrentMap {
   Update-Map $panel
 }
 
+function Pod-Path([string]$Level, [string]$PodId = '', [bool]$IncludeOpened = $script:includeOpenedPods) {
+  $encodedProfile = [Uri]::EscapeDataString($script:podProfile)
+  return "/sr2/pods?profile=$encodedProfile&level=$Level&pod=$PodId&include_opened=$([int]$IncludeOpened)"
+}
+
+function Pod-DistanceText($Item) {
+  $text = '平面距离约 ' + $Item.distance + ' 世界单位'
+  if ($Item.direction) { $text += ' · ' + $Item.direction }
+  return $text
+}
+
+function Update-PodDistances {
+  if (-not $script:podDistanceLabels.Count) { return }
+  try {
+    $data = Read-GuideJson (Pod-Path 'direction' '' $true)
+    foreach ($id in @($script:podDistanceLabels.Keys)) {
+      $item = @($data.results | Where-Object id -eq $id)
+      $script:podDistanceLabels[$id].Text = if ($item.Count) {
+        Pod-DistanceText $item[0]
+      } else { '等待当前区域的实时位置' }
+    }
+  } catch {
+    foreach ($label in $script:podDistanceLabels.Values) { $label.Text = '游戏连接暂不可用' }
+  }
+}
+
+function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
+  $script:currentMapView = $false
+  $script:mapPanels = @()
+  $script:podDistanceLabels = @{}
+  $cards.Children.Clear()
+
+  Add-Label $cards '本地存档档案' 11 'Muted'
+  $profileRow = [Windows.Controls.DockPanel]::new()
+  $profileInput = [Windows.Controls.TextBox]::new()
+  $profileInput.Text = $script:podProfile
+  $profileInput.MaxLength = 64
+  $profileInput.Padding = [Windows.Thickness]::new(5)
+  $switch = [Windows.Controls.Button]::new()
+  $switch.Content = '切换'
+  $switch.Tag = $profileInput
+  $switch.Add_Click({
+    param($sender, $eventArgs)
+    $name = $sender.Tag.Text.Trim()
+    if (-not $name) { return }
+    $script:podProfile = $name
+    Show-Pods
+  })
+  [Windows.Controls.DockPanel]::SetDock($switch, 'Right')
+  [void]$profileRow.Children.Add($switch)
+  [void]$profileRow.Children.Add($profileInput)
+  [void]$cards.Children.Add($profileRow)
+  Add-Label $cards '开启记录由你手动标记。切换游戏存档时，也切换这里的档案名称。' 11 'Muted'
+
+  $controls = [Windows.Controls.WrapPanel]::new()
+  $refresh = [Windows.Controls.Button]::new()
+  $refresh.Content = '重新查找'
+  $refresh.Add_Click({ Show-Pods })
+  [void]$controls.Children.Add($refresh)
+  $toggle = [Windows.Controls.Button]::new()
+  $toggle.Content = if ($script:includeOpenedPods) { '隐藏已开启' } else { '显示已开启' }
+  $toggle.Add_Click({
+    $script:includeOpenedPods = -not $script:includeOpenedPods
+    Show-Pods
+  })
+  [void]$controls.Children.Add($toggle)
+  [void]$cards.Children.Add($controls)
+
+  try { $data = Read-GuideJson (Pod-Path $Level $PodId) }
+  catch { Add-Label $cards '藏宝球查询暂不可用，请重新查找。' 12 'Muted'; return }
+  if ($data.status -ne 'ready') {
+    $message = switch ($data.status) {
+      'all_opened' { '当前档案中的候选球已全部标记为开启，可点“显示已开启”查看或撤销。' }
+      'region_unavailable' { '首版收录温室的三处藏宝球，当前区域暂未收录。' }
+      'reference_pending' { '这张地图的藏宝球坐标还需对齐。' }
+      'survey_pending' { '当前区域地图尚未完成校准。' }
+      'outside_survey' { '当前位置已超出实测校准范围。' }
+      default { '等待游戏内的实时位置。' }
+    }
+    Add-Label $cards $message 12 'Muted'
+    return
+  }
+  foreach ($item in $data.results) {
+    $card = [Windows.Controls.StackPanel]::new()
+    $card.Margin = [Windows.Thickness]::new(0, 12, 0, 4)
+    Add-Label $card $item.name 16 'Accent'
+    $distance = [Windows.Controls.TextBlock]::new()
+    $distance.Text = Pod-DistanceText $item
+    $distance.Margin = [Windows.Thickness]::new(0, 0, 0, 5)
+    $script:podDistanceLabels[$item.id] = $distance
+    [void]$card.Children.Add($distance)
+    $progressText = switch ($item.progress) {
+      'opened' { '你已标记开启' }
+      'unopened' { '你已标记未开启' }
+      default { '尚未记录开启状态' }
+    }
+    Add-Label $card $progressText 11 'Muted'
+    Add-Label $card $item.message
+    Add-Label $card $item.verification 11 'Muted'
+    Add-Label $card '实际高度、可走路线待核对，平面距离不等于行走距离。' 11 'Muted'
+    if ($item.outside_calibration) {
+      Add-Label $card '当前位置或候选点超出实测校准范围，距离和方位为外推估计。' 11 'Muted'
+    }
+    if ($item.reward) { Add-Label $card ('奖励参考 · ' + $item.reward) 12 }
+    foreach ($source in $item.sources) { Add-Label $card ('来源 · ' + $source.label) 11 'Muted' }
+    if ($Level -ne 'direction') {
+      $hostPanel = [Windows.Controls.StackPanel]::new()
+      [void]$card.Children.Add($hostPanel)
+      $panel = @{ Host = $hostPanel; Path = (Pod-Path $Level $item.id); ImagePath = ''; Bitmap = $null }
+      $script:mapPanels += $panel
+      Update-Map $panel
+    }
+    if ($Level -ne 'walkthrough') {
+      $next = [Windows.Controls.Button]::new()
+      $nextLevel = if ($Level -eq 'direction') { 'approach' } else { 'walkthrough' }
+      $next.Content = if ($Level -eq 'direction') { '查看搜索范围与方法' } else { '查看具体点位与奖励' }
+      $next.Tag = @{ Id = $item.id; Level = $nextLevel }
+      $next.Add_Click({ param($sender, $eventArgs) Show-Pods $sender.Tag.Level $sender.Tag.Id })
+      [void]$card.Children.Add($next)
+    }
+    $progress = [Windows.Controls.Button]::new()
+    $opened = $item.progress -eq 'opened'
+    $progress.Content = if ($opened) { '撤销已开启' } else { '标记已开启' }
+    $progress.Tag = @{ Id = $item.id; Opened = (-not $opened); Profile = $script:podProfile }
+    $progress.Add_Click({
+      param($sender, $eventArgs)
+      try {
+        [void](Read-GuideJson ("/sr2/pods/" + $sender.Tag.Id + "/progress") 'POST' @{
+          profile = $sender.Tag.Profile; opened = $sender.Tag.Opened
+        })
+        Show-Pods
+      } catch {
+        $sender.Content = '保存失败，点击重试'
+      }
+    })
+    [void]$card.Children.Add($progress)
+    [void]$cards.Children.Add($card)
+  }
+}
+
 function Show-Results([string]$Level = 'direction', [string]$EntryId = '', [bool]$Confirmed = $false) {
   $script:currentMapView = $false
   $cards.Children.Clear()
   $script:mapPanels = @()
+  $script:podDistanceLabels = @{}
   if (-not $script:submittedQuery -and -not $EntryId) {
     Add-Label $cards '输入材料、装备或卡住的目标。' 14 'Muted'
     return
@@ -288,6 +442,7 @@ function Show-Results([string]$Level = 'direction', [string]$EntryId = '', [bool
 
 function Submit-Question {
   $script:submittedQuery = $question.Text.Trim()
+  if ($script:submittedQuery -match '藏宝球|藏寶球|宝藏球|(?i)treasure\s*pod') { Show-Pods; return }
   Show-Results
 }
 
@@ -298,6 +453,7 @@ function Hide-Guide {
 
 $window.FindName('Search').Add_Click({ Submit-Question })
 $window.FindName('CurrentMap').Add_Click({ Show-CurrentMap })
+$window.FindName('NearbyPods').Add_Click({ Show-Pods })
 $window.FindName('HideGuide').Add_Click({ Hide-Guide })
 foreach ($name in ('Resource', 'Recipe', 'Goal')) {
   $window.FindName($name).Add_Click({
@@ -320,6 +476,7 @@ $timer.Interval = [TimeSpan]::FromSeconds(1)
 $timer.Add_Tick({
   if ($window.IsVisible) {
     Update-State
+    Update-PodDistances
     foreach ($panel in $script:mapPanels) { Update-Map $panel }
   }
 })

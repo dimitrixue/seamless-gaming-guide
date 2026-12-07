@@ -37,6 +37,7 @@
       </DockPanel>
       <WrapPanel Margin="0,9,0,0">
         <Button x:Name="CurrentMap" Content="当前位置"/>
+        <Button x:Name="NearbyPods" Content="附近藏宝球"/>
         <Button x:Name="Resource" Content="辐光矿"/>
         <Button x:Name="Recipe" Content="喷气背包"/>
         <Button x:Name="Goal" Content="石像门"/>

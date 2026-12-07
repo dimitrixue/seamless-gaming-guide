@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import sqlite3
 from collections.abc import AsyncIterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
 from games.slime_rancher2.guide import catalog_entry, search
 from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
+from games.slime_rancher2.pods import PROGRESS_PATH, PodProgress, nearby_pods, profile_name
 
 ADAPTER = SlimeRancher2Adapter()
 MAX_AGE = 2.0
@@ -29,9 +31,12 @@ def fresh(timestamp: str) -> bool:
     return -MAX_AGE <= age <= MAX_AGE
 
 
-def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Application:
+def create_sr2_app(
+    *, relay: bool = True, maps_dir: Path = RUNTIME, progress_path: Path = PROGRESS_PATH,
+) -> web.Application:
     app = create_app()
     hub = app[HUB_KEY]
+    pod_progress = PodProgress(progress_path)
 
     async def ingest(raw: dict) -> None:
         frame = ADAPTER.from_plugin(raw)
@@ -121,6 +126,42 @@ def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Appli
         data = await asyncio.to_thread(player_map, live_frame(), maps_dir)
         return web.json_response({"map": data}, headers={"Cache-Control": "no-store"})
 
+    async def handle_pods(request: web.Request) -> web.Response:
+        try:
+            profile = profile_name(request.query.get("profile", "默认存档"))
+            result = await asyncio.to_thread(
+                nearby_pods, live_frame(), maps_dir, pod_progress, profile,
+                request.query.get("level", "direction"),
+                request.query.get("pod") or None,
+                request.query.get("include_opened") == "1",
+            )
+        except ValueError as error:
+            return web.json_response({"error": str(error)}, status=400)
+        except (OSError, sqlite3.Error):
+            return web.json_response({"error": "本地藏宝球进度暂不可用，请稍后重试。"}, status=503)
+        return web.json_response(result, headers={"Cache-Control": "no-store"})
+
+    async def handle_pod_progress(request: web.Request) -> web.Response:
+        if request.content_length is not None and request.content_length > 1024:
+            raise web.HTTPRequestEntityTooLarge(max_size=1024, actual_size=request.content_length)
+        try:
+            payload = await request.json()
+            if not isinstance(payload, dict):
+                raise ValueError("Expected a progress object")
+            profile = profile_name(payload.get("profile", "默认存档")) if isinstance(
+                payload.get("profile", "默认存档"), str
+            ) else None
+            if profile is None:
+                raise ValueError("Invalid profile")
+            await asyncio.to_thread(
+                pod_progress.set, profile, request.match_info["pod_id"], payload.get("opened"),
+            )
+        except ValueError as error:
+            return web.json_response({"error": str(error)}, status=400)
+        except (OSError, sqlite3.Error):
+            return web.json_response({"error": "进度保存失败，请重试。"}, status=503)
+        return web.json_response({"ok": True, "profile": profile})
+
     async def handle_map_image(request: web.Request) -> web.StreamResponse:
         region = request.match_info["region"]
         if region != current_region(live_frame()):
@@ -144,6 +185,8 @@ def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Appli
         web.get("/sr2/state", handle_state),
         web.get("/sr2/search", handle_search),
         web.get("/sr2/map/current", handle_current_map),
+        web.get("/sr2/pods", handle_pods),
+        web.post("/sr2/pods/{pod_id}/progress", handle_pod_progress),
         web.get("/sr2/map/{entry_id}", handle_map),
         web.get("/sr2/maps/{region}", handle_map_image),
         web.get("/sr2/theme", handle_theme),

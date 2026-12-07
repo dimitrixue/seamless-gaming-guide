@@ -1,0 +1,71 @@
+[
+  {
+    "id": "conservatory-pod-1",
+    "region": "conservatory",
+    "name": "温室藏宝球 1",
+    "source_id": "treasure_conservatory_1",
+    "source_latlon": [
+      46.73,
+      -10.21
+    ],
+    "reward": "肉类旗帜蓝图（Meat Flag）",
+    "hints": {
+      "direction": "朝温室北侧探索，留意岩壁上的台阶。",
+      "approach": "在北侧岩壁附近寻找能落脚的小平台。先查看下方搜索圈，再从安全的台阶逐段靠近。",
+      "walkthrough": "地图粉色点标出社区地图提供的候选位置。检查岩壁上的小台阶，朝球体靠近后使用游戏交互键开启。实际高度与可行入口还需到点核实。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图换算 · 未实机到点核对"
+  },
+  {
+    "id": "conservatory-pod-2",
+    "region": "conservatory",
+    "name": "温室藏宝球 2",
+    "source_id": "treasure_conservatory_2",
+    "source_latlon": [
+      32.23,
+      18.32
+    ],
+    "reward": "水果旗帜蓝图（Fruit Flag）",
+    "hints": {
+      "direction": "朝温室东侧探索，注意岸边较高的岩堆。",
+      "approach": "观察可以俯瞰海上小岛的岩石堆，沿有落脚点的一侧上攀。搜索圈表示平面范围。",
+      "walkthrough": "社区地图将球标在一堆高岩石上，附近能望见小岛。参考粉色点检查岩堆顶部，接近后使用游戏交互键开启。实际高度与可行入口还需到点核实。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图换算 · 未实机到点核对"
+  },
+  {
+    "id": "conservatory-pod-3",
+    "region": "conservatory",
+    "name": "温室藏宝球 3",
+    "source_id": "treasure_conservatory_3",
+    "source_latlon": [
+      13.3,
+      5.23
+    ],
+    "reward": "蔬菜旗帜蓝图（Veggie Flag）",
+    "hints": {
+      "direction": "朝温室南侧探索，留意临海岩壁与高处落脚点。",
+      "approach": "从南侧安全陆地观察水面上方的岩壁平台，搜索平台上的岩石。规划返程时留足喷气能量。",
+      "walkthrough": "社区地图将球标在临海岩壁高台的一块岩石上。参考粉色点先寻找可到达的平台，接近后使用游戏交互键开启。实际高度与可行入口还需到点核实。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图换算 · 未实机到点核对"
+  }
+]

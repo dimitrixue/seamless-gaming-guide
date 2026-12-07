@@ -1,0 +1,81 @@
+{
+  "base_image_sha256": "6b7909231745ff9aa8622d19bf57156f2f2a5ddb895006e8ebe0285fc81b1b23",
+  "width": 1526,
+  "height": 1236,
+  "projection": "web-mercator-degrees",
+  "source": "https://sr2interactivemap.com/",
+  "checked_on": "2026-12-07",
+  "notes": "Manually paired ranch plot centers in the user-supplied map. Distances are horizontal estimates. No in-game pod height or route has been verified.",
+  "landmarks": [
+    [
+      49.68,
+      6.75,
+      1044,
+      304,
+      "fit"
+    ],
+    [
+      49.48,
+      9.96,
+      1090,
+      309,
+      "fit"
+    ],
+    [
+      47.35,
+      8.65,
+      1071,
+      355,
+      "fit"
+    ],
+    [
+      47.35,
+      10.46,
+      1098,
+      355,
+      "fit"
+    ],
+    [
+      45.69,
+      10,
+      1091,
+      389,
+      "fit"
+    ],
+    [
+      21.18,
+      -2.42,
+      913,
+      813,
+      "fit"
+    ],
+    [
+      21.82,
+      -0.9,
+      936,
+      805,
+      "fit"
+    ],
+    [
+      19.18,
+      -1.42,
+      928,
+      845,
+      "fit"
+    ],
+    [
+      19.14,
+      0.24,
+      952,
+      846,
+      "check"
+    ],
+    [
+      19.74,
+      2.42,
+      984,
+      837,
+      "check"
+    ]
+  ]
+}

@@ -205,7 +205,7 @@ def _load_calibrated_map(
     return survey, Calibration(survey)
 
 
-def player_map(frame: TelemetryFrame | None, directory: Path) -> dict:
+def player_map(frame: TelemetryFrame | None, directory: Path, *, allow_extrapolation: bool = False) -> dict:
     region = current_region(frame)
     if region is None:
         return {"status": "unconfirmed_region"}
@@ -215,6 +215,11 @@ def player_map(frame: TelemetryFrame | None, directory: Path) -> dict:
     except (OSError, ValueError):
         return result
     marker = calibration.marker(frame.pose.position)
+    extrapolated = marker is None
+    if marker is None and allow_extrapolation:
+        u, v = calibration.project(frame.pose.position)
+        if 0 <= u <= 1 and 0 <= v <= 1:
+            marker = (u, v)
     if marker is None:
         return {**result, "status": "outside_survey"}
     return {
@@ -224,6 +229,7 @@ def player_map(frame: TelemetryFrame | None, directory: Path) -> dict:
         "width": survey.width,
         "height": survey.height,
         "player": marker,
+        "extrapolated": extrapolated,
         "targets": [],
         "links": [],
     }
