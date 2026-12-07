@@ -205,6 +205,30 @@ def _load_calibrated_map(
     return survey, Calibration(survey)
 
 
+def player_map(frame: TelemetryFrame | None, directory: Path) -> dict:
+    region = current_region(frame)
+    if region is None:
+        return {"status": "unconfirmed_region"}
+    result = {"status": "survey_pending", "region": REGIONS[region]["name"]}
+    try:
+        survey, calibration = load_calibrated_map(directory, region)
+    except (OSError, ValueError):
+        return result
+    marker = calibration.marker(frame.pose.position)
+    if marker is None:
+        return {**result, "status": "outside_survey"}
+    return {
+        "status": "ready",
+        "region": REGIONS[region]["name"],
+        "image": f"/sr2/maps/{region}?revision={survey.image_sha256}",
+        "width": survey.width,
+        "height": survey.height,
+        "player": marker,
+        "targets": [],
+        "links": [],
+    }
+
+
 def guide_map(target_ids: list[str], level: str, frame: TelemetryFrame | None, directory: Path) -> dict | None:
     if level == "direction" or not target_ids:
         return None

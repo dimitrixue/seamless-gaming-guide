@@ -14,7 +14,7 @@ from pydantic import ValidationError as ModelError
 from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
 from games.slime_rancher2.guide import catalog_entry, search
-from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths
+from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
 
 ADAPTER = SlimeRancher2Adapter()
 MAX_AGE = 2.0
@@ -117,6 +117,10 @@ def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Appli
         data = await asyncio.to_thread(guide_map, entry.get("map_targets", []), level, live_frame(), maps_dir)
         return web.json_response({"map": data})
 
+    async def handle_current_map(_request: web.Request) -> web.Response:
+        data = await asyncio.to_thread(player_map, live_frame(), maps_dir)
+        return web.json_response({"map": data}, headers={"Cache-Control": "no-store"})
+
     async def handle_map_image(request: web.Request) -> web.StreamResponse:
         region = request.match_info["region"]
         if region != current_region(live_frame()):
@@ -139,6 +143,7 @@ def create_sr2_app(*, relay: bool = True, maps_dir: Path = RUNTIME) -> web.Appli
         web.post("/v1/snapshot", handle_snapshot),
         web.get("/sr2/state", handle_state),
         web.get("/sr2/search", handle_search),
+        web.get("/sr2/map/current", handle_current_map),
         web.get("/sr2/map/{entry_id}", handle_map),
         web.get("/sr2/maps/{region}", handle_map_image),
         web.get("/sr2/theme", handle_theme),

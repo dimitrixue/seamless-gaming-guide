@@ -107,7 +107,13 @@ class TestSR2MapEndpoints(unittest.IsolatedAsyncioTestCase):
 
                 ore = "/sr2/map/radiant-ore?level=approach"
                 self.assertEqual((await get(ore))["map"]["status"], "unconfirmed_region")
+                self.assertEqual((await get("/sr2/map/current"))["map"]["status"], "unconfirmed_region")
                 await snapshot()
+                current = (await get("/sr2/map/current"))["map"]
+                self.assertEqual(current["status"], "ready")
+                self.assertAlmostEqual(current["player"][0], 0.275)
+                self.assertEqual(current["targets"], [])
+                self.assertEqual(current["links"], [])
                 self.assertIsNone((await get("/sr2/map/radiant-ore"))["map"])
                 result = (await get(ore))["map"]
                 self.assertEqual(result["status"], "ready")
@@ -135,10 +141,12 @@ class TestSR2MapEndpoints(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual((await get(ore))["map"]["status"], "target_pending")
                 await snapshot(scene="SystemCore")
                 self.assertEqual((await get(ore))["map"]["status"], "unconfirmed_region")
+                self.assertEqual((await get("/sr2/map/current"))["map"]["status"], "unconfirmed_region")
                 await snapshot()
                 stale = (datetime.now(timezone.utc) - timedelta(seconds=10)).isoformat()
                 hub.latest_frames["slime_rancher2"].timestamp = stale
                 self.assertEqual((await get(ore))["map"]["status"], "unconfirmed_region")
+                self.assertEqual((await get("/sr2/map/current"))["map"]["status"], "unconfirmed_region")
                 async with client.get(result["image"]) as response:
                     self.assertEqual(response.status, 404)
 

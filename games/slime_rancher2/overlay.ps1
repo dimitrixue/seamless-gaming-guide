@@ -34,6 +34,7 @@ $question = $window.FindName('Question')
 $cards = $window.FindName('Cards')
 $script:submittedQuery = ''
 $script:mapPanels = @()
+$script:currentMapView = $false
 $script:returnFocus = [IntPtr]::Zero
 $script:labels = @{ direction = '方向提示'; approach = '方法与材料'; walkthrough = '完整步骤' }
 
@@ -178,7 +179,9 @@ function Update-Map($Panel) {
       [void]$canvas.Children.Add($dot)
     }
     [void]$hostPanel.Children.Add($canvas)
-    Add-Label $hostPanel ($map.region + ' · 蓝点是你 · 粉色是目标') 11 'Muted'
+    $legend = $map.region + ' · 蓝点是你'
+    if ($map.targets.Count -gt 0) { $legend += ' · 粉色是目标' }
+    Add-Label $hostPanel $legend 11 'Muted'
     foreach ($target in $map.targets) {
       $caption = $target.label
       if ($target.direction) { $caption += ' · ' + $target.direction }
@@ -192,7 +195,18 @@ function Update-Map($Panel) {
   }
 }
 
+function Show-CurrentMap {
+  $script:currentMapView = $true
+  $cards.Children.Clear()
+  $hostPanel = [Windows.Controls.StackPanel]::new()
+  [void]$cards.Children.Add($hostPanel)
+  $panel = @{ Host = $hostPanel; Path = '/sr2/map/current'; ImagePath = ''; Bitmap = $null }
+  $script:mapPanels = @($panel)
+  Update-Map $panel
+}
+
 function Show-Results([string]$Level = 'direction', [string]$EntryId = '', [bool]$Confirmed = $false) {
+  $script:currentMapView = $false
   $cards.Children.Clear()
   $script:mapPanels = @()
   if (-not $script:submittedQuery -and -not $EntryId) {
@@ -283,6 +297,7 @@ function Hide-Guide {
 }
 
 $window.FindName('Search').Add_Click({ Submit-Question })
+$window.FindName('CurrentMap').Add_Click({ Show-CurrentMap })
 $window.FindName('HideGuide').Add_Click({ Hide-Guide })
 foreach ($name in ('Resource', 'Recipe', 'Goal')) {
   $window.FindName($name).Add_Click({
@@ -323,9 +338,13 @@ $hook = [Windows.Interop.HwndSourceHook]{
           $window.Left = $area.Right - $window.Width - 26
           $window.Top = $area.Top + 26
           Update-State
+          foreach ($panel in $script:mapPanels) { Update-Map $panel }
+          $window.ShowActivated = -not $script:currentMapView
           $window.Show()
-          [void]$window.Activate()
-          [void]$question.Focus()
+          if (-not $script:currentMapView) {
+            [void]$window.Activate()
+            [void]$question.Focus()
+          }
         }
       }
       2 { $window.Close() }
@@ -343,7 +362,7 @@ try {
     throw 'Ctrl+Shift+G or Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
   }
   $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown('Normal') })
-  Show-Results
+  Show-CurrentMap
   $timer.Start()
   [Windows.Threading.Dispatcher]::Run()
 }
