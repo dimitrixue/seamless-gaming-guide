@@ -24,29 +24,54 @@
   </Window.Resources>
   <Border x:Name="Shell" BorderBrush="{DynamicResource Border}" CornerRadius="14"
           Background="#E818223A" BorderThickness="2" Padding="18">
-    <StackPanel>
-      <DockPanel LastChildFill="True" Margin="0,0,0,12">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <DockPanel Grid.Row="0" LastChildFill="True" Margin="0,0,0,12">
         <Button x:Name="HideGuide" DockPanel.Dock="Right" ToolTip="收起（Esc）" Content="×" Margin="0"/>
         <TextBlock FontSize="21" FontWeight="Bold" VerticalAlignment="Center" Text="引路人"/>
       </DockPanel>
-      <TextBlock x:Name="State" Foreground="{DynamicResource Muted}" Margin="0,0,0,10" FontSize="12"/>
-      <DockPanel LastChildFill="True">
+      <TextBlock Grid.Row="1" x:Name="State" Foreground="{DynamicResource Muted}" Margin="0,0,0,10" FontSize="12"/>
+      <Border Grid.Row="2" x:Name="Navigation" Visibility="Collapsed" CornerRadius="12" Padding="10"
+              BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,0,10">
+        <DockPanel>
+          <Grid Width="64" Height="64" DockPanel.Dock="Left" Margin="0,0,10,0">
+            <Ellipse Stroke="{DynamicResource Border}" StrokeThickness="1" Opacity="0.5"/>
+            <TextBlock Text="前" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Path x:Name="DirectionArrow" Data="M 32,15 L 45,45 L 32,38 L 19,45 Z"
+                  Fill="{DynamicResource Accent}" RenderTransformOrigin="0.5,0.5"
+                  Stretch="None" Width="64" Height="64">
+              <Path.RenderTransform><RotateTransform x:Name="ArrowRotation" Angle="0"/></Path.RenderTransform>
+            </Path>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="NavigationTitle" FontSize="14" FontWeight="Bold"/>
+            <TextBlock x:Name="NavigationDistance" FontSize="13"/>
+            <TextBlock x:Name="NavigationNote" FontSize="11" Foreground="{DynamicResource Muted}"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <DockPanel Grid.Row="3" LastChildFill="True">
         <Button x:Name="Search" DockPanel.Dock="Right" Content="查找" Margin="6,0,0,0"/>
         <TextBox x:Name="Question" AutomationProperties.Name="输入材料、装备或目标名称"
                  ToolTip="输入材料、装备或目标名称" Padding="7" MaxLength="120"/>
       </DockPanel>
-      <WrapPanel Margin="0,9,0,0">
+      <WrapPanel Grid.Row="4" Margin="0,9,0,0">
         <Button x:Name="CurrentMap" Content="当前位置"/>
         <Button x:Name="NearbyPods" Content="附近藏宝球"/>
         <Button x:Name="Resource" Content="辐光矿"/>
         <Button x:Name="Recipe" Content="喷气背包"/>
         <Button x:Name="Goal" Content="石像门"/>
       </WrapPanel>
-      <ScrollViewer MaxHeight="450" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+      <ScrollViewer Grid.Row="5" MaxHeight="450" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
         <StackPanel x:Name="Cards"/>
       </ScrollViewer>
-      <TextBlock Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,0"
-                 Text="Ctrl + Shift + G 收起或呼出 · Ctrl + Shift + Q 退出"/>
-    </StackPanel>
+      <TextBlock Grid.Row="6" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,0"
+                 Text="Alt + X 收起或呼出 · Ctrl + Shift + Q 退出"/>
+    </Grid>
   </Border>
 </Window>

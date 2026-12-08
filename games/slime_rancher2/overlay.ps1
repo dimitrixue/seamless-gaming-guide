@@ -38,6 +38,25 @@ $script:currentMapView = $false
 $script:podProfile = '默认存档'
 $script:includeOpenedPods = $false
 $script:podDistanceLabels = @{}
+$script:podView = $false
+$script:podLevel = 'direction'
+$script:selectedPod = ''
+$script:podRenderKey = ''
+$navigation = $window.FindName('Navigation')
+$navigationTitle = $window.FindName('NavigationTitle')
+$navigationDistance = $window.FindName('NavigationDistance')
+$navigationNote = $window.FindName('NavigationNote')
+$directionArrow = $window.FindName('DirectionArrow')
+$arrowRotation = $window.FindName('ArrowRotation')
+$settingsPath = Join-Path $PSScriptRoot '../../data/runtime/sr2-overlay-settings.json'
+try {
+  if (Test-Path -LiteralPath $settingsPath) {
+    $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($settings.profile -is [string] -and $settings.profile.Trim().Length -ge 1 -and $settings.profile.Length -le 64) {
+      $script:podProfile = $settings.profile.Trim()
+    }
+  }
+} catch { }
 $script:returnFocus = [IntPtr]::Zero
 $script:labels = @{ direction = '方向提示'; approach = '方法与材料'; walkthrough = '完整步骤' }
 
@@ -209,6 +228,8 @@ function Update-Map($Panel) {
 
 function Show-CurrentMap {
   $script:currentMapView = $true
+  $script:podView = $false
+  $navigation.Visibility = 'Collapsed'
   $cards.Children.Clear()
   $script:podDistanceLabels = @{}
   $hostPanel = [Windows.Controls.StackPanel]::new()
@@ -229,28 +250,71 @@ function Pod-DistanceText($Item) {
   return $text
 }
 
+function Pod-RenderKey($Data) {
+  return $Data.status + ':' + ((@($Data.results | ForEach-Object { $_.id + '/' + $_.progress })) -join ',')
+}
+
+function Update-Navigation($Data) {
+  $navigation.Visibility = 'Visible'
+  $item = @($Data.results | Where-Object progress -ne 'opened' | Select-Object -First 1)
+  if ($Data.status -ne 'ready' -or -not $item.Count) {
+    $directionArrow.Visibility = 'Hidden'
+    $navigationTitle.Text = '自动寻找附近藏宝球'
+    $navigationDistance.Text = if ($Data.status -eq 'all_opened' -or $Data.status -eq 'ready') { '暂无未标记开启的候选球' } else { '等待当前位置与收录点位' }
+    $navigationNote.Text = '连接恢复或进入收录区域后自动重试'
+    return
+  }
+  $target = $item[0]
+  $navigationTitle.Text = $(if ($script:selectedPod) { '跟随 · ' } else { '自动推荐 · ' }) + $target.name
+  $navigationDistance.Text = Pod-DistanceText $target
+  $directionArrow.Visibility = if ($null -ne $target.bearing_deg) { 'Visible' } else { 'Hidden' }
+  if ($null -ne $target.bearing_deg) { $arrowRotation.Angle = [double]$target.bearing_deg }
+  $navigationNote.Text = if ($null -eq $target.bearing_deg) {
+    '朝向不可用或已非常接近，请查看周围地形'
+  } elseif ($target.bearing_precision -eq 'precise') {
+    '直线参考方向 · 高度和可走路线未核验'
+  } else { '大致方位 · 展开完整提示后显示精确指向' }
+  if ($target.outside_calibration) { $navigationNote.Text += ' · 外推估计' }
+}
+
 function Update-PodDistances {
-  if (-not $script:podDistanceLabels.Count) { return }
+  if (-not $script:podView) { return }
   try {
-    $data = Read-GuideJson (Pod-Path 'direction' '' $true)
-    foreach ($id in @($script:podDistanceLabels.Keys)) {
-      $item = @($data.results | Where-Object id -eq $id)
-      $script:podDistanceLabels[$id].Text = if ($item.Count) {
-        Pod-DistanceText $item[0]
-      } else { '等待当前区域的实时位置' }
+    $data = Read-GuideJson (Pod-Path $script:podLevel $script:selectedPod)
+    if ((Pod-RenderKey $data) -ne $script:podRenderKey) {
+      Show-Pods $script:podLevel $script:selectedPod $data
+      return
+    }
+    Update-Navigation $data
+    foreach ($item in $data.results) {
+      if ($script:podDistanceLabels.ContainsKey($item.id)) {
+        $script:podDistanceLabels[$item.id].Text = Pod-DistanceText $item
+      }
     }
   } catch {
+    $directionArrow.Visibility = 'Hidden'
+    $navigationTitle.Text = '连接暂不可用'
+    $navigationDistance.Text = '自动重连中'
+    $navigationNote.Text = '恢复后继续更新，当前不显示旧指向'
     foreach ($label in $script:podDistanceLabels.Values) { $label.Text = '游戏连接暂不可用' }
   }
 }
 
-function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
+function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $null) {
+  $script:podView = $true
+  $script:podLevel = $Level
+  $script:selectedPod = $PodId
   $script:currentMapView = $false
   $script:mapPanels = @()
   $script:podDistanceLabels = @{}
   $cards.Children.Clear()
 
-  Add-Label $cards '本地存档档案' 11 'Muted'
+  $profileSection = [Windows.Controls.Expander]::new()
+  $profileSection.Header = '存档设置 · ' + $script:podProfile
+  $profileSection.Foreground = $window.Resources['Muted']
+  $profilePanel = [Windows.Controls.StackPanel]::new()
+  $profileSection.Content = $profilePanel
+  [void]$cards.Children.Add($profileSection)
   $profileRow = [Windows.Controls.DockPanel]::new()
   $profileInput = [Windows.Controls.TextBox]::new()
   $profileInput.Text = $script:podProfile
@@ -263,18 +327,23 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
     param($sender, $eventArgs)
     $name = $sender.Tag.Text.Trim()
     if (-not $name) { return }
+    if ($name -match '[\x00-\x1f]') { return }
     $script:podProfile = $name
+    try {
+      New-Item -ItemType Directory -Path (Split-Path $settingsPath) -Force | Out-Null
+      @{ profile = $name } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    } catch { }
     Show-Pods
   })
   [Windows.Controls.DockPanel]::SetDock($switch, 'Right')
   [void]$profileRow.Children.Add($switch)
   [void]$profileRow.Children.Add($profileInput)
-  [void]$cards.Children.Add($profileRow)
-  Add-Label $cards '开启记录由你手动标记。切换游戏存档时，也切换这里的档案名称。' 11 'Muted'
+  [void]$profilePanel.Children.Add($profileRow)
+  Add-Label $profilePanel '开启记录由你手动标记。切换游戏存档时，也切换这里的档案名称。' 11 'Muted'
 
   $controls = [Windows.Controls.WrapPanel]::new()
   $refresh = [Windows.Controls.Button]::new()
-  $refresh.Content = '重新查找'
+  $refresh.Content = if ($PodId) { '恢复自动推荐' } else { '自动推荐中' }
   $refresh.Add_Click({ Show-Pods })
   [void]$controls.Children.Add($refresh)
   $toggle = [Windows.Controls.Button]::new()
@@ -286,8 +355,21 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
   [void]$controls.Children.Add($toggle)
   [void]$cards.Children.Add($controls)
 
-  try { $data = Read-GuideJson (Pod-Path $Level $PodId) }
-  catch { Add-Label $cards '藏宝球查询暂不可用，请重新查找。' 12 'Muted'; return }
+  try {
+    if ($null -eq $Data) { $Data = Read-GuideJson (Pod-Path $Level $PodId) }
+    $script:podRenderKey = Pod-RenderKey $Data
+    Update-Navigation $Data
+  }
+  catch {
+    $script:podRenderKey = ''
+    $navigation.Visibility = 'Visible'
+    $directionArrow.Visibility = 'Hidden'
+    $navigationTitle.Text = '自动重连中'
+    $navigationDistance.Text = '暂时无法获取位置'
+    $navigationNote.Text = '恢复连接后自动查找'
+    Add-Label $cards '查询暂不可用，正在自动重试。' 12 'Muted'
+    return
+  }
   if ($data.status -ne 'ready') {
     $message = switch ($data.status) {
       'all_opened' { '当前档案中的候选球已全部标记为开启，可点“显示已开启”查看或撤销。' }
@@ -306,6 +388,7 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
     Add-Label $card $item.name 16 'Accent'
     $distance = [Windows.Controls.TextBlock]::new()
     $distance.Text = Pod-DistanceText $item
+    $distance.Foreground = $window.Resources['Text']
     $distance.Margin = [Windows.Thickness]::new(0, 0, 0, 5)
     $script:podDistanceLabels[$item.id] = $distance
     [void]$card.Children.Add($distance)
@@ -329,6 +412,13 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
       $panel = @{ Host = $hostPanel; Path = (Pod-Path $Level $item.id); ImagePath = ''; Bitmap = $null }
       $script:mapPanels += $panel
       Update-Map $panel
+    }
+    if (-not $PodId -and $item.progress -ne 'opened') {
+      $follow = [Windows.Controls.Button]::new()
+      $follow.Content = '跟随此目标'
+      $follow.Tag = $item.id
+      $follow.Add_Click({ param($sender, $eventArgs) Show-Pods 'direction' $sender.Tag })
+      [void]$card.Children.Add($follow)
     }
     if ($Level -ne 'walkthrough') {
       $next = [Windows.Controls.Button]::new()
@@ -360,6 +450,8 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '') {
 
 function Show-Results([string]$Level = 'direction', [string]$EntryId = '', [bool]$Confirmed = $false) {
   $script:currentMapView = $false
+  $script:podView = $false
+  $navigation.Visibility = 'Collapsed'
   $cards.Children.Clear()
   $script:mapPanels = @()
   $script:podDistanceLabels = @{}
@@ -472,7 +564,7 @@ $window.Add_PreviewKeyDown({
   }
 })
 $timer = [Windows.Threading.DispatcherTimer]::new()
-$timer.Interval = [TimeSpan]::FromSeconds(1)
+$timer.Interval = [TimeSpan]::FromMilliseconds(500)
 $timer.Add_Tick({
   if ($window.IsVisible) {
     Update-State
@@ -495,13 +587,10 @@ $hook = [Windows.Interop.HwndSourceHook]{
           $window.Left = $area.Right - $window.Width - 26
           $window.Top = $area.Top + 26
           Update-State
+          Update-PodDistances
           foreach ($panel in $script:mapPanels) { Update-Map $panel }
-          $window.ShowActivated = -not $script:currentMapView
+          $window.ShowActivated = $false
           $window.Show()
-          if (-not $script:currentMapView) {
-            [void]$window.Activate()
-            [void]$question.Focus()
-          }
         }
       }
       2 { $window.Close() }
@@ -513,13 +602,14 @@ $hook = [Windows.Interop.HwndSourceHook]{
 $source.AddHook($hook)
 
 try {
-  $modifiers = 0x4006
-  if (-not [GuideHotkey]::RegisterHotKey($handle, 1, $modifiers, 0x47) -or
-      -not [GuideHotkey]::RegisterHotKey($handle, 2, $modifiers, 0x51)) {
-    throw 'Ctrl+Shift+G or Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
+  $showModifiers = 0x4001
+  $exitModifiers = 0x4006
+  if (-not [GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x58) -or
+      -not [GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)) {
+    throw 'Alt+X or Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
   }
   $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown('Normal') })
-  Show-CurrentMap
+  Show-Pods
   $timer.Start()
   [Windows.Threading.Dispatcher]::Run()
 }

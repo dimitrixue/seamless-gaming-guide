@@ -146,19 +146,24 @@ def nearby_pods(
         distance = hypot(x - player.x, z - player.z)
         target = Vec3(x=x, y=player.y, z=z)  # Horizontal bearing only; the pod's height is unknown.
         direction = None
-        if frame.pose.heading_yaw_deg is not None and distance > 1:
+        bearing = None
+        if frame.capabilities.heading and frame.pose.heading_yaw_deg is not None and distance > 1:
             bearing = compute_relative_bearing_deg(player, frame.pose.heading_yaw_deg, target, frame.pose.coord_system)
             direction = bearing_to_direction_label(bearing)
-        ranked.append((distance, pod, state, target, direction))
+        ranked.append((distance, pod, state, target, direction, bearing))
     ranked.sort(key=lambda row: (row[0], row[1]["id"]))
     map_targets = []
-    for distance, pod, state, target, direction in ranked[:3]:
+    for distance, pod, state, target, direction, bearing in ranked[:3]:
         inside = calibration.contains(target)
         item = {
             "id": pod["id"], "name": pod["name"], "progress": state,
             "distance": int(round(distance / 5) * 5),
             "distance_note": "平面距离约值，单位与游戏世界坐标一致",
             "direction": direction, "message": pod["hints"][level],
+            # L1/L2 keep only the same eight directional sectors as the text hint.
+            "bearing_deg": (round(bearing, 1) if level == "walkthrough" else
+                            ((round(bearing / 45) * 45 + 180) % 360) - 180) if bearing is not None else None,
+            "bearing_precision": "precise" if level == "walkthrough" else "sector",
             "verification": pod["verification"], "outside_calibration": not inside or data["extrapolated"],
         }
         if level == "walkthrough":

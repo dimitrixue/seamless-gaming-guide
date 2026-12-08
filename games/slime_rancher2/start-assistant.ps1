@@ -47,4 +47,4 @@ $overlayLog = Join-Path $repo 'data\runtime\sr2-overlay.stderr.log'
 New-Item -ItemType Directory -Path (Split-Path $overlayLog) -Force | Out-Null
 $overlayProcess = Start-Process -FilePath $hostPath -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $overlay), '-Port', $port) -WorkingDirectory $repo -WindowStyle Hidden -RedirectStandardError $overlayLog -PassThru
 if ($overlayProcess.WaitForExit(1500)) { throw "SR2 overlay failed to start. See $overlayLog" }
-Write-Output "SR2 assistant ready at http://127.0.0.1:$port. Press Ctrl+Shift+G."
+Write-Output "SR2 assistant ready at http://127.0.0.1:$port. Press Alt+X."

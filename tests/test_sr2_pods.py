@@ -80,9 +80,33 @@ class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(answer["results"][0]["sources"])
                     self.assertEqual(answer["map"]["targets"][0]["kind"], "point")
 
+                    # A target to the player's east starts right, then moves left
+                    # as the player turns south. Positive UI rotation is clockwise.
+                    with patch("games.slime_rancher2.pods.candidate_position", return_value=(75, 25)):
+                        for yaw, expected in ((0, 90), (90, 0), (180, -90), (270, -180), (359, 91)):
+                            frame["player"]["yaw"] = yaw
+                            await snapshot()
+                            precise = (await get(pod=selected, level="walkthrough"))["results"][0]
+                            self.assertAlmostEqual(precise["bearing_deg"], expected)
+                            coarse = (await get(pod=selected))["results"][0]
+                            self.assertEqual(coarse["bearing_deg"] % 45, 0)
+                            self.assertEqual(coarse["bearing_precision"], "sector")
+                        frame["player"]["yaw"] = None
+                        await snapshot()
+                        missing = (await get(pod=selected))["results"][0]
+                        self.assertIsNone(missing["bearing_deg"])
+                        self.assertIsNone(missing["direction"])
+                    # At the target there is no meaningful directional arrow.
+                    with patch("games.slime_rancher2.pods.candidate_position", return_value=(25, 25)):
+                        frame["player"]["yaw"] = 0
+                        await snapshot()
+                        self.assertIsNone((await get(pod=selected))["results"][0]["bearing_deg"])
+
                     await mark(selected, True)
                     remaining = await get(profile="test-save")
                     self.assertNotIn(selected, [item["id"] for item in remaining["results"]])
+                    self.assertTrue(remaining["results"])
+                    self.assertNotEqual(remaining["results"][0]["id"], selected)
                     other_save = await get(profile="other-save")
                     self.assertEqual(len(other_save["results"]), 3)
                     visible = await get(profile="test-save", include_opened="1")
