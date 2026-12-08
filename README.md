@@ -53,7 +53,11 @@ seamless-gaming-guide/
 ├── docs/
 │   ├── ARCHITECTURE.md         # 统一接入层架构与数据流
 │   ├── ADAPTER_GUIDE.md        # 多引擎适配与直推接入指南
+│   ├── HUD_OVERLAY_GUIDE.md    # 悬浮窗架构、Win32 避坑与功能实现参考指南（必读）
 │   └── DEV_EXPERIENCE_AND_PROGRESS.md # 项目进展总览与工程开发经验总结
+├── examples/
+│   ├── README.md               # 零游戏依赖悬浮窗参考示例说明
+│   └── hud_overlay_reference.py # 可运行 HUD + 模拟遥测/三层渐进交互完整示例
 └── tests/
     ├── test_unified_layer.py
     ├── test_knowledge_and_poi.py
@@ -111,10 +115,14 @@ python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry
 - 实时订阅流：`WS ws://127.0.0.1:17890/ws/stream`
 - 渐进式攻略：`POST http://127.0.0.1:17890/api/v1/guide/progressive` / `POST /api/v1/guide/ask`
 
-### 5. 运行单元测试与 HUD 主题自检
+### 5. 运行单元测试、HUD 主题自检与悬浮窗参考示例
 ```bash
 python -m unittest discover -s tests -v
 python -m core.hud_overlay --self-test
+
+# 零游戏依赖交互式悬浮窗示例（可体验 0ms L1→L2→L3、防跳屏、动态罗盘、Alt+H 收集面板）
+python -m examples.hud_overlay_reference --game re4_remake
+python -m examples.hud_overlay_reference --self-test
 ```
 
 ---

@@ -70,3 +70,10 @@ flowchart LR
 - **史莱姆农场 2 (`slime_rancher2`)**：`up_axis="y"`, `handedness="left"`, `unit="meter"`, `yaw_zero="north_+z"`
 
 上层方向计算通过 `core.models.compute_relative_bearing_deg()` 读取 `coord_system` 统一换算为相对视角偏转角 `[-180, +180]`。
+
+---
+
+## 5. 悬浮窗与热键复用说明
+
+- 各游戏推荐直接复用 `python -m core.hud_overlay --server http://127.0.0.1:17890 --game <game_id>`。
+- 完整的 Win32 透明穿透、`WDA_EXCLUDEFROMCAPTURE` 防自拍、高 DPI 贴合、热键降级轮询、0ms L1 防跳屏状态机与双浮窗联动规范见 [HUD_OVERLAY_GUIDE.md](HUD_OVERLAY_GUIDE.md)，零游戏依赖可运行示例见 [../examples/hud_overlay_reference.py](../examples/hud_overlay_reference.py)。

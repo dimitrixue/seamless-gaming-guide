@@ -61,8 +61,9 @@
    - 当玩家口述纠正当前地点、任务或状态时，**无条件以玩家纠偏覆盖当前上下文判断**，并记录纠偏反馈用于持续优化。
 
 4. **多游戏无缝 UI 适配与低延迟体验原则**
+   - **优先复用公共悬浮窗**：任何接入统一服务的游戏，推荐直接复用 `python -m core.hud_overlay --game <game_id>`，只需配置 `manifest.json`（含 `window_capture`）与 `ui_theme.json`。若需在异构技术栈（Electron/C#/C++）自研或移植悬浮窗，**必须严格对齐 [docs/HUD_OVERLAY_GUIDE.md](docs/HUD_OVERLAY_GUIDE.md) 与可运行示例 [examples/hud_overlay_reference.py](examples/hud_overlay_reference.py)** 的全部机制。
    - HUD 悬浮窗与交互面板通过读取 `games/<game_id>/ui_theme.json` 动态切换配色、字体层级、边框风格与提示动效，确保提示样式与当前游戏原生 UI 风格深度融合。
-   - 运行时保持置顶、透明、鼠标穿透，不抢占游戏键盘鼠标焦点。
+   - 运行时保持置顶、透明、鼠标穿透，不抢占游戏键盘鼠标焦点；同时启用 `WDA_EXCLUDEFROMCAPTURE` 防止 VLM 截屏把 HUD 自身拍入造成幻觉循环，提问弹窗关闭后须立即归还游戏前景焦点（`SetForegroundWindow`）。
    - **L1 秒出与防跳屏**：热键唤醒 HUD 时须优先秒出本地确定性 L1，后台单次 LLM 调用异步生成 L1/L2/L3 结构化 Bundle；若 Bundle 就绪时玩家正在阅读当前可见 L1，须静默缓存而不强行覆写界面，避免阅读跳屏，在下次切换 L2/L3 时无缝呈现。
    - **热键冲突平滑降级**：全局热键注册失败（如 Windows `RegisterHotKey` 返回 `winerr=1409`）时，须自动降级为轮询边沿触发（`fallback_polling`），不得静默失效或中断启动。
 

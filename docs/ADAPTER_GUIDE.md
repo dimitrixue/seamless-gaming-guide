@@ -4,6 +4,8 @@
 - **方式 A（推荐，适合 C++ / C# 游戏内 Mod）**：直接在游戏进程或辅助线程内组装符合 [telemetry.schema.json](../schemas/telemetry.schema.json) 的 JSON，通过 `POST http://127.0.0.1:17890/api/v1/telemetry` 或 `WS ws://127.0.0.1:17890/ws/ingest` 推送。
 - **方式 B（适合沙盒受限的脚本引擎，如 REFramework Lua）**：游戏内脚本将原始 JSON 写入沙盒允许的本地数据文件，由 `games/<game_id>/adapter.py` 继承 `BaseGameAdapter` 进行字段映射并推流到中心服务。
 
+> **悬浮窗复用与参考示例**：接入统一服务后可直接启动公共悬浮窗 `python -m core.hud_overlay --game <game_id>`；如需了解悬浮窗全部交互机制、Win32/高 DPI 避坑或移植到其他前端栈，请阅读 [HUD_OVERLAY_GUIDE.md](HUD_OVERLAY_GUIDE.md) 并运行 [../examples/hud_overlay_reference.py](../examples/hud_overlay_reference.py)。
+
 ---
 
 ## 四款游戏接入映射对照表
