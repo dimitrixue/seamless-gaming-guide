@@ -16,7 +16,7 @@ python -m venv .venv
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File games/slime_rancher2/start-assistant.ps1
 ```
 
-版本 0.4.0 支持藏宝球状态读取。如果旧版接收器已占用 `43127`，启动脚本会用 `43128` 中继。若旧版浮窗也在运行，先按 `Ctrl+Shift+Q` 退出它以释放快捷键。没有旧接收器时，新版直接监听 `43127`。两个端口均绑定本机回环。
+版本 0.4.0 支持藏宝球状态读取。如果旧版接收器已占用 `43127`，启动脚本会用 `43128` 中继。若旧版浮窗也在运行，从系统托盘菜单退出旧版以释放快捷键。没有旧接收器时，新版直接监听 `43127`。两个端口均绑定本机回环。
 
 进入游戏存档，按 **Alt+X** 呼出浮窗。可以输入“辐光矿在哪”“喷气背包怎么做”或“石像门打不开”。首次显示方向，继续点击可以看方法和材料，再打开完整步骤。配方卡上的材料按钮直接打开对应的采集攻略，背包数量单列，精炼厂库存尚未读入。喷气背包配方标为待当前版本制造机核对。石像门会先请玩家确认现场。再次按快捷键或按 Esc 收起。
 
@@ -47,4 +47,4 @@ dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj -p:GameDir="D:
 
 退出游戏后，把编译出的 `SR2ReadOnlyBridge.dll` 放到游戏的 `Mods` 目录。先启动接收器，再打开游戏。
 
-启动与快捷键可靠性：启动脚本采用单实例守护，等待浮窗心跳后输出本次实际快捷键。首次优先 Alt+X；冲突时尝试 Ctrl+Alt+X、Alt+Z，后续优先保留上次成功的组合。浮窗意外退出或心跳中断超过 15 秒时自动重启。Ctrl+Shift+Q 会主动停止守护与浮窗。热键注册和触发记录在 data/runtime/sr2-hotkey-events.log，恢复记录在 data/runtime/sr2-overlay-watchdog.log。收到呼出按键后先显示面板，再更新查询。
+启动与快捷键可靠性：启动脚本采用单实例守护，等待浮窗心跳后输出本次实际快捷键。首次优先 Alt+X；冲突时尝试 Ctrl+Alt+X、Alt+Z，后续优先保留上次成功的组合。浮窗意外退出或心跳中断超过 15 秒时自动重启。×、Esc、Alt+F4 和 Ctrl+Shift+Q 均只收起浮窗；右下角系统托盘图标的菜单“退出引路人”才会彻底停止。双击托盘图标也可呼出助手。热键注册和触发记录在 data/runtime/sr2-hotkey-events.log，恢复记录在 data/runtime/sr2-overlay-watchdog.log。收到呼出按键后先显示面板，再更新查询。

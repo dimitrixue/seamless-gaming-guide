@@ -5,6 +5,7 @@
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -57,6 +58,8 @@ $hotkeyLogPath = Join-Path $runtimePath 'sr2-hotkey-events.log'
 $script:lastHeartbeat = [DateTime]::MinValue
 $script:activeHotkey = ''
 $script:preferredHotkey = 'Alt + X'
+$script:exitRequested = $false
+$script:trayIcon = $null
 try {
   if (Test-Path -LiteralPath $settingsPath) {
     $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -581,9 +584,38 @@ function Submit-Question {
 }
 
 function Hide-Guide {
+  try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + ' action=hide') -Encoding UTF8 } catch { }
   $window.Hide()
   if ($script:returnFocus -ne [IntPtr]::Zero) { [void][GuideHotkey]::SetForegroundWindow($script:returnFocus) }
 }
+
+function Show-Guide {
+  $script:returnFocus = [GuideHotkey]::GetForegroundWindow()
+  $area = [Windows.SystemParameters]::WorkArea
+  $window.Left = $area.Right - $window.Width - 26
+  $window.Top = $area.Top + 26
+  $window.ShowActivated = $false
+  $window.Show()
+  try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + ' action=show') -Encoding UTF8 } catch { }
+  Update-State
+  Update-PodDistances
+  foreach ($panel in $script:mapPanels) { Update-Map $panel }
+}
+
+function Exit-Guide {
+  $script:exitRequested = $true
+  try { [IO.File]::WriteAllText($stopPath, [DateTime]::UtcNow.ToString('O')) } catch { }
+  try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + ' action=exit source=tray') -Encoding UTF8 } catch { }
+  $window.Close()
+}
+
+$window.Add_Closing({
+  param($sender, $eventArgs)
+  if (-not $script:exitRequested) {
+    $eventArgs.Cancel = $true
+    Hide-Guide
+  }
+})
 
 $window.FindName('Search').Add_Click({ Submit-Question })
 $window.FindName('CurrentMap').Add_Click({ Show-CurrentMap })
@@ -630,21 +662,11 @@ $hook = [Windows.Interop.HwndSourceHook]{
       1 {
         try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + " $script:activeHotkey visible=$($window.IsVisible)") -Encoding UTF8 } catch { }
         if ($window.IsVisible) { Hide-Guide }
-        else {
-          $script:returnFocus = [GuideHotkey]::GetForegroundWindow()
-          $area = [Windows.SystemParameters]::WorkArea
-          $window.Left = $area.Right - $window.Width - 26
-          $window.Top = $area.Top + 26
-          $window.ShowActivated = $false
-          $window.Show()
-          Update-State
-          Update-PodDistances
-          foreach ($panel in $script:mapPanels) { Update-Map $panel }
-        }
+        else { Show-Guide }
       }
       2 {
-        try { [IO.File]::WriteAllText($stopPath, [DateTime]::UtcNow.ToString('O')) } catch { }
-        $window.Close()
+        try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + ' source=legacy-hide-shortcut') -Encoding UTF8 } catch { }
+        Hide-Guide
       }
     }
     $handled.Value = $true
@@ -656,9 +678,7 @@ $source.AddHook($hook)
 try {
   $showModifiers = 0x4001
   $exitModifiers = 0x4006
-  if (-not [GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)) {
-    throw 'Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
-  }
+  [void][GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)
   $hotkeys = @{
     'Alt + X' = @(0x4001, 0x58)
     'Ctrl + Alt + X' = @(0x4003, 0x58)
@@ -676,18 +696,33 @@ try {
     [void][GuideHotkey]::UnregisterHotKey($handle, 2)
     throw 'Alt+X、Ctrl+Alt+X 和 Alt+Z 都被占用。'
   }
-  $hotkeyHint.Text = "$script:activeHotkey 收起或呼出 · Ctrl + Shift + Q 退出"
+  $hotkeyHint.Text = "$script:activeHotkey 收起或呼出 · 托盘菜单可彻底退出"
   try {
     New-Item -ItemType Directory -Path (Split-Path $settingsPath) -Force | Out-Null
     @{ profile = $script:podProfile; active_hotkey = $script:activeHotkey } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
   } catch { }
   try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + " registered=$script:activeHotkey pid=$PID") -Encoding UTF8 } catch { }
+  $script:trayIcon = [Windows.Forms.NotifyIcon]::new()
+  $script:trayIcon.Icon = [Drawing.SystemIcons]::Information
+  $script:trayIcon.Text = '引路人 · ' + $script:activeHotkey
+  $menu = [Windows.Forms.ContextMenuStrip]::new()
+  $showMenu = $menu.Items.Add('呼出助手')
+  $showMenu.Add_Click({ Show-Guide })
+  $hideMenu = $menu.Items.Add('收起助手')
+  $hideMenu.Add_Click({ Hide-Guide })
+  [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
+  $exitMenu = $menu.Items.Add('退出引路人')
+  $exitMenu.Add_Click({ Exit-Guide })
+  $script:trayIcon.ContextMenuStrip = $menu
+  $script:trayIcon.Add_DoubleClick({ Show-Guide })
+  $script:trayIcon.Visible = $true
   $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown('Normal') })
   Show-Pods
   $timer.Start()
   [Windows.Threading.Dispatcher]::Run()
 }
 finally {
+  if ($script:trayIcon) { $script:trayIcon.Visible = $false; $script:trayIcon.Dispose() }
   $timer.Stop()
   [void][GuideHotkey]::UnregisterHotKey($handle, 1)
   [void][GuideHotkey]::UnregisterHotKey($handle, 2)
