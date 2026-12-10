@@ -46,3 +46,5 @@ dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj -p:GameDir="D:
 ```
 
 退出游戏后，把编译出的 `SR2ReadOnlyBridge.dll` 放到游戏的 `Mods` 目录。先启动接收器，再打开游戏。
+
+启动与快捷键可靠性：启动脚本采用单实例守护，等待浮窗心跳后输出本次实际快捷键。首次优先 Alt+X；冲突时尝试 Ctrl+Alt+X、Alt+Z，后续优先保留上次成功的组合。浮窗意外退出或心跳中断超过 15 秒时自动重启。Ctrl+Shift+Q 会主动停止守护与浮窗。热键注册和触发记录在 data/runtime/sr2-hotkey-events.log，恢复记录在 data/runtime/sr2-overlay-watchdog.log。收到呼出按键后先显示面板，再更新查询。

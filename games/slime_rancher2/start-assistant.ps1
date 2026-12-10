@@ -45,6 +45,25 @@ $overlay = Join-Path $PSScriptRoot 'overlay.ps1'
 $hostPath = (Get-Command powershell.exe -ErrorAction Stop).Source
 $overlayLog = Join-Path $repo 'data\runtime\sr2-overlay.stderr.log'
 New-Item -ItemType Directory -Path (Split-Path $overlayLog) -Force | Out-Null
-$overlayProcess = Start-Process -FilePath $hostPath -ArgumentList @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $overlay), '-Port', $port) -WorkingDirectory $repo -WindowStyle Hidden -RedirectStandardError $overlayLog -PassThru
-if ($overlayProcess.WaitForExit(1500)) { throw "SR2 overlay failed to start. See $overlayLog" }
-Write-Output "SR2 assistant ready at http://127.0.0.1:$port. Preferred hotkey Alt+X (automatic fallback if occupied)."
+$stopPath = Join-Path $repo 'data\runtime\sr2-overlay.stop'
+Remove-Item -LiteralPath $stopPath -Force -ErrorAction SilentlyContinue
+$watcher = Join-Path $PSScriptRoot 'watch-assistant.ps1'
+$watcherPath = [IO.Path]::GetFullPath($watcher)
+$runningWatcher = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -and $_.CommandLine.Contains($watcherPath) } | Select-Object -First 1
+if (-not $runningWatcher) {
+  Start-Process -FilePath $hostPath -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $watcher), '-Port', $port) `
+    -WorkingDirectory $repo -WindowStyle Hidden | Out-Null
+}
+$heartbeat = Join-Path $repo 'data\runtime\sr2-overlay.heartbeat'
+$settingsPath = Join-Path $repo 'data\runtime\sr2-overlay-settings.json'
+$activeHotkey = $null
+for ($attempt = 0; $attempt -lt 30; $attempt++) {
+  if ((Test-Path -LiteralPath $heartbeat) -and ((Get-Date).ToUniversalTime() - (Get-Item -LiteralPath $heartbeat).LastWriteTimeUtc).TotalSeconds -lt 8) {
+    try { $activeHotkey = (Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json).active_hotkey } catch { }
+    if ($activeHotkey) { break }
+  }
+  Start-Sleep -Milliseconds 350
+}
+if (-not $activeHotkey) { throw "The overlay is not responding. See $overlayLog and data/runtime/sr2-overlay-watchdog.log" }
+Write-Output "SR2 assistant ready at http://127.0.0.1:$port. Press $activeHotkey. Watchdog will restart it if it exits."

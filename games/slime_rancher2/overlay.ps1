@@ -50,9 +50,19 @@ $directionArrow = $window.FindName('DirectionArrow')
 $arrowRotation = $window.FindName('ArrowRotation')
 $hotkeyHint = $window.FindName('HotkeyHint')
 $settingsPath = Join-Path $PSScriptRoot '../../data/runtime/sr2-overlay-settings.json'
+$runtimePath = Join-Path $PSScriptRoot '../../data/runtime'
+$heartbeatPath = Join-Path $runtimePath 'sr2-overlay.heartbeat'
+$stopPath = Join-Path $runtimePath 'sr2-overlay.stop'
+$hotkeyLogPath = Join-Path $runtimePath 'sr2-hotkey-events.log'
+$script:lastHeartbeat = [DateTime]::MinValue
+$script:activeHotkey = ''
+$script:preferredHotkey = 'Alt + X'
 try {
   if (Test-Path -LiteralPath $settingsPath) {
     $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($settings.active_hotkey -in @('Alt + X', 'Ctrl + Alt + X', 'Alt + Z')) {
+      $script:preferredHotkey = $settings.active_hotkey
+    }
     if ($settings.profile -is [string] -and $settings.profile.Trim().Length -ge 1 -and $settings.profile.Length -le 64) {
       $script:podProfile = $settings.profile.Trim()
     }
@@ -336,7 +346,7 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     $script:podProfile = $name
     try {
       New-Item -ItemType Directory -Path (Split-Path $settingsPath) -Force | Out-Null
-      @{ profile = $name } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+      @{ profile = $name; active_hotkey = $script:activeHotkey } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
     } catch { }
     Show-Pods
   })
@@ -598,6 +608,12 @@ $window.Add_PreviewKeyDown({
 $timer = [Windows.Threading.DispatcherTimer]::new()
 $timer.Interval = [TimeSpan]::FromMilliseconds(500)
 $timer.Add_Tick({
+  if (([DateTime]::UtcNow - $script:lastHeartbeat).TotalSeconds -ge 2) {
+    try {
+      [IO.File]::WriteAllText($heartbeatPath, [DateTime]::UtcNow.ToString('O'))
+      $script:lastHeartbeat = [DateTime]::UtcNow
+    } catch { }
+  }
   if ($window.IsVisible) {
     Update-State
     Update-PodDistances
@@ -612,20 +628,24 @@ $hook = [Windows.Interop.HwndSourceHook]{
   if ($message -eq 0x0312) {
     switch ($wParam.ToInt32()) {
       1 {
+        try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + " $script:activeHotkey visible=$($window.IsVisible)") -Encoding UTF8 } catch { }
         if ($window.IsVisible) { Hide-Guide }
         else {
           $script:returnFocus = [GuideHotkey]::GetForegroundWindow()
           $area = [Windows.SystemParameters]::WorkArea
           $window.Left = $area.Right - $window.Width - 26
           $window.Top = $area.Top + 26
+          $window.ShowActivated = $false
+          $window.Show()
           Update-State
           Update-PodDistances
           foreach ($panel in $script:mapPanels) { Update-Map $panel }
-          $window.ShowActivated = $false
-          $window.Show()
         }
       }
-      2 { $window.Close() }
+      2 {
+        try { [IO.File]::WriteAllText($stopPath, [DateTime]::UtcNow.ToString('O')) } catch { }
+        $window.Close()
+      }
     }
     $handled.Value = $true
   }
@@ -639,18 +659,29 @@ try {
   if (-not [GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)) {
     throw 'Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
   }
-  if ([GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x58)) { $activeHotkey = 'Alt + X' }
-  elseif ([GuideHotkey]::RegisterHotKey($handle, 1, 0x4003, 0x58)) { $activeHotkey = 'Ctrl + Alt + X' }
-  elseif ([GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x5A)) { $activeHotkey = 'Alt + Z' }
-  else {
+  $hotkeys = @{
+    'Alt + X' = @(0x4001, 0x58)
+    'Ctrl + Alt + X' = @(0x4003, 0x58)
+    'Alt + Z' = @(0x4001, 0x5A)
+  }
+  $candidates = @($script:preferredHotkey, 'Alt + X', 'Ctrl + Alt + X', 'Alt + Z') | Select-Object -Unique
+  foreach ($name in $candidates) {
+    $combination = $hotkeys[$name]
+    if ([GuideHotkey]::RegisterHotKey($handle, 1, $combination[0], $combination[1])) {
+      $script:activeHotkey = $name
+      break
+    }
+  }
+  if (-not $script:activeHotkey) {
     [void][GuideHotkey]::UnregisterHotKey($handle, 2)
     throw 'Alt+X、Ctrl+Alt+X 和 Alt+Z 都被占用。'
   }
-  $hotkeyHint.Text = "$activeHotkey 收起或呼出 · Ctrl + Shift + Q 退出"
+  $hotkeyHint.Text = "$script:activeHotkey 收起或呼出 · Ctrl + Shift + Q 退出"
   try {
     New-Item -ItemType Directory -Path (Split-Path $settingsPath) -Force | Out-Null
-    @{ profile = $script:podProfile; active_hotkey = $activeHotkey } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+    @{ profile = $script:podProfile; active_hotkey = $script:activeHotkey } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
   } catch { }
+  try { Add-Content -LiteralPath $hotkeyLogPath -Value (([DateTime]::Now.ToString('s')) + " registered=$script:activeHotkey pid=$PID") -Encoding UTF8 } catch { }
   $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown('Normal') })
   Show-Pods
   $timer.Start()
