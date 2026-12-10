@@ -16,7 +16,7 @@ from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
 from games.slime_rancher2.guide import catalog_entry, search
 from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
-from games.slime_rancher2.pods import PROGRESS_PATH, PodProgress, nearby_pods, profile_name
+from games.slime_rancher2.pods import PROGRESS_PATH, PodProgress, active_profile, nearby_pods, profile_name
 
 ADAPTER = SlimeRancher2Adapter()
 MAX_AGE = 2.0
@@ -67,8 +67,8 @@ def create_sr2_app(
 
     async def handle_snapshot(request: web.Request) -> web.Response:
         body = await request.read()
-        if len(body) > 32768:
-            raise web.HTTPRequestEntityTooLarge(max_size=32768, actual_size=len(body))
+        if len(body) > 262144:
+            raise web.HTTPRequestEntityTooLarge(max_size=262144, actual_size=len(body))
         try:
             await ingest(await request.json())
         except (ValueError, ValidationError, ModelError) as exc:
@@ -153,9 +153,15 @@ def create_sr2_app(
             ) else None
             if profile is None:
                 raise ValueError("Invalid profile")
-            await asyncio.to_thread(
-                pod_progress.set, profile, request.match_info["pod_id"], payload.get("opened"),
-            )
+            effective_profile = active_profile(live_frame(), profile)
+            if profile != effective_profile:
+                return web.json_response({"error": "游戏存档已切换，请刷新后重试。"}, status=409)
+            if payload.get("reset") is True:
+                await asyncio.to_thread(pod_progress.clear, profile, request.match_info["pod_id"])
+            else:
+                await asyncio.to_thread(
+                    pod_progress.set, profile, request.match_info["pod_id"], payload.get("opened"),
+                )
         except ValueError as error:
             return web.json_response({"error": str(error)}, status=400)
         except (OSError, sqlite3.Error):

@@ -1,0 +1,18 @@
+{
+  "protocolVersion": 2,
+  "gameId": "slime-rancher-2",
+  "modVersion": "0.4.0",
+  "capturedAtUtc": "2026-12-10T10:00:00Z",
+  "status": "in-game",
+  "saveId": "synthetic-save-for-tests",
+  "scene": {"name": "environmentConservatoryFields"},
+  "player": {"position": {"x": 500, "y": 50, "z": 490}, "yaw": 0},
+  "treasurePods": {
+    "saveId": "synthetic-save-for-tests",
+    "capturedAtUtc": "2026-12-10T10:00:00Z",
+    "items": [
+      {"gameId": "pod0863429762", "opened": true, "blueprintName": "FlagMeat", "position": {"x": 511.265, "y": 60.541, "z": 502.256}},
+      {"gameId": "pod1535081404", "opened": false, "blueprintName": null, "position": null}
+    ]
+  }
+}

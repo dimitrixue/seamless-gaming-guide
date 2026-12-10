@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timezone
 from math import cos, degrees, hypot, isfinite, log, pi, radians, sin, tan
 from pathlib import Path
 import sqlite3
@@ -15,6 +17,24 @@ REGISTRATION = json.loads(Path(__file__).with_name("pod_registration.json").read
 POD_IDS = {pod["id"] for pod in PODS}
 PROGRESS_PATH = RUNTIME.parent / "sr2-pod-progress.sqlite3"
 LEVELS = {"direction", "approach", "walkthrough"}
+
+
+def active_profile(frame, fallback: str) -> str:
+    key = (frame.extensions or {}).get("save_key") if frame else None
+    return "game:" + key if key else profile_name(fallback)
+
+
+def live_pod_records(frame) -> list[dict] | None:
+    if not frame or not getattr(frame.capabilities, "treasure_pods", False):
+        return None
+    data = (frame.extensions or {}).get("treasure_pods")
+    if not isinstance(data, dict) or not (frame.extensions or {}).get("save_key"):
+        return None
+    try:
+        age = (datetime.now(timezone.utc) - datetime.fromisoformat(data["captured_at"])).total_seconds()
+        return data["items"] if -2 <= age <= 5 else None
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def profile_name(value: str) -> str:
@@ -36,6 +56,11 @@ class PodProgress:
                 "CREATE TABLE IF NOT EXISTS progress ("
                 "profile TEXT NOT NULL, pod_id TEXT NOT NULL, opened INTEGER NOT NULL CHECK(opened IN (0, 1)), "
                 "updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(profile, pod_id))"
+            )
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS pod_bindings (profile TEXT NOT NULL, "
+                "catalog_id TEXT NOT NULL, game_id TEXT NOT NULL, "
+                "PRIMARY KEY(profile, catalog_id), UNIQUE(profile, game_id))"
             )
             connection.commit()
         except Exception:
@@ -65,6 +90,66 @@ class PodProgress:
                 )
         finally:
             connection.close()
+
+    def clear(self, profile: str, pod_id: str) -> None:
+        if pod_id not in POD_IDS:
+            raise ValueError("Unknown pod")
+        connection = self.connect()
+        try:
+            with connection:
+                connection.execute("DELETE FROM progress WHERE profile=? AND pod_id=?", (profile_name(profile), pod_id))
+        finally:
+            connection.close()
+
+    def bindings(self, profile: str) -> dict[str, str]:
+        connection = self.connect()
+        try:
+            return dict(connection.execute("SELECT catalog_id, game_id FROM pod_bindings WHERE profile=?", (profile,)))
+        finally:
+            connection.close()
+
+    def bind(self, profile: str, pod_id: str, game_id: str) -> None:
+        connection = self.connect()
+        try:
+            with connection:
+                connection.execute("INSERT OR IGNORE INTO pod_bindings VALUES (?, ?, ?)", (profile, pod_id, game_id))
+        finally:
+            connection.close()
+
+
+def match_game_pods(candidates, records, positions, progress, profile):
+    """Require unique blueprint identity AND a nearby map reference before binding.
+
+    After binding, the game's persistent ID works even when its object unloads.
+    Missing records are unknown; no state is inferred from proximity or rewards owned.
+    """
+    bindings = progress.bindings(profile)
+    rows = {row["game_id"]: row for row in records}
+    proposed = {}
+    for pod in candidates:
+        known_id = pod.get("game_id")
+        if known_id in rows:
+            # IDs verified against the installed game, not the community map's IDs.
+            proposed[pod["id"]] = known_id
+            continue
+        if pod["id"] in bindings:
+            continue
+        x, z = positions[pod["id"]]
+        names = pod.get("blueprint_names", [])
+        matches = []
+        for row in records:
+            name = re.sub(r"[^a-z0-9]", "", (row.get("blueprint") or "").lower())
+            location = row.get("position")
+            if name in names and location and hypot(location["x"] - x, location["z"] - z) <= 50:
+                matches.append(row["game_id"])
+        if len(matches) == 1 and matches[0] not in bindings.values():
+            proposed[pod["id"]] = matches[0]
+    for pod_id, game_id in proposed.items():
+        if list(proposed.values()).count(game_id) == 1:
+            progress.bind(profile, pod_id, game_id)
+    bindings = progress.bindings(profile)
+    return {pod_id: ("opened" if rows[game_id]["opened"] else "unopened")
+            for pod_id, game_id in bindings.items() if game_id in rows}
 
 
 def web_position(lat: float, lon: float) -> tuple[float, float]:
@@ -116,9 +201,10 @@ def nearby_pods(
 ) -> dict:
     if level not in LEVELS or (selected is not None and selected not in POD_IDS):
         raise ValueError("Unknown pod or hint level")
-    profile = profile_name(profile)
+    profile = active_profile(frame, profile)
     data = player_map(frame, maps_dir, allow_extrapolation=True)
-    response = {"status": data["status"], "profile": profile, "results": [], "map": None}
+    response = {"status": data["status"], "profile": profile, "results": [], "map": None,
+                "sync": {"status": "unavailable", "matched": 0, "automatic_profile": profile.startswith("game:")}}
     if data["status"] != "ready":
         return response
     # current_region has already validated the frame's coordinate convention.
@@ -134,15 +220,21 @@ def nearby_pods(
         response["status"] = "reference_pending"
         return response
     states = progress.read(profile)
+    positions = {pod["id"]: candidate_position(pod, survey, calibration, reference) for pod in candidates}
+    records = live_pod_records(frame)
+    automatic = match_game_pods(candidates, records, positions, progress, profile) if records is not None else {}
+    response["sync"].update(status=("ready" if len(automatic) == len(candidates) else "mapping_pending")
+                            if records is not None else "unavailable", matched=len(automatic))
     player = frame.pose.position
     ranked = []
     for pod in candidates:
-        state = states.get(pod["id"], "unknown")
+        state = states.get(pod["id"], automatic.get(pod["id"], "unknown"))
+        state_source = "manual" if pod["id"] in states else "game" if pod["id"] in automatic else "unknown"
         if state == "opened" and not include_opened:
             continue
         if selected and pod["id"] != selected:
             continue
-        x, z = candidate_position(pod, survey, calibration, reference)
+        x, z = positions[pod["id"]]
         distance = hypot(x - player.x, z - player.z)
         target = Vec3(x=x, y=player.y, z=z)  # Horizontal bearing only; the pod's height is unknown.
         direction = None
@@ -150,13 +242,14 @@ def nearby_pods(
         if frame.capabilities.heading and frame.pose.heading_yaw_deg is not None and distance > 1:
             bearing = compute_relative_bearing_deg(player, frame.pose.heading_yaw_deg, target, frame.pose.coord_system)
             direction = bearing_to_direction_label(bearing)
-        ranked.append((distance, pod, state, target, direction, bearing))
+        ranked.append((distance, pod, state, target, direction, bearing, state_source))
     ranked.sort(key=lambda row: (row[0], row[1]["id"]))
     map_targets = []
-    for distance, pod, state, target, direction, bearing in ranked[:3]:
+    for distance, pod, state, target, direction, bearing, state_source in ranked[:3]:
         inside = calibration.contains(target)
         item = {
             "id": pod["id"], "name": pod["name"], "progress": state,
+            "progress_source": state_source,
             "distance": int(round(distance / 5) * 5),
             "distance_note": "平面距离约值，单位与游戏世界坐标一致",
             "direction": direction, "message": pod["hints"][level],

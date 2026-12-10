@@ -1,6 +1,8 @@
 [
   {
     "id": "conservatory-pod-1",
+    "game_id": "pod0863429762",
+    "blueprint_names": ["meatflag", "flagmeat"],
     "region": "conservatory",
     "name": "温室藏宝球 1",
     "source_id": "treasure_conservatory_1",
@@ -24,6 +26,8 @@
   },
   {
     "id": "conservatory-pod-2",
+    "game_id": "pod1535081404",
+    "blueprint_names": ["fruitflag", "flagfruit"],
     "region": "conservatory",
     "name": "温室藏宝球 2",
     "source_id": "treasure_conservatory_2",
@@ -47,6 +51,8 @@
   },
   {
     "id": "conservatory-pod-3",
+    "game_id": "pod1808307071",
+    "blueprint_names": ["veggieflag", "flagveggie", "vegetableflag", "flagvegetable"],
     "region": "conservatory",
     "name": "温室藏宝球 3",
     "source_id": "treasure_conservatory_3",

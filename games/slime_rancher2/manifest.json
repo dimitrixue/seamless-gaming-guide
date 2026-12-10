@@ -21,7 +21,8 @@
     "economy": true,
     "entities": false,
     "screen_capture": false,
-    "vacpack_inventory": true
+    "vacpack_inventory": true,
+    "treasure_pods": true
   },
-  "notes": "Newbucks requires the installed Starlight dependency. Unity scene names and Vacpack slots are extensions. Coordinates are not calibrated to the player map."
+  "notes": "Plugin 0.4.0 supports read-only treasure pod model states and save identity through Starlight. Per-frame capabilities report availability. Pod records, hashed save identity, Unity scene and Vacpack slots stay in extensions. Map calibration is required separately."
 }

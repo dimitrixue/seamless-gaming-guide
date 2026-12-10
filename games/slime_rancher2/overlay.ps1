@@ -48,6 +48,7 @@ $navigationDistance = $window.FindName('NavigationDistance')
 $navigationNote = $window.FindName('NavigationNote')
 $directionArrow = $window.FindName('DirectionArrow')
 $arrowRotation = $window.FindName('ArrowRotation')
+$hotkeyHint = $window.FindName('HotkeyHint')
 $settingsPath = Join-Path $PSScriptRoot '../../data/runtime/sr2-overlay-settings.json'
 try {
   if (Test-Path -LiteralPath $settingsPath) {
@@ -251,7 +252,7 @@ function Pod-DistanceText($Item) {
 }
 
 function Pod-RenderKey($Data) {
-  return $Data.status + ':' + ((@($Data.results | ForEach-Object { $_.id + '/' + $_.progress })) -join ',')
+  return $Data.profile + ':' + $Data.sync.status + ':' + $Data.status + ':' + ((@($Data.results | ForEach-Object { $_.id + '/' + $_.progress + '/' + $_.progress_source })) -join ',')
 }
 
 function Update-Navigation($Data) {
@@ -281,6 +282,10 @@ function Update-PodDistances {
   if (-not $script:podView) { return }
   try {
     $data = Read-GuideJson (Pod-Path $script:podLevel $script:selectedPod)
+    if ($script:selectedPod -and $data.status -eq 'all_opened') {
+      Show-Pods
+      return
+    }
     if ((Pod-RenderKey $data) -ne $script:podRenderKey) {
       Show-Pods $script:podLevel $script:selectedPod $data
       return
@@ -359,6 +364,17 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     if ($null -eq $Data) { $Data = Read-GuideJson (Pod-Path $Level $PodId) }
     $script:podRenderKey = Pod-RenderKey $Data
     Update-Navigation $Data
+    if ($Data.sync.automatic_profile) {
+      $profileSection.Header = '当前游戏存档 · 自动识别'
+      $profilePanel.Children.Clear()
+      Add-Label $profilePanel '按游戏存档自动隔离记录，无需手动切换档案。' 11 'Muted'
+    }
+    $syncMessage = switch ($Data.sync.status) {
+      'ready' { '藏宝球开启状态已自动同步' }
+      'mapping_pending' { '已连接游戏 · 部分点位等待球体 ID 对齐' }
+      default { '自动同步暂不可用 · 可手动标记' }
+    }
+    Add-Label $cards $syncMessage 11 'Muted'
   }
   catch {
     $script:podRenderKey = ''
@@ -372,7 +388,7 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
   }
   if ($data.status -ne 'ready') {
     $message = switch ($data.status) {
-      'all_opened' { '当前档案中的候选球已全部标记为开启，可点“显示已开启”查看或撤销。' }
+      'all_opened' { '当前存档的候选球均已开启，可点“显示已开启”查看。' }
       'region_unavailable' { '首版收录温室的三处藏宝球，当前区域暂未收录。' }
       'reference_pending' { '这张地图的藏宝球坐标还需对齐。' }
       'survey_pending' { '当前区域地图尚未完成校准。' }
@@ -393,9 +409,9 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     $script:podDistanceLabels[$item.id] = $distance
     [void]$card.Children.Add($distance)
     $progressText = switch ($item.progress) {
-      'opened' { '你已标记开启' }
-      'unopened' { '你已标记未开启' }
-      default { '尚未记录开启状态' }
+      'opened' { if ($item.progress_source -eq 'game') { '游戏已确认开启 · 自动同步' } else { '你已标记开启 · 手动纠正' } }
+      'unopened' { if ($item.progress_source -eq 'game') { '游戏已确认未开启 · 自动同步' } else { '你已标记未开启 · 手动纠正' } }
+      default { '开启状态未知 · 等待识别' }
     }
     Add-Label $card $progressText 11 'Muted'
     Add-Label $card $item.message
@@ -430,8 +446,8 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     }
     $progress = [Windows.Controls.Button]::new()
     $opened = $item.progress -eq 'opened'
-    $progress.Content = if ($opened) { '撤销已开启' } else { '标记已开启' }
-    $progress.Tag = @{ Id = $item.id; Opened = (-not $opened); Profile = $script:podProfile }
+    $progress.Content = if ($opened) { '纠正为未开启' } else { '标记已开启' }
+    $progress.Tag = @{ Id = $item.id; Opened = (-not $opened); Profile = $Data.profile }
     $progress.Add_Click({
       param($sender, $eventArgs)
       try {
@@ -444,6 +460,21 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
       }
     })
     [void]$card.Children.Add($progress)
+    if ($item.progress_source -eq 'manual') {
+      $reset = [Windows.Controls.Button]::new()
+      $reset.Content = '取消手动纠正，恢复自动同步'
+      $reset.Tag = @{ Id = $item.id; Profile = $Data.profile }
+      $reset.Add_Click({
+        param($sender, $eventArgs)
+        try {
+          [void](Read-GuideJson ("/sr2/pods/" + $sender.Tag.Id + "/progress") 'POST' @{
+            profile = $sender.Tag.Profile; reset = $true
+          })
+          Show-Pods
+        } catch { $sender.Content = '恢复失败，点击重试' }
+      })
+      [void]$card.Children.Add($reset)
+    }
     [void]$cards.Children.Add($card)
   }
 }
@@ -604,10 +635,21 @@ $source.AddHook($hook)
 try {
   $showModifiers = 0x4001
   $exitModifiers = 0x4006
-  if (-not [GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x58) -or
-      -not [GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)) {
-    throw 'Alt+X or Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
+  if (-not [GuideHotkey]::RegisterHotKey($handle, 2, $exitModifiers, 0x51)) {
+    throw 'Ctrl+Shift+Q is already in use. Close the other hotkey host and retry.'
   }
+  if ([GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x58)) { $activeHotkey = 'Alt + X' }
+  elseif ([GuideHotkey]::RegisterHotKey($handle, 1, 0x4003, 0x58)) { $activeHotkey = 'Ctrl + Alt + X' }
+  elseif ([GuideHotkey]::RegisterHotKey($handle, 1, $showModifiers, 0x5A)) { $activeHotkey = 'Alt + Z' }
+  else {
+    [void][GuideHotkey]::UnregisterHotKey($handle, 2)
+    throw 'Alt+X、Ctrl+Alt+X 和 Alt+Z 都被占用。'
+  }
+  $hotkeyHint.Text = "$activeHotkey 收起或呼出 · Ctrl + Shift + Q 退出"
+  try {
+    New-Item -ItemType Directory -Path (Split-Path $settingsPath) -Force | Out-Null
+    @{ profile = $script:podProfile; active_hotkey = $activeHotkey } | ConvertTo-Json | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+  } catch { }
   $window.Add_Closed({ [Windows.Threading.Dispatcher]::CurrentDispatcher.BeginInvokeShutdown('Normal') })
   Show-Pods
   $timer.Start()

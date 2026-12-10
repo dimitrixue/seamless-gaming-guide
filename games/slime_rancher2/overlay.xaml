@@ -70,8 +70,7 @@
       <ScrollViewer Grid.Row="5" MaxHeight="450" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
         <StackPanel x:Name="Cards"/>
       </ScrollViewer>
-      <TextBlock Grid.Row="6" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,0"
-                 Text="Alt + X 收起或呼出 · Ctrl + Shift + Q 退出"/>
+      <TextBlock Grid.Row="6" x:Name="HotkeyHint" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,10,0,0"/>
     </Grid>
   </Border>
 </Window>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from hashlib import sha256
 from math import isfinite
 from typing import Any
 
@@ -39,8 +40,47 @@ def _vec3(data: Any) -> Vec3 | None:
     return None
 
 
+def pod_telemetry(raw: dict) -> tuple[str | None, dict | None]:
+    """Validate optional v0.4 data; never treat a missing pod as unopened."""
+    save_id = raw.get("saveId")
+    if save_id is not None and (not isinstance(save_id, str) or not 1 <= len(save_id) <= 256):
+        raise ValueError("Invalid save identity")
+    save_key = sha256(save_id.encode()).hexdigest()[:40] if save_id else None
+    pods = raw.get("treasurePods")
+    if pods is None:
+        return save_key, None
+    if not isinstance(pods, dict) or not save_id or pods.get("saveId") != save_id:
+        raise ValueError("Pod/save identity mismatch")
+    try:
+        timestamp = datetime.fromisoformat(pods["capturedAtUtc"])
+        if timestamp.utcoffset() is None:
+            raise ValueError()
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("Invalid pod capture timestamp") from None
+    items = pods.get("items")
+    if not isinstance(items, list) or len(items) > 2048:
+        raise ValueError("Invalid pod records")
+    ids = set()
+    validated = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("Invalid pod record")
+        game_id, opened, blueprint, position = (item.get(key) for key in ("gameId", "opened", "blueprintName", "position"))
+        if (not isinstance(game_id, str) or not 1 <= len(game_id) <= 256 or game_id in ids
+                or type(opened) is not bool or (blueprint is not None and (
+                    not isinstance(blueprint, str) or len(blueprint) > 256))):
+            raise ValueError("Invalid pod identity or state")
+        if position is not None and (not isinstance(position, dict) or not all(
+            type(position.get(axis)) in (int, float) and isfinite(position[axis]) for axis in ("x", "y", "z")
+        )):
+            raise ValueError("Invalid pod position")
+        ids.add(game_id)
+        validated.append({"game_id": game_id, "opened": opened, "blueprint": blueprint, "position": position})
+    return save_key, {"captured_at": timestamp.isoformat(), "items": validated}
+
+
 class SlimeRancher2Adapter(BaseGameAdapter):
-    """Convert the 0.3.8 read-only plugin protocol or legacy scaffold fields."""
+    """Convert protocol 2 read-only plugins (0.3.8+) or legacy scaffold fields."""
 
     game_id = "slime_rancher2"
 
@@ -98,6 +138,8 @@ class SlimeRancher2Adapter(BaseGameAdapter):
             if type(newbucks) is not int or not 0 <= newbucks <= 2**31 - 1:
                 raise ValueError("Invalid Newbucks value")
 
+        save_key, pods = pod_telemetry(raw)
+
         return validate_telemetry_dict({
             "schema_version": "1.0",
             "game_id": self.game_id,
@@ -106,6 +148,7 @@ class SlimeRancher2Adapter(BaseGameAdapter):
             "capabilities": Capabilities(
                 position=position is not None, heading=yaw is not None, economy=newbucks is not None,
                 vacpack_inventory=slots is not None,
+                treasure_pods=pods is not None,
             ).model_dump(),
             "pose": Pose(
                 position=_vec3(position), heading_yaw_deg=yaw, coord_system=PLUGIN_COORD_SYSTEM,
@@ -116,6 +159,8 @@ class SlimeRancher2Adapter(BaseGameAdapter):
                 "vacpack_slots": slots,
                 "bridge_status": raw.get("status"),
                 "mod_version": raw.get("modVersion"),
+                "save_key": save_key,
+                "treasure_pods": pods,
             },
         })
 

@@ -7,7 +7,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.3.8", "YinLuRen")]
+[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.4.0", "YinLuRen")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 
 namespace YinLuRen;
@@ -26,6 +26,8 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     private float _nextSampleAt;
     private float _nextDiagnosticAt;
     private int _droppedSnapshots;
+    private float _nextPodSampleAt;
+    private PodData _pods;
 
     public override void OnInitializeMelon()
     {
@@ -54,6 +56,13 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             var newbucks = inGame && starlightLoaded
                 ? StarlightReader.ReadCurrency("Newbucks", errors)
                 : (int?)null;
+            var saveId = inGame ? StarlightReader.ReadSaveId() : null;
+            if (!inGame || string.IsNullOrWhiteSpace(saveId)) _pods = null;
+            else if (_pods == null || _pods.SaveId != saveId || Time.unscaledTime >= _nextPodSampleAt)
+            {
+                _nextPodSampleAt = Time.unscaledTime + 2f;
+                _pods = ReadPods(saveId, errors);
+            }
 
             if (!starlightLoaded) errors.Add("starlight-unavailable");
             if (position == null) errors.Add("player-position-unavailable");
@@ -63,7 +72,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             var snapshot = new Snapshot(
                 2,
                 "slime-rancher-2",
-                "0.3.8",
+                "0.4.0",
                 DateTime.UtcNow.ToString("O"),
                 status,
                 new SceneData(scene.IsValid() ? scene.name : "unknown"),
@@ -74,7 +83,8 @@ public sealed class SR2ReadOnlyBridge : MelonMod
                         : "unity-player-tag-fallback"),
                 new InventoryData(slots != null, slots),
                 new CurrencyData(newbucks.HasValue, newbucks),
-                new CapabilityData(position.HasValue, slots != null, newbucks.HasValue),
+                saveId, _pods,
+                new CapabilityData(position.HasValue, slots != null, newbucks.HasValue, _pods != null),
                 errors);
 
             var line = JsonSerializer.Serialize(snapshot, JsonOptions);
@@ -108,6 +118,38 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     {
         try { return GameObject.FindGameObjectWithTag("Player"); }
         catch { return null; }
+    }
+
+    // Read existing models only: never call InitializeTreasurePodModel/RegisterPod/Activate.
+    private static PodData ReadPods(string saveId, List<string> errors)
+    {
+        try
+        {
+            var context = StarlightReader.SceneContext;
+            var models = context?.GameModel?.pods;
+            if (models == null || models.Count > 2048) return null;
+            var rows = new List<PodSnapshot>();
+            foreach (var pair in models)
+            {
+                var model = pair.Value;
+                if (model == null || model.state == null || string.IsNullOrWhiteSpace(pair.Key)) continue;
+                var state = model.state.Value;
+                if (state != Il2Cpp.TreasurePod.State.OPEN && state != Il2Cpp.TreasurePod.State.LOCKED) continue;
+                var obj = model.gameObj;
+                var pod = obj ? obj.GetComponent<Il2Cpp.TreasurePod>() : null;
+                var blueprint = pod ? pod.Blueprint : null;
+                var position = obj ? obj.transform.position : (Vector3?)null;
+                rows.Add(new PodSnapshot(pair.Key, state == Il2Cpp.TreasurePod.State.OPEN,
+                    blueprint ? blueprint.name : null,
+                    position.HasValue ? new Position(position.Value.x, position.Value.y, position.Value.z) : null));
+            }
+            return new PodData(saveId, DateTime.UtcNow.ToString("O"), rows.ToArray());
+        }
+        catch (System.Exception exception)
+        {
+            errors.Add($"pods-read-failed:{exception.GetType().Name}");
+            return null;
+        }
     }
 
     private static class GameInventoryReader
@@ -196,6 +238,17 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         private static Type CurrencyType => StarlightAssembly?.GetType("Starlight.Utils.CurrencyEUtil");
         public static bool IsAvailable => ContextType != null && InventoryType != null && CurrencyType != null;
         public static bool PlayerFromStarlight { get; private set; }
+        public static Il2Cpp.SceneContext SceneContext => ReadStatic(ContextType, "sceneContext") as Il2Cpp.SceneContext;
+
+        public static string ReadSaveId()
+        {
+            try
+            {
+                var context = ReadStatic(ContextType, "gameContext") as Il2Cpp.GameContext;
+                return context?.AutoSaveDirector?.CurrentSaveGameName();
+            }
+            catch { return null; }
+        }
 
         public static bool IsInGame()
         {
@@ -398,11 +451,12 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     {
         public Snapshot(int protocolVersion, string gameId, string modVersion, string capturedAtUtc,
             string status, SceneData scene, PlayerData player, InventoryData inventory,
-            CurrencyData currencies, CapabilityData capabilities, List<string> errors)
+            CurrencyData currencies, string saveId, PodData treasurePods, CapabilityData capabilities, List<string> errors)
         {
             ProtocolVersion = protocolVersion; GameId = gameId; ModVersion = modVersion;
             CapturedAtUtc = capturedAtUtc; Status = status; Scene = scene; Player = player;
             Inventory = inventory; Currencies = currencies; Capabilities = capabilities; Errors = errors;
+            SaveId = saveId; TreasurePods = treasurePods;
         }
         public int ProtocolVersion { get; }
         public string GameId { get; }
@@ -413,6 +467,8 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         public PlayerData Player { get; }
         public InventoryData Inventory { get; }
         public CurrencyData Currencies { get; }
+        public string SaveId { get; }
+        public PodData TreasurePods { get; }
         public CapabilityData Capabilities { get; }
         public List<string> Errors { get; }
     }
@@ -467,10 +523,29 @@ public sealed class SR2ReadOnlyBridge : MelonMod
 
     private sealed class CapabilityData
     {
-        public CapabilityData(bool position, bool inventory, bool currency)
-        { Position = position; Inventory = inventory; Currency = currency; }
+        public CapabilityData(bool position, bool inventory, bool currency, bool treasurePods)
+        { Position = position; Inventory = inventory; Currency = currency; TreasurePods = treasurePods; }
         public bool Position { get; }
         public bool Inventory { get; }
         public bool Currency { get; }
+        public bool TreasurePods { get; }
+    }
+
+    private sealed class PodData
+    {
+        public PodData(string saveId, string capturedAtUtc, PodSnapshot[] items)
+        { SaveId = saveId; CapturedAtUtc = capturedAtUtc; Items = items; }
+        public string SaveId { get; }
+        public string CapturedAtUtc { get; }
+        public PodSnapshot[] Items { get; }
+    }
+    private sealed class PodSnapshot
+    {
+        public PodSnapshot(string gameId, bool opened, string blueprintName, Position position)
+        { GameId = gameId; Opened = opened; BlueprintName = blueprintName; Position = position; }
+        public string GameId { get; }
+        public bool Opened { get; }
+        public string BlueprintName { get; }
+        public Position Position { get; }
     }
 }
