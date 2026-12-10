@@ -10,7 +10,7 @@ import sqlite3
 
 from core.models import TelemetryFrame, Vec3, compute_relative_bearing_deg
 from core.poi_matcher import bearing_to_direction_label
-from games.slime_rancher2.map_data import RUNTIME, current_region, load_calibrated_map, player_map
+from games.slime_rancher2.map_data import OVERWORLD_REGIONS, RUNTIME, current_region, load_calibrated_map, player_map
 
 PODS = json.loads(Path(__file__).with_name("treasure_pods.json").read_text(encoding="utf-8"))
 REGISTRATION = json.loads(Path(__file__).with_name("pod_registration.json").read_text(encoding="utf-8"))
@@ -182,6 +182,10 @@ def reference_transform(survey):
 
 
 def candidate_position(pod: dict, survey, calibration, reference) -> tuple[float, float]:
+    exact = pod.get("world_position")
+    if (survey.image_sha256 == REGISTRATION["base_image_sha256"] and isinstance(exact, dict)
+            and all(type(exact.get(axis)) in (int, float) and isfinite(exact[axis]) for axis in ("x", "y", "z"))):
+        return exact["x"], exact["z"]
     a, b = web_position(*pod["source_latlon"])
     u = (reference[0][0] * a + reference[0][1]) / survey.width
     v = (reference[1][0] * b + reference[1][1]) / survey.height
@@ -202,18 +206,17 @@ def nearby_pods(
     if level not in LEVELS or (selected is not None and selected not in POD_IDS):
         raise ValueError("Unknown pod or hint level")
     profile = active_profile(frame, profile)
-    data = player_map(frame, maps_dir, allow_extrapolation=True)
+    region = current_region(frame)
+    data = player_map(frame, maps_dir, allow_extrapolation=True, map_region="conservatory")
     response = {"status": data["status"], "profile": profile, "results": [], "map": None,
                 "sync": {"status": "unavailable", "matched": 0, "automatic_profile": profile.startswith("game:")}}
     if data["status"] != "ready":
         return response
-    # current_region has already validated the frame's coordinate convention.
-    region = current_region(frame)
-    candidates = [pod for pod in PODS if pod["region"] == region]
-    if not candidates:
+    if region not in OVERWORLD_REGIONS:
         response["status"] = "region_unavailable"
         return response
-    survey, calibration = load_calibrated_map(maps_dir, region)
+    candidates = [pod for pod in PODS if pod["region"] in OVERWORLD_REGIONS]
+    survey, calibration = load_calibrated_map(maps_dir, "conservatory")
     try:
         reference = reference_transform(survey)
     except ValueError:
@@ -250,6 +253,7 @@ def nearby_pods(
         item = {
             "id": pod["id"], "name": pod["name"], "progress": state,
             "progress_source": state_source,
+            "position_source": "game" if pod.get("world_position") else "community-map",
             "distance": int(round(distance / 5) * 5),
             "distance_note": "平面距离约值，单位与游戏世界坐标一致",
             "direction": direction, "message": pod["hints"][level],
@@ -277,6 +281,7 @@ def nearby_pods(
         if all(0 <= u <= 1 and 0 <= v <= 1 for u, v in points):
             map_targets.append({"id": pod["id"], "label": pod["name"], "kind": kind, "points": points})
     response["status"] = "ready" if response["results"] else "all_opened"
-    if level != "direction" and map_targets:
+    if level != "direction":
         response["map"] = {**data, "targets": map_targets}
+        response["map"]["display_region"] = "彩虹群岛全域"
     return response

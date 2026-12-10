@@ -2,9 +2,17 @@
   {
     "id": "conservatory-pod-1",
     "game_id": "pod0863429762",
-    "blueprint_names": ["meatflag", "flagmeat"],
+    "blueprint_names": [
+      "flagmeat",
+      "meatflag"
+    ],
     "region": "conservatory",
     "name": "温室藏宝球 1",
+    "world_position": {
+      "x": 511.26498,
+      "y": 60.541,
+      "z": 502.256
+    },
     "source_id": "treasure_conservatory_1",
     "source_latlon": [
       46.73,
@@ -27,9 +35,17 @@
   {
     "id": "conservatory-pod-2",
     "game_id": "pod1535081404",
-    "blueprint_names": ["fruitflag", "flagfruit"],
+    "blueprint_names": [
+      "flagfruit",
+      "fruitflag"
+    ],
     "region": "conservatory",
     "name": "温室藏宝球 2",
+    "world_position": {
+      "x": 836.473,
+      "y": 22.768,
+      "z": 288.502
+    },
     "source_id": "treasure_conservatory_2",
     "source_latlon": [
       32.23,
@@ -52,9 +68,17 @@
   {
     "id": "conservatory-pod-3",
     "game_id": "pod1808307071",
-    "blueprint_names": ["veggieflag", "flagveggie", "vegetableflag", "flagvegetable"],
+    "blueprint_names": [
+      "flagveggie",
+      "veggieflag"
+    ],
     "region": "conservatory",
     "name": "温室藏宝球 3",
+    "world_position": {
+      "x": 685.57263,
+      "y": 1.562,
+      "z": 50.44336
+    },
     "source_id": "treasure_conservatory_3",
     "source_latlon": [
       13.3,
@@ -73,5 +97,2810 @@
       }
     ],
     "verification": "社区地图换算 · 未实机到点核对"
+  },
+  {
+    "id": "rainbow-fields-pod-01",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 1",
+    "source_id": "treasure_rainbowfields_1",
+    "source_latlon": [
+      36.13,
+      -26.96
+    ],
+    "reward": "Tank Liner",
+    "blueprint_names": [
+      "tankliner"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod1181610117",
+    "world_position": {
+      "x": 314.983,
+      "y": -1.2180004,
+      "z": 345.45898
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-02",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 2",
+    "source_id": "treasure_rainbowfields_2",
+    "source_latlon": [
+      45.21,
+      -31.09
+    ],
+    "reward": "Blueprint: Hydro Turret",
+    "blueprint_names": [
+      "hydroturret"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod0341863532",
+    "world_position": {
+      "x": 273.02914,
+      "y": -4.3344793,
+      "z": 473.995
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-03",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 3",
+    "source_id": "treasure_rainbowfields_3",
+    "source_latlon": [
+      32.24,
+      -36.78
+    ],
+    "reward": "Blueprint: Large Pink Bonsai",
+    "blueprint_names": [
+      "largepinkbonsai"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod1801289208",
+    "world_position": {
+      "x": 209.62,
+      "y": 19.32,
+      "z": 286.84998
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-04",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 4",
+    "source_id": "treasure_rainbowfields_4",
+    "source_latlon": [
+      40.22,
+      -31.75
+    ],
+    "reward": "Heart Cell",
+    "blueprint_names": [
+      "heartcell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod0104193918",
+    "world_position": {
+      "x": 267.96698,
+      "y": 2.0310001,
+      "z": 398.037
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-05",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 5",
+    "source_id": "treasure_rainbowfields_5",
+    "source_latlon": [
+      41.32,
+      -35.15
+    ],
+    "reward": "Blueprint: Small Boulder",
+    "blueprint_names": [
+      "smallboulder"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod1516882419",
+    "world_position": {
+      "x": 224.14,
+      "y": 27.392883,
+      "z": 415.13998
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-06",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 6",
+    "source_id": "treasure_rainbowfields_6",
+    "source_latlon": [
+      17.64,
+      -24.49
+    ],
+    "reward": "Blueprint: Beach Umbrella",
+    "blueprint_names": [
+      "beachumbrella",
+      "umbrellabeach"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod0118409926",
+    "world_position": {
+      "x": 347.562,
+      "y": 12.106,
+      "z": 106.377014
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-07",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 7",
+    "source_id": "treasure_rainbowfields_7",
+    "source_latlon": [
+      31.37,
+      -36.69
+    ],
+    "reward": "Blueprint: #1 Slime Stage",
+    "blueprint_names": [
+      "1slimestage",
+      "slimestage"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod1765949255",
+    "world_position": {
+      "x": 212.773,
+      "y": 48.229,
+      "z": 278.66098
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-08",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 8",
+    "source_id": "treasure_rainbowfields_8",
+    "source_latlon": [
+      21.53,
+      -51.24
+    ],
+    "reward": "Blueprint: Swing",
+    "blueprint_names": [
+      "swing"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod0093663621",
+    "world_position": {
+      "x": 41.809998,
+      "y": -1.837142,
+      "z": 157.68
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-09",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 9",
+    "source_id": "treasure_rainbowfields_9",
+    "source_latlon": [
+      21.55,
+      -23.81
+    ],
+    "reward": "Blueprint: Pink Warp Depot",
+    "blueprint_names": [
+      "pinkwarpdepot",
+      "warpdepotpink"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod1635512559",
+    "world_position": {
+      "x": 349.596,
+      "y": -1.7229996,
+      "z": 151.961
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-10",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 10",
+    "source_id": "treasure_rainbowfields_10",
+    "source_latlon": [
+      26.72,
+      -42.73
+    ],
+    "reward": "Power Chip",
+    "blueprint_names": [
+      "powerchip"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod1196684808",
+    "world_position": {
+      "x": 140.824,
+      "y": -3.389,
+      "z": 218.55699
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-11",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 11",
+    "source_id": "treasure_rainbowfields_11",
+    "source_latlon": [
+      49.13,
+      -33.13
+    ],
+    "reward": "Blueprint: Conservatory Bench",
+    "blueprint_names": [
+      "conservatorybench",
+      "simplebench"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机位置与社区地图点位唯一对应；该球已加载时状态自动同步",
+    "game_id": "pod0982210366",
+    "world_position": {
+      "x": 249.512,
+      "y": 9.167,
+      "z": 540.558
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-12",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 12",
+    "source_id": "treasure_rainbowfields_12",
+    "source_latlon": [
+      32.66,
+      -49.22
+    ],
+    "reward": "Blueprint: Emerald Cypress",
+    "blueprint_names": [
+      "emeraldcypress"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod0168252584",
+    "world_position": {
+      "x": 88.481995,
+      "y": 0.82800007,
+      "z": 294.037
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-13",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 13",
+    "source_id": "treasure_rainbowfields_13",
+    "source_latlon": [
+      35.74,
+      -42.53
+    ],
+    "reward": "Blueprint: Overjoyed Statue",
+    "blueprint_names": [
+      "overjoyedstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod0760050663",
+    "world_position": {
+      "x": 144.591,
+      "y": 18.081001,
+      "z": 335.932
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-14",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 14",
+    "source_id": "treasure_rainbowfields_14",
+    "source_latlon": [
+      40.61,
+      -56.11
+    ],
+    "reward": "Blueprint: Emerald Cypress Cluster",
+    "blueprint_names": [
+      "emeraldcypresscluster"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod0075771003",
+    "world_position": {
+      "x": -8.7859955,
+      "y": -1.6099997,
+      "z": 409.141
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-15",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 15",
+    "source_id": "treasure_rainbowfields_15",
+    "source_latlon": [
+      53.94,
+      -30.54
+    ],
+    "reward": "Blueprint: Boombox",
+    "blueprint_names": [
+      "boombox"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod2081158867",
+    "world_position": {
+      "x": 274.55,
+      "y": 32.306137,
+      "z": 626.61
+    }
+  },
+  {
+    "id": "rainbow-fields-pod-16",
+    "region": "rainbow-fields",
+    "name": "彩虹原野藏宝球 16",
+    "source_id": "treasure_rainbowfields_16",
+    "source_latlon": [
+      34.67,
+      -24.96
+    ],
+    "reward": "Blueprint: Coastal Rock",
+    "blueprint_names": [
+      "coastalrock"
+    ],
+    "hints": {
+      "direction": "沿箭头前往彩虹原野的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "游戏 1.3.0 实机模型：奖励与社区地图位置交叉核对",
+    "game_id": "pod1545015581",
+    "world_position": {
+      "x": 343.32898,
+      "y": -2.5769997,
+      "z": 323.39
+    }
+  },
+  {
+    "id": "ember-valley-pod-01",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 1",
+    "source_id": "treasure_embervalley_1",
+    "source_latlon": [
+      49.82,
+      -81.27
+    ],
+    "reward": "Storage Cell",
+    "blueprint_names": [
+      "storagecell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-02",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 2",
+    "source_id": "treasure_embervalley_2",
+    "source_latlon": [
+      51.71,
+      -88.13
+    ],
+    "reward": "Blueprint: Stony Egg Lamp",
+    "blueprint_names": [
+      "stonyegglamp"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-03",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 3",
+    "source_id": "treasure_embervalley_3",
+    "source_latlon": [
+      55.92,
+      -90.81
+    ],
+    "reward": "Jetpack Drive",
+    "blueprint_names": [
+      "jetpackdrive"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-04",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 4",
+    "source_id": "treasure_embervalley_4",
+    "source_latlon": [
+      48.63,
+      -97.18
+    ],
+    "reward": "Blueprint: Meat Slime Bait",
+    "blueprint_names": [
+      "meatslimebait"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-05",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 5",
+    "source_id": "treasure_embervalley_5",
+    "source_latlon": [
+      58.72,
+      -97.71
+    ],
+    "reward": "Blueprint: Wind Chimes",
+    "blueprint_names": [
+      "windchimes"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-06",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 6",
+    "source_id": "treasure_embervalley_6",
+    "source_latlon": [
+      50.19,
+      -106.52
+    ],
+    "reward": "Blueprint: Dash Pad",
+    "blueprint_names": [
+      "dashpad"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-07",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 7",
+    "source_id": "treasure_embervalley_7",
+    "source_latlon": [
+      35.17,
+      -93.71
+    ],
+    "reward": "Sureshot Module",
+    "blueprint_names": [
+      "sureshotmodule"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-08",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 8",
+    "source_id": "treasure_embervalley_8",
+    "source_latlon": [
+      66.56,
+      -98.5
+    ],
+    "reward": "Blueprint: Pink Striped Lamp",
+    "blueprint_names": [
+      "pinkstripedlamp"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-09",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 9",
+    "source_id": "treasure_embervalley_9",
+    "source_latlon": [
+      44.54,
+      -107.57
+    ],
+    "reward": "Blueprint: Bountiful Teacup",
+    "blueprint_names": [
+      "bountifulteacup"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-10",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 10",
+    "source_id": "treasure_embervalley_10",
+    "source_latlon": [
+      41.31,
+      -112.91
+    ],
+    "reward": "Blueprint: Wheelbarrow",
+    "blueprint_names": [
+      "wheelbarrow"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-11",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 11",
+    "source_id": "treasure_embervalley_11",
+    "source_latlon": [
+      45.85,
+      -115.42
+    ],
+    "reward": "Vac Tank",
+    "blueprint_names": [
+      "vactank"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-12",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 12",
+    "source_id": "treasure_embervalley_12",
+    "source_latlon": [
+      35.94,
+      -114.38
+    ],
+    "reward": "Blueprint: Accelerator",
+    "blueprint_names": [
+      "accelerator"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-13",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 13",
+    "source_id": "treasure_embervalley_13",
+    "source_latlon": [
+      34.05,
+      -122.1
+    ],
+    "reward": "Blueprint: Golden Chicken Statue",
+    "blueprint_names": [
+      "goldenchickenstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-14",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 14",
+    "source_id": "treasure_embervalley_14",
+    "source_latlon": [
+      28.34,
+      -126.78
+    ],
+    "reward": "Blueprint: Display Case",
+    "blueprint_names": [
+      "displaycase"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-15",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 15",
+    "source_id": "treasure_embervalley_15",
+    "source_latlon": [
+      36.24,
+      -131.98
+    ],
+    "reward": "Blueprint: Potted Plants",
+    "blueprint_names": [
+      "pottedplants"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-16",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 16",
+    "source_id": "treasure_embervalley_16",
+    "source_latlon": [
+      26.43,
+      -145.5
+    ],
+    "reward": "Blueprint: Carousel",
+    "blueprint_names": [
+      "carousel"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-17",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 17",
+    "source_id": "treasure_embervalley_17",
+    "source_latlon": [
+      66.05,
+      -112.69
+    ],
+    "reward": "Blueprint: Round Bumper",
+    "blueprint_names": [
+      "roundbumper"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-18",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 18",
+    "source_id": "treasure_embervalley_18",
+    "source_latlon": [
+      69.89,
+      -121.31
+    ],
+    "reward": "Blueprint: Blue Warp Depot",
+    "blueprint_names": [
+      "bluewarpdepot",
+      "warpdepotblue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-19",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 19",
+    "source_id": "treasure_embervalley_19",
+    "source_latlon": [
+      62.51,
+      -126.76
+    ],
+    "reward": "Blueprint: Tall Amber Cypress",
+    "blueprint_names": [
+      "tallambercypress"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-20",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 20",
+    "source_id": "treasure_embervalley_20",
+    "source_latlon": [
+      62.28,
+      -123.81
+    ],
+    "reward": "Blueprint: Golden Angler Statue",
+    "blueprint_names": [
+      "goldenanglerstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-21",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 21",
+    "source_id": "treasure_embervalley_21",
+    "source_latlon": [
+      60.48,
+      -117.7
+    ],
+    "reward": "Heart Cell",
+    "blueprint_names": [
+      "heartcell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-22",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 22",
+    "source_id": "treasure_embervalley_22",
+    "source_latlon": [
+      61.05,
+      -116.34
+    ],
+    "reward": "Blueprint: Happy Statue",
+    "blueprint_names": [
+      "happystatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-23",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 23",
+    "source_id": "treasure_embervalley_23",
+    "source_latlon": [
+      55.78,
+      -114.89
+    ],
+    "reward": "Blueprint: Conservatory Lamp",
+    "blueprint_names": [
+      "conservatorylamp"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-24",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 24",
+    "source_id": "treasure_embervalley_24",
+    "source_latlon": [
+      54.59,
+      -115.86
+    ],
+    "reward": "Blueprint: Amber Cypress Cluster",
+    "blueprint_names": [
+      "ambercypresscluster"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-25",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 25",
+    "source_id": "treasure_embervalley_25",
+    "source_latlon": [
+      41.77,
+      -124.93
+    ],
+    "reward": "Blueprint: Stalagmite",
+    "blueprint_names": [
+      "stalagmite"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-26",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 26",
+    "source_id": "treasure_embervalley_26",
+    "source_latlon": [
+      40.29,
+      -135.28
+    ],
+    "reward": "Blueprint: Magma Pool",
+    "blueprint_names": [
+      "magmapool"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-28",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 28",
+    "source_id": "treasure_embervalley_28",
+    "source_latlon": [
+      45.35,
+      -140.51
+    ],
+    "reward": "Blueprint: Tall Magma Clump",
+    "blueprint_names": [
+      "tallmagmaclump"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-29",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 29",
+    "source_id": "treasure_embervalley_29",
+    "source_latlon": [
+      42.53,
+      -146.29
+    ],
+    "reward": "Blueprint: Golden Dervish Statue",
+    "blueprint_names": [
+      "goldendervishstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-30",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 30",
+    "source_id": "treasure_embervalley_30",
+    "source_latlon": [
+      52.56,
+      -127.17
+    ],
+    "reward": "Blueprint: Grey Warp Depot",
+    "blueprint_names": [
+      "greywarpdepot"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-31",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 31",
+    "source_id": "treasure_embervalley_31",
+    "source_latlon": [
+      54.09,
+      -135.1
+    ],
+    "reward": "Blueprint: Fruit Slime Bait",
+    "blueprint_names": [
+      "fruitslimebait"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-32",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 32",
+    "source_id": "treasure_embervalley_32",
+    "source_latlon": [
+      50.55,
+      -140.29
+    ],
+    "reward": "Blueprint: Medium Palm",
+    "blueprint_names": [
+      "mediumpalm"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-33",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 33",
+    "source_id": "treasure_embervalley_33",
+    "source_latlon": [
+      52.05,
+      -156.44
+    ],
+    "reward": "x1 Strange Diamond",
+    "blueprint_names": [
+      "x1strangediamond"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "ember-valley-pod-34",
+    "region": "ember-valley",
+    "name": "灰烬山谷藏宝球 34",
+    "source_id": "treasure_embervalley_34",
+    "source_latlon": [
+      52.46,
+      -156.97
+    ],
+    "reward": "Blueprint: Ember Valley Portal",
+    "blueprint_names": [
+      "embervalleyportal"
+    ],
+    "hints": {
+      "direction": "沿箭头前往灰烬山谷的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-01",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 1",
+    "source_id": "treasure_starlightstrand_1",
+    "source_latlon": [
+      8.53,
+      -59.23
+    ],
+    "reward": "Blueprint: Trellis Arch",
+    "blueprint_names": [
+      "trellisarch"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-02",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 2",
+    "source_id": "treasure_starlightstrand_2",
+    "source_latlon": [
+      -2.28,
+      -47.43
+    ],
+    "reward": "Blueprint: Coastal Rock Pillar",
+    "blueprint_names": [
+      "coastalrockpillar"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-03",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 3",
+    "source_id": "treasure_starlightstrand_3",
+    "source_latlon": [
+      -8.36,
+      -60.93
+    ],
+    "reward": "Blueprint: Cheerful Statue",
+    "blueprint_names": [
+      "cheerfulstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-04",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 4",
+    "source_id": "treasure_starlightstrand_4",
+    "source_latlon": [
+      -0.46,
+      -74.77
+    ],
+    "reward": "Blueprint: Beach Lantern",
+    "blueprint_names": [
+      "beachlantern"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-05",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 5",
+    "source_id": "treasure_starlightstrand_5",
+    "source_latlon": [
+      -20.75,
+      -72.9
+    ],
+    "reward": "Blueprint: Golden Tangle Statue",
+    "blueprint_names": [
+      "goldentanglestatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-06",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 6",
+    "source_id": "treasure_starlightstrand_6",
+    "source_latlon": [
+      -29.17,
+      -60.29
+    ],
+    "reward": "Blueprint: Easy Breezy Fan",
+    "blueprint_names": [
+      "easybreezyfan"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-07",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 7",
+    "source_id": "treasure_starlightstrand_7",
+    "source_latlon": [
+      -23.01,
+      -44.49
+    ],
+    "reward": "Blueprint: Violet Warp Depot",
+    "blueprint_names": [
+      "violetwarpdepot"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-08",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 8",
+    "source_id": "treasure_starlightstrand_8",
+    "source_latlon": [
+      -22.12,
+      -45.35
+    ],
+    "reward": "Storage Cell",
+    "blueprint_names": [
+      "storagecell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-09",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 9",
+    "source_id": "treasure_starlightstrand_9",
+    "source_latlon": [
+      -16.15,
+      -33.22
+    ],
+    "reward": "Tank Liner",
+    "blueprint_names": [
+      "tankliner"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-10",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 10",
+    "source_id": "treasure_starlightstrand_10",
+    "source_latlon": [
+      -19.82,
+      -28.95
+    ],
+    "reward": "Blueprint: Tall Pink Coral Columns",
+    "blueprint_names": [
+      "tallpinkcoralcolumns"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-11",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 11",
+    "source_id": "treasure_starlightstrand_11",
+    "source_latlon": [
+      -26.11,
+      -28.08
+    ],
+    "reward": "Blueprint: Wide Trellis",
+    "blueprint_names": [
+      "widetrellis"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-12",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 12",
+    "source_id": "treasure_starlightstrand_12",
+    "source_latlon": [
+      -20.55,
+      -17.81
+    ],
+    "reward": "Blueprint: Mossy Hen Statue",
+    "blueprint_names": [
+      "mossyhenstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-13",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 13",
+    "source_id": "treasure_starlightstrand_13",
+    "source_latlon": [
+      -30.93,
+      -25.31
+    ],
+    "reward": "Blueprint: Cave Pillar",
+    "blueprint_names": [
+      "cavepillar"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-14",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 14",
+    "source_id": "treasure_starlightstrand_14",
+    "source_latlon": [
+      -30.24,
+      -20.63
+    ],
+    "reward": "Blueprint: Ferris Wheel",
+    "blueprint_names": [
+      "ferriswheel"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-15",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 15",
+    "source_id": "treasure_starlightstrand_15",
+    "source_latlon": [
+      -34.03,
+      -37.68
+    ],
+    "reward": "Blueprint: Root Tangle",
+    "blueprint_names": [
+      "roottangle"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-16",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 16",
+    "source_id": "treasure_starlightstrand_16",
+    "source_latlon": [
+      -36.24,
+      -38.91
+    ],
+    "reward": "Dash Boot Module",
+    "blueprint_names": [
+      "dashbootmodule"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-17",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 17",
+    "source_id": "treasure_starlightstrand_17",
+    "source_latlon": [
+      -40.89,
+      -23.55
+    ],
+    "reward": "Blueprint: Golden Flutter Statue",
+    "blueprint_names": [
+      "goldenflutterstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-18",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 18",
+    "source_id": "treasure_starlightstrand_18",
+    "source_latlon": [
+      -47.56,
+      -16.83
+    ],
+    "reward": "Blueprint: Mushroom Planter",
+    "blueprint_names": [
+      "mushroomplanter"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-19",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 19",
+    "source_id": "treasure_starlightstrand_19",
+    "source_latlon": [
+      -49.71,
+      -9.03
+    ],
+    "reward": "Tank Liner",
+    "blueprint_names": [
+      "tankliner"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-20",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 20",
+    "source_id": "treasure_starlightstrand_20",
+    "source_latlon": [
+      -38.39,
+      -52.73
+    ],
+    "reward": "Blueprint: Novice Gordo Snare",
+    "blueprint_names": [
+      "novicegordosnare"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-21",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 21",
+    "source_id": "treasure_starlightstrand_21",
+    "source_latlon": [
+      -38.85,
+      -53.65
+    ],
+    "reward": "Blueprint: Dainty Teacup",
+    "blueprint_names": [
+      "daintyteacup"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-22",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 22",
+    "source_id": "treasure_starlightstrand_22",
+    "source_latlon": [
+      -44.46,
+      -55.34
+    ],
+    "reward": "Blueprint: Golden Cotton Statue",
+    "blueprint_names": [
+      "goldencottonstatue"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-23",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 23",
+    "source_id": "treasure_starlightstrand_23",
+    "source_latlon": [
+      -48.16,
+      -48.66
+    ],
+    "reward": "Blueprint: Tall Violet Swirl Shroom",
+    "blueprint_names": [
+      "tallvioletswirlshroom"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-24",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 24",
+    "source_id": "treasure_starlightstrand_24",
+    "source_latlon": [
+      -46.08,
+      -32.82
+    ],
+    "reward": "Blueprint: Starbloom Flowers",
+    "blueprint_names": [
+      "starbloomflowers"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-25",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 25",
+    "source_id": "treasure_starlightstrand_25",
+    "source_latlon": [
+      -56.32,
+      -29.86
+    ],
+    "reward": "Blueprint: Spring Pad",
+    "blueprint_names": [
+      "springpad"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-26",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 26",
+    "source_id": "treasure_starlightstrand_26",
+    "source_latlon": [
+      -55.77,
+      -37.13
+    ],
+    "reward": "Blueprint: Starlight Strand Portal",
+    "blueprint_names": [
+      "starlightstrandportal"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-27",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 27",
+    "source_id": "treasure_starlightstrand_27",
+    "source_latlon": [
+      -56.72,
+      -45.46
+    ],
+    "reward": "Sureshot Module",
+    "blueprint_names": [
+      "sureshotmodule"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-28",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 28",
+    "source_id": "treasure_starlightstrand_28",
+    "source_latlon": [
+      -57.64,
+      -63.21
+    ],
+    "reward": "Power Chip",
+    "blueprint_names": [
+      "powerchip"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-29",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 29",
+    "source_id": "treasure_starlightstrand_29",
+    "source_latlon": [
+      -52.44,
+      -83.89
+    ],
+    "reward": "Blueprint: Stunt Cannon",
+    "blueprint_names": [
+      "stuntcannon"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-30",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 30",
+    "source_id": "treasure_starlightstrand_30",
+    "source_latlon": [
+      -13.9,
+      -31.31
+    ],
+    "reward": "Blueprint: Veggie Slime Bait",
+    "blueprint_names": [
+      "veggieslimebait"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "starlight-strand-pod-31",
+    "region": "starlight-strand",
+    "name": "星光滨岸藏宝球 31",
+    "source_id": "treasure_starlightstrand_31",
+    "source_latlon": [
+      -47.3,
+      -42.49
+    ],
+    "reward": "Blueprint: Azure Mangrove",
+    "blueprint_names": [
+      "azuremangrove"
+    ],
+    "hints": {
+      "direction": "沿箭头前往星光滨岸的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-01",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 1",
+    "source_id": "treasure_powderfallbluffs_1",
+    "source_latlon": [
+      75.8,
+      -130.86
+    ],
+    "reward": "Blueprint: Glacial Crystal",
+    "blueprint_names": [
+      "glacialcrystal"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-02",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 2",
+    "source_id": "treasure_powderfallbluffs_2",
+    "source_latlon": [
+      79.16,
+      -144.84
+    ],
+    "reward": "Blueprint: Ice Lamp",
+    "blueprint_names": [
+      "icelamp"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-03",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 3",
+    "source_id": "treasure_powderfallbluffs_3",
+    "source_latlon": [
+      79.76,
+      -141.5
+    ],
+    "reward": "Power Chip",
+    "blueprint_names": [
+      "powerchip"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-04",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 4",
+    "source_id": "treasure_powderfallbluffs_4",
+    "source_latlon": [
+      80.15,
+      -142.05
+    ],
+    "reward": "Blueprint: Snowy Warp Depot",
+    "blueprint_names": [
+      "snowywarpdepot"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-05",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 5",
+    "source_id": "treasure_powderfallbluffs_5",
+    "source_latlon": [
+      80.55,
+      -138.66
+    ],
+    "reward": "Blueprint: Frosted Shell",
+    "blueprint_names": [
+      "frostedshell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-06",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 6",
+    "source_id": "treasure_powderfallbluffs_6",
+    "source_latlon": [
+      79.81,
+      -133.81
+    ],
+    "reward": "Blueprint: Chilly Slime Stack",
+    "blueprint_names": [
+      "chillyslimestack"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-07",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 7",
+    "source_id": "treasure_powderfallbluffs_7",
+    "source_latlon": [
+      80.22,
+      -131.33
+    ],
+    "reward": "Blueprint: Ice Cubed",
+    "blueprint_names": [
+      "icecubed"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-08",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 8",
+    "source_id": "treasure_powderfallbluffs_8",
+    "source_latlon": [
+      79.68,
+      -124.27
+    ],
+    "reward": "Blueprint: Crystal Spires",
+    "blueprint_names": [
+      "crystalspires"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-09",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 9",
+    "source_id": "treasure_powderfallbluffs_9",
+    "source_latlon": [
+      80.96,
+      -128.01
+    ],
+    "reward": "Blueprint: Snowz Bench",
+    "blueprint_names": [
+      "snowzbench"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-10",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 10",
+    "source_id": "treasure_powderfallbluffs_10",
+    "source_latlon": [
+      80.77,
+      -124.4
+    ],
+    "reward": "Blueprint: Powderfall Bluffs Portal",
+    "blueprint_names": [
+      "powderfallbluffsportal"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-11",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 11",
+    "source_id": "treasure_powderfallbluffs_11",
+    "source_latlon": [
+      80.94,
+      -122.54
+    ],
+    "reward": "Sureshot Module",
+    "blueprint_names": [
+      "sureshotmodule"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-12",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 12",
+    "source_id": "treasure_powderfallbluffs_12",
+    "source_latlon": [
+      81.06,
+      -124.8
+    ],
+    "reward": "Blueprint: Snowy Teleporter",
+    "blueprint_names": [
+      "snowyteleporter"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-13",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 13",
+    "source_id": "treasure_powderfallbluffs_13",
+    "source_latlon": [
+      81.14,
+      -119.94
+    ],
+    "reward": "Blueprint: Fire Flower",
+    "blueprint_names": [
+      "fireflower"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-14",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 14",
+    "source_id": "treasure_powderfallbluffs_14",
+    "source_latlon": [
+      81.52,
+      -116.91
+    ],
+    "reward": "Blueprint: Aurora Pine",
+    "blueprint_names": [
+      "aurorapine"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-15",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 15",
+    "source_id": "treasure_powderfallbluffs_15",
+    "source_latlon": [
+      81.99,
+      -124.65
+    ],
+    "reward": "Blueprint: Snowball Machine",
+    "blueprint_names": [
+      "snowballmachine"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-16",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 16",
+    "source_id": "treasure_powderfallbluffs_16",
+    "source_latlon": [
+      82.35,
+      -126.65
+    ],
+    "reward": "Blueprint: Hydro Shower",
+    "blueprint_names": [
+      "hydroshower"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-17",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 17",
+    "source_id": "treasure_powderfallbluffs_17",
+    "source_latlon": [
+      82.71,
+      -123.11
+    ],
+    "reward": "Storage Cell",
+    "blueprint_names": [
+      "storagecell"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-18",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 18",
+    "source_id": "treasure_powderfallbluffs_18",
+    "source_latlon": [
+      81.95,
+      -132.27
+    ],
+    "reward": "Blueprint: Frozen Flame",
+    "blueprint_names": [
+      "frozenflame"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-19",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 19",
+    "source_id": "treasure_powderfallbluffs_19",
+    "source_latlon": [
+      83.27,
+      -133.85
+    ],
+    "reward": "Blueprint: Majestic Snowflake",
+    "blueprint_names": [
+      "majesticsnowflake"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-20",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 20",
+    "source_id": "treasure_powderfallbluffs_20",
+    "source_latlon": [
+      81.5,
+      -139.28
+    ],
+    "reward": "Blueprint: Snowy Bush",
+    "blueprint_names": [
+      "snowybush"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-21",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 21",
+    "source_id": "treasure_powderfallbluffs_21",
+    "source_latlon": [
+      80.98,
+      -157.58
+    ],
+    "reward": "Blueprint: Snow Globe",
+    "blueprint_names": [
+      "snowglobe"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-22",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 22",
+    "source_id": "treasure_powderfallbluffs_22",
+    "source_latlon": [
+      83.78,
+      -147.72
+    ],
+    "reward": "Blueprint: Ice Treeo",
+    "blueprint_names": [
+      "icetreeo"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-23",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 23",
+    "source_id": "treasure_powderfallbluffs_23",
+    "source_latlon": [
+      83.25,
+      -161.54
+    ],
+    "reward": "Blueprint: Aurora Flowers",
+    "blueprint_names": [
+      "auroraflowers"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
+  },
+  {
+    "id": "powderfall-bluffs-pod-24",
+    "region": "powderfall-bluffs",
+    "name": "粉雪崖藏宝球 24",
+    "source_id": "treasure_powderfallbluffs_24",
+    "source_latlon": [
+      82.52,
+      -144.51
+    ],
+    "reward": "x3 Sun Sap",
+    "blueprint_names": [
+      "x3sunsap"
+    ],
+    "hints": {
+      "direction": "沿箭头前往粉雪崖的社区记录点，先观察周围地形。",
+      "approach": "在标记附近检查岩台、洞口和高低差；平面点位只是搜索参考。",
+      "walkthrough": "到达点位附近后检查周围可交互的宝球，使用游戏交互键开启。奖励以游戏内实际内容为准。"
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ],
+    "verification": "社区地图点位换算 · 尚未逐点实机核验"
   }
 ]

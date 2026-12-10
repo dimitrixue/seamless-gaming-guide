@@ -19,6 +19,7 @@ RUNTIME = Path(__file__).resolve().parents[2] / "data" / "runtime" / "sr2-maps"
 CATALOG = json.loads(Path(__file__).with_name("map_catalog.json").read_text(encoding="utf-8"))
 REGIONS = {region["id"]: region for region in CATALOG["regions"]}
 TARGETS = {target["id"]: target for target in CATALOG["targets"]}
+OVERWORLD_REGIONS = {"conservatory", "rainbow-fields", "ember-valley", "starlight-strand", "powderfall-bluffs"}
 XY = tuple[float, float]
 ID = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
 
@@ -205,11 +206,17 @@ def _load_calibrated_map(
     return survey, Calibration(survey)
 
 
-def player_map(frame: TelemetryFrame | None, directory: Path, *, allow_extrapolation: bool = False) -> dict:
-    region = current_region(frame)
-    if region is None:
+def player_map(
+    frame: TelemetryFrame | None, directory: Path, *, allow_extrapolation: bool = False,
+    map_region: str | None = None,
+) -> dict:
+    active_region = current_region(frame)
+    if active_region is None:
         return {"status": "unconfirmed_region"}
-    result = {"status": "survey_pending", "region": REGIONS[region]["name"]}
+    region = map_region or active_region
+    if region != active_region and not (region == "conservatory" and active_region in OVERWORLD_REGIONS):
+        return {"status": "survey_pending", "region": REGIONS[active_region]["name"]}
+    result = {"status": "survey_pending", "region": REGIONS[active_region]["name"]}
     try:
         survey, calibration = load_calibrated_map(directory, region)
     except (OSError, ValueError):
@@ -224,7 +231,8 @@ def player_map(frame: TelemetryFrame | None, directory: Path, *, allow_extrapola
         return {**result, "status": "outside_survey"}
     return {
         "status": "ready",
-        "region": REGIONS[region]["name"],
+        "region": REGIONS[active_region]["name"],
+        "map_region": region,
         "image": f"/sr2/maps/{region}?revision={survey.image_sha256}",
         "width": survey.width,
         "height": survey.height,

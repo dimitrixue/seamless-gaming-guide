@@ -211,7 +211,7 @@ function Update-Map($Panel) {
       [void]$canvas.Children.Add($dot)
     }
     [void]$hostPanel.Children.Add($canvas)
-    $legend = $map.region + ' · 蓝点是你'
+    $legend = $(if ($map.display_region) { $map.display_region } else { $map.region }) + ' · 蓝点是你'
     if ($map.targets.Count -gt 0) { $legend += ' · 粉色是目标' }
     Add-Label $hostPanel $legend 11 'Muted'
     foreach ($target in $map.targets) {
@@ -411,15 +411,16 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     $progressText = switch ($item.progress) {
       'opened' { if ($item.progress_source -eq 'game') { '游戏已确认开启 · 自动同步' } else { '你已标记开启 · 手动纠正' } }
       'unopened' { if ($item.progress_source -eq 'game') { '游戏已确认未开启 · 自动同步' } else { '你已标记未开启 · 手动纠正' } }
-      default { '开启状态未知 · 等待识别' }
+      default { '开启状态未知 · 找到宝球后自动识别' }
     }
     Add-Label $card $progressText 11 'Muted'
     Add-Label $card $item.message
     Add-Label $card $item.verification 11 'Muted'
-    Add-Label $card '实际高度、可走路线待核对，平面距离不等于行走距离。' 11 'Muted'
-    if ($item.outside_calibration) {
+    Add-Label $card '平面直线距离不等于行走距离；洞穴入口和高差需按现场确认。' 11 'Muted'
+    if ($item.outside_calibration -and $item.position_source -ne 'game') {
       Add-Label $card '当前位置或候选点超出实测校准范围，距离和方位为外推估计。' 11 'Muted'
     }
+    if ($item.position_source -eq 'game') { Add-Label $card '点位由游戏内藏宝球模型读取。' 11 'Muted' }
     if ($item.reward) { Add-Label $card ('奖励参考 · ' + $item.reward) 12 }
     foreach ($source in $item.sources) { Add-Label $card ('来源 · ' + $source.label) 11 'Muted' }
     if ($Level -ne 'direction') {

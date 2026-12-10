@@ -17,7 +17,7 @@
     {
       "id": "rainbow-fields",
       "name": "彩虹原野",
-      "scenes": []
+      "scenes": ["environmentRainbowFields"]
     },
     {
       "id": "starlight-strand",
@@ -29,7 +29,7 @@
     {
       "id": "powderfall-bluffs",
       "name": "粉雪崖",
-      "scenes": []
+      "scenes": ["environmentPowderfallBluffs"]
     }
   ],
   "targets": [

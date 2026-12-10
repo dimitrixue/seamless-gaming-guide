@@ -15,7 +15,7 @@ from pydantic import ValidationError as ModelError
 from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
 from games.slime_rancher2.guide import catalog_entry, search
-from games.slime_rancher2.map_data import REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
+from games.slime_rancher2.map_data import OVERWORLD_REGIONS, REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
 from games.slime_rancher2.pods import PROGRESS_PATH, PodProgress, active_profile, nearby_pods, profile_name
 
 ADAPTER = SlimeRancher2Adapter()
@@ -123,7 +123,10 @@ def create_sr2_app(
         return web.json_response({"map": data})
 
     async def handle_current_map(_request: web.Request) -> web.Response:
-        data = await asyncio.to_thread(player_map, live_frame(), maps_dir)
+        active = current_region(live_frame())
+        world_survey, world_image = map_paths(maps_dir, "conservatory")
+        map_region = "conservatory" if active in OVERWORLD_REGIONS and world_survey.exists() and world_image.exists() else None
+        data = await asyncio.to_thread(player_map, live_frame(), maps_dir, map_region=map_region)
         return web.json_response({"map": data}, headers={"Cache-Control": "no-store"})
 
     async def handle_pods(request: web.Request) -> web.Response:
@@ -170,7 +173,8 @@ def create_sr2_app(
 
     async def handle_map_image(request: web.Request) -> web.StreamResponse:
         region = request.match_info["region"]
-        if region != current_region(live_frame()):
+        active = current_region(live_frame())
+        if region != active and not (region == "conservatory" and active in OVERWORLD_REGIONS):
             raise web.HTTPNotFound()
         _, path = map_paths(maps_dir, region)
         try:

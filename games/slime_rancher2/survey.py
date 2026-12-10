@@ -44,7 +44,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, choices=(43127, 43128), default=43128)
     parser.add_argument("--directory", type=Path, default=RUNTIME)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "anchor", "target", "check"):
+    for name in ("init", "anchor", "target", "check", "calibrate-pods"):
         command = commands.add_parser(name)
         command.add_argument("region", choices=REGIONS)
         if name == "init":
@@ -97,6 +97,40 @@ def main() -> None:
                     continue
                 projected = all(fit.marker(position) is not None for position in target.positions)
                 print(f"{target.id}: {'inside calibration area' if projected else 'outside calibration area'}")
+            return
+
+        if args.command == "calibrate-pods":
+            if args.region != "conservatory":
+                raise ValueError("The world-map survey is registered under conservatory")
+            from games.slime_rancher2.pods import PODS, reference_transform, web_position
+
+            reference = reference_transform(survey)
+            additions = []
+            for pod in PODS:
+                position = pod.get("world_position")
+                if not position or any(anchor.id == "pod-" + pod["id"] for anchor in survey.anchors):
+                    continue
+                lat, lon = pod["source_latlon"]
+                x, y = web_position(lat, lon)
+                pixel = [
+                    (reference[0][0] * x + reference[0][1]) / survey.width,
+                    (reference[1][0] * y + reference[1][1]) / survey.height,
+                ]
+                additions.append({
+                    "id": "pod-" + pod["id"], "position": position, "image": pixel,
+                    "role": "fit", "evidence": "SR2 1.3.0 live pod model matched by reward and community map position",
+                })
+            if not additions:
+                raise ValueError("No new game-verified pod landmarks are available")
+            data["anchors"].extend(additions)
+            validated = MapSurvey.model_validate(data)
+            calibration = Calibration(validated)
+            backup = survey_path.with_suffix(".pre-pod-calibration.json")
+            if not backup.exists():
+                shutil.copy2(survey_path, backup)
+            write_survey(survey_path, validated.model_dump(mode="json"))
+            print(f"Added {len(additions)} game-verified pod landmarks; maximum error {calibration.max_error:.2%} of image width.")
+            print(f"Backup: {backup}")
             return
 
         if not 0 <= args.delay <= 30:

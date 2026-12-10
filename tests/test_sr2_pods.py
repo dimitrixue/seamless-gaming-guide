@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
@@ -14,11 +15,21 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from core.server import HUB_KEY
 from games.slime_rancher2.bridge import create_sr2_app
+from games.slime_rancher2.map_data import REGIONS
 from games.slime_rancher2.pods import PODS, REGISTRATION
 from tests.test_sr2_guide_map import GAME, IMAGE, sample_survey
 
 
 class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
+    async def test_five_region_catalog_and_cross_region_ranking(self):
+        counts = {region: sum(pod["region"] == region for pod in PODS) for region in REGIONS}
+        self.assertEqual(counts, {
+            "conservatory": 3, "ember-valley": 33, "rainbow-fields": 16,
+            "starlight-strand": 31, "powderfall-bluffs": 24,
+        })
+        self.assertEqual(sum(counts.values()), 107)
+        self.assertTrue(all(pod["sources"][0]["url"] == "https://sr2interactivemap.com/" for pod in PODS))
+
     async def test_navigation_progress_profiles_and_reconnect(self):
         with TemporaryDirectory() as folder:
             directory = Path(folder)
@@ -115,7 +126,16 @@ class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
                     restored = await get(profile="test-save")
                     self.assertEqual(next(item for item in restored["results"] if item["id"] == selected)["progress"], "unopened")
 
-                    await asyncio.gather(*(mark(pod["id"], True) for pod in PODS))
+                    connection = sqlite3.connect(progress_path)
+                    try:
+                        connection.executemany(
+                            "INSERT INTO progress(profile, pod_id, opened) VALUES (?, ?, 1) "
+                            "ON CONFLICT(profile, pod_id) DO UPDATE SET opened=1",
+                            [("test-save", pod["id"]) for pod in PODS],
+                        )
+                        connection.commit()
+                    finally:
+                        connection.close()
                     self.assertEqual((await get(profile="test-save"))["status"], "all_opened")
                     for payload in ([], {"opened": "true"}, {"opened": True, "profile": ""}):
                         async with client.post(f"/sr2/pods/{selected}/progress", json=payload) as response:
