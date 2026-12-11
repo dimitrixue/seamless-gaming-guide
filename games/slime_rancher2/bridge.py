@@ -15,7 +15,7 @@ from pydantic import ValidationError as ModelError
 from core.server import HUB_KEY, create_app
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
 from games.slime_rancher2.guide import catalog_entry, search
-from games.slime_rancher2.map_data import OVERWORLD_REGIONS, REGIONS, RUNTIME, current_region, guide_map, load_calibrated_map, map_paths, player_map
+from games.slime_rancher2.map_data import OVERWORLD_REGIONS, REGIONS, RUNTIME, current_region, direction_map, guide_map, load_calibrated_map, map_paths, player_map
 from games.slime_rancher2.pods import PROGRESS_PATH, PodProgress, active_profile, nearby_pods, profile_name
 
 ADAPTER = SlimeRancher2Adapter()
@@ -127,6 +127,8 @@ def create_sr2_app(
         world_survey, world_image = map_paths(maps_dir, "conservatory")
         map_region = "conservatory" if active in OVERWORLD_REGIONS and world_survey.exists() and world_image.exists() else None
         data = await asyncio.to_thread(player_map, live_frame(), maps_dir, map_region=map_region)
+        if data["status"] != "ready" and active in OVERWORLD_REGIONS - {"conservatory", "rainbow-fields"}:
+            data = direction_map(live_frame())
         return web.json_response({"map": data}, headers={"Cache-Control": "no-store"})
 
     async def handle_pods(request: web.Request) -> web.Response:

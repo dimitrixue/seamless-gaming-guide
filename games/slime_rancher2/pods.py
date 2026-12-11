@@ -10,7 +10,7 @@ import sqlite3
 
 from core.models import TelemetryFrame, Vec3, compute_relative_bearing_deg
 from core.poi_matcher import bearing_to_direction_label
-from games.slime_rancher2.map_data import OVERWORLD_REGIONS, RUNTIME, current_region, load_calibrated_map, player_map
+from games.slime_rancher2.map_data import OVERWORLD_REGIONS, RUNTIME, current_region, direction_map, load_calibrated_map, player_map
 
 PODS = json.loads(Path(__file__).with_name("treasure_pods.json").read_text(encoding="utf-8"))
 REGISTRATION = json.loads(Path(__file__).with_name("pod_registration.json").read_text(encoding="utf-8"))
@@ -207,6 +207,8 @@ def nearby_pods(
         raise ValueError("Unknown pod or hint level")
     profile = active_profile(frame, profile)
     region = current_region(frame)
+    if region in OVERWORLD_REGIONS - {"conservatory", "rainbow-fields"}:
+        return native_nearby_pods(frame, progress, profile, level, selected, include_opened)
     data = player_map(frame, maps_dir, allow_extrapolation=True, map_region="conservatory")
     response = {"status": data["status"], "profile": profile, "results": [], "map": None,
                 "sync": {"status": "unavailable", "matched": 0, "automatic_profile": profile.startswith("game:")}}
@@ -215,7 +217,7 @@ def nearby_pods(
     if region not in OVERWORLD_REGIONS:
         response["status"] = "region_unavailable"
         return response
-    candidates = [pod for pod in PODS if pod["region"] in OVERWORLD_REGIONS]
+    candidates = [pod for pod in PODS if pod["region"] in {"conservatory", "rainbow-fields"}]
     survey, calibration = load_calibrated_map(maps_dir, "conservatory")
     try:
         reference = reference_transform(survey)
@@ -284,4 +286,62 @@ def nearby_pods(
     if level != "direction":
         response["map"] = {**data, "targets": map_targets}
         response["map"]["display_region"] = "彩虹群岛全域"
+    return response
+
+
+def native_nearby_pods(frame, progress, profile, level, selected, include_opened):
+    """Keep native game navigation working without a calibrated terrain image.
+
+    Cross-island community-image transforms are not valid for Unity positions.
+    Only actual game coordinates in this region may drive arrows and sorting.
+    """
+    region = current_region(frame)
+    catalog = [pod for pod in PODS if pod["region"] == region]
+    candidates = [pod for pod in catalog if pod.get("world_position") and pod.get("game_id")]
+    response = {"status": "positions_pending", "profile": profile, "results": [], "map": None,
+                "sync": {"status": "unavailable", "matched": 0, "automatic_profile": profile.startswith("game:")},
+                "coverage": {"catalog": len(catalog), "positioned": len(candidates)},
+                "map_note": "该区域的地形底图尚未校准，使用游戏真实坐标显示距离、箭头和方位示意。"}
+    positions = {pod["id"]: (pod["world_position"]["x"], pod["world_position"]["z"]) for pod in candidates}
+    records = live_pod_records(frame)
+    automatic = match_game_pods(candidates, records, positions, progress, profile) if records is not None else {}
+    manual = progress.read(profile)
+    response["sync"].update(status=("ready" if len(automatic) == len(catalog) else "mapping_pending")
+                            if records is not None else "unavailable", matched=len(automatic))
+    player = frame.pose.position
+    ranked = []
+    for pod in candidates:
+        state = manual.get(pod["id"], automatic.get(pod["id"], "unknown"))
+        if (state == "opened" and not include_opened) or (selected and selected != pod["id"]):
+            continue
+        target = Vec3(**pod["world_position"])
+        distance = hypot(target.x - player.x, target.z - player.z)
+        bearing = None
+        if frame.capabilities.heading and frame.pose.heading_yaw_deg is not None and distance > 1:
+            bearing = compute_relative_bearing_deg(player, frame.pose.heading_yaw_deg, target, frame.pose.coord_system)
+        ranked.append((distance, pod, state, target, bearing))
+    ranked.sort(key=lambda row: (row[0], row[1]["id"]))
+    markers = []
+    for distance, pod, state, target, bearing in ranked[:3]:
+        angle = (round(bearing, 1) if level == "walkthrough" else ((round(bearing / 45) * 45 + 180) % 360) - 180) if bearing is not None else None
+        item = {
+            "id": pod["id"], "name": pod["name"], "progress": state,
+            "progress_source": "manual" if pod["id"] in manual else "game" if pod["id"] in automatic else "unknown",
+            "position_source": "game", "distance": int(round(distance / 5) * 5),
+            "direction": bearing_to_direction_label(angle) if angle is not None else None,
+            "bearing_deg": angle, "bearing_precision": "precise" if level == "walkthrough" else "sector",
+            "message": pod["hints"][level], "verification": pod["verification"], "outside_calibration": False,
+        }
+        if level == "walkthrough":
+            item.update(reward=pod["reward"], sources=pod["sources"], height_delta=round(target.y - player.y, 1))
+        response["results"].append(item)
+        if level != "direction":
+            markers.append({"id": pod["id"], "label": pod["name"], "position": target,
+                            "kind": "point" if level == "walkthrough" else "area"})
+    if response["results"]:
+        response["status"] = "ready"
+    elif len(candidates) == len(catalog) or (selected and any(pod["id"] == selected for pod in candidates)):
+        response["status"] = "all_opened"
+    if level != "direction":
+        response["map"] = direction_map(frame, markers)
     return response

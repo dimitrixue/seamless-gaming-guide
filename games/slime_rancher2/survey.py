@@ -107,6 +107,8 @@ def main() -> None:
             reference = reference_transform(survey)
             additions = []
             for pod in PODS:
+                if pod["region"] not in {"conservatory", "rainbow-fields"}:
+                    continue
                 position = pod.get("world_position")
                 if not position or any(anchor.id == "pod-" + pod["id"] for anchor in survey.anchors):
                     continue

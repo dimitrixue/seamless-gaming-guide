@@ -5,7 +5,7 @@ import json
 import struct
 from functools import lru_cache
 from hashlib import file_digest
-from math import hypot, isfinite
+from math import cos, hypot, isfinite, pi, sin
 from pathlib import Path
 from typing import Literal
 
@@ -240,6 +240,32 @@ def player_map(
         "extrapolated": extrapolated,
         "targets": [],
         "links": [],
+    }
+
+
+def direction_map(frame: TelemetryFrame, targets: list[dict] | None = None) -> dict:
+    """A world-coordinate compass view, explicitly separate from a terrain image."""
+    player = frame.pose.position
+    rows = targets or []
+    radius = max([60.0] + [hypot(row["position"].x - player.x, row["position"].z - player.z) * 1.2 for row in rows])
+    markers = []
+    for row in rows:
+        point = row["position"]
+        u = 0.5 + (point.x - player.x) / (radius * 2)
+        v = 0.5 - (point.z - player.z) / (radius * 2)
+        if row.get("kind") == "area":
+            size = 20 / (radius * 2)
+            points = [(u + size * cos(angle), v + size * sin(angle)) for angle in (i * pi / 6 for i in range(12))]
+        else:
+            points = [(u, v)]
+        markers.append({"id": row["id"], "label": row["label"], "kind": row.get("kind", "point"), "points": points})
+    region = current_region(frame)
+    return {
+        "status": "ready", "kind": "compass", "region": REGIONS[region]["name"],
+        "display_region": REGIONS[region]["name"] + " · 方位示意（非地形图）",
+        "image": None, "width": 500, "height": 500, "player": [0.5, 0.5],
+        "targets": markers, "links": [], "radius": round(radius),
+        "note": "上方为世界 +Z；直线方向不表示可走路线，地形底图尚未校准。",
     }
 
 

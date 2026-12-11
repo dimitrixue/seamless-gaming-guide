@@ -165,23 +165,43 @@ function Update-Map($Panel) {
       Add-Label $hostPanel $message 12 'Muted'
       return
     }
-    if ($Panel.ImagePath -ne $map.image) {
+    if ($map.image -and $Panel.ImagePath -ne $map.image) {
       $bitmap = [Windows.Media.Imaging.BitmapImage]::new([Uri]($baseUrl + $map.image))
       $Panel.ImagePath = $map.image
       $Panel.Bitmap = $bitmap
     }
-    $width = [Math]::Min(345.0, 215.0 * $map.width / $map.height)
+    $mapHeight = if ($map.kind -eq 'compass') { 150.0 } else { 215.0 }
+    $width = [Math]::Min(345.0, $mapHeight * $map.width / $map.height)
     $height = $width * $map.height / $map.width
     $canvas = [Windows.Controls.Canvas]::new()
     $canvas.Width = $width
     $canvas.Height = $height
     $canvas.ClipToBounds = $true
     $canvas.Margin = [Windows.Thickness]::new(0, 5, 0, 7)
-    $image = [Windows.Controls.Image]::new()
-    $image.Source = $Panel.Bitmap
-    $image.Width = $width
-    $image.Height = $height
-    [void]$canvas.Children.Add($image)
+    if ($map.kind -eq 'compass') {
+      $canvas.Background = $window.Resources['Surface']
+      foreach ($axis in @(0,1)) {
+        $line = [Windows.Shapes.Line]::new()
+        $line.X1 = if ($axis -eq 0) { $width / 2 } else { 0 }
+        $line.X2 = if ($axis -eq 0) { $width / 2 } else { $width }
+        $line.Y1 = if ($axis -eq 0) { 0 } else { $height / 2 }
+        $line.Y2 = if ($axis -eq 0) { $height } else { $height / 2 }
+        $line.Stroke = $window.Resources['Muted']
+        $line.Opacity = 0.4
+        [void]$canvas.Children.Add($line)
+      }
+      $north = [Windows.Controls.TextBlock]::new()
+      $north.Text = '+Z ↑'
+      $north.Foreground = $window.Resources['Muted']
+      [Windows.Controls.Canvas]::SetLeft($north, $width / 2 + 6)
+      [void]$canvas.Children.Add($north)
+    } elseif ($map.image) {
+      $image = [Windows.Controls.Image]::new()
+      $image.Source = $Panel.Bitmap
+      $image.Width = $width
+      $image.Height = $height
+      [void]$canvas.Children.Add($image)
+    }
     $centers = @{}
     foreach ($target in $map.targets) {
       if ($target.kind -eq 'area') {
@@ -227,6 +247,7 @@ function Update-Map($Panel) {
     $legend = $(if ($map.display_region) { $map.display_region } else { $map.region }) + ' · 蓝点是你'
     if ($map.targets.Count -gt 0) { $legend += ' · 粉色是目标' }
     Add-Label $hostPanel $legend 11 'Muted'
+    if ($map.note) { Add-Label $hostPanel $map.note 11 'Muted' }
     foreach ($target in $map.targets) {
       $caption = $target.label
       if ($target.direction) { $caption += ' · ' + $target.direction }
@@ -388,6 +409,10 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
       default { '自动同步暂不可用 · 可手动标记' }
     }
     Add-Label $cards $syncMessage 11 'Muted'
+    if ($Data.map_note) { Add-Label $cards $Data.map_note 11 'Muted' }
+    if ($Data.coverage) {
+      Add-Label $cards ("当前区域收录 $($Data.coverage.catalog) 处，已有 $($Data.coverage.positioned) 处真实坐标可导航。") 11 'Muted'
+    }
   }
   catch {
     $script:podRenderKey = ''
@@ -406,6 +431,7 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
       'reference_pending' { '这张地图的藏宝球坐标还需对齐。' }
       'survey_pending' { '当前区域地图尚未完成校准。' }
       'outside_survey' { '当前位置已超出实测校准范围。' }
+      'positions_pending' { '剩余候选点还没有可靠游戏坐标，暂不提供猜测的导航。' }
       default { '等待游戏内的实时位置。' }
     }
     Add-Label $cards $message 12 'Muted'
@@ -427,7 +453,17 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
       default { '开启状态未知 · 找到宝球后自动识别' }
     }
     Add-Label $card $progressText 11 'Muted'
+    if ($Level -ne 'direction' -and $Data.map.kind -eq 'compass') {
+      $hostPanel = [Windows.Controls.StackPanel]::new()
+      [void]$card.Children.Add($hostPanel)
+      $panel = @{ Host = $hostPanel; Path = (Pod-Path $Level $item.id); ImagePath = ''; Bitmap = $null }
+      $script:mapPanels += $panel
+      Update-Map $panel
+    }
     Add-Label $card $item.message
+    if ($null -ne $item.height_delta -and [Math]::Abs($item.height_delta) -ge 3) {
+      Add-Label $card ('相对高度 ' + $item.height_delta + ' · 正数在上方，负数在下方') 12 'Muted'
+    }
     Add-Label $card $item.verification 11 'Muted'
     Add-Label $card '平面直线距离不等于行走距离；洞穴入口和高差需按现场确认。' 11 'Muted'
     if ($item.outside_calibration -and $item.position_source -ne 'game') {
@@ -436,7 +472,7 @@ function Show-Pods([string]$Level = 'direction', [string]$PodId = '', $Data = $n
     if ($item.position_source -eq 'game') { Add-Label $card '点位由游戏内藏宝球模型读取。' 11 'Muted' }
     if ($item.reward) { Add-Label $card ('奖励参考 · ' + $item.reward) 12 }
     foreach ($source in $item.sources) { Add-Label $card ('来源 · ' + $source.label) 11 'Muted' }
-    if ($Level -ne 'direction') {
+    if ($Level -ne 'direction' -and $Data.map.kind -ne 'compass') {
       $hostPanel = [Windows.Controls.StackPanel]::new()
       [void]$card.Children.Add($hostPanel)
       $panel = @{ Host = $hostPanel; Path = (Pod-Path $Level $item.id); ImagePath = ''; Bitmap = $null }
