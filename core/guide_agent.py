@@ -12,7 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.adapter_base import discover_manifests
-from core.interfaces import GuideRequest, HintLevel
+from core.interfaces import GuideRequest, HintLevel, LocalAdvisory
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint, TelemetryFrame
@@ -486,7 +486,7 @@ def _summarize_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
         return {}
     summary: dict[str, Any] = {}
     for key, val in extensions.items():
-        if val is None:
+        if val is None or key == "local_advisory" or key.startswith("guidance_"):
             continue
         if isinstance(val, (str, int, float, bool)):
             summary[key] = val
@@ -669,6 +669,7 @@ class LlmGuideAgent:
         region = frame.region
         objective = frame.objective
         session = frame.session
+        advisory = LocalAdvisory.from_frame(frame)
         return (
             request.game_id,
             session_id,
@@ -678,6 +679,7 @@ class LlmGuideAgent:
             bool(session.in_combat) if session is not None and session.in_combat is not None else False,
             enemy_ids,
             prog_items,
+            (advisory.title, advisory.direction) if advisory is not None else None,
             active_correction or "",
             request.question.strip(),
         )
@@ -775,6 +777,11 @@ class LlmGuideAgent:
             "[TELEMETRY SUMMARY]\n"
             + json.dumps(telemetry_summary, ensure_ascii=False, indent=2)
         )
+        advisory = LocalAdvisory.from_frame(frame)
+        if advisory is not None and not active_correction:
+            sections.append("[CURRENT LOCAL ADVICE]\n" + _sanitize_spatial_text(
+                advisory.hint(request.game_id, request.hint_level).body
+            ))
         sections.append(
             "[UNLOCKED ANTI-SPOILER KNOWLEDGE CONTEXT]\n"
             + json.dumps(
@@ -849,9 +856,12 @@ class LlmGuideAgent:
         used_screen: bool = False,
         screen_trigger_reason: str | None = None,
         need_screen_requested: bool = False,
+        advisory: LocalAdvisory | None = None,
     ) -> GuideAnswer:
         suggested = context.get("suggested_hud_hint")
-        if isinstance(suggested, dict) and suggested.get("title") and suggested.get("body"):
+        if advisory and not correction_applied:
+            hud_hint = advisory.hint(request.game_id, request.hint_level)
+        elif isinstance(suggested, dict) and suggested.get("title") and suggested.get("body"):
             hud_hint = HudHint.model_validate(
                 {
                     "game_id": request.game_id,
@@ -1185,6 +1195,7 @@ class LlmGuideAgent:
                 context,
                 correction_applied=correction_applied,
                 fallback_reason="llm_not_configured",
+                advisory=LocalAdvisory.from_frame(frame) if policy == "pre_capture" else None,
                 capture_info=capture_info,
                 used_screen=bool(captured and captured.ok),
                 screen_trigger_reason=trigger_reason if (captured and captured.ok) else None,
@@ -1409,6 +1420,7 @@ class LlmGuideAgent:
                 ctx,
                 correction_applied=correction_applied,
                 fallback_reason=fallback_reason,
+                advisory=LocalAdvisory.from_frame(frame),
             )
             tiers[lvl_typed] = ProgressiveTierItem(
                 hud_hint=fb.hud_hint,

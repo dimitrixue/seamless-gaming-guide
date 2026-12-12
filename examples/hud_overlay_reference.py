@@ -262,6 +262,18 @@ def build_demo_telemetry_frame(game_id: str, step: int, *, include_elite: bool =
             ],
         },
     }
+    if game_id != "re4_remake":
+        frame_dict["extensions"] = {
+            "local_advisory": {
+                "title": "示例目标方向",
+                "direction": "沿当前演示目标的标记前进。",
+                "approach": "靠近带标记的机关并观察提示。",
+                "walkthrough": "在机关提示出现后操作，等待目标更新。",
+            },
+        }
+        briefing_key = (manifest.get("hud") or {}).get("briefing_extension")
+        if briefing_key:
+            frame_dict["extensions"][briefing_key] = "示例金牌条件：在计时内完成当前目标。"
     return validate_telemetry_dict(frame_dict).model_dump(mode="json")
 
 
@@ -335,14 +347,15 @@ class _EmbeddedDemoServer:
             await runner.cleanup()
 
 
-def run_self_test() -> int:
+def run_self_test(game_id: str = "re4_remake") -> int:
     """Headless end-to-end verification of HUD features against an embedded server."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtWidgets import QApplication
 
     app = QApplication.instance() or QApplication([])
     port = _pick_free_port(0)
-    server = _EmbeddedDemoServer(game_id="re4_remake", port=port, llm_delay_sec=0.35)
+    catalog = discover_manifests()
+    server = _EmbeddedDemoServer(game_id=game_id, port=port, llm_delay_sec=0.35)
     server.start()
 
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -350,7 +363,7 @@ def run_self_test() -> int:
         controller = HudAppController(
             app=app,
             server_url=server.base_url,
-            initial_game_id="re4_remake",
+            initial_game_id=game_id,
             hotkeys_path=hotkeys_path,
         )
         controller.start_background_ws()
@@ -361,6 +374,8 @@ def run_self_test() -> int:
                 app.processEvents()
                 time.sleep(0.05)
             assert controller._latest_frame is not None, "Expected telemetry frame via WS /ws/stream"
+            assert controller._latest_frame.game_id == game_id
+            assert controller.hud._theme.theme_id == catalog[game_id]["ui_theme"]["theme_id"]
 
             # 2. Trigger Alt+G: 0ms local L1 preview must render immediately
             controller._handle_hotkey_action("progressive_guide")
@@ -392,7 +407,7 @@ def run_self_test() -> int:
 
             # 5. Live telemetry yaw change must dynamically update {{loc:...}} rendered body
             body_before_turn = controller.hud._body_label.text()
-            turned_frame = build_demo_telemetry_frame("re4_remake", step=15)
+            turned_frame = build_demo_telemetry_frame(game_id, step=15)
             controller._on_telemetry(turned_frame)
             app.processEvents()
             assert controller.hud._body_label.text() != body_before_turn, (
@@ -403,17 +418,20 @@ def run_self_test() -> int:
             controller._handle_hotkey_action("toggle_collectibles")
             app.processEvents()
             assert controller.collectibles_hud.isVisible()
-            assert "蓝色徽章" in controller.collectibles_hud._list_label.text()
+            if game_id == "re4_remake":
+                assert "蓝色徽章" in controller.collectibles_hud._list_label.text()
+            if (catalog[game_id]["manifest"].get("hud") or {}).get("briefing_extension"):
+                assert "示例金牌条件" in controller.collectibles_hud._list_label.text()
             assert "未收集点位:" not in controller.hud._missables_label.text()
 
             # 7. Switch themes across all discovered games
-            for gid in sorted(discover_manifests()):
+            for gid in sorted(catalog):
                 controller._preview_theme(gid)
                 app.processEvents()
                 assert controller.hud._current_game_id == gid
 
             print(
-                f"HUD reference example self-test passed (server={server.base_url}, "
+                f"HUD reference example self-test passed (game={game_id}, server={server.base_url}, "
                 f"llm_calls={len(server.llm.calls)})."
             )
             return 0
@@ -424,13 +442,13 @@ def run_self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Interactive HUD overlay & guide feature reference demo")
-    parser.add_argument("--game", default="re4_remake", help="Initial game_id to preview (e.g. re4_remake, gta5)")
+    parser.add_argument("--game", default="re4_remake", choices=sorted(discover_manifests()), help="Initial game theme")
     parser.add_argument("--port", type=int, default=17895, help="Local port for embedded demo server")
     parser.add_argument("--self-test", action="store_true", help="Run headless verification and exit")
     args = parser.parse_args()
 
     if args.self_test:
-        return run_self_test()
+        return run_self_test(args.game)
 
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication

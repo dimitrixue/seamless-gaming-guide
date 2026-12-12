@@ -47,7 +47,7 @@ seamless-gaming-guide/
 │   └── server.py               # aiohttp 统一接入与攻略服务 (HTTP + WebSocket)
 ├── games/
 │   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 全 16 章知识包 + 工具）
-│   ├── gta5/                   # GTA V 接入骨架
+│   ├── gta5/                   # GTA V 故事模式适配器
 │   ├── bannerlord2/            # 骑砍 2 接入骨架
 │   └── slime_rancher2/         # 史莱姆农场 2 接入骨架
 ├── docs/

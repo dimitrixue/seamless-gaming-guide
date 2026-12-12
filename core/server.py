@@ -11,13 +11,13 @@ from aiohttp import WSMsgType, web
 from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
-from core.adapter_base import GAMES_DIR, discover_manifests
+from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
-from core.interfaces import GuideRequest
+from core.interfaces import GuideRequest, LocalAdvisory
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
-from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
+from core.models import HudHint, TelemetryFrame, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
 
@@ -41,6 +41,7 @@ def create_app(
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
+    push_adapters = discover_push_adapters(resolved_games_dir)
     if screen_capture is None or guide_agent is None:
         llm_client = OpenAICompatibleLlmClient(load_llm_config())
         screen_service = screen_capture or ScreenCaptureService(
@@ -92,18 +93,51 @@ def create_app(
         except Exception:
             pass
 
+    def _adapt_telemetry(payload: Any) -> TelemetryFrame:
+        game_id = payload.get("adapter_game_id") if isinstance(payload, dict) else None
+        if game_id is None:
+            return validate_telemetry_dict(payload)
+        adapter = push_adapters.get(game_id) if isinstance(game_id, str) else None
+        raw = payload.get("raw")
+        if adapter is None or not isinstance(raw, dict):
+            raise ValueError("Raw telemetry requires a registered adapter and a raw object")
+        frame = adapter.transform(raw)
+        if frame.game_id != game_id:
+            raise ValueError("Adapter returned telemetry for a different game")
+        advisory = adapter.build_local_advisory(frame)
+        if advisory is not None:
+            frame.extensions = {
+                **(frame.extensions or {}),
+                "local_advisory": advisory.model_dump(exclude_none=True),
+            }
+        return validate_telemetry_dict(frame.model_dump(mode="json"))
+
+    async def _ingest(frame: TelemetryFrame) -> list[dict[str, Any]]:
+        current = LocalAdvisory.from_frame(frame)
+        previous = LocalAdvisory.from_frame(state_hub.latest_frames.get(frame.game_id))
+        events = await state_hub.ingest(frame)
+        _record_discovery(frame)
+        if current and current.reminder and (previous is None or current.reminder != previous.reminder):
+            hint = HudHint(game_id=frame.game_id, title=current.title, body=current.reminder, ttl_sec=10)
+            await state_hub.publish_hud_hint(hint.model_dump(mode="json"))
+        return events
+
+    def _live_guide_frame(game_id: str) -> TelemetryFrame | None:
+        if game_id in push_adapters and not state_hub.frame_is_recent(game_id):
+            return None
+        return state_hub.latest_frames.get(game_id)
+
     async def handle_post_telemetry(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         try:
-            frame = validate_telemetry_dict(payload)
-        except (JsonSchemaValidationError, PydanticValidationError) as exc:
+            frame = _adapt_telemetry(payload)
+        except (JsonSchemaValidationError, PydanticValidationError, ValueError, TypeError, OverflowError) as exc:
             return web.json_response({"error": f"validation_failed: {exc}"}, status=422)
 
-        events = await state_hub.ingest(frame)
-        _record_discovery(frame)
+        events = await _ingest(frame)
         return web.json_response(
             {
                 "ok": True,
@@ -168,7 +202,7 @@ def create_app(
 
     async def handle_get_context(request: web.Request) -> web.Response:
         game_id = request.match_info["game_id"]
-        frame = state_hub.latest_frames.get(game_id)
+        frame = _live_guide_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = request.rel_url.query.get("query", "")
@@ -185,7 +219,7 @@ def create_app(
         game_id = payload.get("game_id") or state_hub.active_game_id
         if not game_id:
             return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
-        frame = state_hub.latest_frames.get(game_id)
+        frame = _live_guide_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = str(payload.get("query") or "")
@@ -226,7 +260,7 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = _live_guide_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -294,7 +328,7 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = _live_guide_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -407,9 +441,8 @@ def create_app(
             if msg.type == WSMsgType.TEXT:
                 try:
                     payload = json.loads(msg.data)
-                    frame = validate_telemetry_dict(payload)
-                    events = await state_hub.ingest(frame)
-                    _record_discovery(frame)
+                    frame = _adapt_telemetry(payload)
+                    events = await _ingest(frame)
                     await ws.send_json({"ok": True, "game_id": frame.game_id, "events_emitted": len(events)})
                 except Exception as exc:
                     await ws.send_json({"ok": False, "error": str(exc)})
@@ -431,7 +464,7 @@ def create_app(
         state_hub.subscribe(push)
         try:
             if state_hub.active_game_id:
-                active = state_hub.latest_frames.get(state_hub.active_game_id)
+                active = _live_guide_frame(state_hub.active_game_id)
                 if active and (not filter_game or active.game_id == filter_game):
                     await ws.send_json({"type": "telemetry", "payload": active.model_dump(mode="json")})
             async for msg in ws:

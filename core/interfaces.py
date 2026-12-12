@@ -3,11 +3,42 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
+from pydantic import BaseModel, ValidationError
+
 from core.models import HudHint, TelemetryFrame
 
 
 HintLevel = Literal["direction", "approach", "walkthrough"]
 ScreenMode = Literal["auto", "always", "never"]
+
+
+class LocalAdvisory(BaseModel):
+    """Current, game-specific advice that can be displayed without a model call."""
+
+    title: str
+    direction: str
+    approach: str
+    walkthrough: str
+    direction_deg: float | None = None
+    source_ref: str | None = None
+    reminder: str | None = None
+
+    @classmethod
+    def from_frame(cls, frame: TelemetryFrame | None) -> LocalAdvisory | None:
+        value = (frame.extensions or {}).get("local_advisory") if frame is not None else None
+        if isinstance(value, dict):
+            try:
+                return cls.model_validate(value)
+            except ValidationError:
+                return None
+        return None
+
+    def hint(self, game_id: str, level: HintLevel) -> HudHint:
+        return HudHint(
+            game_id=game_id, hint_level=level, title=self.title, body=getattr(self, level),
+            direction_deg=self.direction_deg,
+            source_ref=self.source_ref if level == "walkthrough" else None,
+        )
 
 
 @dataclass

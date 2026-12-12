@@ -1,0 +1,13 @@
+{
+  "game_id": "gta5",
+  "collectible_kinds": ["spaceship_part", "letter_scrap", "stunt_jump", "under_bridge", "nuclear_waste", "epsilon_tract"],
+  "collectible_kind_labels": {
+    "spaceship_part": "零件", "letter_scrap": "信件", "stunt_jump": "跳跃",
+    "under_bridge": "穿桥", "nuclear_waste": "核废料", "epsilon_tract": "文献"
+  },
+  "supply_kinds": [],
+  "priority_supply_kinds": [],
+  "valuable_kinds": [],
+  "progression_item_kinds": [],
+  "minimum_chapter_when_unknown": 1
+}

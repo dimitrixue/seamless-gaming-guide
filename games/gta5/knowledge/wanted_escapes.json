@@ -1,0 +1,53 @@
+{
+  "game": "GTA V",
+  "mode": "story",
+  "module": "wanted_escapes",
+  "sources": [
+    "https://www.grandtheftwiki.com/Wanted_Level_in_GTA_V",
+    "https://gta.wiki/wiki/Wanted_Level_in_GTA_V"
+  ],
+  "core_rules": [
+    {
+      "id": "rule_line_of_sight",
+      "text": "实心星标时检查游戏中的警力视线及可用遮挡。"
+    },
+    {
+      "id": "rule_search_cones",
+      "text": "闪星时绕开小地图显示的搜索范围，留意移动的警力。"
+    },
+    {
+      "id": "rule_last_known_vehicle",
+      "text": "任务指定载具优先保留。"
+    }
+  ],
+  "clear_methods": [
+    {
+      "id": "clear_evade",
+      "name": "脱离视线",
+      "text": "用道路转角挡住视线，再观察星标和搜索区。"
+    },
+    {
+      "id": "clear_respray",
+      "name": "改车行",
+      "text": "仅在游戏允许入店时适用；检查通缉状态和车辆限制。"
+    }
+  ],
+  "situational_tactics": [
+    {
+      "id": "tac_tunnel",
+      "text": "以画面可见、可通行的出口为前提。"
+    },
+    {
+      "id": "tac_parking_garage",
+      "text": "确认入口开放并留意行进空间。"
+    },
+    {
+      "id": "tac_alley_bushes",
+      "text": "步行优先利用附近的建筑拐角。"
+    },
+    {
+      "id": "tac_vehicle_swap",
+      "text": "确认脱离警察视线且任务允许更换车辆。"
+    }
+  ]
+}

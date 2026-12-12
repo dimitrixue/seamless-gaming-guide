@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "game_id": "gta5",
+  "timestamp": "2026-12-12T01:59:37Z",
+  "source": {
+    "adapter": "gtav_ai_copilot_bridge",
+    "transport": "file_poll",
+    "engine": "RAGE"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": false,
+    "entities": false,
+    "screen_capture": true
+  },
+  "session": {
+    "mode": "mission"
+  },
+  "region": {
+    "chapter": 1,
+    "zone_name": "太平洋峭壁"
+  },
+  "pose": {
+    "position": {
+      "x": -1897.72,
+      "y": -592.53,
+      "z": 11.89
+    },
+    "heading_yaw_deg": 44.5,
+    "coord_system": {
+      "up_axis": "z",
+      "handedness": "right",
+      "unit": "meter",
+      "yaw_zero": "north_+y"
+    }
+  },
+  "vitals": {
+    "health": 100.0,
+    "max_health": 100.0,
+    "health_ratio": 1.0,
+    "extra": {
+      "armor": 100.0
+    }
+  },
+  "objective": {
+    "current_id": "armenian1",
+    "current_text": "难兄难弟",
+    "sub_objectives": [
+      {
+        "id": "armenian1",
+        "kind": "quest"
+      }
+    ]
+  },
+  "economy": {},
+  "entities": {},
+  "extensions": {
+    "mission_script": "armenian1",
+    "mission_key": "armenian1",
+    "is_cutscene_active": null,
+    "is_player_control_on": null,
+    "interior_id": null,
+    "vehicle_model": null,
+    "vehicle_model_hash": null,
+    "wanted_level": 0,
+    "in_vehicle": false,
+    "vehicle_name": null,
+    "vehicle_health_ratio": null,
+    "speed_mps": 0.0,
+    "stars_flashing": false,
+    "any_tyre_burst": false,
+    "tyres_burst_count": 0,
+    "burst_wheel_ids": [],
+    "engine_health": null,
+    "is_vehicle_on_fire": null,
+    "is_vehicle_upside_down": null,
+    "is_dead": false,
+    "protagonist": "Franklin",
+    "waypoint": null,
+    "mission_approach": null,
+    "mission_briefing": "避免：被拉玛撞到车尾；过坡后车损严重\n金牌：回收跑车尽量不受损；以富兰克林身份领先拉玛；追逐电影片场时避开演员",
+    "mission_stage_label": "富兰克林与拉玛 · 上车前（阶段待确认）",
+    "evasion_phase": "clear",
+    "evasion_action": null,
+    "preserve_vehicle_reason": "回收指定跑车任务，不能随意弃车换车",
+    "guidance_title": "富兰克林与拉玛 · 上车前（阶段待确认）",
+    "guidance_direction": "跟随拉玛或绿色/蓝色标记走到两辆跑车旁，按画面提示上车。",
+    "guidance_approach": "阶段：任务准备 [阶段待确认]\n目标：与拉玛一起前往停放的两辆跑车并上车\n行动：跟随拉玛或绿色/蓝色标记走到两辆跑车旁，按画面提示上车。\n理由：当前未处于驾驶状态，先确认是否正步行前往选车点或处于开场过场。\n操作：靠近跑车按 F（默认键位）上车；若正在过场请等待。\n避免：在未上车前攻击路人引来额外通缉\n重判：上车后转为驾驶阶段",
+    "guidance_walkthrough": "1. 当前目标：与拉玛一起前往停放的两辆跑车并上车\n2. 当前步骤：跟随拉玛或绿色/蓝色标记走到两辆跑车旁，按画面提示上车。\n3. 操作与完成标志：靠近跑车按 F（默认键位）上车；若正在过场请等待。 → 完成标志：坐进跑车驾驶位，出现车行或拉玛竞速路线。\n避免：在未上车前攻击路人引来额外通缉\n依据：[遥测事实] 脚本=armenian1, 载具=步行, 通缉=0星；[知识库] 匹配条目=armenian1（覆盖分级=specific_stage_strategy，清洗有效步数=2）；[遥测] 0 星通缉，暂无直接目击；[遥测] 当前处于步行状态\n不确定性：[待确认] 仅凭当前遥测无法锁定任务内精确子步骤，需要屏幕目标文本、画面分析或玩家纠偏确认\n来源：https://www.powerpyx.com/gta-v-franklin-and-lamar-gold-medal-walkthrough/",
+    "guidance_bearing": null,
+    "guidance_source": "https://www.powerpyx.com/gta-v-franklin-and-lamar-gold-medal-walkthrough/",
+    "guidance_has_evidence": true,
+    "guidance_reminder": null,
+    "objective_stage": null
+  }
+}

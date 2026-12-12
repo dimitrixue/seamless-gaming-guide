@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.models import CoordSystem, TelemetryFrame, Vec3, compute_relative_bearing_deg
+from core.models import CoordSystem, EntityEntry, TelemetryFrame, Vec3, compute_relative_bearing_deg
 
 
 class PoiEntry(BaseModel):
@@ -20,6 +20,7 @@ class PoiEntry(BaseModel):
     category: str = "landmark"
     chapter: int | None = None
     zone_id: str | int
+    across_zones: bool = False
     position: Vec3
     trigger_radius: float = Field(default=8.0, gt=0)
     priority: int = 0
@@ -250,7 +251,7 @@ def match_pois(
         for poi in pois:
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
-            if zone_id is not None and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
+            if zone_id is not None and not poi.across_zones and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
                 continue
 
             dist = round(_distance_3d(observer_pos, poi.position), 2)
@@ -347,6 +348,7 @@ def build_collectible_navigation(
     zone_group_divisor: int | None = None,
     proximity_radius_m: float = 2.5,
     vertical_threshold_m: float = 1.8,
+    static_pois: list[PoiEntry] | None = None,
 ) -> CollectibleNavSnapshot:
     """Compute real-time dynamic distance & 8-way direction for all uncollected items in the active zone."""
     zone_id = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
@@ -367,8 +369,15 @@ def build_collectible_navigation(
     items: list[CollectibleNavItem] = []
     counter_map: dict[tuple[str, str], int] = {}
 
-    if frame.entities and frame.entities.nearby_interactables:
-        for idx, entity in enumerate(frame.entities.nearby_interactables):
+    live_entities = (frame.entities.nearby_interactables or []) if frame.entities else []
+    if static_pois:
+        collected = {str(i) for i in (frame.extensions or {}).get("collected_item_ids", [])}
+        live_entities = [*live_entities, *(
+            EntityEntry(id=poi.poi_id, name=poi.name, kind=poi.category, position=poi.position)
+            for poi in static_pois if poi.poi_id not in collected
+        )]
+    if live_entities:
+        for idx, entity in enumerate(live_entities):
             kind = str(entity.kind or "interactable").strip().lower()
             if allowed_kinds and kind not in allowed_kinds:
                 continue

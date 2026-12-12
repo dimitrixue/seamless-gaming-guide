@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "game_id": "gta5",
+  "timestamp": "2026-12-11T12:43:42Z",
+  "source": {
+    "adapter": "gtav_ai_copilot_bridge",
+    "transport": "file_poll",
+    "engine": "RAGE"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": true,
+    "objective": false,
+    "region": true,
+    "economy": false,
+    "entities": false,
+    "screen_capture": true
+  },
+  "session": {
+    "mode": "freeroam"
+  },
+  "region": {
+    "zone_name": "罗克福德山",
+    "sub_zone": "卡瑟小道"
+  },
+  "pose": {
+    "position": {
+      "x": -452.44,
+      "y": -346.36,
+      "z": 34.37
+    },
+    "heading_yaw_deg": 231.5,
+    "coord_system": {
+      "up_axis": "z",
+      "handedness": "right",
+      "unit": "meter",
+      "yaw_zero": "north_+y"
+    }
+  },
+  "vitals": {
+    "health": 100.0,
+    "max_health": 100.0,
+    "health_ratio": 1.0,
+    "extra": {
+      "armor": 0.0
+    }
+  },
+  "economy": {},
+  "entities": {},
+  "extensions": {
+    "mission_script": "freeroam",
+    "mission_key": null,
+    "is_cutscene_active": null,
+    "is_player_control_on": null,
+    "interior_id": null,
+    "vehicle_model": null,
+    "vehicle_model_hash": null,
+    "wanted_level": 0,
+    "in_vehicle": false,
+    "vehicle_name": null,
+    "vehicle_health_ratio": null,
+    "speed_mps": 0.37,
+    "stars_flashing": false,
+    "any_tyre_burst": false,
+    "tyres_burst_count": 0,
+    "burst_wheel_ids": [],
+    "engine_health": null,
+    "is_vehicle_on_fire": null,
+    "is_vehicle_upside_down": null,
+    "is_dead": false,
+    "protagonist": "Franklin",
+    "waypoint": null,
+    "mission_approach": null,
+    "mission_briefing": null,
+    "mission_stage_label": "自由探索",
+    "evasion_phase": "clear",
+    "evasion_action": null,
+    "preserve_vehicle_reason": null,
+    "guidance_title": "自由探索",
+    "guidance_direction": "打开暂停地图查看可接主线/陌生人与怪咖字母图标，按主角颜色前往。",
+    "guidance_approach": "阶段：自由探索\n目标：寻找可接任务标记或自由行动\n行动：打开暂停地图查看可接主线/陌生人与怪咖字母图标，按主角颜色前往。\n理由：当前遥测显示未处于活跃任务脚本中。\n操作：按 Esc 打开地图选择目标图标设置导航线（默认键位）。\n避免：误把未收录或无任务标记状态当成任务卡关\n重判：任务脚本激活（is_mission_active 变为 True）",
+    "guidance_walkthrough": "1. 当前目标：寻找可接任务标记或自由行动\n2. 当前步骤：打开暂停地图查看可接主线/陌生人与怪咖字母图标，按主角颜色前往。\n3. 操作与完成标志：按 Esc 打开地图选择目标图标设置导航线（默认键位）。 → 完成标志：驶入任务触发区域开启新任务。\n避免：误把未收录或无任务标记状态当成任务卡关\n依据：[遥测事实] 脚本=freeroam, 载具=步行, 通缉=0星；[遥测] 0 星通缉，暂无直接目击；[遥测] 当前处于步行状态\n不确定性：[知识缺口] 当前任务资料不完整或含未核验残句，已启用按需画面/通用阶段兜底\n来源：本地实时规则",
+    "guidance_bearing": null,
+    "guidance_source": null,
+    "guidance_has_evidence": false,
+    "guidance_reminder": null,
+    "objective_stage": null
+  }
+}

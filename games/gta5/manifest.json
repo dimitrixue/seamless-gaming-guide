@@ -3,8 +3,9 @@
   "display_name": "Grand Theft Auto V",
   "engine": "RAGE",
   "adapter_type": "scripthookv_bridge",
-  "transport": "http_push / ws_ingest",
-  "status": "scaffold",
+  "transport": "http_push",
+  "raw_push_adapter": "Gta5Adapter",
+  "status": "active_integration",
   "coord_system": {
     "up_axis": "z",
     "handedness": "right",
@@ -12,15 +13,52 @@
     "yaw_zero": "north_+y"
   },
   "capabilities": {
-    "position": false,
-    "heading": false,
+    "position": true,
+    "heading": true,
     "camera": false,
-    "vitals": false,
-    "objective": false,
-    "region": false,
-    "economy": false,
-    "entities": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
     "screen_capture": true
   },
-  "notes": "Scaffold for ScriptHookV / SHVDN plugin pushing directly to POST /api/v1/telemetry or WS /ws/ingest. Toggle capability flags to true as fields are implemented."
+  "notes": "Story Mode SHVDN telemetry, the common server, and the PyQt6 HUD.",
+  "diagnostics": {
+    "required_files": {
+      "native_hook": ["ScriptHookV.dll"],
+      "asi_loader": ["dinput8.dll", "xinput1_4.dll"],
+      "shvdn_bootstrap": ["ScriptHookVDotNet.asi", "ScriptHookVDotNet-Loader.asi"],
+      "shvdn_v3": ["ScriptHookVDotNet3.dll"],
+      "telemetry_mod": ["scripts/GTAVTelemetryServer.dll"]
+    }
+  },
+  "window_capture": {
+    "require_process": true,
+    "window_only": true,
+    "process_names": [
+      "GTA5.exe",
+      "GTA5_Enhanced.exe"
+    ],
+    "window_titles": [
+      "Grand Theft Auto V",
+      "Grand Theft Auto V Enhanced"
+    ]
+  },
+  "hud": {
+    "hotkey_aliases": {"screen_analyze": "Num 1"},
+    "context_extensions": ["mission_stage_label", "evasion_phase"],
+    "static_collectible_radius": 1800,
+    "telemetry_timeout_ms": 5000,
+    "suppress_extension": "is_cutscene_active",
+    "briefing_extension": "mission_briefing",
+    "local_hints": {
+      "requires": "guidance_has_evidence",
+      "title": "guidance_title",
+      "direction": "guidance_direction",
+      "approach": "guidance_approach",
+      "walkthrough": "guidance_walkthrough",
+      "bearing": "guidance_bearing"
+    }
+  }
 }

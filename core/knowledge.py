@@ -48,6 +48,7 @@ class KnowledgeCard(BaseModel):
     quest_ids: list[int | str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
     requires_partner: bool = False
+    requires_active_quest: bool = False
     difficulty_variants: dict[str, str] | None = None
     hints: ProgressiveHints
     source_ref: str | None = None
@@ -58,6 +59,7 @@ class KnowledgePackConfig(BaseModel):
 
     game_id: str = Field(min_length=1)
     zone_group_divisor: int | None = None
+    minimum_chapter_when_unknown: int | None = None
     zone_names: dict[str, str] = Field(default_factory=dict)
     collectible_kinds: list[str] = Field(
         default_factory=lambda: [
@@ -205,9 +207,13 @@ def _slice_hints(hints: ProgressiveHints, hint_level: HintLevel) -> dict[str, st
 def _active_quest_ids(frame: TelemetryFrame) -> set[str]:
     ext = frame.extensions or {}
     qp = ext.get("quest_progress")
+    active = {
+        str(objective["id"])
+        for objective in ((frame.objective.sub_objectives or []) if frame.objective else [])
+        if objective.get("kind") == "quest" and objective.get("id") is not None
+    }
     if not isinstance(qp, dict):
-        return set()
-    active: set[str] = set()
+        return active
     for order in qp.get("orders") or []:
         if not isinstance(order, dict):
             continue
@@ -311,7 +317,10 @@ class FileKnowledgeEngine:
     ) -> dict[str, Any]:
         pack = self.load_pack(frame.game_id)
         divisor = pack.config.zone_group_divisor
-        current_chapter = frame.region.chapter if frame.region and isinstance(frame.region.chapter, int) else None
+        current_chapter = (
+            frame.region.chapter if frame.region and isinstance(frame.region.chapter, int)
+            else pack.config.minimum_chapter_when_unknown
+        )
         current_zone = frame.region.zone_id if frame.region else None
         current_obj_id = frame.objective.current_id if frame.objective else None
         difficulty = frame.session.difficulty if frame.session else None
@@ -327,7 +336,7 @@ class FileKnowledgeEngine:
         # 2. 3D POI & live interactable matching
         poi_match = match_pois(
             frame=frame,
-            pois=pack.pois,
+            pois=[poi for poi in pack.pois if current_chapter is None or poi.chapter is None or poi.chapter <= current_chapter],
             zone_names=pack.config.zone_names,
             zone_group_divisor=divisor,
         )
@@ -424,6 +433,8 @@ class FileKnowledgeEngine:
             )
             enemy_hit = any(ek.lower() in active_enemy_names for ek in card.enemy_kinds)
             quest_hit = any(str(qid) in active_quests for qid in card.quest_ids)
+            if card.requires_active_quest and not quest_hit:
+                continue
 
             score = 0.0
             if card.requires_partner and has_partner and (is_global_card or zone_matched or current_zone is None):

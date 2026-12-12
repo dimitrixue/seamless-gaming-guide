@@ -1,0 +1,3122 @@
+[
+  {
+    "poi_id": "spaceship_part_01",
+    "name": "飞船零件 01",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1219.0,
+      "y": -3495.9,
+      "z": 12.9448
+    }
+  },
+  {
+    "poi_id": "spaceship_part_02",
+    "name": "飞船零件 02",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 634.5865,
+      "y": -3232.79,
+      "z": -16.5774
+    }
+  },
+  {
+    "poi_id": "spaceship_part_03",
+    "name": "飞船零件 03",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1590.6,
+      "y": -2810.174,
+      "z": 3.4494
+    }
+  },
+  {
+    "poi_id": "spaceship_part_04",
+    "name": "飞船零件 04",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 338.4039,
+      "y": -2762.106,
+      "z": 42.6543
+    }
+  },
+  {
+    "poi_id": "spaceship_part_05",
+    "name": "飞船零件 05",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1133.688,
+      "y": -2605.073,
+      "z": 14.9729
+    }
+  },
+  {
+    "poi_id": "spaceship_part_06",
+    "name": "飞船零件 06",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 369.945,
+      "y": -2116.756,
+      "z": 16.1688
+    }
+  },
+  {
+    "poi_id": "spaceship_part_07",
+    "name": "飞船零件 07",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1742.024,
+      "y": -1618.777,
+      "z": 111.8313
+    }
+  },
+  {
+    "poi_id": "spaceship_part_08",
+    "name": "飞船零件 08",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 287.7294,
+      "y": -1444.4,
+      "z": 45.5095
+    }
+  },
+  {
+    "poi_id": "spaceship_part_09",
+    "name": "飞船零件 09",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 17.5926,
+      "y": -1213.207,
+      "z": 28.3678
+    }
+  },
+  {
+    "poi_id": "spaceship_part_10",
+    "name": "飞船零件 10",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -900.3597,
+      "y": -1165.551,
+      "z": 31.8047
+    }
+  },
+  {
+    "poi_id": "spaceship_part_11",
+    "name": "飞船零件 11",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1231.973,
+      "y": -1102.308,
+      "z": 34.4289
+    }
+  },
+  {
+    "poi_id": "spaceship_part_12",
+    "name": "飞船零件 12",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 81.2213,
+      "y": 814.0283,
+      "z": 213.2917
+    }
+  },
+  {
+    "poi_id": "spaceship_part_13",
+    "name": "飞船零件 13",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1907.515,
+      "y": 1388.69,
+      "z": 217.9728
+    }
+  },
+  {
+    "poi_id": "spaceship_part_14",
+    "name": "飞船零件 14",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 469.8529,
+      "y": -730.8,
+      "z": 26.3985
+    }
+  },
+  {
+    "poi_id": "spaceship_part_15",
+    "name": "飞船零件 15",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 202.1081,
+      "y": -569.7198,
+      "z": 128.18
+    }
+  },
+  {
+    "poi_id": "spaceship_part_16",
+    "name": "飞船零件 16",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 159.39,
+      "y": -563.82,
+      "z": 21.0
+    }
+  },
+  {
+    "poi_id": "spaceship_part_17",
+    "name": "飞船零件 17",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1182.538,
+      "y": -525.5859,
+      "z": 39.9114
+    }
+  },
+  {
+    "poi_id": "spaceship_part_18",
+    "name": "飞船零件 18",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -228.0476,
+      "y": -236.4184,
+      "z": 49.1361
+    }
+  },
+  {
+    "poi_id": "spaceship_part_19",
+    "name": "飞船零件 19",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -407.7026,
+      "y": -151.7918,
+      "z": 63.5505
+    }
+  },
+  {
+    "poi_id": "spaceship_part_20",
+    "name": "飞船零件 20",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1175.488,
+      "y": -65.4649,
+      "z": 44.6563
+    }
+  },
+  {
+    "poi_id": "spaceship_part_21",
+    "name": "飞船零件 21",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1684.664,
+      "y": 40.7142,
+      "z": 153.4074
+    }
+  },
+  {
+    "poi_id": "spaceship_part_22",
+    "name": "飞船零件 22",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1965.58,
+      "y": 555.99,
+      "z": 160.79
+    }
+  },
+  {
+    "poi_id": "spaceship_part_23",
+    "name": "飞船零件 23",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 22.4492,
+      "y": 638.8155,
+      "z": 189.6085
+    }
+  },
+  {
+    "poi_id": "spaceship_part_24",
+    "name": "飞船零件 24",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 2901.204,
+      "y": 796.1192,
+      "z": 3.3556
+    }
+  },
+  {
+    "poi_id": "spaceship_part_25",
+    "name": "飞船零件 25",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1529.722,
+      "y": 871.4257,
+      "z": 180.6421
+    }
+  },
+  {
+    "poi_id": "spaceship_part_26",
+    "name": "飞船零件 26",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -404.3191,
+      "y": 1100.889,
+      "z": 331.535
+    }
+  },
+  {
+    "poi_id": "spaceship_part_27",
+    "name": "飞船零件 27",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -2809.354,
+      "y": 1449.643,
+      "z": 99.928
+    }
+  },
+  {
+    "poi_id": "spaceship_part_28",
+    "name": "飞船零件 28",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 3144.045,
+      "y": 2184.413,
+      "z": -5.2961
+    }
+  },
+  {
+    "poi_id": "spaceship_part_29",
+    "name": "飞船零件 29",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 815.7574,
+      "y": 1850.879,
+      "z": 120.1796
+    }
+  },
+  {
+    "poi_id": "spaceship_part_30",
+    "name": "飞船零件 30",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1944.24,
+      "y": 1941.07,
+      "z": 162.8
+    }
+  },
+  {
+    "poi_id": "spaceship_part_31",
+    "name": "飞船零件 31",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1436.87,
+      "y": 2130.22,
+      "z": 26.78
+    }
+  },
+  {
+    "poi_id": "spaceship_part_32",
+    "name": "飞船零件 32",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1367.413,
+      "y": 2180.632,
+      "z": 96.6914
+    }
+  },
+  {
+    "poi_id": "spaceship_part_33",
+    "name": "飞船零件 33",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 172.1426,
+      "y": 2220.131,
+      "z": 89.7842
+    }
+  },
+  {
+    "poi_id": "spaceship_part_34",
+    "name": "飞船零件 34",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 889.3209,
+      "y": 2870.052,
+      "z": 55.2834
+    }
+  },
+  {
+    "poi_id": "spaceship_part_35",
+    "name": "飞船零件 35",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1963.55,
+      "y": 2922.81,
+      "z": 57.76
+    }
+  },
+  {
+    "poi_id": "spaceship_part_36",
+    "name": "飞船零件 36",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -390.384,
+      "y": 2963.26,
+      "z": 18.2713
+    }
+  },
+  {
+    "poi_id": "spaceship_part_37",
+    "name": "飞船零件 37",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 71.6642,
+      "y": 3279.368,
+      "z": 30.3918
+    }
+  },
+  {
+    "poi_id": "spaceship_part_38",
+    "name": "飞船零件 38",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1924.186,
+      "y": 3471.256,
+      "z": 50.3238
+    }
+  },
+  {
+    "poi_id": "spaceship_part_39",
+    "name": "飞船零件 39",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -583.1569,
+      "y": 3580.375,
+      "z": 266.2471
+    }
+  },
+  {
+    "poi_id": "spaceship_part_40",
+    "name": "飞船零件 40",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 2516.98,
+      "y": 3789.35,
+      "z": 53.79
+    }
+  },
+  {
+    "poi_id": "spaceship_part_41",
+    "name": "飞船零件 41",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 1486.047,
+      "y": 3857.217,
+      "z": 22.2905
+    }
+  },
+  {
+    "poi_id": "spaceship_part_42",
+    "name": "飞船零件 42",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -528.8246,
+      "y": 4440.644,
+      "z": 31.7384
+    }
+  },
+  {
+    "poi_id": "spaceship_part_43",
+    "name": "飞船零件 43",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 3820.813,
+      "y": 4441.683,
+      "z": 1.8007
+    }
+  },
+  {
+    "poi_id": "spaceship_part_44",
+    "name": "飞船零件 44",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1943.055,
+      "y": 4585.194,
+      "z": 46.6362
+    }
+  },
+  {
+    "poi_id": "spaceship_part_45",
+    "name": "飞船零件 45",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 2437.545,
+      "y": 4779.959,
+      "z": 33.5101
+    }
+  },
+  {
+    "poi_id": "spaceship_part_46",
+    "name": "飞船零件 46",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -1441.495,
+      "y": 5414.888,
+      "z": 23.3
+    }
+  },
+  {
+    "poi_id": "spaceship_part_47",
+    "name": "飞船零件 47",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 2196.251,
+      "y": 5599.034,
+      "z": 52.7129
+    }
+  },
+  {
+    "poi_id": "spaceship_part_48",
+    "name": "飞船零件 48",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -503.2193,
+      "y": 5665.61,
+      "z": 48.8487
+    }
+  },
+  {
+    "poi_id": "spaceship_part_49",
+    "name": "飞船零件 49",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": -381.291,
+      "y": 6086.949,
+      "z": 38.6147
+    }
+  },
+  {
+    "poi_id": "spaceship_part_50",
+    "name": "飞船零件 50",
+    "category": "spaceship_part",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 3,
+    "position": {
+      "x": 440.9546,
+      "y": 6459.642,
+      "z": 27.7432
+    }
+  },
+  {
+    "poi_id": "letter_scrap_01",
+    "name": "信件碎片 01",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1026.705,
+      "y": -3026.052,
+      "z": 13.3323
+    }
+  },
+  {
+    "poi_id": "letter_scrap_02",
+    "name": "信件碎片 02",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1048.604,
+      "y": -2734.218,
+      "z": 12.8895
+    }
+  },
+  {
+    "poi_id": "letter_scrap_03",
+    "name": "信件碎片 03",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -81.1199,
+      "y": -2726.511,
+      "z": 7.74
+    }
+  },
+  {
+    "poi_id": "letter_scrap_04",
+    "name": "信件碎片 04",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -917.6909,
+      "y": -2527.384,
+      "z": 22.3218
+    }
+  },
+  {
+    "poi_id": "letter_scrap_05",
+    "name": "信件碎片 05",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 748.922,
+      "y": -2298.114,
+      "z": 19.624
+    }
+  },
+  {
+    "poi_id": "letter_scrap_06",
+    "name": "信件碎片 06",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1509.099,
+      "y": -2120.551,
+      "z": 75.61
+    }
+  },
+  {
+    "poi_id": "letter_scrap_07",
+    "name": "信件碎片 07",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 76.0032,
+      "y": -1970.475,
+      "z": 20.1302
+    }
+  },
+  {
+    "poi_id": "letter_scrap_08",
+    "name": "信件碎片 08",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 0.067,
+      "y": -1734.027,
+      "z": 30.606
+    }
+  },
+  {
+    "poi_id": "letter_scrap_09",
+    "name": "信件碎片 09",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1380.491,
+      "y": -1404.374,
+      "z": 1.7273
+    }
+  },
+  {
+    "poi_id": "letter_scrap_10",
+    "name": "信件碎片 10",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2864.808,
+      "y": -1372.84,
+      "z": 1.3151
+    }
+  },
+  {
+    "poi_id": "letter_scrap_11",
+    "name": "信件碎片 11",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1035.812,
+      "y": -1273.077,
+      "z": 0.8919
+    }
+  },
+  {
+    "poi_id": "letter_scrap_12",
+    "name": "信件碎片 12",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1821.136,
+      "y": -1201.36,
+      "z": 18.1698
+    }
+  },
+  {
+    "poi_id": "letter_scrap_13",
+    "name": "信件碎片 13",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 643.0116,
+      "y": -1035.65,
+      "z": 35.8891
+    }
+  },
+  {
+    "poi_id": "letter_scrap_14",
+    "name": "信件碎片 14",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -119.0616,
+      "y": -977.2228,
+      "z": 303.23
+    }
+  },
+  {
+    "poi_id": "letter_scrap_15",
+    "name": "信件碎片 15",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1238.766,
+      "y": -506.7138,
+      "z": 37.6019
+    }
+  },
+  {
+    "poi_id": "letter_scrap_16",
+    "name": "信件碎片 16",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 86.4,
+      "y": -433.9,
+      "z": 36.0
+    }
+  },
+  {
+    "poi_id": "letter_scrap_17",
+    "name": "信件碎片 17",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1095.953,
+      "y": -210.4642,
+      "z": 54.9477
+    }
+  },
+  {
+    "poi_id": "letter_scrap_18",
+    "name": "信件碎片 18",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1724.522,
+      "y": -196.0,
+      "z": 57.2387
+    }
+  },
+  {
+    "poi_id": "letter_scrap_19",
+    "name": "信件碎片 19",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 265.374,
+      "y": -199.546,
+      "z": 60.795
+    }
+  },
+  {
+    "poi_id": "letter_scrap_20",
+    "name": "信件碎片 20",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -3021.4,
+      "y": 38.0,
+      "z": 10.2945
+    }
+  },
+  {
+    "poi_id": "letter_scrap_21",
+    "name": "信件碎片 21",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -347.3,
+      "y": 54.865,
+      "z": 53.921
+    }
+  },
+  {
+    "poi_id": "letter_scrap_22",
+    "name": "信件碎片 22",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1052.248,
+      "y": 167.611,
+      "z": 87.7406
+    }
+  },
+  {
+    "poi_id": "letter_scrap_23",
+    "name": "信件碎片 23",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -2303.798,
+      "y": 217.4301,
+      "z": 166.6017
+    }
+  },
+  {
+    "poi_id": "letter_scrap_24",
+    "name": "信件碎片 24",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -138.9423,
+      "y": 868.3885,
+      "z": 231.6956
+    }
+  },
+  {
+    "poi_id": "letter_scrap_25",
+    "name": "信件碎片 25",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 682.4505,
+      "y": 1204.928,
+      "z": 344.3322
+    }
+  },
+  {
+    "poi_id": "letter_scrap_26",
+    "name": "信件碎片 26",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1548.763,
+      "y": 1380.173,
+      "z": 125.3728
+    }
+  },
+  {
+    "poi_id": "letter_scrap_27",
+    "name": "信件碎片 27",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -432.0034,
+      "y": 1597.129,
+      "z": 356.613
+    }
+  },
+  {
+    "poi_id": "letter_scrap_28",
+    "name": "信件碎片 28",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 3081.93,
+      "y": 1648.29,
+      "z": 2.42
+    }
+  },
+  {
+    "poi_id": "letter_scrap_29",
+    "name": "信件碎片 29",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -594.38,
+      "y": 2092.0,
+      "z": 130.57
+    }
+  },
+  {
+    "poi_id": "letter_scrap_30",
+    "name": "信件碎片 30",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 3063.583,
+      "y": 2212.63,
+      "z": 2.5863
+    }
+  },
+  {
+    "poi_id": "letter_scrap_31",
+    "name": "信件碎片 31",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 180.21,
+      "y": 2263.83,
+      "z": 91.87
+    }
+  },
+  {
+    "poi_id": "letter_scrap_32",
+    "name": "信件碎片 32",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 929.6946,
+      "y": 2444.115,
+      "z": 48.43
+    }
+  },
+  {
+    "poi_id": "letter_scrap_33",
+    "name": "信件碎片 33",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -2379.948,
+      "y": 2656.953,
+      "z": 1.4906
+    }
+  },
+  {
+    "poi_id": "letter_scrap_34",
+    "name": "信件碎片 34",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -861.38,
+      "y": 2753.3,
+      "z": 12.867
+    }
+  },
+  {
+    "poi_id": "letter_scrap_35",
+    "name": "信件碎片 35",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -289.0195,
+      "y": 2848.853,
+      "z": 53.331
+    }
+  },
+  {
+    "poi_id": "letter_scrap_36",
+    "name": "信件碎片 36",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 265.7415,
+      "y": 2866.416,
+      "z": 73.19
+    }
+  },
+  {
+    "poi_id": "letter_scrap_37",
+    "name": "信件碎片 37",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1294.2,
+      "y": 3001.9,
+      "z": 57.7
+    }
+  },
+  {
+    "poi_id": "letter_scrap_38",
+    "name": "信件碎片 38",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1568.65,
+      "y": 3572.8,
+      "z": 32.294
+    }
+  },
+  {
+    "poi_id": "letter_scrap_39",
+    "name": "信件碎片 39",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1608.62,
+      "y": 4274.25,
+      "z": 102.95
+    }
+  },
+  {
+    "poi_id": "letter_scrap_40",
+    "name": "信件碎片 40",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1.9585,
+      "y": 4334.787,
+      "z": 32.3702
+    }
+  },
+  {
+    "poi_id": "letter_scrap_41",
+    "name": "信件碎片 41",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1336.737,
+      "y": 4307.2,
+      "z": 37.1325
+    }
+  },
+  {
+    "poi_id": "letter_scrap_42",
+    "name": "信件碎片 42",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1001.48,
+      "y": 4851.322,
+      "z": 273.6112
+    }
+  },
+  {
+    "poi_id": "letter_scrap_43",
+    "name": "信件碎片 43",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1877.09,
+      "y": 5078.98,
+      "z": 50.49
+    }
+  },
+  {
+    "poi_id": "letter_scrap_44",
+    "name": "信件碎片 44",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 3436.453,
+      "y": 5176.911,
+      "z": 6.386
+    }
+  },
+  {
+    "poi_id": "letter_scrap_45",
+    "name": "信件碎片 45",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -578.8057,
+      "y": 5470.164,
+      "z": 59.0295
+    }
+  },
+  {
+    "poi_id": "letter_scrap_46",
+    "name": "信件碎片 46",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 444.6518,
+      "y": 5571.781,
+      "z": 780.1888
+    }
+  },
+  {
+    "poi_id": "letter_scrap_47",
+    "name": "信件碎片 47",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -402.9948,
+      "y": 6319.279,
+      "z": 31.2256
+    }
+  },
+  {
+    "poi_id": "letter_scrap_48",
+    "name": "信件碎片 48",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1439.599,
+      "y": 6335.208,
+      "z": 22.9485
+    }
+  },
+  {
+    "poi_id": "letter_scrap_49",
+    "name": "信件碎片 49",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1469.632,
+      "y": 6552.174,
+      "z": 13.6854
+    }
+  },
+  {
+    "poi_id": "letter_scrap_50",
+    "name": "信件碎片 50",
+    "category": "letter_scrap",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 66.7136,
+      "y": 6663.198,
+      "z": 30.7821
+    }
+  },
+  {
+    "poi_id": "stunt_jump_01",
+    "name": "特技跳跃 01",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2.1432,
+      "y": 1720.5264,
+      "z": 224.3622
+    }
+  },
+  {
+    "poi_id": "stunt_jump_02",
+    "name": "特技跳跃 02",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -437.4357,
+      "y": -1196.3062,
+      "z": 52.9995
+    }
+  },
+  {
+    "poi_id": "stunt_jump_03",
+    "name": "特技跳跃 03",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 466.72,
+      "y": 4319.375,
+      "z": 59.9585
+    }
+  },
+  {
+    "poi_id": "stunt_jump_04",
+    "name": "特技跳跃 04",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -166.3456,
+      "y": 6578.911,
+      "z": 12.0594
+    }
+  },
+  {
+    "poi_id": "stunt_jump_05",
+    "name": "特技跳跃 05",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -977.3154,
+      "y": 4180.1816,
+      "z": 133.4073
+    }
+  },
+  {
+    "poi_id": "stunt_jump_06",
+    "name": "特技跳跃 06",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -7.5793,
+      "y": -1037.7183,
+      "z": 37.5346
+    }
+  },
+  {
+    "poi_id": "stunt_jump_07",
+    "name": "特技跳跃 07",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -268.0506,
+      "y": -770.5955,
+      "z": 55.124
+    }
+  },
+  {
+    "poi_id": "stunt_jump_08",
+    "name": "特技跳跃 08",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -86.1905,
+      "y": -537.1067,
+      "z": 38.1198
+    }
+  },
+  {
+    "poi_id": "stunt_jump_09",
+    "name": "特技跳跃 09",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1594.7732,
+      "y": -762.3895,
+      "z": 20.8532
+    }
+  },
+  {
+    "poi_id": "stunt_jump_10",
+    "name": "特技跳跃 10",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -248.6565,
+      "y": -215.402,
+      "z": 47.083
+    }
+  },
+  {
+    "poi_id": "stunt_jump_11",
+    "name": "特技跳跃 11",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1442.9155,
+      "y": 403.0396,
+      "z": 109.2874
+    }
+  },
+  {
+    "poi_id": "stunt_jump_12",
+    "name": "特技跳跃 12",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 3351.9866,
+      "y": 5156.3345,
+      "z": 18.2075
+    }
+  },
+  {
+    "poi_id": "stunt_jump_13",
+    "name": "特技跳跃 13",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1687.4855,
+      "y": 2340.2605,
+      "z": 73.3644
+    }
+  },
+  {
+    "poi_id": "stunt_jump_14",
+    "name": "特技跳跃 14",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 307.3563,
+      "y": -621.0101,
+      "z": 42.3353
+    }
+  },
+  {
+    "poi_id": "stunt_jump_15",
+    "name": "特技跳跃 15",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -882.7947,
+      "y": -854.2749,
+      "z": 17.6236
+    }
+  },
+  {
+    "poi_id": "stunt_jump_16",
+    "name": "特技跳跃 16",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 364.7186,
+      "y": -1162.9991,
+      "z": 28.2918
+    }
+  },
+  {
+    "poi_id": "stunt_jump_17",
+    "name": "特技跳跃 17",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 396.1014,
+      "y": -1656.2368,
+      "z": 48.0006
+    }
+  },
+  {
+    "poi_id": "stunt_jump_18",
+    "name": "特技跳跃 18",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 52.4731,
+      "y": -779.2045,
+      "z": 42.2192
+    }
+  },
+  {
+    "poi_id": "stunt_jump_19",
+    "name": "特技跳跃 19",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 32.6069,
+      "y": 6526.0977,
+      "z": 29.6248
+    }
+  },
+  {
+    "poi_id": "stunt_jump_20",
+    "name": "特技跳跃 20",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1789.045,
+      "y": 2049.2378,
+      "z": 65.453
+    }
+  },
+  {
+    "poi_id": "stunt_jump_21",
+    "name": "特技跳跃 21",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1070.7548,
+      "y": 10.7039,
+      "z": 50.3488
+    }
+  },
+  {
+    "poi_id": "stunt_jump_22",
+    "name": "特技跳跃 22",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 89.6931,
+      "y": -2191.2747,
+      "z": 5.747
+    }
+  },
+  {
+    "poi_id": "stunt_jump_23",
+    "name": "特技跳跃 23",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1637.9042,
+      "y": 3608.2751,
+      "z": 33.4748
+    }
+  },
+  {
+    "poi_id": "stunt_jump_24",
+    "name": "特技跳跃 24",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 566.68,
+      "y": -594.16,
+      "z": 43.868
+    }
+  },
+  {
+    "poi_id": "stunt_jump_25",
+    "name": "特技跳跃 25",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 452.9986,
+      "y": -1374.922,
+      "z": 43.0297
+    }
+  },
+  {
+    "poi_id": "stunt_jump_26",
+    "name": "特技跳跃 26",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -425.5986,
+      "y": -1555.6082,
+      "z": 22.7068
+    }
+  },
+  {
+    "poi_id": "stunt_jump_27",
+    "name": "特技跳跃 27",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -963.1714,
+      "y": -2778.5056,
+      "z": 14.4783
+    }
+  },
+  {
+    "poi_id": "stunt_jump_28",
+    "name": "特技跳跃 28",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -2009.6931,
+      "y": -319.2802,
+      "z": 47.545
+    }
+  },
+  {
+    "poi_id": "stunt_jump_29",
+    "name": "特技跳跃 29",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1671.9133,
+      "y": 3151.226,
+      "z": 45.2973
+    }
+  },
+  {
+    "poi_id": "stunt_jump_30",
+    "name": "特技跳跃 30",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -524.6519,
+      "y": -1489.8649,
+      "z": 12.3153
+    }
+  },
+  {
+    "poi_id": "stunt_jump_31",
+    "name": "特技跳跃 31",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 787.837,
+      "y": -2912.4077,
+      "z": 5.6287
+    }
+  },
+  {
+    "poi_id": "stunt_jump_32",
+    "name": "特技跳跃 32",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1978.6943,
+      "y": 1925.877,
+      "z": 87.246
+    }
+  },
+  {
+    "poi_id": "stunt_jump_33",
+    "name": "特技跳跃 33",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 672.2588,
+      "y": -3003.4043,
+      "z": 6.0479
+    }
+  },
+  {
+    "poi_id": "stunt_jump_34",
+    "name": "特技跳跃 34",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 108.1759,
+      "y": -2815.1226,
+      "z": 9.1794
+    }
+  },
+  {
+    "poi_id": "stunt_jump_35",
+    "name": "特技跳跃 35",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 109.0594,
+      "y": -3209.3123,
+      "z": 7.464
+    }
+  },
+  {
+    "poi_id": "stunt_jump_36",
+    "name": "特技跳跃 36",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 124.2149,
+      "y": -2954.8147,
+      "z": 9.25
+    }
+  },
+  {
+    "poi_id": "stunt_jump_37",
+    "name": "特技跳跃 37",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 174.6314,
+      "y": -2782.5117,
+      "z": 7.0137
+    }
+  },
+  {
+    "poi_id": "stunt_jump_38",
+    "name": "特技跳跃 38",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 163.6802,
+      "y": -2961.3328,
+      "z": 7.7125
+    }
+  },
+  {
+    "poi_id": "stunt_jump_39",
+    "name": "特技跳跃 39",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 285.7501,
+      "y": -3014.0552,
+      "z": 8.7746
+    }
+  },
+  {
+    "poi_id": "stunt_jump_40",
+    "name": "特技跳跃 40",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 371.4717,
+      "y": -2635.26,
+      "z": 9.3491
+    }
+  },
+  {
+    "poi_id": "stunt_jump_41",
+    "name": "特技跳跃 41",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -854.3132,
+      "y": -2551.8374,
+      "z": 20.4186
+    }
+  },
+  {
+    "poi_id": "stunt_jump_42",
+    "name": "特技跳跃 42",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -986.5257,
+      "y": -2507.1882,
+      "z": 20.4524
+    }
+  },
+  {
+    "poi_id": "stunt_jump_43",
+    "name": "特技跳跃 43",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -589.2717,
+      "y": -1532.1613,
+      "z": 3.1228
+    }
+  },
+  {
+    "poi_id": "stunt_jump_44",
+    "name": "特技跳跃 44",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -626.5751,
+      "y": -1075.8972,
+      "z": 21.0667
+    }
+  },
+  {
+    "poi_id": "stunt_jump_45",
+    "name": "特技跳跃 45",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -453.6471,
+      "y": -1397.4199,
+      "z": 30.3271
+    }
+  },
+  {
+    "poi_id": "stunt_jump_46",
+    "name": "特技跳跃 46",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -445.2386,
+      "y": -542.0142,
+      "z": 24.5005
+    }
+  },
+  {
+    "poi_id": "stunt_jump_47",
+    "name": "特技跳跃 47",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -594.9152,
+      "y": -109.8597,
+      "z": 40.9668
+    }
+  },
+  {
+    "poi_id": "stunt_jump_48",
+    "name": "特技跳跃 48",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -726.3411,
+      "y": -58.7909,
+      "z": 39.6752
+    }
+  },
+  {
+    "poi_id": "stunt_jump_49",
+    "name": "特技跳跃 49",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1480.1853,
+      "y": -2218.5376,
+      "z": 77.7565
+    }
+  },
+  {
+    "poi_id": "stunt_jump_50",
+    "name": "特技跳跃 50",
+    "category": "stunt_jump",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 367.1641,
+      "y": -2522.2588,
+      "z": 6.2464
+    }
+  },
+  {
+    "poi_id": "under_bridge_01",
+    "name": "穿桥挑战 01",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1083.0,
+      "y": -231.0,
+      "z": 60.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_02",
+    "name": "穿桥挑战 02",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1024.0,
+      "y": -325.0,
+      "z": 60.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_03",
+    "name": "穿桥挑战 03",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 721.0,
+      "y": -457.0,
+      "z": 26.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_04",
+    "name": "穿桥挑战 04",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 643.0,
+      "y": -579.0,
+      "z": 26.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_05",
+    "name": "穿桥挑战 05",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 590.0,
+      "y": -851.0,
+      "z": 26.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_06",
+    "name": "穿桥挑战 06",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 590.0,
+      "y": -1023.0,
+      "z": 16.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_07",
+    "name": "穿桥挑战 07",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 582.0,
+      "y": -1205.0,
+      "z": 24.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_08",
+    "name": "穿桥挑战 08",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 640.0,
+      "y": -1434.0,
+      "z": 16.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_09",
+    "name": "穿桥挑战 09",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 671.0,
+      "y": -1742.0,
+      "z": 20.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_10",
+    "name": "穿桥挑战 10",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 651.0,
+      "y": -2046.0,
+      "z": 16.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_11",
+    "name": "穿桥挑战 11",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 603.0,
+      "y": -2505.0,
+      "z": 9.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_12",
+    "name": "穿桥挑战 12",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 673.0,
+      "y": -2582.0,
+      "z": 4.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_13",
+    "name": "穿桥挑战 13",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 728.0,
+      "y": -2594.0,
+      "z": 10.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_14",
+    "name": "穿桥挑战 14",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 794.0,
+      "y": -2624.0,
+      "z": 27.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_15",
+    "name": "穿桥挑战 15",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -2663.0,
+      "y": 2594.0,
+      "z": 7.5
+    }
+  },
+  {
+    "poi_id": "under_bridge_16",
+    "name": "穿桥挑战 16",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1902.0,
+      "y": 4617.0,
+      "z": 30.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_17",
+    "name": "穿桥挑战 17",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -513.0,
+      "y": 4427.0,
+      "z": 40.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_18",
+    "name": "穿桥挑战 18",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 126.0,
+      "y": 3366.0,
+      "z": 40.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_19",
+    "name": "穿桥挑战 19",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 143.0,
+      "y": 3418.0,
+      "z": 36.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_20",
+    "name": "穿桥挑战 20",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2822.0,
+      "y": 4978.0,
+      "z": 40.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_21",
+    "name": "穿桥挑战 21",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -162.0,
+      "y": 4249.0,
+      "z": 40.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_22",
+    "name": "穿桥挑战 22",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -408.0,
+      "y": 2964.0,
+      "z": 20.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_23",
+    "name": "穿桥挑战 23",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -181.0,
+      "y": 2862.0,
+      "z": 38.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_24",
+    "name": "穿桥挑战 24",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2558.0,
+      "y": 2201.0,
+      "z": 24.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_25",
+    "name": "穿桥挑战 25",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2950.0,
+      "y": 803.0,
+      "z": 8.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_26",
+    "name": "穿桥挑战 26",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2369.0,
+      "y": -409.0,
+      "z": 80.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_27",
+    "name": "穿桥挑战 27",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1906.0,
+      "y": -755.0,
+      "z": 84.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_28",
+    "name": "穿桥挑战 28",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -403.0,
+      "y": -2333.0,
+      "z": 40.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_29",
+    "name": "穿桥挑战 29",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1429.0,
+      "y": 2649.0,
+      "z": 10.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_30",
+    "name": "穿桥挑战 30",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 219.0,
+      "y": -2315.0,
+      "z": 5.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_31",
+    "name": "穿桥挑战 31",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 350.0,
+      "y": -2315.0,
+      "z": 5.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_32",
+    "name": "穿桥挑战 32",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1985.0,
+      "y": 6201.0,
+      "z": 53.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_33",
+    "name": "穿桥挑战 33",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -713.0,
+      "y": -1538.0,
+      "z": 13.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_34",
+    "name": "穿桥挑战 34",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -659.0,
+      "y": -1518.0,
+      "z": 13.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_35",
+    "name": "穿桥挑战 35",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -620.0,
+      "y": -1502.0,
+      "z": 16.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_36",
+    "name": "穿桥挑战 36",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -445.0,
+      "y": -1575.0,
+      "z": 26.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_37",
+    "name": "穿桥挑战 37",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -373.0,
+      "y": -1680.0,
+      "z": 19.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_38",
+    "name": "穿桥挑战 38",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -212.0,
+      "y": -1805.0,
+      "z": 29.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_39",
+    "name": "穿桥挑战 39",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 47.0,
+      "y": -2040.0,
+      "z": 18.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_40",
+    "name": "穿桥挑战 40",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -3080.0,
+      "y": 766.0,
+      "z": 25.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_41",
+    "name": "穿桥挑战 41",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1478.0,
+      "y": 2400.0,
+      "z": 20.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_42",
+    "name": "穿桥挑战 42",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2308.0,
+      "y": 1124.0,
+      "z": 78.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_43",
+    "name": "穿桥挑战 43",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2349.0,
+      "y": 1174.0,
+      "z": 79.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_44",
+    "name": "穿桥挑战 44",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1822.0,
+      "y": 2044.0,
+      "z": 62.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_45",
+    "name": "穿桥挑战 45",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2410.0,
+      "y": 2907.0,
+      "z": 44.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_46",
+    "name": "穿桥挑战 46",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 2686.0,
+      "y": 4858.0,
+      "z": 36.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_47",
+    "name": "穿桥挑战 47",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": -1046.0,
+      "y": 4751.0,
+      "z": 244.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_48",
+    "name": "穿桥挑战 48",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1036.0,
+      "y": -980.0,
+      "z": 41.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_49",
+    "name": "穿桥挑战 49",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 980.0,
+      "y": -837.0,
+      "z": 42.0
+    }
+  },
+  {
+    "poi_id": "under_bridge_50",
+    "name": "穿桥挑战 50",
+    "category": "under_bridge",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 1,
+    "position": {
+      "x": 1208.0,
+      "y": -1173.0,
+      "z": 38.0
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_01",
+    "name": "核废料 01",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -1435.61,
+      "y": 5781.12,
+      "z": -29.87
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_02",
+    "name": "核废料 02",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -1956.54,
+      "y": -1125.07,
+      "z": -37.21
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_03",
+    "name": "核废料 03",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2752.88,
+      "y": -1212.78,
+      "z": -22.41
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_04",
+    "name": "核废料 04",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 3188.04,
+      "y": -1668.19,
+      "z": -146.88
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_05",
+    "name": "核废料 05",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2555.04,
+      "y": -2372.47,
+      "z": -112.01
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_06",
+    "name": "核废料 06",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2945.9,
+      "y": 6537.41,
+      "z": -27.36
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_07",
+    "name": "核废料 07",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -1266.69,
+      "y": 6261.75,
+      "z": -34.17
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_08",
+    "name": "核废料 08",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 3034.72,
+      "y": 6550.42,
+      "z": -35.2
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_09",
+    "name": "核废料 09",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 1694.53,
+      "y": 6991.69,
+      "z": -137.62
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_10",
+    "name": "核废料 10",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 1233.43,
+      "y": 7081.15,
+      "z": -141.72
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_11",
+    "name": "核废料 11",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3413.73,
+      "y": 830.23,
+      "z": -12.95
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_12",
+    "name": "核废料 12",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 1422.5,
+      "y": 6854.67,
+      "z": -38.2
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_13",
+    "name": "核废料 13",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3345.1,
+      "y": 3547.8,
+      "z": -59.1
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_14",
+    "name": "核废料 14",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3437.93,
+      "y": 3069.57,
+      "z": -54.85
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_15",
+    "name": "核废料 15",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -2909.28,
+      "y": 4204.32,
+      "z": -111.62
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_16",
+    "name": "核废料 16",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3179.12,
+      "y": 2151.28,
+      "z": -31.86
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_17",
+    "name": "核废料 17",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 4146.09,
+      "y": 3825.86,
+      "z": -40.96
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_18",
+    "name": "核废料 18",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2716.61,
+      "y": 6956.91,
+      "z": -157.17
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_19",
+    "name": "核废料 19",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2487.5,
+      "y": 7001.69,
+      "z": -143.56
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_20",
+    "name": "核废料 20",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3043.23,
+      "y": -212.16,
+      "z": -23.48
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_21",
+    "name": "核废料 21",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -2871.1,
+      "y": 4268.19,
+      "z": -152.47
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_22",
+    "name": "核废料 22",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -777.21,
+      "y": 6726.71,
+      "z": -30.89
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_23",
+    "name": "核废料 23",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -3008.33,
+      "y": 2877.73,
+      "z": -27.76
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_24",
+    "name": "核废料 24",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -1843.12,
+      "y": -1260.67,
+      "z": -22.17
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_25",
+    "name": "核废料 25",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -2591.62,
+      "y": -470.34,
+      "z": -30.4
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_26",
+    "name": "核废料 26",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 3824.99,
+      "y": 3729.17,
+      "z": -16.17
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_27",
+    "name": "核废料 27",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 3885.44,
+      "y": 3797.19,
+      "z": -24.26
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_28",
+    "name": "核废料 28",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 2153.9,
+      "y": -2826.37,
+      "z": -50.76
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_29",
+    "name": "核废料 29",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": 1873.5,
+      "y": -3012.6,
+      "z": -47.0
+    }
+  },
+  {
+    "poi_id": "nuclear_waste_30",
+    "name": "核废料 30",
+    "category": "nuclear_waste",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 4,
+    "position": {
+      "x": -2325.06,
+      "y": -1046.7,
+      "z": -70.67
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_01",
+    "name": "埃普西隆文献 01",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": 501.9415,
+      "y": 5604.429,
+      "z": 796.9146
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_02",
+    "name": "埃普西隆文献 02",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": 2658.18,
+      "y": -1361.14,
+      "z": -21.63
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_03",
+    "name": "埃普西隆文献 03",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": 24.7139,
+      "y": 7644.334,
+      "z": 18.0792
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_04",
+    "name": "埃普西隆文献 04",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -263.55,
+      "y": 4729.6,
+      "z": 137.37
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_05",
+    "name": "埃普西隆文献 05",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -771.98,
+      "y": -685.22,
+      "z": 28.86
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_06",
+    "name": "埃普西隆文献 06",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -1605.03,
+      "y": 5256.55,
+      "z": 1.08
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_07",
+    "name": "埃普西隆文献 07",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -1804.5464,
+      "y": 403.9298,
+      "z": 112.1966
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_08",
+    "name": "埃普西隆文献 08",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": 484.2701,
+      "y": 5617.175,
+      "z": 787.4708
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_09",
+    "name": "埃普西隆文献 09",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -75.1004,
+      "y": -819.0673,
+      "z": 325.3656
+    }
+  },
+  {
+    "poi_id": "epsilon_tract_10",
+    "name": "埃普西隆文献 10",
+    "category": "epsilon_tract",
+    "zone_id": "world",
+    "across_zones": true,
+    "chapter": 6,
+    "position": {
+      "x": -1725.34,
+      "y": -189.95,
+      "z": 57.52
+    }
+  }
+]

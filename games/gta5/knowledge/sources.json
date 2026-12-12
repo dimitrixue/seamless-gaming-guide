@@ -1,0 +1,17 @@
+{
+  "mission_title_attribution": "https://gta.fandom.com/zh/wiki/侠盗猎车手V中的任务/中英文对照表",
+  "title_source_license": "CC BY-SA for Wiki contributions",
+  "walkthrough_sources": "Per-node source_ref and per-mission sources. Chinese project prose uses source links for verification.",
+  "localized_supplement": "Original Chinese summaries of 35 previously omitted mission guides, cross-referenced with gtav-ai-copilot data_kb/story_walkthroughs.json at 9cd059b and the sources retained on each mission.",
+  "wanted_references": [
+    "https://www.grandtheftwiki.com/Wanted_Level_in_GTA_V",
+    "https://gta.wiki/wiki/Wanted_Level_in_GTA_V"
+  ],
+  "coordinate_policy": "Use native RAGE world data. Custom map-tile positions and third-party unlicensed POI dumps are excluded.",
+  "collectible_pois": {
+    "author": "rootBrz",
+    "source": "https://github.com/rootBrz/collectibles-on-map-gta-5/blob/f56097d2230ea67de43dd26ae868c5a9792d7f43/src/collectibles/coords.h",
+    "license": "LGPL-2.1-only (collectibles.LICENSE)",
+    "changes": "Project six native XYZ tables into the standard POI format, retaining source order and adding Chinese labels and spoiler gates. All 240 positions come from the source tables."
+  }
+}

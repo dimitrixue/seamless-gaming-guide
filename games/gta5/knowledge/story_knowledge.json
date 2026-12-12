@@ -1,0 +1,7034 @@
+{
+  "missions": {
+    "prologue1": {
+      "id": "m_prologue",
+      "name": "Prologue",
+      "title_zh": "序幕",
+      "title_zh_hant": "序曲",
+      "aliases": [
+        "序章",
+        "序曲"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "hostage_and_vault",
+          "label": "控场并与手机引爆金库",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "人质",
+            "壁橱",
+            "手机",
+            "引爆",
+            "金库",
+            "Detonate"
+          ],
+          "short_tip": "用武器瞄准站立NPC进屋勿开火，随后打开手机联系 Detonate 炸门取款。",
+          "detail": "右键瞄准未进屋的NPC使其走入房间，切勿误伤。接着按提示掏出手机进联系人选择 Detonate 炸开金库大门进入拿钱。",
+          "avoid": [
+            "误伤房间内平民直接重来",
+            "在走廊盲目跑动不打开手机"
+          ]
+        },
+        {
+          "stage_id": "escape_shootout",
+          "label": "掩体突围并驾车按黄线撤离",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "保安",
+            "崔佛",
+            "交火",
+            "警车",
+            "驾车",
+            "火车"
+          ],
+          "short_tip": "切换角色精准点射解围后靠掩体推进，上车紧跟黄线切勿中途下车。",
+          "detail": "进入挟持动画后切换角色单发点射上方目标解围；室外依托掩体逐波推进，上车后沿小地图黄色GPS路线全速开向道口。",
+          "avoid": [
+            "逃亡车上中途下车超过10秒会直接判失败",
+            "偏离黄线或远离队友"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "卡关",
+            "金库",
+            "不开门",
+            "怎么炸"
+          ],
+          "fix": "打开手机（默认方向键上）-> 联系人 -> 拨打 Detonate 即可炸开金库门。"
+        },
+        {
+          "symptom_keywords": [
+            "下车",
+            "失败",
+            "警察",
+            "消星"
+          ],
+          "fix": "序章通缉为剧情推进不能原地消星，上车后死跟黄色导航线开往铁路道口即可。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-prologue-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [
+        {
+          "issue": "队友被警卫控制",
+          "fix": "切换提示出现时立即换人，瞄准游戏中的警卫解围。"
+        },
+        {
+          "issue": "最后的伏击中倒下",
+          "fix": "利用垃圾箱作掩体，逐个处理可见目标。"
+        }
+      ],
+      "gold": [],
+      "steps": []
+    },
+    "armenian1": {
+      "id": "m_franklin_and_lamar",
+      "name": "Franklin and Lamar",
+      "title_zh": "难兄难弟",
+      "title_zh_hant": "富蘭克林和拉瑪",
+      "aliases": [
+        "富兰克林与拉玛",
+        "富蘭克林與拉瑪",
+        "富蘭克林和拉瑪"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "race_studio",
+          "label": "选车竞速穿行片场",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "选车",
+            "竞速",
+            "片场",
+            "障碍",
+            "慢动作",
+            "拉玛"
+          ],
+          "short_tip": "上车跟紧拉玛即可，进片场与急弯善用 Caps Lock 驾驶慢动作避让。",
+          "detail": "靠近两辆跑车任选其一上车，跟随蓝标拉玛竞速。穿行片场道具区与急弯时按 Caps Lock（手柄双摇杆按压）开驾驶慢动作稳控过弯。",
+          "avoid": [
+            "直道全速冲进片场撞飞演员或道具",
+            "为了抢第一硬顶路障"
+          ]
+        },
+        {
+          "stage_id": "lose_cops_return",
+          "label": "摆脱2星通缉开回西米恩车行",
+          "phase": "lose_wanted",
+          "keywords": [
+            "警察",
+            "通缉",
+            "车行",
+            "西米恩",
+            "无伤"
+          ],
+          "short_tip": "保留所偷跑车靠连续转弯切视线脱警，星标消完后开回车行黄点。",
+          "detail": "触发2星后别换车，离开主干道绕行小巷或背街切视线，等待警星闪烁归零再顺黄线驶入西米恩车行完成交付。",
+          "avoid": [
+            "途中下车换其他民用车",
+            "迎面撞向巡逻警车重新暴露"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "撞坏",
+            "过不去",
+            "老撞车",
+            "片场"
+          ],
+          "fix": "多按 Caps Lock 开启富兰克林专属驾驶慢动作，过弯前点开、出弯关掉，能极大减少碰撞。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-franklin-and-lamar-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_prologue"
+      ],
+      "fails": [
+        {
+          "issue": "被拉玛撞到车尾",
+          "fix": "在停车楼前保持几辆车的间距。"
+        },
+        {
+          "issue": "过坡后车损严重",
+          "fix": "到坡顶前收油或减速，保持车身平正落地。"
+        }
+      ],
+      "gold": [
+        "回收跑车尽量不受损",
+        "以富兰克林身份领先拉玛",
+        "追逐电影片场时避开演员"
+      ],
+      "steps": []
+    },
+    "armenian2": {
+      "id": "m_repossession",
+      "name": "Repossession",
+      "title_zh": "有借有还",
+      "title_zh_hant": "有借有還",
+      "aliases": [
+        "回收行动",
+        "有借有還"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "garage_fight",
+          "label": "车库巷战与利用油迹",
+          "phase": "combat",
+          "keywords": [
+            "车库",
+            "枪战",
+            "掩体",
+            "巴勒帮",
+            "汽油",
+            "油迹"
+          ],
+          "short_tip": "沿墙找掩体推进，可射击地面汽油漏痕或掩体后敌人快速清场。",
+          "detail": "抵达车库触发交火后贴墙进入掩体，优先清除前方持枪目标；注意地上泄露的油迹可协助清敌。清完门口还会刷出增援。",
+          "avoid": [
+            "无掩体冲进狭窄巷口被左右夹击",
+            "走离拉玛过远"
+          ]
+        },
+        {
+          "stage_id": "chase_green_bike",
+          "label": "追截逃跑绿色摩托车并送回",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "绿色",
+            "摩托",
+            "追不上",
+            "逃跑"
+          ],
+          "short_tip": "清完增援后立刻回车全速追截绿点摩托，拦停骑手即可骑车送回。",
+          "detail": "出现骑绿摩托逃跑的敌人后快速上车沿路追赶，直线段拉近距离用碰撞或点射逼停对方，注意不要把目标绿摩托打爆，随后骑回拉玛指定的停放点。",
+          "avoid": [
+            "使用高爆武器误毁任务绿色摩托车",
+            "在巷口磨蹭太久被目标甩开"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "追不上",
+            "绿摩托",
+            "逃跑"
+          ],
+          "fix": "巷口最后一波清完就会刷摩托，提前停好车朝巷口；上车后开富兰克林慢动作高速过弯直接别停对方。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-repossession-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_franklin_and_lamar"
+      ],
+      "fails": [
+        {
+          "issue": "摩托骑手逃走",
+          "fix": "先稳住瞄准，等游戏目标露出再开火。"
+        },
+        {
+          "issue": "用时过久",
+          "fix": "如重玩冲金牌，可跳过过场并走任务路线的坡道。"
+        }
+      ],
+      "gold": [
+        "在 6 分 30 秒内完成",
+        "射中油迹引燃",
+        "至少 6 次爆头",
+        "射击命中率至少 70%"
+      ],
+      "steps": []
+    },
+    "armenian3": {
+      "id": "m_complications",
+      "name": "Complications",
+      "title_zh": "节外生枝",
+      "title_zh_hant": "錯綜復雜",
+      "aliases": [
+        "错综复杂",
+        "錯綜複雜",
+        "節外生枝",
+        "錯綜復雜"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "stealth_house",
+          "label": "翻墙潜行上屋顶窗户进屋",
+          "phase": "on_foot_approach",
+          "keywords": [
+            "潜行",
+            "园丁",
+            "翻墙",
+            "屋顶",
+            "窗户",
+            "进不去"
+          ],
+          "short_tip": "贴右墙翻越后门，等园丁背对时潜行击晕或绕开，爬屋顶车库旁开窗进入。",
+          "detail": "翻进麦克家院子后按潜行键（默认左 Ctrl）贴墙行动，绕开花园和网球场NPC（可悄悄从背后击晕园丁）；爬上黑色越野车顶即可从二楼开着的窗户潜入室内。",
+          "avoid": [
+            "在院子里直接开枪惊动全家导致任务重来",
+            "正面撞上巡逻园丁"
+          ]
+        },
+        {
+          "stage_id": "car_and_fight",
+          "label": "开车驶向车行并完成近战对决",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "吉米",
+            "黄色越野",
+            "车行",
+            "撞玻璃",
+            "打架",
+            "近战"
+          ],
+          "short_tip": "开车冲破西米恩车行橱窗后进入肉搏，按格斗反击键躲闪反打击败西米恩。",
+          "detail": "取车按黄线开回西米恩车行并直接撞进展示玻璃。随后的肉搏战中留意空格闪避+反击，很快就能击倒西米恩。",
+          "avoid": [
+            "进店前犹豫停车不开进玻璃橱窗"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "进不去",
+            "门锁",
+            "怎么进屋"
+          ],
+          "fix": "正门和后门都锁着，先踩车顶或墙沿爬上车库屋顶，再从二楼敞开的浴室/卧室窗户爬进去。"
+        },
+        {
+          "symptom_keywords": [
+            "被发现",
+            "园丁",
+            "老失败"
+          ],
+          "fix": "按 Ctrl 切换潜行步态，避开小地图白色视野扇区；想省事可贴墙走到网球场旁园丁身后直接无声放倒。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-complications-gold-medal-walkthrough/"
+      ],
+      "sections": {
+        "entry_route": {
+          "triggers": [
+            "进屋",
+            "进房",
+            "进门",
+            "进入屋里",
+            "进麦克家",
+            "进入房屋",
+            "进入房子",
+            "进去房子",
+            "进别墅",
+            "进入豪宅",
+            "翻窗",
+            "开着的窗",
+            "二楼窗",
+            "爬上屋顶",
+            "get inside",
+            "get into the house",
+            "enter the house",
+            "climb through the window"
+          ],
+          "include_by_default": true,
+          "content": {
+            "outside_property": "从车道门旁的矮墙进入院子。",
+            "inside_yard": "找停在侧面低屋檐旁的园丁皮卡。爬上皮卡和低屋顶，从二楼敞开的浴室窗户进去。",
+            "landmark_check": "找到紧贴低屋檐的园丁皮卡后再走翻窗路线。",
+            "optional_gold": "从背后潜行击晕园丁是金牌目标，也可以绕开他。"
+          }
+        }
+      },
+      "prereq": [
+        "m_repossession"
+      ],
+      "fails": [
+        {
+          "issue": "入屋后被发现",
+          "fix": "保持潜行，从浴室窗进入，经楼梯走向厨房。"
+        },
+        {
+          "issue": "与西米恩近身交手时一直受伤",
+          "fix": "先闪避，再抓住空当反击两次。"
+        }
+      ],
+      "gold": [
+        "在 5 分钟内完成",
+        "与西米恩交手时不受伤",
+        "潜行击晕园丁"
+      ],
+      "steps": []
+    },
+    "chop": {
+      "id": "m_chop",
+      "name": "Chop",
+      "title_zh": "小查",
+      "title_zh_hant": "小查",
+      "aliases": [],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "van_chase_foot",
+          "label": "尾随白色厢车并在铁路站追捕",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "白色车",
+            "厢型车",
+            "铁路",
+            "摩托",
+            "翻越"
+          ],
+          "short_tip": "开车跟紧目标厢车直至其撞车，下车跳上铁网追到铁路编组场。",
+          "detail": "开拉玛的车追逐逃跑的白色厢车，切忌开枪打爆或提前撞毁车辆；目标翻车后下车翻过栅栏追入铁路调车场。",
+          "avoid": [
+            "在路上开枪直接打死任务目标导致重来"
+          ]
+        },
+        {
+          "stage_id": "search_train_cars",
+          "label": "切换小查嗅探并拉开目标车厢门",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "小查",
+            "车厢",
+            "闻",
+            "找人",
+            "狗视角",
+            "第几节"
+          ],
+          "short_tip": "跟提示切到小查视角依次在各红亮车厢门前嗅探，第三节车厢即为目标。",
+          "detail": "跳进车厢区域后，按画面指示切换至小查视角走近高亮货车厢门前触发搜索；若小查跑去骚扰另一只狗，按提示唤回再搜下一节，最终切回富兰克林拉开对应车门。",
+          "avoid": [
+            "不知道切换角色视角给小查指引导致原地绕圈"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "找不到人",
+            "哪个车厢",
+            "狗不动"
+          ],
+          "fix": "按画面右上/左上切换提示换用小查视角，走近发亮的红色/绿色货厢门附近，再按唤回让小查回到富兰克林身边搜下一节。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-chop-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_complications",
+        "sf_tonya_1"
+      ],
+      "fails": [
+        {
+          "issue": "在铁路货场跟丢目标",
+          "fix": "按切换提示控制小查，跟着气味检查车厢。"
+        }
+      ],
+      "gold": [
+        "尽量减少拉玛面包车的损伤",
+        "切到小查视角至少 10 秒",
+        "使用富兰克林特技累计 7 秒"
+      ],
+      "steps": []
+    },
+    "father_son": {
+      "id": "m_father_son",
+      "name": "Father/Son",
+      "title_zh": "其父其子",
+      "title_zh_hant": "其父其子",
+      "aliases": [
+        "有其父必有其子",
+        "父与子",
+        "父與子"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "chase_yacht",
+          "label": "高速追截拖车游艇让富兰克林跳船",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "追",
+            "游艇",
+            "拖车",
+            "追不上",
+            "高速",
+            "太慢",
+            "跳船",
+            "上船"
+          ],
+          "short_tip": "追车段无视车损全程油门到底，开 Caps Lock 驾驶慢动作穿车流紧贴游艇尾侧。",
+          "detail": "追车全程不计入最后“毫发无伤”金牌（后面会强制去改车王免费全修）。不要为了躲车频繁刹车，遇车流按 Caps Lock（手柄 L3+R3）开富兰克林慢动作稳穿缝隙，紧贴拖车与游艇尾侧即可触发富兰克林跳上船。",
+          "avoid": [
+            "为省车损频频刹车导致被拖车甩开",
+            "低速硬扛车流失速"
+          ]
+        },
+        {
+          "stage_id": "shoot_thief_catch_jimmy",
+          "label": "点射船上敌人并贴船帆下接住吉米",
+          "phase": "combat",
+          "keywords": [
+            "射击",
+            "劫匪",
+            "吉米",
+            "船帆",
+            "接住",
+            "10秒",
+            "掉下来",
+            "镜头",
+            "视角"
+          ],
+          "short_tip": "右键瞄准击退船上敌人；吉米吊在船帆后贴拖车右后侧匀速跟车（镜头卡住按 R 切回）。",
+          "detail": "富兰克林上船后靠前护航并右键点射船尾红标劫匪；吉米滑下吊在右侧船帆时，立刻把敞篷车对准船帆正下方与卡车同速平行跟车（别急刹），10秒内即可接住。若视角突然锁在看船方向，按 R 键切回驾驶视角。",
+          "avoid": [
+            "电影视角锁住时不知按 R 切回正常视角",
+            "开到船帆下后踩刹车导致吉米落空"
+          ]
+        },
+        {
+          "stage_id": "catch_franklin_and_repair",
+          "label": "接回富兰克林并去改车王修车回家",
+          "phase": "travel_to_target",
+          "keywords": [
+            "富兰克林",
+            "修车",
+            "改车王",
+            "无伤",
+            "发动机",
+            "回家"
+          ],
+          "short_tip": "再贴游艇尾接住富兰克林，按黄线去改车王免费修车后再慢开回麦克家。",
+          "detail": "接上吉米后继续贴近船尾接回富兰克林，随后发动机受损，按黄色导航驶入洛圣都改车王完成免费修理。从改车王出门回麦克家这一段才算“毫发无伤”金牌，稳速避车开回家即可。",
+          "avoid": [
+            "从改车王开回麦克家路上刮擦撞车"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "追不上",
+            "游艇",
+            "太慢",
+            "拉远",
+            "撞车",
+            "拖车"
+          ],
+          "fix": "追车段完全不用怕撞坏车（后面改车王免费全修）。全程地板油别松，遇前方堵车按 Caps Lock（手柄 L3+R3）开富兰克林慢动作穿车流，直接贴近游艇尾侧就会触发富兰克林跳上船。"
+        },
+        {
+          "symptom_keywords": [
+            "镜头",
+            "视角",
+            "卡住",
+            "动不了",
+            "回看"
+          ],
+          "fix": "如果画面锁在看游艇的电影视角导致不好转向，直接按 R 键（手柄切换视角键）立刻恢复正常可控视角。"
+        },
+        {
+          "symptom_keywords": [
+            "接不住",
+            "吉米",
+            "船帆",
+            "掉下来",
+            "10秒"
+          ],
+          "fix": "先把拖车右侧的红标劫匪射掉，再把敞篷车紧贴拖车右后侧、对准竖起来的船帆下方保持同速跟行，千万别急刹，吉米会自己落下坐进后座。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-fatherson-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_complications"
+      ],
+      "fails": [
+        {
+          "issue": "没接住吉米",
+          "fix": "跟游艇保持同速，进到悬挂位置正下方。"
+        }
+      ],
+      "gold": [
+        "10 秒内接住吉米",
+        "无损交付阿曼达的车"
+      ],
+      "steps": []
+    },
+    "marriage_counseling": {
+      "id": "m_marriage_counseling",
+      "name": "Marriage Counseling",
+      "title_zh": "婚姻咨询",
+      "title_zh_hant": "婚姻咨詢",
+      "aliases": [
+        "婚姻咨詢"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "chase_coach",
+          "label": "驾卡车追截教练至山腰别墅",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "追教练",
+            "皮卡",
+            "高脚屋",
+            "别墅",
+            "上山"
+          ],
+          "short_tip": "开麦克驾皮卡跟紧黄色路线追上山腰，注意急弯减速别翻下山崖。",
+          "detail": "接任务后坐进皮卡沿途追击白色越野车，紧跟进好麦坞山腰高脚屋大门触发动画，随后把缆绳挂上支柱。",
+          "avoid": [
+            "山路过弯太快翻入山沟"
+          ]
+        },
+        {
+          "stage_id": "pull_house_and_escape",
+          "label": "加速拉塌支柱并掩护回程",
+          "phase": "combat",
+          "keywords": [
+            "拉房子",
+            "支架",
+            "油门",
+            "倒塌",
+            "追兵",
+            "切换"
+          ],
+          "short_tip": "挂好绳后持续油门前拉直到支柱断裂倒塌，回程切富兰克林或停车射击追兵。",
+          "detail": "按提示按死油门前拉（切忌半途倒车）拉塌建筑；返程出现敌方追击车辆时，可用车内射击或停车快速点射清掉再开回麦克家。",
+          "avoid": [
+            "拉支柱时没持续踩油门导致卡在原地",
+            "被后方多辆敌车包夹逼停"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "拉不动",
+            "房子不倒"
+          ],
+          "fix": "确认皮卡头朝外挂好缆绳后，全程按住油门向前死拉保持约 3~4 秒，不要倒车或左右乱打方向。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-marriage-counseling-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_father_son",
+        "sf_tonya_1"
+      ],
+      "fails": [
+        {
+          "issue": "在房车附近跟丢教练",
+          "fix": "把视线保持在目标车辆和小地图标记上。"
+        }
+      ],
+      "gold": [
+        "尽量减少野牛皮卡的损伤",
+        "5 分 30 秒内完成",
+        "在载具内处理 3 个敌人"
+      ],
+      "steps": []
+    },
+    "daddy_s_little_girl": {
+      "id": "m_daddys_little_girl",
+      "name": "Daddy's Little Girl",
+      "title_zh": "掌上明珠",
+      "title_zh_hant": "掌上明珠",
+      "aliases": [
+        "爸爸的小女孩"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "bike_and_swim",
+          "label": "骑自行车去码头并下水游向游艇",
+          "phase": "travel_to_target",
+          "keywords": [
+            "自行车",
+            "码头",
+            "体力",
+            "游艇",
+            "游泳"
+          ],
+          "short_tip": "沿黄线骑车赶往海滩码头（想拿金牌不超吉米太近终点前冲刺），跳海游向游艇。",
+          "detail": "与吉米一起骑脚踏车沿海岸线前往码头的游艇下方；注意控制体力条不要耗尽掉血，抵达码头停好车跳入海中游向远处游艇。",
+          "avoid": [
+            "猛踩体力条红血导致任务中断"
+          ]
+        },
+        {
+          "stage_id": "jetski_escape",
+          "label": "驾水上摩托甩开船只返回海滩",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "水上摩托",
+            "游艇",
+            "追船",
+            "躲避",
+            "返岸"
+          ],
+          "short_tip": "骑上水上摩托穿过水闸/窄道拉大差距，带崔茜顺利开回指定海滩。",
+          "detail": "过场后带崔茜骑上红色水上摩托沿着运河与开阔海域冲刺，按加速避开侧面挡路的游艇和障碍柱，最终登岸回到吉米身边即可完成。",
+          "avoid": [
+            "直撞码头木桩掉水里被追上"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "骑车",
+            "赢不了吉米",
+            "体力"
+          ],
+          "fix": "骑车前段正常跟骑保留体力，快到码头前最后几十米再连按冲刺键反超即可。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-daddys-little-girl-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_marriage_counseling"
+      ],
+      "fails": [
+        {
+          "issue": "骑车碰撞摔倒",
+          "fix": "沿街道避开行人，靠近码头时减速。"
+        },
+        {
+          "issue": "游泳落后",
+          "fix": "沿游艇标记行进，有需要时使用加速游泳。"
+        }
+      ],
+      "gold": [
+        "让海鲨水上摩托达到极速",
+        "骑自行车时不摔倒",
+        "1 分钟内游到船边"
+      ],
+      "steps": []
+    },
+    "lester1": {
+      "id": "m_friend_request",
+      "name": "Friend Request",
+      "title_zh": "好友请求",
+      "title_zh_hant": "交換條件",
+      "aliases": [
+        "交換條件"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "prep_outfit_and_infiltrate",
+          "label": "穿休闲装进园区并在工位关弹窗",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "衣服",
+            "服饰",
+            "员工",
+            "电脑",
+            "弹窗",
+            "病毒",
+            "鼠标"
+          ],
+          "short_tip": "先去郊区服饰买工装感休闲短裤装，进园区工位把广告弹窗全点×后再插U盘/运行程序。",
+          "detail": "先开车到郊区服饰店换上短裤凉鞋或休闲装（换好上车前往），进园区门禁后先跟员工上工位操作电脑：把屏幕上不断弹出的广告窗口点右上角 X 全部关完，再运行杀毒清理与程序植入。",
+          "avoid": [
+            "身穿西装去园区被拦或错过快速流程",
+            "弹窗没关完就找不到运行图标"
+          ]
+        },
+        {
+          "stage_id": "implant_and_detonate",
+          "label": "进研发室改样机后回家看直播拨号",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "研发",
+            "样机",
+            "手机",
+            "直播",
+            "电视",
+            "拨打",
+            "杰伊"
+          ],
+          "short_tip": "进最里间改装桌面样机后撤离园区；回家坐沙发开电视等杰伊展示样机时拨他电话。",
+          "detail": "潜入里面研发工作台替样机动手脚后离开大楼回家；坐客厅看电视直播等杰伊在台上举起黑色样机的瞬间，拿出手机拨打 Jay Norris 联系人电话完成任务。",
+          "avoid": [
+            "没等到台上主持人把黑色原型机拿出来就急着拨电话",
+            "回家途中忘了换回自己方便的车"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "电脑",
+            "弹窗",
+            "怎么点",
+            "过不去"
+          ],
+          "fix": "用鼠标依次把桌面上弹出来的全部花哨广告弹窗点击右上角 [×] 关闭，窗口清干净后桌面左下角会出现杀毒/安装图标。"
+        },
+        {
+          "symptom_keywords": [
+            "回家",
+            "电话打不通",
+            "没反应"
+          ],
+          "fix": "回到麦克家打开客厅电视坐下等待，一直等到杰伊上台并拿出白色/黑色原型机讲到展示那一刻再打开手机拨打他的号码。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-friend-request-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_marriage_counseling"
+      ],
+      "fails": [
+        {
+          "issue": "弹窗小游戏超时",
+          "fix": "先逐个关掉弹窗，再立即启动杀毒程序。"
+        }
+      ],
+      "gold": [
+        "8 分 30 秒内完成",
+        "32 秒内关闭全部弹窗"
+      ],
+      "steps": []
+    },
+    "the_long_stretch": {
+      "id": "m_the_long_stretch",
+      "name": "The Long Stretch",
+      "title_zh": "误入陷阱",
+      "title_zh_hant": "誤踩陷阱",
+      "aliases": [
+        "漫长一程",
+        "漫長一程",
+        "误踩陷阱",
+        "誤踩陷阱",
+        "漫漫长夜"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "ammo_to_warehouse",
+          "label": "武装商店配枪后赴仓库谈判",
+          "phase": "mission_prep",
+          "keywords": [
+            "武器店",
+            "霰弹枪",
+            "手电筒",
+            "仓库",
+            "交易"
+          ],
+          "short_tip": "按黄线到武装国度买手电筒配件，再接拉玛与D前往废旧工厂。",
+          "detail": "依指引进入武装国度为霰弹枪装上战术手电筒（开手电按对应方向键），随后驱车到目标工厂二楼触发交易剧情。",
+          "avoid": [
+            "进店前忘了买指定手电配件"
+          ]
+        },
+        {
+          "stage_id": "warehouse_breakout_and_escape",
+          "label": "二楼突围点射直升机并甩掉3星警力",
+          "phase": "combat",
+          "keywords": [
+            "二楼",
+            "屋顶",
+            "直升机",
+            "梯子",
+            "通缉",
+            "突围"
+          ],
+          "short_tip": "贴掩体从二楼下撤到厂房外，爬屋顶时先射掉警用直升机驾驶员再上路脱警。",
+          "detail": "冲突爆发后全程靠门口、木箱掩体稳扎推进，边走边保护拉玛与D的队友生命；出厂房后沿着铁梯爬上仓库屋顶，先打下盘旋警方直升机的驾驶员或尾桨，再从巷口跳下抢车摆脱3星通缉。",
+          "avoid": [
+            "不清理屋顶警力与直升机就跳下楼被围攻",
+            "打死或丢下同伴"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "直升机",
+            "老死",
+            "仓库出不去"
+          ],
+          "fix": "出口爬上屋顶后立刻切步枪开镜点射直升机驾驶舱或尾桨，打掉空中视野后再下地面找车摆脱3星通缉会轻松很多。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-long-stretch-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_chop",
+        "m_father_son"
+      ],
+      "fails": [
+        {
+          "issue": "在工厂内倒下",
+          "fix": "利用成捆材料和墙体掩护，逐段跟队友移动。"
+        }
+      ],
+      "gold": [
+        "命中率至少 60%",
+        "10 次爆头",
+        "尽量少损失生命和护甲",
+        "10 分 30 秒内完成"
+      ],
+      "steps": []
+    },
+    "jewelry_setup1": {
+      "id": "m_casing_the_jewel_store",
+      "name": "Casing the Jewel Store",
+      "title_zh": "侦察珠宝店",
+      "title_zh_hant": "偵察珠寶店",
+      "aliases": [
+        "珠宝店侦查",
+        "珠宝店侦察",
+        "珠寶店偵察",
+        "偵察珠寶店",
+        "侦查珠宝店"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "in_store_photos",
+          "label": "戴眼镜进珠宝店拍齐安全设施",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "拍照",
+            "眼镜",
+            "摄像头",
+            "警铃",
+            "珠宝店",
+            "几张"
+          ],
+          "short_tip": "走正门进入后用相机依次拍下左上角墙壁摄像头、监控警铃框和柜台保安（或直接等自动确认）。",
+          "detail": "到店门口等麦克带上特制眼镜后进店：依次对准头顶摄像头、墙上警铃箱及站岗保安，调整焦距把目标套进框内拍清并上传给莱斯特，直到右上/底提示离开店内。",
+          "avoid": [
+            "没看清画面要求少拍一张监控或警铃"
+          ]
+        },
+        {
+          "stage_id": "roof_vent_and_plan",
+          "label": "上工地屋顶拍通风口并回制衣厂选方案",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "屋顶",
+            "通风口",
+            "空调",
+            "工地",
+            "怎么上去",
+            "智取",
+            "强攻"
+          ],
+          "short_tip": "到对面工地爬楼梯/脚手架上天台，切到指定角度拍屋顶灰色通风口，回制衣厂选智取或强攻。",
+          "detail": "绕到珠宝店旁正在施工的建筑通道，沿着脚手架楼梯一路爬到最顶层天台边缘，拿出相机按指示找到对面珠宝店屋顶灰色矩形空调通风井拍好照，回车送莱斯特回制衣厂挑选「智取(Smart)」或「强攻(Loud)」与车手枪手。",
+          "avoid": [
+            "在马路上转悠找不到上对面屋顶的施工楼梯"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "上不去",
+            "屋顶",
+            "通风口在哪",
+            "找不到"
+          ],
+          "fix": "开车转到珠宝店斜对面写字楼施工通道（黄色标会指引楼梯口），顺脚手架楼梯与斜坡一路跑到顶层边缘就能看到对面灰色通风口，用相机放大拉近拍清晰即可。"
+        },
+        {
+          "symptom_keywords": [
+            "智取",
+            "强攻",
+            "选哪个",
+            "队友"
+          ],
+          "fix": "想要收益最大化建议选「智取(Smart)」；枪手不必太贵，车手选便宜车手或高能力看车况习惯，黑客推荐佩奇（高黑客时间能拿更多珠宝）。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_friend_request"
+      ],
+      "fails": [
+        {
+          "issue": "侦察照片没有覆盖三处设施",
+          "fix": "适当后退，把键盘、摄像头和通风口同时收入画面。"
+        }
+      ],
+      "gold": [
+        "在 8 分钟内完成",
+        "一张照片拍齐键盘、摄像头、通风口"
+      ],
+      "steps": []
+    },
+    "bugstars_equipment": {
+      "id": "m_bugstars_equipment",
+      "name": "Bugstars Equipment",
+      "title_zh": "除虫大师装备",
+      "title_zh_hant": "蟲蟲剋星",
+      "aliases": [
+        "蟲蟲剋星",
+        "虫星装备"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "总被发现"
+          ],
+          "fix": "进门不必正面对枪，绕侧门潜行或靠掩体近身敲晕门外一名员工即可直接无警报把车开出园区。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-bugstars-equipment-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_casing_the_jewel_store"
+      ],
+      "fails": [
+        {
+          "issue": "被识破",
+          "fix": "收起游戏武器，保持移动，避免堵在出入口。"
+        }
+      ],
+      "gold": [
+        "未被发现地开走除虫大师的面包车"
+      ],
+      "steps": [
+        {
+          "id": "bugstars_equipment:guide_01",
+          "objective": "前往除虫公司仓库",
+          "direction": "前往除虫公司仓库。",
+          "action": "从装卸区接近任务厢式货车并观察员工",
+          "completion": "厢式货车标记清晰",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "bugstars_equipment:guide_02",
+          "objective": "取得除虫车",
+          "direction": "取得除虫车。",
+          "action": "等通道可以通过时上任务厢式货车并驶离仓库",
+          "completion": "车辆驶出装货区",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "bugstars_equipment:guide_03",
+          "objective": "把除虫车交到工厂",
+          "direction": "把除虫车交到工厂。",
+          "action": "把车停在莱斯特工厂桥下指定位置并下车",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "bz_gas_grenades": {
+      "id": "m_bz_gas_grenades",
+      "name": "BZ Gas Grenades",
+      "title_zh": "毒气手榴弹",
+      "title_zh_hant": "如墜五裏霧",
+      "aliases": [
+        "如墜五裏霧",
+        "催眠毒气弹"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "射不开",
+            "后门",
+            "捡不到"
+          ],
+          "fix": "其实不必费力飙车打门：直接别停前头或逼停卡车把整辆车开回交接点同样直接过关！"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-bz-gas-grenades-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_casing_the_jewel_store"
+      ],
+      "fails": [
+        {
+          "issue": "下车拾取时被车流撞到",
+          "fix": "停车挡住车流后再下车。"
+        }
+      ],
+      "gold": [
+        "打开放货车的后门，使货物掉落"
+      ],
+      "steps": [
+        {
+          "id": "bz_gas_grenades:guide_01",
+          "objective": "找到运货车",
+          "direction": "找到运货车。",
+          "action": "跟随地图上的移动货车标记",
+          "completion": "接近货车后部",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "bz_gas_grenades:guide_02",
+          "objective": "取得运输箱",
+          "direction": "取得运输箱。",
+          "action": "从任务货车取出掉落的箱子并拾取一箱",
+          "completion": "道具标记消失并出现警星",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "bz_gas_grenades:guide_03",
+          "objective": "摆脱警方",
+          "direction": "摆脱警方。",
+          "action": "离开追捕视线并等警星清零",
+          "completion": "工厂的交付标记出现",
+          "phase": "lose_wanted"
+        },
+        {
+          "id": "bz_gas_grenades:guide_04",
+          "objective": "把箱子送到工厂",
+          "direction": "把箱子送到工厂。",
+          "action": "带箱子去莱斯特办公室旁的交接点",
+          "completion": "筹备完成",
+          "phase": "travel_to_target"
+        }
+      ]
+    },
+    "carbine_rifles": {
+      "id": "m_carbine_rifles",
+      "name": "Carbine Rifles",
+      "title_zh": "卡宾步枪",
+      "title_zh_hant": "卡賓步槍",
+      "aliases": [
+        "卡賓步槍"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "打不过",
+            "太肉",
+            "追不上"
+          ],
+          "fix": "别在正前硬碰硬，提前超车卡在路口横堵住卡车，一枪放倒司机直接上车甩警。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-carbine-rifles-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_casing_the_jewel_store"
+      ],
+      "gold": [
+        "2 分钟内解除通缉"
+      ],
+      "steps": [
+        {
+          "id": "carbine_rifles:guide_01",
+          "objective": "追上战术警车",
+          "direction": "追上战术警车。",
+          "action": "小地图的目标车在移动，持续核对标记并接近",
+          "completion": "进入可接管距离",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "carbine_rifles:guide_02",
+          "objective": "取得战术警车",
+          "direction": "取得战术警车。",
+          "action": "让目标车停下后接管，保留这辆任务指定车",
+          "completion": "警星出现",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "carbine_rifles:guide_03",
+          "objective": "摆脱警方",
+          "direction": "摆脱警方。",
+          "action": "保持任务车完好，脱离警察视线并等警星清零",
+          "completion": "交车标记出现",
+          "phase": "lose_wanted"
+        },
+        {
+          "id": "carbine_rifles:guide_04",
+          "objective": "交付战术警车",
+          "direction": "交付战术警车。",
+          "action": "将任务车停进莱斯特工厂旁桥下的隧道标记",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "jewelry_heist": {
+      "id": "heist_jewel_store",
+      "name": "The Jewel Store Job",
+      "title_zh": "珠宝店劫案",
+      "title_zh_hant": "珠光寶氣",
+      "aliases": [
+        "抢劫珠宝店",
+        "搶劫珠寶店",
+        "珠光寶氣",
+        "珠光宝气"
+      ],
+      "chapter": 1,
+      "stages": [
+        {
+          "stage_id": "grab_cases_fast",
+          "label": "进店快速砸碎所有展柜拿满珠宝",
+          "phase": "combat",
+          "keywords": [
+            "展柜",
+            "玻璃",
+            "50秒",
+            "倒计时",
+            "来不及",
+            "黑客"
+          ],
+          "short_tip": "进店只冲有绿点/发亮玻璃柜敲砸搜刮，盯着左上黑客剩余秒数别贪恋空柜。",
+          "detail": "智取下麦克从车顶投掷毒气弹晕倒全员后，切麦克用枪托直接砸柜台按顺时针全扫一圈（20个全拿可获高额收益与金牌）；留意剩余时间，黑客倒计时见底立即撤出正门上摩托。",
+          "avoid": [
+            "用枪乱射打空弹夹浪费抢柜时间",
+            "黑客倒计时结束还滞留店内触发满城强火警"
+          ]
+        },
+        {
+          "stage_id": "tunnel_bikes_escape",
+          "label": "骑摩托进施工隧道并保护富兰克林换卡车",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "摩托",
+            "隧道",
+            "下水道",
+            "卡车",
+            "大河",
+            "撞墙",
+            "过不去"
+          ],
+          "short_tip": "骑摩托紧跟队友进前方施工缺口隧道，避开管道支柱跟进大排洪河道驶上卡车。",
+          "detail": "从店门上越野摩托后跟紧前方蓝标队友钻入高速旁施工入口地下隧道，多用富兰克林慢动作稳穿狭窄支柱。到排洪河道切换麦克开改装大卡车沿左侧碾撞挡路警车掩护队友，最后让全员把摩托开进卡车后厢撤离。",
+          "avoid": [
+            "摩托进隧道高速硬撞铁柱翻车",
+            "在开阔地跟警车兜圈没进地下河道"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "拿不完",
+            "时间不够",
+            "柜子"
+          ],
+          "fix": "智取进店立刻沿顺时针或逆时针走外圈扫完内侧展柜，接近玻璃按一次攻击键直接全拿，无需慢慢瞄准开枪。"
+        },
+        {
+          "symptom_keywords": [
+            "隧道",
+            "摩托",
+            "老撞翻"
+          ],
+          "fix": "进隧道与窄工地时点开 Caps Lock 富兰克林慢动作过弯；切换麦克卡车掩护时，按提示朝警车侧后轮撞击帮富兰克林清路。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_casing_the_jewel_store"
+      ],
+      "fails": [
+        {
+          "issue": "警车追到摩托车",
+          "fix": "用任务货车掩护摩托，别撞到队友。"
+        },
+        {
+          "issue": "拿完展柜后镜头偏移",
+          "fix": "用小地图确认下一处展柜再移动。"
+        }
+      ],
+      "gold": [
+        "50 秒内取得珠宝",
+        "在洛圣都河道追逐时保护富兰克林",
+        "取完 20 个展柜"
+      ],
+      "steps": [],
+      "approaches": {
+        "smart": {
+          "prereq": [
+            "m_bugstars_equipment",
+            "m_bz_gas_grenades"
+          ],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "jewelry_heist_smart_zh_1",
+              "objective": "到珠宝店周边待命",
+              "direction": "开灭虫车到装修中的门店附近。",
+              "action": "按导航停车等待切换。",
+              "completion": "切到富兰克林。",
+              "phase": "mission_prep",
+              "controls": [
+                "car_accelerate"
+              ]
+            },
+            {
+              "id": "jewelry_heist_smart_zh_2",
+              "objective": "从屋顶投放毒气",
+              "direction": "对准通风口投掷任务道具。",
+              "action": "从已勘察的工地楼梯到屋顶，确认进气口标记并投进。",
+              "completion": "画面切回店内。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "move",
+                "fire"
+              ]
+            },
+            {
+              "id": "jewelry_heist_smart_zh_3",
+              "objective": "取走展柜物品",
+              "direction": "按标记清理展柜并撤离。",
+              "action": "查看店内小地图逐一完成标记，随后跟紧队友上摩托。",
+              "completion": "三名骑手驶离。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "move"
+              ]
+            },
+            {
+              "id": "jewelry_heist_smart_zh_4",
+              "objective": "护送摩托撤离",
+              "direction": "按任务指示穿过隧道并护送车队。",
+              "action": "切到货车驾驶阶段后保护队友摩托，保持目标车辆安全。",
+              "completion": "队伍抵达交车点。",
+              "phase": "escape_scene",
+              "controls": [
+                "car_accelerate"
+              ]
+            }
+          ]
+        },
+        "loud": {
+          "prereq": [
+            "m_carbine_rifles"
+          ],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "jewelry_heist_loud_zh_1",
+              "objective": "车队前往店门",
+              "direction": "按导航到珠宝店入口。",
+              "action": "依提示与队友会合并进入门店。",
+              "completion": "店内目标出现。",
+              "phase": "mission_prep",
+              "controls": [
+                "car_accelerate"
+              ]
+            },
+            {
+              "id": "jewelry_heist_loud_zh_2",
+              "objective": "按标记清理展柜",
+              "direction": "先观察有标记的展柜。",
+              "action": "依次取走标记物品，听到撤离提示后及时离店。",
+              "completion": "骑手可以上车。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "move"
+              ]
+            },
+            {
+              "id": "jewelry_heist_loud_zh_3",
+              "objective": "护送摩托撤离",
+              "direction": "跟上队友，穿隧道去交车点。",
+              "action": "切到货车驾驶之后保住所有队友的摩托，按标记撤离。",
+              "completion": "任务完成。",
+              "phase": "escape_scene",
+              "controls": [
+                "car_accelerate"
+              ]
+            }
+          ]
+        }
+      },
+      "gold_by_approach": {
+        "smart": [
+          "50 秒内取得珠宝",
+          "在洛圣都河道追逐时保护富兰克林",
+          "取完 20 个展柜"
+        ],
+        "loud": [
+          "50 秒内取得珠宝",
+          "在洛圣都河道追逐时保护富兰克林",
+          "取完 20 个展柜"
+        ]
+      }
+    },
+    "trevor1": {
+      "id": "m_mr_philips",
+      "name": "Mr. Philips",
+      "title_zh": "菲利普先生",
+      "title_zh_hant": "菲利普先生",
+      "aliases": [
+        "菲利普斯先生"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "track_and_farm_fight",
+          "label": "跟踪摩托手至农场并开启狂暴技能清敌",
+          "phase": "combat",
+          "keywords": [
+            "崔佛",
+            "狂暴",
+            "农场",
+            "摩托帮",
+            "被打死"
+          ],
+          "short_tip": "到达大农场交火处，善用 Caps Lock（手柄 L3+R3）崔佛狂暴无敌减伤强推清敌。",
+          "detail": "先载人沿黄线开向红标小聚点追赶逃跑车手直至大农场；正式交火时敌人数十名密集火力猛，按下 Caps Lock 开启崔佛狂暴（双倍伤害+超高减伤），边打边进仓房掩体清敌，不要让敌人开车跑掉太远。",
+          "avoid": [
+            "开阔农场无掩体硬抗火力且不用狂暴技能",
+            "漏掉开车逃窜的目标"
+          ]
+        },
+        {
+          "stage_id": "destroy_trailers",
+          "label": "摧毁拖车营地完成初章",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "拖车",
+            "炸毁",
+            "营地",
+            "奥提嘉"
+          ],
+          "short_tip": "回到营地撞入指定拖车或在岸边清理奥提嘉并炸毁目标载具。",
+          "detail": "返回提示区开车直接把奥提嘉的拖车撞翻进河，并在最后对话处理完毕后收尾。",
+          "avoid": [
+            "对任务友方NPC开火"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "农场",
+            "敌人太多",
+            "一直死"
+          ],
+          "fix": "先缩在车或木棚后，蓄满后按 Caps Lock 开崔佛狂暴直接冲锋换枪清掉近身敌人，能抗住绝大部分伤害。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-mr-philips-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "heist_jewel_store"
+      ],
+      "fails": [
+        {
+          "issue": "撞上倒下的摩托",
+          "fix": "留意路上的倒车，在保持路线时绕过障碍。"
+        }
+      ],
+      "gold": [
+        "处理所有逃跑的骑手",
+        "12 次爆头",
+        "12 分钟内完成",
+        "对奥特加的拖车造成 5,000 游戏币损失",
+        "追逐时处理特里与克莱"
+      ],
+      "steps": []
+    },
+    "trevor_philips_industries": {
+      "id": "m_trevor_philips_industries",
+      "name": "Trevor Philips Industries",
+      "title_zh": "崔佛·菲利普产业",
+      "title_zh_hant": "崔佛·菲利普企業",
+      "aliases": [
+        "崔佛·菲利普企業",
+        "崔佛·菲利普斯企业"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "敌人太多",
+            "一直掉血",
+            "打不过"
+          ],
+          "fix": "一进防守阶段大厨递过来的榴弹发射器不要舍不得，每辆刚刹停的卡车发一发立刻团灭；弹药空了按 Caps Lock 狂暴补枪。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-trevor-philips-industries-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_mr_philips"
+      ],
+      "gold": [
+        "处理 32 个敌人",
+        "尽量少损失生命和护甲",
+        "破坏 6 辆载具",
+        "4 分 30 秒内完成"
+      ],
+      "steps": [
+        {
+          "id": "trevor_philips_industries:guide_01",
+          "objective": "送成家来客到实验室",
+          "direction": "送成家来客到实验室。",
+          "action": "驾车把客人和翻译载到任务标出的工场",
+          "completion": "防守目标出现",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "trevor_philips_industries:guide_02",
+          "objective": "守住实验室",
+          "direction": "守住实验室。",
+          "action": "依次完成楼上、院内和入口处的防守目标并随厨师换位",
+          "completion": "最后一波敌人清除",
+          "phase": "combat"
+        },
+        {
+          "id": "trevor_philips_industries:guide_03",
+          "objective": "打开冷柜",
+          "direction": "打开冷柜。",
+          "action": "清场后按提示到工场旁冷柜与客人会合",
+          "completion": "结束过场开始",
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "nervous_ron": {
+      "id": "m_nervous_ron",
+      "name": "Nervous Ron",
+      "title_zh": "焦虑的小罗",
+      "title_zh_hant": "焦慮小羅",
+      "aliases": [
+        "焦慮小羅",
+        "焦急的小罗"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "tower_snipe",
+          "label": "爬水塔买消音狙击并掩护小罗穿行机场",
+          "phase": "combat",
+          "keywords": [
+            "水塔",
+            "狙击",
+            "消音器",
+            "小罗",
+            "灯光",
+            "被发现"
+          ],
+          "short_tip": "优先买高级步枪消音/狙击消音器，上水塔先打探照灯再一枪解决对应警卫。",
+          "detail": "去武器店配备消音狙击步枪，跟着小罗爬上高水塔；开镜按小罗提示先敲掉各处强光灯或孤立巡逻哨兵，务必在敌人拉警报前爆头或补枪放倒，接着再把试图赶来的警车和敌方直升机点掉。",
+          "avoid": [
+            "狙击未配消音或惊动对面拉响全机场警报",
+            "漏掉赶来靠近小罗的巡逻兵"
+          ]
+        },
+        {
+          "stage_id": "plane_steal_and_drop",
+          "label": "蹲机翼掩护再开飞机贴雷达低空投货",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "机翼",
+            "飞机",
+            "雷达",
+            "低空",
+            "高度",
+            "坠机"
+          ],
+          "short_tip": "趴在机翼上点掉尾追摩托与车辆；起飞后全程超低空贴沙漠地面飞行躲雷达。",
+          "detail": "小罗进机库准备时崔佛爬在右机翼掩护并点射追来的摩托帮和吉普，起飞夺得控制权后紧贴海面或沙漠低空飞行（低于雷达警示线），过桥梁时压稳机身按提示投下货物，再开回麦肯锡机场降落停进机库。",
+          "avoid": [
+            "飞行高度超过雷达警示线招来战机",
+            "投货没飞到光圈中心上方"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "飞机",
+            "警报",
+            "被追杀",
+            "雷达"
+          ],
+          "fix": "飞出军事基地领空范围时尽量贴近低矮丘陵和海面滑行，别急着拉高，等到提示可安全拉升或飞到指定海湾点。"
+        },
+        {
+          "symptom_keywords": [
+            "降落",
+            "停不稳"
+          ],
+          "fix": "降落对准机场跑道提前减速并按 G 收放起落架，落地轻点刹车滑进机库黄圈。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-nervous-ron-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_mr_philips"
+      ],
+      "gold": [
+        "5 次爆头",
+        "12 分 30 秒内完成",
+        "赢过小罗",
+        "飞过 6 座桥的桥下空间",
+        "站在机翼上时处理所有骑手"
+      ],
+      "steps": []
+    },
+    "crystal_maze": {
+      "id": "m_crystal_maze",
+      "name": "Crystal Maze",
+      "title_zh": "冰毒迷宫",
+      "title_zh_hant": "冰毒迷宮",
+      "aliases": [
+        "冰毒迷宮"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "snipe_or_assault_farm",
+          "label": "坡顶狙杀外围后潜入/强攻进屋",
+          "phase": "combat",
+          "keywords": [
+            "农庄",
+            "高坡",
+            "奥尼尔",
+            "地下室",
+            "狙击"
+          ],
+          "short_tip": "先在山坡用消音狙清理门口与阳台明哨，再压近农舍清除室内与地下室剩余敌人。",
+          "detail": "开到山顶高坡趴伏开镜先解决门口巡逻和二楼阳台敌手，再顺斜坡摸进正屋一楼清理残敌，最后下地下室解决藏身主谋。",
+          "avoid": [
+            "直接冲进院子被屋里外同时集火"
+          ]
+        },
+        {
+          "stage_id": "burn_lab",
+          "label": "浇汽油轨迹并远离引爆撤出农场",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "汽油桶",
+            "倒油",
+            "点不着",
+            "着火",
+            "烧房子"
+          ],
+          "short_tip": "拎起地下室汽油桶一路倒油到院外草地，退到门外开枪打地面油迹引燃。",
+          "detail": "进地下室拿起红色汽油桶，按住左键从地下室装置一路沿着楼梯倒油直到门外安全空地（不要停在屋里面），出去后朝地上油线开一枪即会引爆。",
+          "avoid": [
+            "站在屋里开枪点火把自己烧死在室内"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么烧",
+            "点不着",
+            "炸死自己"
+          ],
+          "fix": "拿起汽油桶先按住左键持续走着把油倒向一楼楼梯出口，直到人走到屋外院子再对着油迹开一枪。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-crystal-maze-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_trevor_philips_industries"
+      ],
+      "fails": [
+        {
+          "issue": "油迹中断",
+          "fix": "按目标补齐断开的油迹；需要时由检查点重试。"
+        }
+      ],
+      "gold": [
+        "10 次爆头",
+        "尽量少损失生命和护甲",
+        "一发子弹命中两名目标",
+        "命中率至少 80%"
+      ],
+      "steps": []
+    },
+    "friends_reunited": {
+      "id": "m_friends_reunited",
+      "name": "Friends Reunited",
+      "title_zh": "老友团聚",
+      "title_zh_hant": "重修舊好",
+      "aliases": [
+        "重修舊好",
+        "重修旧好"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "少一个",
+            "找不到目标",
+            "怎么扔黏弹"
+          ],
+          "fix": "黏弹选中后走近绿标拖车按右键瞄准+左键贴上去（或直接近距离按下 G 键快速投掷）；5 处全贴完会立刻提示离开并按方向键左引爆。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-friends-reunited-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_nervous_ron",
+        "m_crystal_maze"
+      ],
+      "gold": [
+        "5 次爆头",
+        "未被发现地破坏拖车",
+        "尽量少损失生命和护甲",
+        "同时摧毁所有目标拖车"
+      ],
+      "steps": [
+        {
+          "id": "friends_reunited:guide_01",
+          "objective": "靠近摩托帮营地",
+          "direction": "靠近摩托帮营地。",
+          "action": "到拖车标记区域并保持低调",
+          "completion": "五个拖车目标可见",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "friends_reunited:guide_02",
+          "objective": "安置任务道具",
+          "direction": "安置任务道具。",
+          "action": "按 HUD 标记逐一完成拖车互动，完成数达到五后再退开",
+          "completion": "五处目标均已处理",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "friends_reunited:guide_03",
+          "objective": "前往洛圣都",
+          "direction": "前往洛圣都。",
+          "action": "完成营地任务后按导航去弗洛伊德公寓并跟随韦德上楼",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "family4": {
+      "id": "m_fame_or_shame",
+      "name": "Fame or Shame",
+      "title_zh": "出名或出丑",
+      "title_zh_hant": "出名或出醜",
+      "aliases": [
+        "出名或出醜",
+        "名声或耻辱"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "追不上",
+            "卡车太慢",
+            "太重",
+            "怎么甩车厢"
+          ],
+          "fix": "追击刚开始就能直接按住 H 键（手柄方向键右）把卡车后面拖着的大箱子脱钩扔掉！只开卡车头速度飞快且转弯极稳。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-fame-or-shame-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_friends_reunited"
+      ],
+      "gold": [
+        "让幻影卡车达到极速",
+        "追逐时跟紧拉兹罗",
+        "击倒活动协调员",
+        "全程保留挂车"
+      ],
+      "steps": [
+        {
+          "id": "family4:guide_01",
+          "objective": "前往花园银行体育场",
+          "direction": "前往花园银行体育场。",
+          "action": "载崔佛到场馆标记停车",
+          "completion": "下车后目标更新",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "family4:guide_02",
+          "objective": "寻找雷兹罗",
+          "direction": "寻找雷兹罗。",
+          "action": "进入演出场地并前往试镜区的任务标记",
+          "completion": "雷兹罗跑出场馆",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "family4:guide_03",
+          "objective": "追赶雷兹罗",
+          "direction": "追赶雷兹罗。",
+          "action": "上任务卡车跟住标记车辆，按场景路线开到河道",
+          "completion": "对方停车触发过场",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "dead_man_walking": {
+      "id": "m_dead_man_walking",
+      "name": "Dead Man Walking",
+      "title_zh": "死里逃生",
+      "title_zh_hant": "死裡逃生",
+      "aliases": [
+        "死裡逃生",
+        "死人走路"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "找不到出口",
+            "怎么出去",
+            "被困住"
+          ],
+          "fix": "清理完上层办公走廊后靠近指定高窗边沿，使用武器打碎玻璃即可按跳跃翻出到大街地面。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-dead-man-walking-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_fame_or_shame"
+      ],
+      "gold": [
+        "命中率至少 70%",
+        "14 次爆头",
+        "9 分 30 秒内完成",
+        "在特技期间处理 4 个敌人",
+        "尽量少损失生命和护甲"
+      ],
+      "steps": [
+        {
+          "id": "dead_man_walking:guide_01",
+          "objective": "确认太平间身份",
+          "direction": "确认太平间身份。",
+          "action": "从起始房间脱身后到邻室检查指定脚牌",
+          "completion": "麦克联系戴夫",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "dead_man_walking:guide_02",
+          "objective": "离开验尸楼层",
+          "direction": "离开验尸楼层。",
+          "action": "循电梯厅和楼梯推进，到证物室取回装备",
+          "completion": "获得装备后出现撤离目标",
+          "phase": "combat"
+        },
+        {
+          "id": "dead_man_walking:guide_03",
+          "objective": "从窗户撤离",
+          "direction": "从窗户撤离。",
+          "action": "到任务指定窗户触发离楼过程",
+          "completion": "麦克落到楼外",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "dead_man_walking:guide_04",
+          "objective": "甩开警方去会合",
+          "direction": "甩开警方去会合。",
+          "action": "用撤离车辆甩开警星，再到油井一带的富兰克林标记",
+          "completion": "会合过场开始",
+          "phase": "lose_wanted"
+        }
+      ]
+    },
+    "three_s_company": {
+      "id": "m_threes_company",
+      "name": "Three's Company",
+      "title_zh": "三人成众",
+      "title_zh_hant": "三人成伍",
+      "aliases": [
+        "三人一组",
+        "三人一組",
+        "三人成伍"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "rappel_and_snipe_rescue",
+          "label": "降落玻璃墙破窗并在对面楼交替狙击掩护",
+          "phase": "combat",
+          "keywords": [
+            "绳降",
+            "玻璃",
+            "换人",
+            "切角色",
+            "狙击",
+            "直升机"
+          ],
+          "short_tip": "用崔佛稳悬停让麦克破窗进屋；被要求切人物时立即转富兰克林对面狙击，再切回麦克点敌。",
+          "detail": "飞抵IAA大厦后先在指示悬停圈微调使麦克降绳破窗突入；画面提示可切换角色时优先切到富兰克林用消音狙依次清除窗内敌对，随后再切到麦克清除室内警卫确保目标安全。",
+          "avoid": [
+            "直升机悬停摇晃太剧烈撞到大楼外墙",
+            "忘记按提示切到富兰克林帮忙狙击窗口"
+          ]
+        },
+        {
+          "stage_id": "heli_dogfight_escape",
+          "label": "起飞切副驾驶打敌方直升机并返回停机坪",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "敌机",
+            "打不过",
+            "直升机",
+            "飞行"
+          ],
+          "short_tip": "离开大楼后可快速切换麦克/富兰克林用连发步枪或火箭点掉追击直升机，回机坪降落。",
+          "detail": "拉起人上机后会有敌方多架直升机追火；开着崔佛微拉高躲避导弹与扫射，或切换副驾座麦克开枪集中攻击敌机尾桨与驾驶员，击毁追机再飞返停机坪即可。",
+          "avoid": [
+            "原地悬停不动挨所有追击直升机集火"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "破窗",
+            "拉绳",
+            "抓不到人"
+          ],
+          "fix": "开崔佛把直升机降到红色高光光圈几乎不动即可，随后按画面提示切换麦克速降踢碎对应楼层玻璃进入。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-threes-company-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_dead_man_walking"
+      ],
+      "gold": [
+        "7 分 30 秒内完成",
+        "命中率至少 60%",
+        "10 次爆头"
+      ],
+      "steps": []
+    },
+    "by_the_book": {
+      "id": "m_by_the_book",
+      "name": "By the Book",
+      "title_zh": "照章办事",
+      "title_zh_hant": "依計行事",
+      "aliases": [
+        "照本宣科",
+        "按章办事",
+        "按章辦事",
+        "依計行事"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "不知道射谁",
+            "认不出来",
+            "总打错"
+          ],
+          "fix": "关键线索一共有条特征：长着浓密胡须、左手拿香烟（非右手端杯）、穿花纹衬衫的中年男子，站在靠左露台与人交谈后点烟时一枪爆头即可。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_threes_company"
+      ],
+      "fails": [
+        {
+          "issue": "尚未确认人物身份",
+          "fix": "听完线索再核对人物外貌和行为。"
+        }
+      ],
+      "gold": [
+        "确保 K 先生心跳未停",
+        "分别用电击、牙钳、扳手和水刑完成游戏内互动"
+      ],
+      "steps": [
+        {
+          "id": "by_the_book:guide_01",
+          "objective": "跟随仓库审问提示",
+          "direction": "跟随仓库审问提示。",
+          "action": "按游戏界面的当前互动提示推进，在史蒂夫喊停时结束本轮",
+          "completion": "画面切回麦克或出现新线索",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "by_the_book:guide_02",
+          "objective": "确认派对目标",
+          "direction": "确认派对目标。",
+          "action": "结合对话给出的衣着和手部动作辨认目标，核对后按任务提示行动",
+          "completion": "任务镜头切回崔佛",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "by_the_book:guide_03",
+          "objective": "送乘客前往机场",
+          "direction": "送乘客前往机场。",
+          "action": "按地图把乘客送到机场标记",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "hood_safari": {
+      "id": "m_hood_safari",
+      "name": "Hood Safari",
+      "title_zh": "毒窟逃亡",
+      "title_zh_hant": "毒窟逃亡",
+      "aliases": [
+        "游猎街区",
+        "遊獵街區",
+        "黑帮地盘",
+        "探访贫民窟"
+      ],
+      "chapter": 3,
+      "stages": [
+        {
+          "stage_id": "grove_ambush",
+          "label": "掩体突围并一路向下杀向排洪道",
+          "phase": "combat",
+          "keywords": [
+            "格罗夫街",
+            "交火",
+            "警察",
+            "子弹",
+            "突围"
+          ],
+          "short_tip": "靠房角和砖墙掩护，优先清空街口巴勒帮再随着拉玛、崔佛冲向巷后水道。",
+          "detail": "谈判破裂后别站在空地对射，躲到街侧矮墙利用自动步枪爆头点清迎面敌人，随着崔佛狂暴压进巷口，在警车到达前冲入后面水渠。",
+          "avoid": [
+            "在原地恋战直到几十辆警车把后路彻底堵死"
+          ]
+        },
+        {
+          "stage_id": "jetski_disperse",
+          "label": "骑水上摩托分散逃入外海消星",
+          "phase": "lose_wanted",
+          "keywords": [
+            "水上摩托",
+            "警察",
+            "直升机",
+            "摆脱",
+            "分散"
+          ],
+          "short_tip": "跟提示顺运河出海分散逃跑，按地形切开警艇和直升机视线即可脱警。",
+          "detail": "三人上水上摩托冲出排水口后按照提示分开航线躲避，贴海湾礁石或钻大码头/桥底视线盲区，待右上角星标熄灭后各自脱身。",
+          "avoid": [
+            "停在开阔浅海面被警用直升机一直照亮头顶"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "消不了星",
+            "直升机",
+            "总在海上"
+          ],
+          "fix": "出海后立刻贴着游艇码头木栈桥底或沿海涵洞减速避开空中直升机圆锥视野，不要在大海中央死加速绕圈。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-hood-safari-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_threes_company"
+      ],
+      "gold": [
+        "7 分钟内完成",
+        "命中率至少 70%",
+        "12 次爆头"
+      ],
+      "steps": []
+    },
+    "did_somebody_say_yoga": {
+      "id": "m_did_somebody_say_yoga",
+      "name": "Did Somebody Say Yoga?",
+      "title_zh": "瑜伽初体验",
+      "title_zh_hant": "平安喜樂",
+      "aliases": [
+        "瑜伽",
+        "有人说瑜伽吗",
+        "有人說瑜伽嗎",
+        "平安喜樂",
+        "有人说瑜伽吗？"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "瑜伽",
+            "过不去",
+            "老是出错",
+            "键位"
+          ],
+          "fix": "鼠标控制右圈时移动要非常轻缓，把指针稳稳停在圆环白点正中后，同时按住屏幕指定的左右键做深呼吸（吸满再轻放），切忌急甩。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_dead_man_walking"
+      ],
+      "gold": [
+        "在 15 分钟内完成",
+        "三个姿势均一次完成"
+      ],
+      "steps": [
+        {
+          "id": "did_somebody_say_yoga:guide_01",
+          "objective": "完成瑜伽动作",
+          "direction": "完成瑜伽动作。",
+          "action": "依次保持画面显示的姿势并按呼吸提示松放",
+          "completion": "三套动作结束",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "did_somebody_say_yoga:guide_02",
+          "objective": "载吉米前往汉堡店",
+          "direction": "载吉米前往汉堡店。",
+          "action": "按地图目标接送吉米并等待过场结束",
+          "completion": "麦克恢复行动",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "did_somebody_say_yoga:guide_03",
+          "objective": "返回家中",
+          "direction": "返回家中。",
+          "action": "按任务标记回到麦克家查看厨房留言",
+          "completion": "任务结算",
+          "phase": "travel_to_target"
+        }
+      ]
+    },
+    "scouting_the_port": {
+      "id": "m_scouting_the_port",
+      "name": "Scouting the Port",
+      "title_zh": "港口探查",
+      "title_zh_hant": "探察港口",
+      "aliases": [
+        "港口侦察",
+        "港口偵察",
+        "探察港口",
+        "勘察港口"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "handler_containers",
+          "label": "开码头装卸车吊起两个指定货柜送到红标位置",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "装卸车",
+            "搬运车",
+            "怎么吊",
+            "升降",
+            "货柜",
+            "放不准"
+          ],
+          "short_tip": "用小键盘/方向键微调货架升降对准黄色货柜顶部卡扣，吊起后开到目的地按放开键卸货。",
+          "detail": "换好橙色工作服跟弗洛伊德走进港区开黄色大型装卸车：按照屏幕左上操作提示升高抓取臂对正集装箱四个角卡紧（灯变绿或系统自动吸附），缓缓退车运到红标空地上放平脱钩，需搬两个。",
+          "avoid": [
+            "手臂高度没对齐反复刮撞货柜"
+          ]
+        },
+        {
+          "stage_id": "gantry_crane_and_photos",
+          "label": "爬上高空桥吊操作室装卸船柜并拍完3张照片",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "大吊车",
+            "起重机",
+            "船",
+            "爬楼梯",
+            "拍照",
+            "货轮"
+          ],
+          "short_tip": "爬至塔吊顶层按操作键左右平移抓起货柜放到货车拖挂上，最后下至船舷连拍 3 处重点图。",
+          "detail": "沿铁梯一直爬上高空桥吊驾驶室，使用上下前后微调操作让抓钩降到指定颜色货柜顶部吸住，平移悬停并降到下方大货轮车斗正上方放下；随后按指示在廊桥拍齐 3 张照片（安保、船身、接应口），逃离并回弗洛伊德家规划抢劫方法。",
+          "avoid": [
+            "站在塔吊上漏拍桥边安保人员/货船局部照片"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么抓",
+            "卡扣合不上",
+            "大吊车不动"
+          ],
+          "fix": "操作高空桥吊和装卸车都要严格盯紧左上角提示的升降/夹取按键，垂直悬停在集装箱正中心再下放抓钩才会瞬间自动锁定。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_fame_or_shame"
+      ],
+      "fails": [
+        {
+          "issue": "吊具已经起升但箱体没固定",
+          "fix": "对准标记箱，等画面确认已挂牢再起升。"
+        }
+      ],
+      "gold": [
+        "在 20 分钟内完成",
+        "集装箱无损",
+        "拍齐三张船体照片",
+        "在码头保持低调"
+      ],
+      "steps": []
+    },
+    "minisub": {
+      "id": "m_minisub",
+      "name": "Minisub",
+      "title_zh": "小型潜水艇",
+      "title_zh_hant": "遁跡潛行",
+      "aliases": [
+        "小潜艇",
+        "小潛艇",
+        "遁跡潛行",
+        "微型潜水艇"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "放不下来",
+            "潜艇怎么拿"
+          ],
+          "fix": "面向悬吊黄色潜水艇的控制盒开一枪（或按开关），潜艇就会落入水面；开小段游到指定黄点码头上大平板拖车运回仓库即可。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_scouting_the_port"
+      ],
+      "gold": [
+        "8 分 30 秒内完成",
+        "全程不登船取得潜艇"
+      ],
+      "steps": [
+        {
+          "id": "minisub:guide_01",
+          "objective": "将潜水器放入水中",
+          "direction": "将潜水器放入水中。",
+          "action": "在货船旁解除任务潜水器的吊索",
+          "completion": "潜水器落水",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "minisub:guide_02",
+          "objective": "进入潜水器",
+          "direction": "进入潜水器。",
+          "action": "游到艇身并通过顶部舱口接管",
+          "completion": "切换到潜航控制",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "minisub:guide_03",
+          "objective": "驾驶潜水器到回收点",
+          "direction": "驾驶潜水器到回收点。",
+          "action": "绕港区到弗洛伊德的起吊标记",
+          "completion": "出现装车过场",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "minisub:guide_04",
+          "objective": "将运输车开进仓库",
+          "direction": "将运输车开进仓库。",
+          "action": "过场后把平板车驶进指定仓库并停好",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "cargobob": {
+      "id": "m_cargobob",
+      "name": "Cargobob",
+      "title_zh": "运兵直升机",
+      "title_zh_hant": "運兵直升機",
+      "aliases": [
+        "运兵机",
+        "運兵機",
+        "运兵直升机抢夺",
+        "運兵直升機"
+      ],
+      "chapter": 2,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "总被炸死",
+            "坦克",
+            "飞不走"
+          ],
+          "fix": "提前存好高速度车辆或按 Caps Lock 慢动作穿门直奔绿色机标，上机按死 W 迅速拉升并向右贴近河谷低飞就能远离导弹射程。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_scouting_the_port"
+      ],
+      "fails": [
+        {
+          "issue": "旋翼接近围栏或机库",
+          "fix": "垂直升出障碍，再沿任务航线离开。"
+        }
+      ],
+      "gold": [
+        "5 分 30 秒内完成"
+      ],
+      "steps": [
+        {
+          "id": "cargobob:guide_01",
+          "objective": "到达桑库多堡飞机坪",
+          "direction": "到达桑库多堡飞机坪。",
+          "action": "按任务标记进基地并寻找货运直升机",
+          "completion": "可接近目标飞机",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "cargobob:guide_02",
+          "objective": "起飞离开基地",
+          "direction": "起飞离开基地。",
+          "action": "登机起飞，远离基地警情",
+          "completion": "离开交火区",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "cargobob:guide_03",
+          "objective": "飞往沙滩海岸机场",
+          "direction": "飞往沙滩海岸机场。",
+          "action": "沿任务航向离开军事区并在机场标记着陆",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "the_merryweather_heist": {
+      "id": "heist_merryweather",
+      "name": "The Merryweather Heist",
+      "title_zh": "抢劫梅利威瑟",
+      "title_zh_hant": "搶劫梅利威瑟",
+      "aliases": [
+        "梅利威瑟劫案",
+        "梅利韦瑟劫案",
+        "梅利威瑟搶劫",
+        "搶劫梅利威瑟",
+        "梅利威瑟抢劫案"
+      ],
+      "chapter": 2,
+      "stages": [
+        {
+          "stage_id": "freighter_or_offshore",
+          "label": "按所选路线取回深海装置（注意声呐与吊钩）",
+          "phase": "combat",
+          "keywords": [
+            "找不到",
+            "货轮",
+            "炸弹",
+            "潜艇",
+            "声呐",
+            "抓不到",
+            "运兵"
+          ],
+          "short_tip": "货轮线用消音器逐个清掉甲板警卫安放炸药后潜水取物；外海线开声呐APP对准绿圆中心下钩。",
+          "detail": "选货轮(Freighter)方案时，富兰克林在集装箱掩护麦克并按指示从船头向船尾放完所有定时炸弹，爆破后切麦克开潜艇拿装置并护航开返；选外海(Offshore)方案时，切崔佛用吊钩吊起黄潜艇飞向海面红圈，切麦克用声呐APP追向中心高亮圆点。",
+          "avoid": [
+            "吊运潜水艇飞太快或太高导致摆动撞毁",
+            "货轮方案甲板拉响警报被重兵包围"
+          ]
+        },
+        {
+          "stage_id": "return_device_to_shore",
+          "label": "摆脱梅利威瑟快艇与直升机追击运回机场",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "追兵",
+            "快艇",
+            "机场",
+            "吊运"
+          ],
+          "short_tip": "起吊捞起物后高空加速飞返沙漠机场，由富兰克林或枪手清除追击直升机。",
+          "detail": "海底捞出装置或由潜艇移出港口后，开重型直升机带稳货物返回沙丘机场机坪；途中遇到敌方小艇与武装直升机骚扰时，优先提升高度平稳直线航行并返回接应点。",
+          "avoid": [
+            "吊着货物大幅急转弯把货甩脱"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "声呐",
+            "找不到",
+            "目标在哪"
+          ],
+          "fix": "进入海底区域后打开 Trackify/声呐画面，按信号波纹越来越急促的方向（小红点在正前方）直线下潜即可看到发光装置。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_scouting_the_port",
+        "m_minisub"
+      ],
+      "gold": [],
+      "steps": [],
+      "approaches": {
+        "freighter": {
+          "prereq": [
+            "m_minisub"
+          ],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_merryweather_heist_freighter_zh_1",
+              "objective": "找桥上观察点",
+              "direction": "带富兰克林到任务桥边，在楼梯平台准备支援。",
+              "action": "按任务导航找到洛波塔高速路桥的围栏门和阶梯平台。",
+              "completion": "富兰克林就位。",
+              "phase": "mission_prep",
+              "controls": [
+                "car_accelerate",
+                "character_wheel"
+              ]
+            },
+            {
+              "id": "the_merryweather_heist_freighter_zh_2",
+              "objective": "按任务标记登船",
+              "direction": "根据切换提示掩护登船队友。",
+              "action": "用富兰克林确认沿线游戏守卫，随后由麦克到标记处放置游戏任务道具。",
+              "completion": "布置完成并出现撤离提示。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "character_wheel",
+                "take_cover"
+              ]
+            },
+            {
+              "id": "the_merryweather_heist_freighter_zh_3",
+              "objective": "按水下标记回收",
+              "direction": "切到潜水段后，沿水下信号找货物。",
+              "action": "潜入指定水域定位货物，再用崔佛的潜艇完成拖运。",
+              "completion": "潜艇抵达提取点。",
+              "phase": "escape_scene",
+              "controls": [
+                "character_wheel",
+                "sub_throttle"
+              ]
+            }
+          ]
+        },
+        "offshore": {
+          "prereq": [
+            "m_minisub",
+            "m_cargobob"
+          ],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_merryweather_heist_offshore_zh_1",
+              "objective": "吊运潜艇到海域",
+              "direction": "在潜艇上方悬停，按 E 操作挂钩。",
+              "action": "对齐潜艇后降低高度，挂牢再往目标海域飞行。",
+              "completion": "潜艇在目标海域下水。",
+              "phase": "mission_prep",
+              "controls": [
+                "air_throttle",
+                "air_hook"
+              ]
+            },
+            {
+              "id": "the_merryweather_heist_offshore_zh_2",
+              "objective": "下潜搜索目标",
+              "direction": "按潜艇标记和信号定位目标物。",
+              "action": "控制潜艇深度并低速接近标记物，找到后按提示回收。",
+              "completion": "任务提示重新吊起潜艇。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "sub_throttle",
+                "sub_ascend_descend"
+              ]
+            },
+            {
+              "id": "the_merryweather_heist_offshore_zh_3",
+              "objective": "保护吊运机返航",
+              "direction": "切换任务角色支援返航，保留潜艇。",
+              "action": "在防守提示后护送任务直升机，以机场目标标记为最终交付点。",
+              "completion": "抵达机场。",
+              "phase": "escape_scene",
+              "controls": [
+                "character_wheel",
+                "air_throttle"
+              ]
+            }
+          ]
+        }
+      },
+      "gold_by_approach": {
+        "freighter": [
+          "12 次爆头",
+          "命中率至少 80%",
+          "12 次潜行击倒",
+          "1 分钟内找到集装箱",
+          "不触发警报进入船舱"
+        ],
+        "offshore": [
+          "处理追来的全部梅利威瑟游戏敌人",
+          "2 分钟内找到集装箱",
+          "14 分 30 秒内完成",
+          "4 分钟内脱离追击"
+        ]
+      }
+    },
+    "boiler_suits": {
+      "id": "m_boiler_suits",
+      "name": "Boiler Suits",
+      "title_zh": "连身工作服",
+      "title_zh_hant": "連身工作服",
+      "aliases": [
+        "連身工作服",
+        "工作服"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "服装店找不到"
+          ],
+          "fix": "工作服是在「武装国度」武器店里面墙侧货架购买，不是在普通服装店。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-boiler-suits-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_blitz_play_intro"
+      ],
+      "gold": [
+        "30 秒内买齐服装",
+        "给每位主角买不同颜色"
+      ],
+      "steps": [
+        {
+          "id": "boiler_suits:guide_01",
+          "objective": "购买三套工作服",
+          "direction": "购买三套工作服。",
+          "action": "到武装国度服装架，为三位角色各选一套工作服；金牌选不同颜色",
+          "completion": "购买数量达到三",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "boiler_suits:guide_02",
+          "objective": "离开服装店",
+          "direction": "离开服装店。",
+          "action": "退出购买界面并走出店门",
+          "completion": "筹备完成",
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "trash_truck": {
+      "id": "m_trash_truck",
+      "name": "Trash Truck",
+      "title_zh": "垃圾车",
+      "title_zh_hant": "垃圾車",
+      "aliases": [
+        "垃圾車"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "甩不掉警察"
+          ],
+          "fix": "垃圾车别走高速直道，拐进窄建筑工地、巷子拐角遮挡视线就能迅速熄星。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-trash-truck-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_blitz_play_intro"
+      ],
+      "gold": [
+        "5 分钟内完成",
+        "无损交付垃圾车",
+        "让垃圾车达到极速"
+      ],
+      "steps": [
+        {
+          "id": "trash_truck:guide_01",
+          "objective": "找到垃圾车",
+          "direction": "找到垃圾车。",
+          "action": "按地图接近移动的 Trashmaster 并让它停下来",
+          "completion": "可以接管任务车",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "trash_truck:guide_02",
+          "objective": "取得垃圾车",
+          "direction": "取得垃圾车。",
+          "action": "接管后确认警星和当前任务目标",
+          "completion": "任务切到脱离警情",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "trash_truck:guide_03",
+          "objective": "甩开警方",
+          "direction": "甩开警方。",
+          "action": "离开追踪范围并确认警星清零，同时保留任务车",
+          "completion": "目标更新为交车",
+          "phase": "lose_wanted"
+        },
+        {
+          "id": "trash_truck:guide_04",
+          "objective": "交付垃圾车",
+          "direction": "交付垃圾车。",
+          "action": "将车开入 Covington Engineering 院内标记后下车",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "masks": {
+      "id": "m_masks",
+      "name": "Masks",
+      "title_zh": "面具",
+      "title_zh_hant": "面具",
+      "aliases": [],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "买了不完成"
+          ],
+          "fix": "必须连续为三位主角一共选购 3 个不同款面具并看到右上角筹备完成提示。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-masks-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_blitz_play_intro"
+      ],
+      "gold": [
+        "20 秒内买齐面具",
+        "给每位主角买一副白色冰球面具"
+      ],
+      "steps": [
+        {
+          "id": "masks:guide_01",
+          "objective": "购买三张面具",
+          "direction": "购买三张面具。",
+          "action": "在面具摊菜单为三位角色各买一张；金牌可选白色曲棍球面具",
+          "completion": "三份购买均已记录",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "masks:guide_02",
+          "objective": "退出面具商店",
+          "direction": "退出面具商店。",
+          "action": "离开购买菜单使结算触发",
+          "completion": "筹备完成",
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "tow_truck": {
+      "id": "m_tow_truck",
+      "name": "Tow Truck",
+      "title_zh": "拖吊车",
+      "title_zh_hant": "拖車",
+      "aliases": [
+        "拖車",
+        "拖车"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "总招警"
+          ],
+          "fix": "开潜行从侧门摸进修车厂，趁没人注意直接按 F 拉门开走能零开火开走。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-tow-truck-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_blitz_play_intro"
+      ],
+      "gold": [
+        "3 分钟内完成",
+        "无损交付拖车",
+        "让拖车达到极速"
+      ],
+      "steps": [
+        {
+          "id": "tow_truck:guide_01",
+          "objective": "在修理厂取得拖车",
+          "direction": "在修理厂取得拖车。",
+          "action": "抵达修理厂后接管目标拖车",
+          "completion": "驾驶席接管",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "tow_truck:guide_02",
+          "objective": "把拖车送到交接点",
+          "direction": "把拖车送到交接点。",
+          "action": "沿游戏导航停进 Covington Engineering 院内并下车",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "m_getaway_vehicle_blitz": {
+      "id": "m_getaway_vehicle_blitz",
+      "name": "Getaway Vehicle (Blitz Play)",
+      "title_zh": "撤离载具（闪电突击）",
+      "title_zh_hant": "逃亡載具（閃電突擊）",
+      "aliases": [
+        "逃亡載具（閃電突擊）"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-getaway-vehicle-walkthrough-blitz-play-vehicle/"
+      ],
+      "prereq": [
+        "m_blitz_play_intro"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "m_getaway_vehicle_blitz_zh_1",
+          "objective": "选四门车",
+          "direction": "找一辆适合作撤离车的四门车。",
+          "action": "上车后等画面确认车辆适用。",
+          "completion": "显示可用撤离车提示。",
+          "phase": "mission_prep",
+          "controls": [
+            "enter_exit_vehicle"
+          ]
+        },
+        {
+          "id": "m_getaway_vehicle_blitz_zh_2",
+          "objective": "标记撤离位置",
+          "direction": "把车停在可用的隐蔽车位，再联系麦克。",
+          "action": "在任务活动区附近选择不会堵路的停车点，停妥后用手机登记撤离位置。",
+          "completion": "收到登记确认。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "phone_open",
+            "phone_select"
+          ]
+        }
+      ]
+    },
+    "assassin_valet": {
+      "id": "m_hotel_assassination",
+      "name": "The Hotel Assassination",
+      "title_zh": "饭店暗杀行动",
+      "title_zh_hant": "飯店暗殺行動",
+      "aliases": [
+        "酒店暗杀",
+        "饭店暗杀",
+        "飯店暗殺行動"
+      ],
+      "chapter": 3,
+      "stages": [
+        {
+          "stage_id": "snipe_outside_hotel",
+          "label": "提前在对面多层停车场卡位等待粉色衬衫目标",
+          "phase": "combat",
+          "keywords": [
+            "目标",
+            "哪个",
+            "酒店",
+            "找不到",
+            "逃跑",
+            "停车场"
+          ],
+          "short_tip": "先别进门口黄圈，对面二层露台停车场架消音狙等目标出来时远程解决最安全。",
+          "detail": "任务接完可在倒计时前去对面多层停车场二楼架设消音狙（或在门口外停车隐蔽蹲守），倒计时结束后注意穿着粉色衬衫走向黑色轿车的人物，一枪解决立刻开车远离摆脱警力。",
+          "avoid": [
+            "直接开到门口正面刚大片保安引发长距离追逐",
+            "忘看股价：主线打完后期集中做暗杀收益最高"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "股票",
+            "怎么买",
+            "买哪个"
+          ],
+          "fix": "饭店暗杀为主线必做，建议在接此任务**前**全力买入 BAWSAQ 的「贝塔制药 (Betta Pharmaceuticals / BET)」，任务后约几小时游戏内时间峰顶卖出，随后低吸「比尔金顿 (Bilkington / BIL)」等待反弹。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-hotel-assassination-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_fame_or_shame"
+      ],
+      "stock_guide": [
+        {
+          "timing": "任务前",
+          "action": "如 BAWSAQ 可用，买入 Betta Pharmaceuticals（BET）。"
+        },
+        {
+          "timing": "任务后",
+          "action": "观察 BET 涨幅卖出；LCN 的 Bilkinton（BIL）跌后可跟踪反弹。"
+        }
+      ],
+      "stock_sources": [
+        "https://www.gtaboom.com/lesters-assassination-missions-stocks-guide-e28d",
+        "https://thegta.wiki/wiki/lesters-assassinations/"
+      ],
+      "gold": [
+        "完成任务",
+        "使用狙击步枪获取奖励"
+      ],
+      "steps": []
+    },
+    "blitz_play": {
+      "id": "heist_blitz_play",
+      "name": "Blitz Play",
+      "title_zh": "闪电突击",
+      "title_zh_hant": "閃電突擊",
+      "aliases": [
+        "閃電突擊"
+      ],
+      "chapter": 3,
+      "stages": [
+        {
+          "stage_id": "block_and_breach",
+          "label": "垃圾车堵截街口+拖车撞侧门+黏弹炸后门",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "怎么撞",
+            "门打不开",
+            "黏弹",
+            "运钞车",
+            "堵路"
+          ],
+          "short_tip": "用垃圾车横截车道等运钞车停住，切富兰克林开拖车猛撞左侧，下车把黏弹贴在后门爆破。",
+          "detail": "照绿标把垃圾车斜横插停街口挡停运钞车，立即切换富兰克林开大拖车从侧面助跑全速撞翻运钞车；随后靠近后门贴一枚黏弹炸开取钱。",
+          "avoid": [
+            "黏弹没贴正后门直接炸或站在门前引爆"
+          ]
+        },
+        {
+          "stage_id": "holdout_and_swap",
+          "label": "三人交替点射警察与直升机，最后开接应车毁垃圾车",
+          "phase": "combat",
+          "keywords": [
+            "一直死",
+            "直升机",
+            "怎么切换",
+            "逃不掉",
+            "销毁"
+          ],
+          "short_tip": "多在画面提示时按切换（麦克守巷、崔佛用RPG打警用直升机和狙击手、富兰克林清正街），甩掉警后开富兰克林到接应车丢手雷烧垃圾车。",
+          "detail": "大批特警和警用直升机到场时不要硬冲：切崔佛用自带火箭筒/加特林直接秒掉悬停警用直升机与屋顶狙击手，切麦克、富兰克林靠墙防侧翼。警力退后上垃圾车全速逃至之前停好的接应点换车并扔黏弹炸毁垃圾车。",
+          "avoid": [
+            "忘了炸毁垃圾车直接开走",
+            "一直死不利用崔佛狂暴和重火力打直升机"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "直升机",
+            "太痛",
+            "顶不住"
+          ],
+          "fix": "切崔佛后马上掏出火箭筒或重型机枪先把天上盘旋的警用直升机与正对高楼的狙击手全部打下来，地上警察开狂暴点杀就稳住了。"
+        },
+        {
+          "symptom_keywords": [
+            "后门",
+            "开了没反应",
+            "炸车"
+          ],
+          "fix": "全员退场甩开最初包围后开垃圾车到达接应车，换车前务必用黏弹或手雷把旧垃圾车彻底引爆毁尸灭迹再打电话收尾。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-blitz-play-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_hotel_assassination",
+        "m_boiler_suits",
+        "m_getaway_vehicle_blitz",
+        "m_masks",
+        "m_trash_truck",
+        "m_tow_truck"
+      ],
+      "gold": [
+        "用崔佛打下任务直升机",
+        "12 次爆头",
+        "命中率至少 60%",
+        "切换主角 10 次"
+      ],
+      "steps": []
+    },
+    "i_fought_the_law": {
+      "id": "m_i_fought_the_law",
+      "name": "I Fought the Law...",
+      "title_zh": "拒不伏法",
+      "title_zh_hant": "天王老子",
+      "aliases": [
+        "天王老子",
+        "我与法律对抗"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "摩托追不上",
+            "跟丢了"
+          ],
+          "fix": "骑警用摩托按响警笛后只需一直稳踩加速紧走高速路直线很快能靠引擎追上，过车缝稍偏车身避车流勿硬碰撞。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-i-fought-the-law-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "heist_blitz_play"
+      ],
+      "gold": [
+        "穿过两辆卡车之间",
+        "穿过两辆巴士之间",
+        "跟崔佛驶过隧道",
+        "12 分钟内完成",
+        "竞速时用富兰克林特技"
+      ],
+      "steps": [
+        {
+          "id": "i_fought_the_law:guide_01",
+          "objective": "开车前往加油站",
+          "direction": "开车前往加油站。",
+          "action": "将 F620 驶入任务标记",
+          "completion": "镜头切换到富兰克林",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "i_fought_the_law:guide_02",
+          "objective": "跟住两辆跑车",
+          "direction": "跟住两辆跑车。",
+          "action": "跟着标记目标走，车流密集时可用富兰克林的驾驶能力",
+          "completion": "富兰克林联系麦克",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "i_fought_the_law:guide_03",
+          "objective": "驾驶警用车辆跟进",
+          "direction": "驾驶警用车辆跟进。",
+          "action": "开警笛跟住崔佛直到拦车场景",
+          "completion": "切到接管目标车辆",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "i_fought_the_law:guide_04",
+          "objective": "把跑车送到车库",
+          "direction": "把跑车送到车库。",
+          "action": "按游戏目标把车开进德凡的车库",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "blitz_play_intro": {
+      "id": "m_blitz_play_intro",
+      "name": "Blitz Play Intro",
+      "title_zh": "闪电突击（计划）",
+      "title_zh_hant": "閃電突擊（計劃）",
+      "aliases": [
+        "閃電突擊（計劃）",
+        "闪电突击开篇"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么",
+            "停逃亡车",
+            "没反应"
+          ],
+          "fix": "随便抢一辆普通 4 门汽车开到离劫案街区几个街区外的隐蔽车库或小巷空地（系统左上角会提示此处可设接应点），停稳后打给麦克标记即成。"
+        }
+      ],
+      "sources": [
+        "https://gta.wiki/w/Blitz_Play_Intro"
+      ],
+      "prereq": [
+        "m_by_the_book"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "blitz_play_intro:guide_01",
+          "objective": "前往油田与联邦探员会合",
+          "direction": "前往油田与联邦探员会合。",
+          "action": "到油田任务标记听取行动安排",
+          "completion": "会议过场结束",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "blitz_play_intro:guide_02",
+          "objective": "驶离油田",
+          "direction": "驶离油田。",
+          "action": "会议结束后离开会面区域并等待筹备标记出现",
+          "completion": "筹备任务开放",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "the_multi_target_assassination": {
+      "id": "m_multi_target_assassination",
+      "name": "The Multi Target Assassination",
+      "title_zh": "多重暗杀行动",
+      "title_zh_hant": "多重暗殺行動",
+      "aliases": [
+        "多目标暗杀",
+        "多目標暗殺",
+        "多重暗殺行動"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-multi-target-assassination-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_hotel_assassination",
+        "heist_merryweather"
+      ],
+      "stock_guide": [
+        {
+          "timing": "任务前",
+          "action": "从 LCN 买入 Debonaire（DEB）。"
+        },
+        {
+          "timing": "任务后",
+          "action": "DEB 上涨后卖出，观察 Redwood（RWC）下跌和回升。"
+        }
+      ],
+      "stock_sources": [
+        "https://www.gtaboom.com/lesters-assassination-missions-stocks-guide-e28d",
+        "https://thegta.wiki/wiki/lesters-assassinations/"
+      ],
+      "gold": [
+        "尽快完成多目标任务可获速度奖励"
+      ],
+      "steps": [
+        {
+          "id": "the_multi_target_assassination_zh_1",
+          "objective": "查看限时目标",
+          "direction": "按小地图逐个确认四处目标标记。",
+          "action": "先核对当前标记及剩余时间，按游戏次序处理每一处目标。",
+          "completion": "下一个目标更新。",
+          "phase": "mission_prep",
+          "controls": [
+            "car_accelerate"
+          ]
+        },
+        {
+          "id": "the_multi_target_assassination_zh_2",
+          "objective": "按地点处理各目标",
+          "direction": "对照当前场景辨认海滩、游艇、清洁平台或骑手。",
+          "action": "保持当前目标所在区域的视线，完成后重新读取标记，直到第四处。",
+          "completion": "四处任务标记消失。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "the_vice_assassination": {
+      "id": "m_vice_assassination",
+      "name": "The Vice Assassination",
+      "title_zh": "罪恶暗杀行动",
+      "title_zh_hant": "兇殘暗殺行動",
+      "aliases": [
+        "凶残暗杀",
+        "副总裁暗杀",
+        "兇殘暗殺行動"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-vice-assassination-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_multi_target_assassination",
+        "m_i_fought_the_law"
+      ],
+      "stock_guide": [
+        {
+          "timing": "任务前",
+          "action": "如 BAWSAQ 可用，买入 Fruit（FRT）。"
+        },
+        {
+          "timing": "任务后",
+          "action": "FRT 上涨后卖出，观察 Facade（FAC）下跌和回升。"
+        }
+      ],
+      "stock_sources": [
+        "https://www.gtaboom.com/lesters-assassination-missions-stocks-guide-e28d",
+        "https://thegta.wiki/wiki/lesters-assassinations/"
+      ],
+      "gold": [
+        "完成任务可领取 3,000 游戏币"
+      ],
+      "steps": [
+        {
+          "id": "the_vice_assassination_zh_1",
+          "objective": "到观察地点",
+          "direction": "前往约定区域等待目标车辆。",
+          "action": "按游戏标记停车，把注意力放在进入会面位置的敞篷车。",
+          "completion": "游戏标出目标。",
+          "phase": "mission_prep",
+          "controls": [
+            "car_accelerate"
+          ]
+        },
+        {
+          "id": "the_vice_assassination_zh_2",
+          "objective": "核对目标再撤离",
+          "direction": "区分游戏目标和上车的路人。",
+          "action": "等车辆和游戏目标对应后按任务指示行动，再离开触发区域。",
+          "completion": "离开现场并完成结算。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "assassin_bus": {
+      "id": "m_bus_assassination",
+      "name": "The Bus Assassination",
+      "title_zh": "巴士暗杀行动",
+      "title_zh_hant": "巴士暗殺行動",
+      "aliases": [
+        "巴士暗杀",
+        "公交车暗杀",
+        "巴士暗殺行動"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-bus-assassination-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_vice_assassination"
+      ],
+      "stock_guide": [
+        {
+          "timing": "任务前",
+          "action": "先留现金，避免抢在任务前买入 Vapid。"
+        },
+        {
+          "timing": "任务后",
+          "action": "如 BAWSAQ 可用，等待 Vapid（VAP）下跌后买入，回升后按游戏报价卖出。"
+        }
+      ],
+      "stock_sources": [
+        "https://www.gtaboom.com/lesters-assassination-missions-stocks-guide-e28d",
+        "https://thegta.wiki/wiki/lesters-assassinations/"
+      ],
+      "gold": [
+        "用任务巴士命中目标可获额外奖励"
+      ],
+      "steps": [
+        {
+          "id": "assassin_bus_zh_1",
+          "objective": "到巴士站取车",
+          "direction": "去大猎犬总站，开走任务巴士。",
+          "action": "进入标记的空巴士，沿黄线行驶。",
+          "completion": "开始接乘客。",
+          "phase": "mission_prep",
+          "controls": [
+            "enter_exit_vehicle"
+          ]
+        },
+        {
+          "id": "assassin_bus_zh_2",
+          "objective": "按路线停车",
+          "direction": "照黄线依次到站，观察当前标记。",
+          "action": "让乘客按任务提示完成上下车，等游戏显示目标后再行动。",
+          "completion": "出现待跟踪目标标记。",
+          "phase": "driving_or_chase",
+          "controls": [
+            "car_accelerate",
+            "car_brake_reverse"
+          ]
+        },
+        {
+          "id": "assassin_bus_zh_3",
+          "objective": "结束后离开",
+          "direction": "按画面要求完成目标并离开巴士。",
+          "action": "确认目标已处理，离开巴士并等待莱斯特确认。",
+          "completion": "任务结算。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "the_construction_assassination": {
+      "id": "m_construction_assassination",
+      "name": "The Construction Assassination",
+      "title_zh": "工地暗杀行动",
+      "title_zh_hant": "工地暗殺行動",
+      "aliases": [
+        "工地暗杀",
+        "建筑工地暗杀",
+        "工地暗殺行動"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-construction-assassination-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_bus_assassination"
+      ],
+      "stock_guide": [
+        {
+          "timing": "任务前",
+          "action": "从 LCN 买入 GoldCoast（GCD）。"
+        },
+        {
+          "timing": "任务后",
+          "action": "GCD 涨后分批查看，按存档实际报价决定卖出时机。"
+        }
+      ],
+      "stock_sources": [
+        "https://www.gtaboom.com/lesters-assassination-missions-stocks-guide-e28d",
+        "https://thegta.wiki/wiki/lesters-assassinations/"
+      ],
+      "gold": [
+        "处理目标乘坐的直升机可获奖励"
+      ],
+      "steps": [
+        {
+          "id": "the_construction_assassination_zh_1",
+          "objective": "找工地电梯",
+          "direction": "在工地按标记找通往上层的电梯。",
+          "action": "靠近施工电梯并按游戏提示乘梯。",
+          "completion": "抵达有标记的上层。",
+          "phase": "mission_prep",
+          "controls": [
+            "context_action"
+          ]
+        },
+        {
+          "id": "the_construction_assassination_zh_2",
+          "objective": "到屋顶处理目标",
+          "direction": "依托工地掩体推进到屋顶目标。",
+          "action": "跟标记经过上层施工区；到屋顶先看屏幕当前目标和直升机提示。",
+          "completion": "目标已处理并提示撤离。",
+          "phase": "combat",
+          "controls": [
+            "take_cover"
+          ]
+        },
+        {
+          "id": "the_construction_assassination_zh_3",
+          "objective": "从工地退出",
+          "direction": "使用标记的电梯或降落伞路径。",
+          "action": "确认撤离目标后沿指定路径离开施工区。",
+          "completion": "任务结算。",
+          "phase": "escape_scene",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "eye_in_the_sky": {
+      "id": "m_eye_in_the_sky",
+      "name": "Eye in the Sky",
+      "title_zh": "天网恢恢",
+      "title_zh_hant": "天網恢恢",
+      "aliases": [
+        "天網恢恢",
+        "天眼"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "停车楼",
+            "扫描",
+            "怎么看",
+            "找不到车"
+          ],
+          "fix": "开启屏幕提示的红外热像模式（按对应快捷键），把放大镜扫到多层停车场中间那层最亮引擎热源处对准几秒钟即可锁出具体车辆位置。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-eye-in-the-sky-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_i_fought_the_law"
+      ],
+      "gold": [
+        "无损交付 Z-Type",
+        "听取 3 段对话",
+        "首次尝试即找到查德的藏身处"
+      ],
+      "steps": [
+        {
+          "id": "eye_in_the_sky:guide_01",
+          "objective": "登上警用直升机",
+          "direction": "登上警用直升机。",
+          "action": "在警局确认任务后乘屋顶直升机",
+          "completion": "进入直升机摄像视角",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "eye_in_the_sky:guide_02",
+          "objective": "扫描富兰克林和嫌疑人",
+          "direction": "扫描富兰克林和嫌疑人。",
+          "action": "先对准富兰克林标记，再用摄像和定向麦克风逐组排查",
+          "completion": "查德的目标标记出现",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "eye_in_the_sky:guide_03",
+          "objective": "追踪查德的汽车",
+          "direction": "追踪查德的汽车。",
+          "action": "保持镜头跟住 Z-Type，进停车楼后用热成像识别并确认查德",
+          "completion": "镜头切回富兰克林",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "eye_in_the_sky:guide_04",
+          "objective": "把 Z-Type 送到机场",
+          "direction": "把 Z-Type 送到机场。",
+          "action": "接管车辆后稳妥驶入德凡的机场机库",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "mr_richards": {
+      "id": "m_mr_richards",
+      "name": "Mr. Richards",
+      "title_zh": "理查兹先生",
+      "title_zh_hant": "膽大妄為",
+      "aliases": [
+        "膽大妄為"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么吓",
+            "进度条",
+            "不涨"
+          ],
+          "fix": "直升机拉高飞向市中心高楼附近，持续大俯冲俯看高楼外墙或大幅左右急压杆甩尾，很快就把吓唬值刷满。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "heist_blitz_play"
+      ],
+      "gold": [
+        "10 分钟内完成",
+        "潜行处理 3 个敌人",
+        "与洛可交手时不受伤",
+        "无损降落蛙式直升机"
+      ],
+      "steps": [
+        {
+          "id": "mr_richards:guide_01",
+          "objective": "到达夜店",
+          "direction": "到达夜店。",
+          "action": "驾驶到夜店外的标记",
+          "completion": "停车后出现屋顶目标",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "mr_richards:guide_02",
+          "objective": "潜入屋顶",
+          "direction": "潜入屋顶。",
+          "action": "从后方围栏进场，借设备掩蔽经过屋顶工作人员",
+          "completion": "抵达直升机平台",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "mr_richards:guide_03",
+          "objective": "对付罗科",
+          "direction": "对付罗科。",
+          "action": "按近战提示躲避后反击",
+          "completion": "罗科倒下",
+          "phase": "combat"
+        },
+        {
+          "id": "mr_richards:guide_04",
+          "objective": "用直升机载乘客回片场",
+          "direction": "用直升机载乘客回片场。",
+          "action": "先按游戏提示让乘客同意回去，再平稳停到片场标记",
+          "completion": "可以步行去所罗门办公室",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "mr_richards:guide_05",
+          "objective": "向所罗门复命",
+          "direction": "向所罗门复命。",
+          "action": "进入办公室的任务标记",
+          "completion": "任务结算",
+          "phase": "travel_to_target"
+        }
+      ]
+    },
+    "caida_libre": {
+      "id": "m_caida_libre",
+      "name": "Caida Libre",
+      "title_zh": "飞行事故",
+      "title_zh_hant": "飛行事故",
+      "aliases": [
+        "飛行事故",
+        "自由落体"
+      ],
+      "chapter": 3,
+      "stages": [
+        {
+          "stage_id": "shoot_plane_engine",
+          "label": "跟红色引导框微提前量三枪打冒烟客机引擎",
+          "phase": "combat",
+          "keywords": [
+            "射不到",
+            "飞机",
+            "怎么打",
+            "红框",
+            "狙击"
+          ],
+          "short_tip": "用大狙瞄准客机右下方大红色引导方框里面中心开火，连续打中引擎约 3 发即坠机。",
+          "detail": "进入箱货瞄准器后稳住放大镜盯准客机引擎前方移动的绿色/红色引导方块正中央连开 3~4 枪（别直接瞄机尾，跟着引导方框打），见飞机右侧黑烟起火后立刻切崔佛跟追。",
+          "avoid": [
+            "完全不看前置方框对着机头乱放空枪"
+          ]
+        },
+        {
+          "stage_id": "dirtbike_mountain_chase",
+          "label": "崔佛骑山地摩托走近道上山坡切向坠毁点",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "摩托",
+            "追不上",
+            "山坡",
+            "摔车",
+            "毁车"
+          ],
+          "short_tip": "沿高地草坡直切过去无需绕公路大弯；抵达残骸附近先射驾驶员收完手提箱再用汽油烧车。",
+          "detail": "骑桑切斯越野摩托一路直扑坠机烟柱方向，在高速公路右侧护栏找坡直冲山地草坡节省大量绕路；打死目标拿回箱子后按提示毁掉藏着大狙的卡车再聚首交差。",
+          "avoid": [
+            "死沿着蜿蜒铺装马路绕大圈被坠机时间拖久",
+            "下坡太陡冲飞撞树"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "打不中飞机",
+            "一直跑掉"
+          ],
+          "fix": "瞄准镜里飞机会配一个自动估算提前量的红色小框，准星直接放到红框正中间连续点射 3 次即可打落。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-caida-libre-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_eye_in_the_sky",
+        "m_mr_richards"
+      ],
+      "gold": [
+        "让桑切斯摩托达到极速",
+        "追逐全程不摔车",
+        "用 3 发击中任务飞机",
+        "9 分 45 秒内完成"
+      ],
+      "steps": []
+    },
+    "deep_inside": {
+      "id": "m_deep_inside",
+      "name": "Deep Inside",
+      "title_zh": "谍影重重",
+      "title_zh_hant": "諜影重重",
+      "aliases": [
+        "諜影重重",
+        "深藏不露"
+      ],
+      "chapter": 3,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么",
+            "用路钉",
+            "怎么弹出"
+          ],
+          "fix": "开 JB 700 上马路后按提示按下车内武器键（左键/Ctrl 或 X 投撒路钉）撒倒刺甩追车，抵达指定路段再按下对应提示按钮弹出乘客。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-deep-inside-gold-medal-walkthrough/",
+        "https://www.youtube.com/watch?v=ZwMhQVB_7z4"
+      ],
+      "prereq": [
+        "m_caida_libre"
+      ],
+      "gold": [
+        "无损交付 JB 700",
+        "让 JB 700 达到极速",
+        "潜行击倒演员",
+        "10 秒内使用弹射座椅",
+        "驾驶 JB 700 撤离时撞到任务指定演员"
+      ],
+      "steps": [
+        {
+          "id": "deep_inside:guide_01",
+          "objective": "进入电影制片厂",
+          "direction": "进入电影制片厂。",
+          "action": "翻过任务标记附近的外围出入口",
+          "completion": "进入片场",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "deep_inside:guide_02",
+          "objective": "取得替身身份",
+          "direction": "取得替身身份。",
+          "action": "到一号摄影棚一带等工作人员走开，再完成与演员的目标互动",
+          "completion": "富兰克林完成换装",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "deep_inside:guide_03",
+          "objective": "开走 JB 700",
+          "direction": "开走 JB 700。",
+          "action": "驾驶目标车驶离片场，按屏幕提示处理车载装置",
+          "completion": "摆脱追赶车辆",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "deep_inside:guide_04",
+          "objective": "把 JB 700 交到车库",
+          "direction": "把 JB 700 交到车库。",
+          "action": "将任务车停上车库标记并保护车身",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "minor_turbulence": {
+      "id": "m_minor_turbulence",
+      "name": "Minor Turbulence",
+      "title_zh": "有惊无险",
+      "title_zh_hant": "以小吃大",
+      "aliases": [
+        "以小吃大",
+        "小乱流"
+      ],
+      "chapter": 3,
+      "stages": [
+        {
+          "stage_id": "fly_into_cargo_bay",
+          "label": "超低空躲雷达贴近货机尾舱门飞进去",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "怎么进飞机",
+            "进不去",
+            "雷达",
+            "战机",
+            "导弹",
+            "坠机"
+          ],
+          "short_tip": "过军事基地一带保持贴水面或低谷低空，上空追近运输机打开的后货舱门稳稳冲进去。",
+          "detail": "开农用螺旋桨飞机起飞后先保持低空贴海避开桑库多雷达，过境再拉升追向超大运输机尾部放下的斜坡；保持航向正对货舱口中心略微调小油门直接冲着舱门口飞进去即进舱内战斗。",
+          "avoid": [
+            "飞太高提前被军事基地战斗机击落",
+            "撞在货舱边沿炸毁"
+          ]
+        },
+        {
+          "stage_id": "cargo_hold_bail",
+          "label": "车斗狂暴清敌并开吉普/降落伞逃生",
+          "phase": "combat",
+          "keywords": [
+            "货舱",
+            "降落伞",
+            "找不到",
+            "怎么出去",
+            "战机"
+          ],
+          "short_tip": "躲着点射车厢护栏守卫（或开狂暴），进驾驶舱控制飞机不久遭飞弹击伤后跳进货舱吉普开出机尾自动开伞。",
+          "detail": "舱内掩体点清全部梅利威瑟雇佣兵然后冲入前方驾驶舱调头；几秒后战机飞弹袭来被迫弃机，跑到货舱尾部直接进那辆吉普车踩死油门开出舱门跳伞落地。",
+          "avoid": [
+            "没跑去吉普车原地跟着货机一起坠地",
+            "跳伞后太晚按开伞摔死"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "飞不进去",
+            "货舱",
+            "太大风"
+          ],
+          "fix": "别着急加速硬顶：从货机正后方同高度缓缓逼近敞开的机尾舱门，稳住横滚调水平直对黑洞洞的斜坡口顶进去就行。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-minor-turbulence-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_caida_libre"
+      ],
+      "gold": [
+        "命中率至少 80%",
+        "驾驶梅萨驶出货机"
+      ],
+      "steps": []
+    },
+    "paleto_score_setup": {
+      "id": "m_paleto_score_setup",
+      "name": "Paleto Score Setup",
+      "title_zh": "佩立托劫案准备",
+      "title_zh_hant": "搶劫佩立托计劃",
+      "aliases": [
+        "搶劫佩立托计劃",
+        "佩立托湾抢劫侦查"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "警铃在哪",
+            "找不到"
+          ],
+          "fix": "银行侧门/招牌外墙上方墙面有个高亮方形小警铃盒，切手枪开一枪触发警报再跟崔佛跑回。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_minor_turbulence"
+      ],
+      "gold": [
+        "3 分 30 秒内开到银行",
+        "赢得回制毒工厂的竞速"
+      ],
+      "steps": [
+        {
+          "id": "paleto_score_setup:guide_01",
+          "objective": "接上莱斯特",
+          "direction": "接上莱斯特。",
+          "action": "去佩立托湾的标记接莱斯特",
+          "completion": "银行踩点目标出现",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "paleto_score_setup:guide_02",
+          "objective": "检查银行警报",
+          "direction": "检查银行警报。",
+          "action": "按任务提示触发银行警报测试，到对面的加油站观察",
+          "completion": "警车抵达并出现下一目标",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "paleto_score_setup:guide_03",
+          "objective": "返回筹备点",
+          "direction": "返回筹备点。",
+          "action": "按游戏目标返回实验室一带",
+          "completion": "可进入计划界面",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "paleto_score_setup:guide_04",
+          "objective": "挑选枪手",
+          "direction": "挑选枪手。",
+          "action": "在计划板确认本次行动的枪手和方案",
+          "completion": "筹备任务结算",
+          "phase": "mission_prep"
+        }
+      ]
+    },
+    "predator": {
+      "id": "m_predator",
+      "name": "Predator",
+      "title_zh": "狩猎之夜",
+      "title_zh_hant": "弱肉強食",
+      "aliases": [
+        "弱肉強食",
+        "铁血战士"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "最后一个找不到",
+            "打不着",
+            "卡在树林"
+          ],
+          "fix": "空中先用热成像狙掉前两个直立目标；第三人躲进草丛和浅河底，系统会提示切回地面富兰克林——跟着小查往河岸草丛追上去即可看到对方！"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-predator-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_paleto_score_setup"
+      ],
+      "gold": [
+        "命中率至少 70%",
+        "9 分钟内完成",
+        "3 次爆头",
+        "不伤害动物"
+      ],
+      "steps": [
+        {
+          "id": "predator:guide_01",
+          "objective": "追踪奥尼尔兄弟",
+          "direction": "追踪奥尼尔兄弟。",
+          "action": "富兰克林先跟住越野车，撞车后到残骸标记",
+          "completion": "镜头切到崔佛",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "predator:guide_02",
+          "objective": "驾驶直升机去森林",
+          "direction": "驾驶直升机去森林。",
+          "action": "从机场接管直升机并飞到任务搜索区",
+          "completion": "麦克取得热成像视角",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "predator:guide_03",
+          "objective": "搜索森林和河道",
+          "direction": "搜索森林和河道。",
+          "action": "在麦克视角核对热成像目标，按提醒切回富兰克林并跟随小查",
+          "completion": "剩余目标标记消失",
+          "phase": "combat"
+        },
+        {
+          "id": "predator:guide_04",
+          "objective": "接上富兰克林和小查",
+          "direction": "接上富兰克林和小查。",
+          "action": "在任务着陆点接人，再飞回机场",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "military_hardware": {
+      "id": "m_military_hardware",
+      "name": "Military Hardware",
+      "title_zh": "军用装备",
+      "title_zh_hant": "鐵馬金戈",
+      "aliases": [
+        "鐵馬金戈"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "车队跑太快",
+            "打不过"
+          ],
+          "fix": "直接开到前方岔口横车拦停，用富兰克林或麦克开大杀伤武器先解决吉普上机枪手，别损伤中间绿色标记大货车。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-military-hardware-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_paleto_score_setup"
+      ],
+      "gold": [
+        "5 次爆头",
+        "用游戏的黏弹道具阻停车队"
+      ],
+      "steps": [
+        {
+          "id": "military_hardware:guide_01",
+          "objective": "找到军方车队",
+          "direction": "找到军方车队。",
+          "action": "根据地图目标接近车队行驶路线并预留接管空间",
+          "completion": "可见任务运输车",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "military_hardware:guide_02",
+          "objective": "让车队停下",
+          "direction": "让车队停下。",
+          "action": "完成护送车交战目标，保住需要交付的军用卡车",
+          "completion": "任务卡车可以接管",
+          "phase": "combat"
+        },
+        {
+          "id": "military_hardware:guide_03",
+          "objective": "把军用卡车停入仓库",
+          "direction": "把军用卡车停入仓库。",
+          "action": "驾驶目标车到 Liquor Ace 后方的库房标记",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "the_paleto_score": {
+      "id": "heist_paleto",
+      "name": "The Paleto Score",
+      "title_zh": "佩立托劫案",
+      "title_zh_hant": "搶劫佩立托",
+      "aliases": [
+        "佩里托湾劫案",
+        "抢劫佩立托",
+        "搶劫佩立托",
+        "佩立托湾差事"
+      ],
+      "chapter": 4,
+      "stages": [
+        {
+          "stage_id": "juggernaut_push",
+          "label": "端火神机枪扫爆警车与直升机，避开正面坦克炮口切入后院",
+          "phase": "combat",
+          "keywords": [
+            "重甲",
+            "加特林",
+            "坦克",
+            "打不动",
+            "一直死",
+            "怎么过",
+            "rural_bank_heist"
+          ],
+          "short_tip": "优先加特林扫炸成排警车和空中直升机；遇主街军方坦克立刻向左转入民房后院别正面硬扛。",
+          "detail": "出银行门穿全甲无视手枪，长按加特林横扫道路车辆连环炸毁警队与空中直升机；打到军方开出两辆重型坦克堵街时，坦克炸不穿且主炮秒人——立刻按提示向左拐穿入居民后院和鸡舍掩护前进。",
+          "avoid": [
+            "端加特林站在大马路正中和坦克对着硬刚",
+            "没留意左路绕行缺口"
+          ]
+        },
+        {
+          "stage_id": "bulldozer_and_train",
+          "label": "切富兰克林开铲车护送搭档进鸡肉工厂，乘火车脱身",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "推土机",
+            "铲车",
+            "火车",
+            "工厂",
+            "掩护"
+          ],
+          "short_tip": "富兰克林开推土机全程举起铲斗挡在身前压路推进掩护麦克和崔佛进工厂跳火车。",
+          "detail": "切回富兰克林后迅速进重型黄色铲车全速开回工厂入口接应，全程按高举起铁铲遮挡挡风玻璃顺街铲开路障，让同伴冲进鸡肉工厂沿通道跳上行驶中的货运火车完美退场。",
+          "avoid": [
+            "没抬起铲斗导致在铲车驾驶室里被打死"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "坦克",
+            "打不死",
+            "炸不开",
+            "卡住了"
+          ],
+          "fix": "小镇里的坦克根本打不爆！坦克出现在路口那一刻别再贪输出，马上转身拐进旁边房子木栅栏后院走小路推进，随后切富兰克林开大铲车来救场。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-paleto-score-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_military_hardware"
+      ],
+      "gold": [
+        "发射超过 4,000 发弹药",
+        "命中率至少 50%",
+        "16 分钟内完成",
+        "在佩立托湾累计 100 万游戏币的附带损失"
+      ],
+      "steps": []
+    },
+    "derailed": {
+      "id": "m_derailed",
+      "name": "Derailed",
+      "title_zh": "脱轨而出",
+      "title_zh_hant": "覆車之軌",
+      "aliases": [
+        "覆車之軌",
+        "脱轨"
+      ],
+      "chapter": 4,
+      "stages": [
+        {
+          "stage_id": "jump_onto_train",
+          "label": "摩托走左边高崖土坡加速跃上行驶列车顶再换道",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "跳不上火车",
+            "摩托",
+            "列车",
+            "摔死",
+            "速度不够",
+            "exile3"
+          ],
+          "short_tip": "沿山脊小道保持加速冲出右侧高坡直接落在绿标货车箱平顶（别乱打方向），走到火车头扳道岔撞车。",
+          "detail": "骑桑切斯沿山坡靠崖追赶下方火车，在前方大跳台全速垂直冲起平稳落在货厢顶上；沿车顶跳跑进车头击退驾驶员切换铁路道岔开关撞停另一列客货车。",
+          "avoid": [
+            "上跳台前速度慢直接掉进两节车厢缝里",
+            "落地乱打方向滑下火车"
+          ]
+        },
+        {
+          "stage_id": "cut_container_and_escape_boat",
+          "label": "装黏弹炸集装箱拿公文包并用大艇沿大河撤离",
+          "phase": "combat",
+          "keywords": [
+            "集装箱",
+            "找不到",
+            "怎么炸",
+            "快艇",
+            "河道",
+            "直升机"
+          ],
+          "short_tip": "先往桥下河滩用火箭筒/黏弹轰开指定车厢门取得目标箱，上冲锋艇清掉追机沿峡谷开出外海。",
+          "detail": "切麦克潜行或对枪解决少数残敌后把黏弹贴在沉水集装箱侧面门框上引爆拿到目标物品，全速驶入快艇并切换用狙或机枪射下盘旋追击的敌方直升机。",
+          "avoid": [
+            "炸错旁边普通空白货柜"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "跳不上火车",
+            "老掉下去"
+          ],
+          "fix": "追上列车并行线后尽量靠近最前方的跳台正中拉高油门直跳；落车顶瞬间稍微轻点刹车稳定住车身后再下车走过去。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-derailed-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "heist_paleto"
+      ],
+      "gold": [
+        "11 分 30 秒内完成",
+        "让桑切斯达到极速",
+        "一次跳跃就落在火车上"
+      ],
+      "steps": []
+    },
+    "monkey_business": {
+      "id": "m_monkey_business",
+      "name": "Monkey Business",
+      "title_zh": "不法勾当",
+      "title_zh_hant": "不法勾當",
+      "aliases": [
+        "不法勾當"
+      ],
+      "chapter": 4,
+      "stages": [
+        {
+          "stage_id": "dive_and_cut_grate",
+          "label": "水底用切割器切开铁栅栏4个红点焊口，潜入用电磁电击枪推进",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "栅栏",
+            "怎么切",
+            "水下",
+            "氧气",
+            "门打不开",
+            "fbi5a"
+          ],
+          "short_tip": "游到发光水下管口按提示切掉 4 处红色锁点即可推开栅栏进馆内。",
+          "detail": "穿好潜水服下潜到大通道外铁网前，拿出氧焊切割器分别对准铁条上 4 个高亮焊点左右按住切割烧穿，游入通风排水道进馆。馆内使用高能电击枪(Stun Gun)放倒挡路研究员偷入安全区拿到容器。",
+          "avoid": [
+            "漏切一个角焊点导致铁栅栏弹不开",
+            "在密闭通道开真枪提前引发大量增援"
+          ]
+        },
+        {
+          "stage_id": "container_escape_heli",
+          "label": "边防守码头等崔佛运兵直升机吊起货柜脱险",
+          "phase": "combat",
+          "keywords": [
+            "集装箱",
+            "拖着",
+            "等不及",
+            "直升机",
+            "太慢"
+          ],
+          "short_tip": "戴夫进入货柜后在门口与海边木堆依托掩体撑住几十秒等崔佛开吊机勾住，随后直接升空撤离。",
+          "detail": "出大厦到码头的集装箱门边守住入口清除前几波特种队员与水鬼，很快崔佛驾驶运兵直升机降临下放磁铁钩吊走集装箱并返回高空机场降落。",
+          "avoid": [
+            "人离开集装箱周围过远导致挂钩任务失败"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "水下",
+            "铁网切不开",
+            "红点"
+          ],
+          "fix": "紧贴铁网按攻击键开启电焊枪，分别沿着铁网四角那 4 个橙红色光点慢慢横滑切掉就会直接掀开。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-monkey-business-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_derailed"
+      ],
+      "gold": [
+        "用电击枪制服 8 个敌人",
+        "15 次爆头",
+        "命中率至少 70%",
+        "13 分 30 秒内完成"
+      ],
+      "steps": []
+    },
+    "hang_ten": {
+      "id": "m_hang_ten",
+      "name": "Hang Ten",
+      "title_zh": "十全十美",
+      "title_zh_hant": "十全十美",
+      "aliases": [
+        "十趾悬空",
+        "十趾懸空",
+        "重温旧业"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "没反应"
+          ],
+          "fix": "停好车直接走到指定侧门/后门发光黄圈即进入过场剧情。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-hang-ten-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_monkey_business"
+      ],
+      "gold": [
+        "4 分钟内完成"
+      ],
+      "steps": [
+        {
+          "id": "hang_ten:guide_01",
+          "objective": "前往香草独角兽",
+          "direction": "前往香草独角兽。",
+          "action": "驾车前往夜总会门外的任务标记",
+          "completion": "抵达停车点",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "hang_ten:guide_02",
+          "objective": "进入任务过场",
+          "direction": "进入任务过场。",
+          "action": "停在指定位置等待夜总会过场结束",
+          "completion": "切换回麦克并收到任务结算",
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "surveying_the_score": {
+      "id": "m_surveying_the_score",
+      "name": "Surveying the Score",
+      "title_zh": "探路踩点",
+      "title_zh_hant": "劫前探路",
+      "aliases": [
+        "勘察大干一票",
+        "劫前探路"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "拍不到",
+            "入口",
+            "找不到"
+          ],
+          "fix": "两辆装甲车驶入市区高速立交桥下方会突然拐下一条灰色坡道洞口，直升机飞略高悬停在隧道正对面将镜头拉近对准两辆车进洞瞬间点击拍照。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-surveying-the-score-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_hang_ten"
+      ],
+      "gold": [
+        "跟车时不触发距离警告",
+        "20 秒内找到施工洞口",
+        "跟车途中驾机从桥下通过",
+        "跟车途中驾机穿过隧道",
+        "11 分钟内完成"
+      ],
+      "steps": [
+        {
+          "id": "surveying_the_score:guide_01",
+          "objective": "查看联合储蓄银行出入口",
+          "direction": "查看联合储蓄银行出入口。",
+          "action": "驾车依次查看银行标出的两处出入口",
+          "completion": "镜头切到崔佛",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "surveying_the_score:guide_02",
+          "objective": "起飞寻找装甲车队",
+          "direction": "起飞寻找装甲车队。",
+          "action": "去机场接管直升机，跟随莱斯特指示找到地图车队标记",
+          "completion": "车队出现在视野",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "surveying_the_score:guide_03",
+          "objective": "追踪装甲车队",
+          "direction": "追踪装甲车队。",
+          "action": "维持跟随距离，通过桥梁和隧道区域时观察车队去向",
+          "completion": "车队进入施工区",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "surveying_the_score:guide_04",
+          "objective": "检查施工洞口",
+          "direction": "检查施工洞口。",
+          "action": "按标记到阿卡迪乌斯商务中心附近，在指定洞口上方悬停让莱斯特观察",
+          "completion": "触发着陆或任务结算",
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "bury_the_hatchet": {
+      "id": "m_bury_the_hatchet",
+      "name": "Bury the Hatchet",
+      "title_zh": "真相大白",
+      "title_zh_hant": "真相大白",
+      "aliases": [
+        "重归于好"
+      ],
+      "chapter": 4,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "子弹不够",
+            "打不过"
+          ],
+          "fix": "贴紧附近石碑掩体放倒前两名巡逻目标并立刻走过去拾取他们掉落的高威步枪，后面就能一路顺畅清出墓园。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-bury-the-hatchet-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_deep_inside",
+        "m_surveying_the_score"
+      ],
+      "gold": [
+        "11 分钟内完成",
+        "20 次爆头",
+        "命中率至少 80%"
+      ],
+      "steps": [
+        {
+          "id": "bury_the_hatchet:guide_01",
+          "objective": "到机场出发",
+          "direction": "到机场出发。",
+          "action": "到洛圣都机场航站楼的任务入口",
+          "completion": "切往北扬克顿",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "bury_the_hatchet:guide_02",
+          "objective": "前往鲁登多夫墓地",
+          "direction": "前往鲁登多夫墓地。",
+          "action": "驾车到墓园并走到任务标出的墓碑",
+          "completion": "过场并更新战斗目标",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "bury_the_hatchet:guide_03",
+          "objective": "从墓地撤离",
+          "direction": "从墓地撤离。",
+          "action": "借墓碑掩护推进到指定车辆并进入",
+          "completion": "任务结束过场开始",
+          "phase": "combat"
+        }
+      ]
+    },
+    "pack_man": {
+      "id": "m_pack_man",
+      "name": "Pack Man",
+      "title_zh": "排除万难",
+      "title_zh_hant": "排除萬難",
+      "aliases": [
+        "排除萬難",
+        "护送大队"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "不会放路钉",
+            "太难开"
+          ],
+          "fix": "切到富兰克林倒车下来开 JB 700 时按左键/提示按键撒出地面路钉，直接把紧追车辆轮胎全部扎爆甩开。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-pack-man-gold-medal-walkthrough/",
+        "https://gtaguide.net/gta5/walkthrough/story-missions/pack-man/"
+      ],
+      "prereq": [
+        "m_bury_the_hatchet"
+      ],
+      "gold": [
+        "12 分钟内完成",
+        "尽量减少 JB 700 的损伤",
+        "用游戏撒钉装置处理 3 辆警车"
+      ],
+      "steps": [
+        {
+          "id": "pack_man:guide_01",
+          "objective": "把 Monroe 装上运车拖板",
+          "direction": "把 Monroe 装上运车拖板。",
+          "action": "从取车点开到 Hayes Autos，对准运车车道驶上拖板",
+          "completion": "镜头切到崔佛",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "pack_man:guide_02",
+          "objective": "驾驶运车卡车",
+          "direction": "驾驶运车卡车。",
+          "action": "按导航开往休息站，富兰克林换车时尽量保持平稳",
+          "completion": "出现富兰克林切换提示",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "pack_man:guide_03",
+          "objective": "利用 JB 700 甩开追兵",
+          "direction": "利用 JB 700 甩开追兵。",
+          "action": "依任务提示开出运车卡车并使用车载装置",
+          "completion": "警车停止追赶",
+          "phase": "lose_wanted"
+        },
+        {
+          "id": "pack_man:guide_04",
+          "objective": "交付整车车队",
+          "direction": "交付整车车队。",
+          "action": "去普罗科皮奥休息站跟莫莉会合",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "fresh_meat": {
+      "id": "m_fresh_meat",
+      "name": "Fresh Meat",
+      "title_zh": "任人宰割",
+      "title_zh_hant": "任人宰割",
+      "aliases": [
+        "新鲜肉品"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "找不到位置",
+            "手机怎么用"
+          ],
+          "fix": "打开富兰克林手机点击右下角红黑雷达 App，把车头转到小红点正好在屏幕上方的朝向一直开过去，抵达提示厂房即自动切入营救。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-fresh-meat-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_pack_man"
+      ],
+      "gold": [
+        "切换主角不超过 10 次",
+        "命中率至少 70%",
+        "10 次爆头",
+        "3 分钟内救出麦克",
+        "不手动设置地图导航点"
+      ],
+      "steps": [
+        {
+          "id": "fresh_meat:guide_01",
+          "objective": "从莱斯特处取得追踪应用",
+          "direction": "从莱斯特处取得追踪应用。",
+          "action": "按任务提示联系莱斯特并打开 Trackify",
+          "completion": "富兰克林可以读取定位信号",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "fresh_meat:guide_02",
+          "objective": "用 Trackify 找到仓库",
+          "direction": "用 Trackify 找到仓库。",
+          "action": "依据应用信号缩小范围并进入对应厂房",
+          "completion": "出现营救场景",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "fresh_meat:guide_03",
+          "objective": "营救麦克",
+          "direction": "营救麦克。",
+          "action": "沿仓库目标推进，切换后先处理迫近富兰克林的敌人",
+          "completion": "麦克恢复自由行动",
+          "phase": "combat"
+        },
+        {
+          "id": "fresh_meat:guide_04",
+          "objective": "从码头撤离并返回",
+          "direction": "从码头撤离并返回。",
+          "action": "按新目标取车脱身，再驾车回到麦克家",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "the_ballad_of_rocco": {
+      "id": "m_ballad_of_rocco",
+      "name": "The Ballad of Rocco",
+      "title_zh": "洛可的挽歌",
+      "title_zh_hant": "洛科的故事",
+      "aliases": [
+        "洛科的故事",
+        "罗科的叙事曲"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "跟丢了"
+          ],
+          "fix": "用加速跑车或靠超近车距打爆目标车辆后轮，目标车辆立刻失控打转即可迅速处理完。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-ballad-of-rocco-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_fresh_meat"
+      ],
+      "gold": [
+        "3 分钟内完成"
+      ],
+      "steps": [
+        {
+          "id": "the_ballad_of_rocco:guide_01",
+          "objective": "追上罗科",
+          "direction": "追上罗科。",
+          "action": "使用近处的车辆跟住逃离的目标",
+          "completion": "罗科仍在任务范围内",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "the_ballad_of_rocco:guide_02",
+          "objective": "完成追车目标",
+          "direction": "完成追车目标。",
+          "action": "按任务提示解决标记车辆上的目标人物",
+          "completion": "出现撤离目标",
+          "phase": "combat"
+        },
+        {
+          "id": "the_ballad_of_rocco:guide_03",
+          "objective": "离开现场",
+          "direction": "离开现场。",
+          "action": "按游戏要求离开事发区域并处理所罗门来电",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "cleaning_out_the_bureau": {
+      "id": "m_cleaning_out_the_bureau",
+      "name": "Cleaning out the Bureau",
+      "title_zh": "FIB清洁工",
+      "title_zh_hant": "FIB清潔工",
+      "aliases": [
+        "FIB清潔工",
+        "清理局子"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "老被发现"
+          ],
+          "fix": "只要小车还处于视野内就远一点跟，左上提示保持距离时及时减速拉出几十米空白。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-cleaning-out-the-bureau-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_fresh_meat"
+      ],
+      "gold": [
+        "核对全部车牌",
+        "跟踪清洁工时不被发现",
+        "9 分钟内完成"
+      ],
+      "steps": [
+        {
+          "id": "cleaning_out_the_bureau:guide_01",
+          "objective": "在车库出口辨认清洁工",
+          "direction": "在车库出口辨认清洁工。",
+          "action": "接上莱斯特后停到 FIB 车库的观察点，逐辆查看车牌",
+          "completion": "确认要跟踪的车辆",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "cleaning_out_the_bureau:guide_02",
+          "objective": "保持距离跟踪清洁工",
+          "direction": "保持距离跟踪清洁工。",
+          "action": "驾驶尾随到公寓一带，再步行跟到其楼门",
+          "completion": "目标进屋",
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "cleaning_out_the_bureau:guide_03",
+          "objective": "到公寓门口",
+          "direction": "到公寓门口。",
+          "action": "上楼到目标入口触发交谈",
+          "completion": "公寓过场结束",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "cleaning_out_the_bureau:guide_04",
+          "objective": "返回服装厂向莱斯特汇报",
+          "direction": "返回服装厂向莱斯特汇报。",
+          "action": "会合后把车开回工厂并上楼",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "architect_s_plans": {
+      "id": "m_architects_plans",
+      "name": "Architect's Plans",
+      "title_zh": "建筑蓝图",
+      "title_zh_hant": "建築藍圖",
+      "aliases": [
+        "建築藍圖",
+        "建筑师的蓝图"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "建筑师在哪",
+            "怎么拿图"
+          ],
+          "fix": "工地旁拿了黄色安全帽后再走上坡道追绿/蓝目标建筑师，跟进偏僻电梯/工棚走廊后背后无声敲晕捡包迅速撤出大门。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_cleaning_out_the_bureau"
+      ],
+      "gold": [
+        "45 秒内离开工地"
+      ],
+      "steps": [
+        {
+          "id": "architect_s_plans:guide_01",
+          "objective": "进入施工现场",
+          "direction": "进入施工现场。",
+          "action": "从工地门进入并接过工人提供的安全帽",
+          "completion": "可以继续跟随建筑师",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "architect_s_plans:guide_02",
+          "objective": "搭电梯跟到作业层",
+          "direction": "搭电梯跟到作业层。",
+          "action": "保持距离，使用另一部施工电梯跟到上层",
+          "completion": "建筑师进入下一片作业区",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "architect_s_plans:guide_03",
+          "objective": "拿到图纸公文包",
+          "direction": "拿到图纸公文包。",
+          "action": "等建筑师远离其他工人后取得任务公文包并从施工电梯离开",
+          "completion": "公文包目标完成",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "architect_s_plans:guide_04",
+          "objective": "回到服装厂选择方案",
+          "direction": "回到服装厂选择方案。",
+          "action": "上楼查看计划板并确认消防员或屋顶方案",
+          "completion": "筹备任务更新",
+          "phase": "mission_prep"
+        }
+      ]
+    },
+    "m_getaway_vehicle_bureau": {
+      "id": "m_getaway_vehicle_bureau",
+      "name": "Getaway Vehicle (The Bureau Raid)",
+      "title_zh": "撤离载具（突袭FIB）",
+      "title_zh_hant": "逃亡載具（突襲FIB）",
+      "aliases": [
+        "逃亡載具（突襲FIB）"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://grandtheftwiki.com/Getaway_Vehicle",
+        "https://www.igrandtheftauto.com/gta5/guides/the-bureau-raid-and-set-up",
+        "https://www.gamepressure.com/gtav/66-getaway-vehicle-2/z455e5"
+      ],
+      "prereq": [
+        "m_architects_plans"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "m_getaway_vehicle_bureau_zh_1",
+          "objective": "确认撤离车",
+          "direction": "找未被三位主角占用的四门车。",
+          "action": "进入驾驶位检查任务提示，保留合适的车辆。",
+          "completion": "车辆被判定适用。",
+          "phase": "mission_prep",
+          "controls": [
+            "enter_exit_vehicle"
+          ]
+        },
+        {
+          "id": "m_getaway_vehicle_bureau_zh_2",
+          "objective": "在 FIB 大厦附近登记",
+          "direction": "把车开到远离入口的可停车位置。",
+          "action": "将车停在大厦周边的僻静停车点，打给莱斯特并选登记撤离车。",
+          "completion": "莱斯特确认位置。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "phone_open",
+            "phone_select"
+          ]
+        }
+      ]
+    },
+    "fire_truck": {
+      "id": "m_fire_truck",
+      "name": "Fire Truck",
+      "title_zh": "消防车",
+      "title_zh_hant": "消防車",
+      "aliases": [
+        "消防車"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "怎么叫",
+            "消防车在哪"
+          ],
+          "fix": "打开手机 -> 拨号/紧急联系打 911 -> 屏幕提示按键选择消防（Fire），消防车就会直接开来停在你身前！"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-fire-truck-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_architects_plans"
+      ],
+      "gold": [
+        "用游戏手机拨 911 联系消防队",
+        "无损交付消防车"
+      ],
+      "steps": [
+        {
+          "id": "fire_truck:guide_01",
+          "objective": "取得消防车",
+          "direction": "取得消防车。",
+          "action": "可通过游戏手机的紧急服务呼叫消防部门，车辆到达后按目标接管",
+          "completion": "车已接管并出现警星",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "fire_truck:guide_02",
+          "objective": "甩开警方",
+          "direction": "甩开警方。",
+          "action": "保护任务消防车并脱离警方视线",
+          "completion": "警星清零",
+          "phase": "lose_wanted"
+        },
+        {
+          "id": "fire_truck:guide_03",
+          "objective": "交付消防车",
+          "direction": "交付消防车。",
+          "action": "驶到服装厂桥下的标记停车并下车",
+          "completion": "筹备完成",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "the_bureau_raid": {
+      "id": "heist_bureau",
+      "name": "The Bureau Raid",
+      "title_zh": "突袭FIB",
+      "title_zh_hant": "突襲FIB",
+      "aliases": [
+        "FIB突袭",
+        "FIB突襲",
+        "突袭联邦调查局",
+        "突襲FIB",
+        "突袭办公室"
+      ],
+      "chapter": 5,
+      "stages": [
+        {
+          "stage_id": "infiltrate_and_grab_drive",
+          "label": "依消防/绳降路线直达核心机房取走机密硬盘",
+          "phase": "interaction_or_special",
+          "keywords": [
+            "机房",
+            "电脑",
+            "黑客",
+            "消防员",
+            "绳降",
+            "怎么开",
+            "agency_heist3a"
+          ],
+          "short_tip": "消防线先安好两处爆破点退出楼再穿上装备进楼直奔目标门；屋顶线跳伞降停机坪一路往下杀至机房。",
+          "detail": "若走消防队伪装路线：进入大楼假装打扫并在特定楼层墙柱装好爆破装置出门引爆，随后换消防装趁浓烟坐电梯上机房贴门炸开取硬盘。若走屋顶(Roof)路线：跳伞精确落在大楼停机坪用切玻璃破入，切富兰克林守电脑解锁进度条后取走目标盘。",
+          "avoid": [
+            "没把楼梯间火势/敌特警清理干净就硬冲正门",
+            "漏拿核心机器旁的硬盘驱动器"
+          ]
+        },
+        {
+          "stage_id": "breakout_to_getaway",
+          "label": "靠墙与楼梯掩体杀到底层救护/逃亡车甩掉通缉",
+          "phase": "combat",
+          "keywords": [
+            "出口",
+            "电梯",
+            "一直死",
+            "找不到路",
+            "楼梯间"
+          ],
+          "short_tip": "沿着带绿色/黄色指示门的楼梯间向下逐层掩体推进，出门上接应车辆换乘开离市区脱警。",
+          "detail": "取盘警报全响后按提示冲向逃生楼梯道（部分通道受阻会改走外墙垂降或消防电梯井），全程靠每层转角墙体掩体清除大量特警防伏击，直到出大门坐进接应的救护车/逃亡汽车，迅速驶至指定小巷换乘销毁接应车即过。",
+          "avoid": [
+            "站楼梯走廊中央无掩体换弹",
+            "忘记销毁接应救护/任务车"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "迷路",
+            "出不去",
+            "找不到路"
+          ],
+          "fix": "被火墙封路时看小地图黄色点提示往破洞外窗走（屋顶线会提示利用降绳外墙垂降到地面楼层；消防线则穿烟梯下至电梯外厅）。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_architects_plans"
+      ],
+      "gold": [],
+      "steps": [],
+      "approaches": {
+        "fire_crew": {
+          "prereq": [
+            "m_fire_truck",
+            "m_getaway_vehicle_bureau"
+          ],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_bureau_raid_fire_crew_zh_1",
+              "objective": "以清洁工身份进楼",
+              "direction": "出示证件，通过闸机到指定楼层。",
+              "action": "穿清洁工制服到 FIB 大厦，经安检登记后乘任务电梯。",
+              "completion": "到达指定办公室区域。",
+              "phase": "mission_prep",
+              "controls": [
+                "move",
+                "context_action"
+              ]
+            },
+            {
+              "id": "the_bureau_raid_fire_crew_zh_2",
+              "objective": "完成清洁与设备布置",
+              "direction": "清洁标记地面，按提示处理设备。",
+              "action": "拖把弄脏后回水桶清洗。完成指定办公区域的任务互动再离开。",
+              "completion": "切换到消防车队。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "mission_prompt"
+              ]
+            },
+            {
+              "id": "the_bureau_raid_fire_crew_zh_3",
+              "objective": "取回资料后撤离",
+              "direction": "随消防队到服务器位置，随后沿任务路线撤出。",
+              "action": "关注氧气状态，跟上队友并按电梯井提示下降。",
+              "completion": "全队撤到任务车。",
+              "phase": "escape_scene",
+              "controls": [
+                "move",
+                "mission_prompt"
+              ]
+            }
+          ]
+        },
+        "roof": {
+          "prereq": [],
+          "sources": [
+            "https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_bureau_raid_roof_zh_1",
+              "objective": "跳伞进入屋顶",
+              "direction": "开伞后对准 FIB 主屋顶。",
+              "action": "从直升机跳下，保持高度滑向主楼顶，开伞后修正落点。",
+              "completion": "在主楼顶会合。",
+              "phase": "mission_prep",
+              "controls": [
+                "parachute_deploy",
+                "parachute_steer"
+              ]
+            },
+            {
+              "id": "the_bureau_raid_roof_zh_2",
+              "objective": "在电脑上破解",
+              "direction": "匹配任务 IP 和字母组合，等待下载。",
+              "action": "进入目标房间操作电脑，逐项核对地址与密码，然后护住队友和下载进度。",
+              "completion": "下载完成并刷新撤离目标。",
+              "phase": "interaction_or_special",
+              "controls": [
+                "mission_prompt"
+              ]
+            },
+            {
+              "id": "the_bureau_raid_roof_zh_3",
+              "objective": "循撤离标记下楼",
+              "direction": "跟队友到楼外会合点。",
+              "action": "借掩体通过走廊，按任务交互走下撤离路线，找到原定队友车辆。",
+              "completion": "队伍驶离大厦。",
+              "phase": "escape_scene",
+              "controls": [
+                "take_cover",
+                "move",
+                "enter_exit_vehicle"
+              ]
+            }
+          ]
+        }
+      },
+      "gold_by_approach": {
+        "fire_crew": [
+          "18 分钟内完成",
+          "撤离时氧气至少 40%",
+          "3 分钟内完成拖地",
+          "30 秒内完成电梯井下降"
+        ],
+        "roof": [
+          "避免误伤平民",
+          "20 次爆头",
+          "命中率至少 70%",
+          "45 秒内破解",
+          "19 分钟内完成",
+          "降落在主屋顶"
+        ]
+      }
+    },
+    "the_wrap_up": {
+      "id": "m_the_wrap_up",
+      "name": "The Wrap Up",
+      "title_zh": "十面埋伏",
+      "title_zh_hant": "十面埋伏",
+      "aliases": [
+        "真相大白"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "一直死",
+            "太多人"
+          ],
+          "fix": "千万别急着下中庭台阶！背靠楼廊厚石柱侧身探头一个个点杀对面阳台敌人，切出崔佛用带爆破/高倍狙能几枪打爆直升机。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-the-wrap-up-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "heist_bureau"
+      ],
+      "gold": [
+        "7 分钟内完成",
+        "18 次爆头",
+        "处理追来的直升机"
+      ],
+      "steps": [
+        {
+          "id": "the_wrap_up:guide_01",
+          "objective": "前往科尔茨中心阳台",
+          "direction": "前往科尔茨中心阳台。",
+          "action": "从中庭沿任务区域的楼梯上去找戴夫",
+          "completion": "会面过场后出现敌人",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "the_wrap_up:guide_02",
+          "objective": "守住阳台",
+          "direction": "守住阳台。",
+          "action": "依提示切换角色并清理压制阳台的敌人和直升机",
+          "completion": "能下楼支援戴夫",
+          "phase": "combat"
+        },
+        {
+          "id": "the_wrap_up:guide_03",
+          "objective": "护送戴夫到停车场",
+          "direction": "护送戴夫到停车场。",
+          "action": "跟住戴夫处理沿路威胁，直到他的车辆离开",
+          "completion": "只剩玩家撤离目标",
+          "phase": "combat"
+        },
+        {
+          "id": "the_wrap_up:guide_04",
+          "objective": "驶向会合点",
+          "direction": "驶向会合点。",
+          "action": "从停车场取得车辆并沿地图驶往晨光区标记",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "reuniting_the_family": {
+      "id": "m_reuniting_the_family",
+      "name": "Reuniting the Family",
+      "title_zh": "合家团聚",
+      "title_zh_hant": "一家團聚",
+      "aliases": [
+        "一家團聚",
+        "重聚一家"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "找不到人"
+          ],
+          "fix": "跟小地图亮黄/蓝色指示到达门前即可触发自动对话上车。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-reuniting-the-family-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_cleaning_out_the_bureau"
+      ],
+      "gold": [
+        "10 分 30 秒内完成"
+      ],
+      "steps": [
+        {
+          "id": "reuniting_the_family:guide_01",
+          "objective": "去咖啡店找阿曼达",
+          "direction": "去咖啡店找阿曼达。",
+          "action": "驾车到标记的 Bean Machine 与阿曼达会合",
+          "completion": "会合过场开始",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "reuniting_the_family:guide_02",
+          "objective": "在纹身店找崔茜",
+          "direction": "在纹身店找崔茜。",
+          "action": "前往纹身店并按雷兹罗场景的提示完成互动",
+          "completion": "崔茜跟随",
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "reuniting_the_family:guide_03",
+          "objective": "送家人去心理诊所",
+          "direction": "送家人去心理诊所。",
+          "action": "载家人到弗里德兰德医生处并按目标返家",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "legal_trouble": {
+      "id": "m_legal_trouble",
+      "name": "Legal Trouble",
+      "title_zh": "法律纠纷",
+      "title_zh_hant": "法律問題",
+      "aliases": [
+        "法律問題",
+        "法律麻烦"
+      ],
+      "chapter": 5,
+      "stages": [
+        {
+          "stage_id": "airport_runway_chase",
+          "label": "高速跟入国际机场跑道贴紧车辆直至过场并抢走胶片罐",
+          "phase": "driving_or_chase",
+          "keywords": [
+            "机场",
+            "胶片",
+            "警察太多",
+            "拿不到",
+            "追不上",
+            "solomon3"
+          ],
+          "short_tip": "冲进机场栅栏避开对面冲撞的警车紧跟到底触发动画，拿胶片开跑入附近跑道角落脱星。",
+          "detail": "在马路保持中等距离不要把莫莉逼下海但也不能跟丢，随其冲破大门驶入国际机场后小心躲避跑道横向堵截的警车，一路跟进指定大机库触发剧情拿回胶片；随后抢出停旁边的跑车绕着机场高架下阴影处停稳等消星。",
+          "avoid": [
+            "机场内迎面硬撞警车打翻导致跟丢目标车辆",
+            "刚拿回胶片就在跑道中间原地停下被警察围住"
+          ]
+        }
+      ],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "拿完胶片",
+            "逃不出机场"
+          ],
+          "fix": "拿到地面胶片别磨蹭，顺着机库侧边停着的车辆冲出大停机坪，开到机场底层航站楼地道或高架停车场掩体柱背后极易消星。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-legal-trouble-gold-medal-walkthrough/",
+        "https://thegta.wiki/wiki/legal-trouble/",
+        "https://docs.fivem.net/docs/game-references/controls/"
+      ],
+      "prereq": [
+        "m_reuniting_the_family"
+      ],
+      "gold": [
+        "5 分 30 秒内完成",
+        "一辆载具达到极速",
+        "2 分钟内解除通缉",
+        "观看新闻镜头 15 秒"
+      ],
+      "steps": [
+        {
+          "id": "m_legal_trouble_01",
+          "objective": "追踪莫莉的车",
+          "direction": "跟随莫莉的车驶进机场，避开跑道上的障碍。",
+          "action": "保持车距跟到机场。冲金牌时，可在直线安全路段按 R 看新闻镜头，累计观看 15 秒。",
+          "completion": "莫莉在机库附近弃车。",
+          "controls": [
+            "car_accelerate",
+            "news_camera"
+          ],
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "m_legal_trouble_02",
+          "objective": "拿回胶片",
+          "direction": "下车跟进机库，在目标标记处取胶片。",
+          "action": "进机库后跟上任务目标，等画面更新再捡起胶片罐。",
+          "completion": "胶片已回收，目标变为解除通缉。",
+          "controls": [
+            "sprint",
+            "context_action"
+          ],
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "m_legal_trouble_03",
+          "objective": "撤离机场",
+          "direction": "沿机库出口撤离机场，留意标出的可用载具。",
+          "action": "若使用机库外的飞机，沿可用跑道起飞并远离警力搜索区。",
+          "completion": "通缉解除后收到任务结算。",
+          "controls": [
+            "enter_exit_vehicle",
+            "air_throttle",
+            "air_pitch"
+          ],
+          "phase": "lose_wanted"
+        }
+      ]
+    },
+    "lamar_down": {
+      "id": "m_lamar_down",
+      "name": "Lamar Down",
+      "title_zh": "兄弟有难",
+      "title_zh_hant": "兄弟有難",
+      "aliases": [
+        "拉玛遇险",
+        "拉瑪遇險",
+        "拉玛落难",
+        "兄弟有難",
+        "十面埋伏"
+      ],
+      "chapter": 5,
+      "stages": [],
+      "stuck_fixes": [
+        {
+          "symptom_keywords": [
+            "拉玛总死",
+            "一直被包"
+          ],
+          "fix": "到达厂房先不要急着钻入木屋核心，利用富兰克林和崔佛在左右侧方山坡高打低先把门口屋顶与堆木旁的红标全部清理过半，再救拉玛最安稳。"
+        }
+      ],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-lamar-down-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_the_wrap_up",
+        "m_reuniting_the_family"
+      ],
+      "gold": [
+        "18 次爆头",
+        "三位主角各处理至少一个敌人",
+        "命中率至少 70%",
+        "13 分 30 秒内完成"
+      ],
+      "steps": [
+        {
+          "id": "lamar_down:guide_01",
+          "objective": "前往锯木厂",
+          "direction": "前往锯木厂。",
+          "action": "按任务标记和队友会合",
+          "completion": "会合过场开始",
+          "phase": "travel_to_target"
+        },
+        {
+          "id": "lamar_down:guide_02",
+          "objective": "进入锯木厂",
+          "direction": "进入锯木厂。",
+          "action": "沿木料堆推进并留意屋顶和传送带附近的敌人",
+          "completion": "队友报告狙击手",
+          "phase": "combat"
+        },
+        {
+          "id": "lamar_down:guide_03",
+          "objective": "找到拉玛",
+          "direction": "找到拉玛。",
+          "action": "按提示切换队友清理高处和平台上的敌人并到拉玛身边",
+          "completion": "拉玛开始跟随",
+          "phase": "combat"
+        },
+        {
+          "id": "lamar_down:guide_04",
+          "objective": "送拉玛回家",
+          "direction": "送拉玛回家。",
+          "action": "等增援清完后带拉玛乘车去他家",
+          "completion": "任务结算",
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "meltdown": {
+      "id": "m_meltdown",
+      "name": "Meltdown",
+      "title_zh": "崩溃危机",
+      "title_zh_hant": "崩潰危機",
+      "aliases": [
+        "崩潰危機"
+      ],
+      "chapter": 5,
+      "stages": [
+        {
+          "stage_id": "meltdown_premiere",
+          "label": "参加首映礼",
+          "phase": "mission_prep",
+          "keywords": [
+            "首映",
+            "礼服",
+            "影院"
+          ],
+          "short_tip": "换上正装，随吉米去首映礼。",
+          "detail": "到服装店买正装，按任务标记上加长轿车并进入红毯。",
+          "avoid": [
+            "绕开吉米直接离开"
+          ]
+        },
+        {
+          "stage_id": "meltdown_home",
+          "label": "返回住所保护家人",
+          "phase": "combat",
+          "keywords": [
+            "阿曼达",
+            "特蕾西",
+            "家人",
+            "住宅"
+          ],
+          "short_tip": "赶回家，从掩体接应家人。",
+          "detail": "抵达住所后先确认受威胁的家人位置，处理游戏敌人，再清理入口。",
+          "avoid": [
+            "误伤被挟持的家人"
+          ]
+        }
+      ],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-meltdown-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "m_legal_trouble",
+        "m_lamar_down"
+      ],
+      "gold": [
+        "6 分 30 秒内完成",
+        "一辆载具达到极速",
+        "12 次爆头",
+        "以爆头方式解救阿曼达和特蕾西"
+      ],
+      "steps": []
+    },
+    "planning_the_big_score": {
+      "id": "planning_the_big_score",
+      "name": "Planning the Big Score",
+      "title_zh": "作案计划",
+      "title_zh_hant": "劫前谋划",
+      "aliases": [
+        "大干一票计划",
+        "大干一票（计划）",
+        "大幹一票計劃",
+        "劫前谋划"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-planning-the-score-mission-walkthrough/"
+      ],
+      "prereq": [
+        "m_meltdown"
+      ],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "planning_the_big_score_01",
+          "objective": "前往香草独角兽",
+          "direction": "进入香草独角兽办公室开会。",
+          "action": "跟随任务标记前往俱乐部办公室并触发筹备会议。",
+          "completion": "出现计划板。",
+          "controls": [
+            "move"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "planning_the_big_score_02",
+          "objective": "确认路线与团员",
+          "direction": "在计划板核对两条路线的前置与团员。",
+          "action": "选定巧妙或大胆方案，核对车手岗位与分成后提交。",
+          "completion": "莱斯特发送所选方案的前置任务。",
+          "controls": [
+            "mission_prompt"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "stingers": {
+      "id": "stingers",
+      "name": "Stingers",
+      "title_zh": "胎刺",
+      "title_zh_hant": "偷竊胎刺",
+      "aliases": [
+        "偷窃胎刺",
+        "钉刺带",
+        "偷竊胎刺"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-stingers-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [
+        {
+          "issue": "任务车损毁",
+          "fix": "保留原车，避开警车与路障。"
+        }
+      ],
+      "gold": [
+        "2 分钟内取得运输车并脱离",
+        "无损交付警用运输车"
+      ],
+      "steps": [
+        {
+          "id": "stingers_01",
+          "objective": "取得警用运输车",
+          "direction": "找警署停车区的警用运输车。",
+          "action": "前往任务标记的警署停车区，确认车厢内载有胎刺的警用运输车并开走。",
+          "completion": "任务改为脱警或交付。",
+          "controls": [
+            "enter_exit_vehicle"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "stingers_02",
+          "objective": "交付胎刺",
+          "direction": "妥善甩开警车，把运输车完整送回。",
+          "action": "保留任务车，解除通缉后沿标记驶入交付点。",
+          "completion": "运输车入库。",
+          "controls": [
+            "car_accelerate",
+            "car_brake_reverse"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "gauntlet": {
+      "id": "gauntlet",
+      "name": "Gauntlet",
+      "title_zh": "铁腕",
+      "title_zh_hant": "鐵腕",
+      "aliases": [
+        "铁腕车",
+        "鐵腕車",
+        "鐵腕"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "提交邮件中的对应车辆",
+        "无损交车",
+        "单车改装花费至少 17,000 游戏币"
+      ],
+      "steps": [
+        {
+          "id": "gauntlet_01",
+          "objective": "按邮件找车",
+          "direction": "按莱斯特的三封线索辨认铁腕。",
+          "action": "用邮件照片核对圆堡山停车楼、罗克福德山购物区与米申罗的位置，逐辆取得。",
+          "completion": "坐上对应铁腕，出现改车路线。",
+          "controls": [
+            "phone_open",
+            "phone_select",
+            "enter_exit_vehicle"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "gauntlet_02",
+          "objective": "改装铁腕",
+          "direction": "把每辆铁腕开到改车行做劫案改装。",
+          "action": "购买劫案专用套件；追求金牌时核对改装花费及车身状况。",
+          "completion": "改装完成，给出车库标记。",
+          "controls": [
+            "car_accelerate"
+          ],
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "gauntlet_03",
+          "objective": "将车交到指定车库",
+          "direction": "沿黄线稳妥送车，避免碰撞。",
+          "action": "安装任务套件后将车辆完整停进交付车库，重复直到三辆齐全。",
+          "completion": "莱斯特确认车辆备齐。",
+          "controls": [
+            "car_accelerate",
+            "car_brake_reverse"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "driller": {
+      "id": "driller",
+      "name": "Driller",
+      "title_zh": "钻孔机",
+      "title_zh_hant": "鑽洞機",
+      "aliases": [
+        "钻机",
+        "鑽機",
+        "钻洞机",
+        "鑽洞機"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-driller-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "5 分钟内完成",
+        "未被发现地取得钻机"
+      ],
+      "steps": [
+        {
+          "id": "driller_01",
+          "objective": "进入钻机停放区",
+          "direction": "寻找装载钻孔机的牵引车。",
+          "action": "沿仓场外围观察看守与目标拖车，选择看守无法发现的时机进入驾驶室。",
+          "completion": "驾驶目标牵引车。",
+          "controls": [
+            "stealth",
+            "enter_exit_vehicle"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "driller_02",
+          "objective": "交付钻机",
+          "direction": "保住牵引车与挂车，把钻机送到交付点。",
+          "action": "带着钻机驶离，若已被发现则先清除通缉，按标记把挂车送入指定区域。",
+          "completion": "钻机交付。",
+          "controls": [
+            "car_accelerate",
+            "car_brake_reverse"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "sidetracked": {
+      "id": "sidetracked",
+      "name": "Sidetracked",
+      "title_zh": "偏离正轨",
+      "title_zh_hant": "偏離正軌",
+      "aliases": [
+        "偏离轨道",
+        "大干一票转移目标",
+        "偏離正軌"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "4 分 30 秒内完成",
+        "取走列车时未被发现"
+      ],
+      "steps": [
+        {
+          "id": "sidetracked_01",
+          "objective": "在采石场改道",
+          "direction": "到采石场信号室，先确保工人不会报警。",
+          "action": "在车站附近按游戏目标处理两名工人，进入信号室操作道岔，等车头停入支线。",
+          "completion": "目标列车停入支线。",
+          "controls": [
+            "aim",
+            "context_action"
+          ],
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "sidetracked_02",
+          "objective": "用天吊运车头",
+          "direction": "切到直升机驾驶员，下降到车头上方再挂磁铁。",
+          "action": "对齐车头按 E 启用磁铁，飞到机场货车拖板上方降稳后按提示卸载。",
+          "completion": "第一辆拖板收到车头。",
+          "controls": [
+            "character_wheel",
+            "air_hook",
+            "air_throttle"
+          ],
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "sidetracked_03",
+          "objective": "吊运平板车厢",
+          "direction": "用同样方法把一节平板车厢吊到另一辆货车。",
+          "action": "回支线吊起平板车厢，返回机场将其对准另一辆拖板再释放。",
+          "completion": "两件货物都已交付。",
+          "controls": [
+            "air_hook",
+            "air_throttle"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "m_getaway_vehicle_big_score": {
+      "id": "m_getaway_vehicle_big_score",
+      "name": "Getaway Vehicle (The Big Score)",
+      "title_zh": "撤离载具（大干一票）",
+      "title_zh_hant": "逃亡載具（大幹一票）",
+      "aliases": [
+        "逃亡載具（大幹一票）"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "m_getaway_vehicle_big_score_01",
+          "objective": "选适用车辆",
+          "direction": "找一辆状况良好的四门车准备撤离。",
+          "action": "选车后查看屏幕是否确认适用，按照莱斯特给出的地点前往。",
+          "completion": "出现指定停车位置。",
+          "controls": [
+            "enter_exit_vehicle"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "m_getaway_vehicle_big_score_02",
+          "objective": "确认停放地点",
+          "direction": "把车停入标记区域并向莱斯特确认。",
+          "action": "驶到指定位置，停好后遵循电话提示登记这辆车。",
+          "completion": "莱斯特确认撤离车已就位。",
+          "controls": [
+            "car_accelerate",
+            "phone_open",
+            "phone_select"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "the_big_score": {
+      "id": "the_big_score",
+      "name": "The Big Score",
+      "title_zh": "大干一票",
+      "title_zh_hant": "大幹一票",
+      "aliases": [
+        "联合储蓄劫案",
+        "聯合儲蓄劫案",
+        "最后一票",
+        "大幹一票"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/",
+        "https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "planning_the_big_score"
+      ],
+      "fails": [],
+      "gold": [],
+      "steps": [],
+      "approaches": {
+        "subtle": {
+          "prereq": [
+            "stingers",
+            "gauntlet"
+          ],
+          "sources": [
+            "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+            "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+            "https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_big_score_subtle_01",
+              "objective": "隧道中布置胎刺",
+              "direction": "早上八点前到隧道口，按提示铺设胎刺。",
+              "action": "开到标记位置按互动键部署胎刺，挪开己方车并等待运钞车。",
+              "completion": "运钞车停下，队友开始换轮胎。",
+              "controls": [
+                "car_accelerate",
+                "context_action"
+              ],
+              "phase": "mission_prep"
+            },
+            {
+              "id": "the_big_score_subtle_02",
+              "objective": "运钞车进入储蓄所",
+              "direction": "开运钞车进联合储蓄所，随经理办理交接。",
+              "action": "跟着领队与银行经理，通过升降机进入金库并护送推车回运钞车。",
+              "completion": "黄金装上两辆运钞车。",
+              "controls": [
+                "car_accelerate",
+                "move"
+              ],
+              "phase": "interaction_or_special"
+            },
+            {
+              "id": "the_big_score_subtle_03",
+              "objective": "控制路口信号",
+              "direction": "切到富兰克林，绿灯放行己方车辆。",
+              "action": "按小地图调节信号灯，阻滞追踪车辆，保持两辆己方车前进。",
+              "completion": "运钞车驶到装运点。",
+              "controls": [
+                "character_wheel",
+                "mission_prompt"
+              ],
+              "phase": "interaction_or_special"
+            },
+            {
+              "id": "the_big_score_subtle_04",
+              "objective": "护送转装与撤离",
+              "direction": "在转装点依托掩体守住车队。",
+              "action": "清理来袭的游戏敌人后上铁腕，维持车队速度并把车开入运输挂车。",
+              "completion": "车队装载完成。",
+              "controls": [
+                "take_cover",
+                "enter_exit_vehicle",
+                "car_accelerate"
+              ],
+              "phase": "escape_scene"
+            }
+          ]
+        },
+        "obvious": {
+          "prereq": [
+            "driller",
+            "sidetracked",
+            "m_getaway_vehicle_big_score"
+          ],
+          "sources": [
+            "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+            "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+            "https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/"
+          ],
+          "steps": [
+            {
+              "id": "the_big_score_obvious_01",
+              "objective": "驾驶钻机开墙",
+              "direction": "让钻头对准施工隧道尽头的金库墙。",
+              "action": "切到富兰克林后慢速调整钻机，停稳对准墙体，按提示启动钻头。",
+              "completion": "墙体打开，进入装运阶段。",
+              "controls": [
+                "car_accelerate",
+                "mission_prompt"
+              ],
+              "phase": "interaction_or_special"
+            },
+            {
+              "id": "the_big_score_obvious_02",
+              "objective": "装载并护送黄金",
+              "direction": "掩护装载，让队友把黄金运上吊挂直升机。",
+              "action": "利用金库出入口掩体控制游戏敌人，按标记逐段保护队友与黄金。",
+              "completion": "两架直升机带着吊货起飞。",
+              "controls": [
+                "take_cover",
+                "aim",
+                "fire"
+              ],
+              "phase": "combat"
+            },
+            {
+              "id": "the_big_score_obvious_03",
+              "objective": "到会合点撤离",
+              "direction": "接上队友，使用选好的四门撤离车脱警。",
+              "action": "跟随任务标记离开街区，在交付前按要求消除通缉。",
+              "completion": "地面队伍离开警戒区。",
+              "controls": [
+                "enter_exit_vehicle",
+                "car_accelerate"
+              ],
+              "phase": "escape_scene"
+            },
+            {
+              "id": "the_big_score_obvious_04",
+              "objective": "与列车对齐后卸货",
+              "direction": "驾驶吊挂直升机对准移动列车，在提示出现时放货。",
+              "action": "跟随队机前进，按剧情配合莱斯特处理追击，最后保持与平板车节同向同速再卸下黄金。",
+              "completion": "黄金落在列车上，飞往机场。",
+              "controls": [
+                "air_throttle",
+                "air_yaw",
+                "mission_prompt"
+              ],
+              "phase": "driving_or_chase"
+            }
+          ]
+        }
+      },
+      "gold_by_approach": {
+        "subtle": [
+          "20 次爆头",
+          "射击命中率至少 60%",
+          "信号灯切换少于 10 次"
+        ],
+        "obvious": [
+          "16 分钟内完成",
+          "20 次爆头",
+          "射击命中率至少 60%",
+          "30 秒内将黄金投放到列车"
+        ]
+      }
+    },
+    "something_sensible": {
+      "id": "something_sensible",
+      "name": "Something Sensible",
+      "title_zh": "明智之举",
+      "title_zh_hant": "明智之舉",
+      "aliases": [
+        "结局 A",
+        "結局 A",
+        "A结局",
+        "A結局",
+        "明智之舉"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-something-sensible-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "由富兰克林完成对崔佛的终局行动"
+      ],
+      "steps": [
+        {
+          "id": "something_sensible_01",
+          "objective": "跟住崔佛的车",
+          "direction": "盯住崔佛的车辆，保持路线内跟车。",
+          "action": "驾驶富兰克林追到油田，避免目标脱离视野。",
+          "completion": "追逐进入油罐区过场。",
+          "controls": [
+            "car_accelerate",
+            "car_brake_reverse"
+          ],
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "something_sensible_02",
+          "objective": "完成油田对峙",
+          "direction": "停稳后按当前画面目标解决对峙。",
+          "action": "等过场结束后对准目标附近的燃油，完成富兰克林这一段的终局动作。",
+          "completion": "触发结局过场。",
+          "controls": [
+            "aim",
+            "fire"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "the_time_s_come": {
+      "id": "the_time_s_come",
+      "name": "The Time's Come",
+      "title_zh": "因果循环",
+      "title_zh_hant": "因果循環",
+      "aliases": [
+        "结局 B",
+        "結局 B",
+        "B结局",
+        "B結局",
+        "因果循環"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-the-times-come-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "完成对麦克的终局行动"
+      ],
+      "steps": [
+        {
+          "id": "the_time_s_come_01",
+          "objective": "追往发电厂",
+          "direction": "跟住麦克的车直到发电厂。",
+          "action": "沿道路追至发电厂，之后下车跟上楼梯与平台的标记。",
+          "completion": "两人到达高处对峙。",
+          "controls": [
+            "car_accelerate",
+            "move"
+          ],
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "the_time_s_come_02",
+          "objective": "按提示完成最终选择",
+          "direction": "到达平台后按画面确认当前选择。",
+          "action": "完成高台互动；两种即时操作都会结束当前路线。",
+          "completion": "触发结局过场。",
+          "controls": [
+            "mission_prompt"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "the_third_way": {
+      "id": "the_third_way",
+      "name": "The Third Way",
+      "title_zh": "第三条路",
+      "title_zh_hant": "第三條路",
+      "aliases": [
+        "结局 C",
+        "結局 C",
+        "C结局",
+        "C結局",
+        "难以抉择",
+        "難以抉擇",
+        "第三條路"
+      ],
+      "chapter": 6,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.gamersky.com/z/gta5/handbook/?tag=wap",
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922",
+        "https://www.powerpyx.com/gta-v-the-third-way-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "the_big_score"
+      ],
+      "fails": [],
+      "gold": [
+        "21 分 30 秒内完成",
+        "20 次爆头",
+        "射击命中率至少 70%",
+        "用近战处理史崔奇",
+        "爆头处理史蒂夫",
+        "用黏弹处理陈伟"
+      ],
+      "steps": [
+        {
+          "id": "the_third_way_01",
+          "objective": "进入铸造厂",
+          "direction": "接上拉玛，到铸造厂集合。",
+          "action": "富兰克林开车接拉玛并把他送到铸造厂入口，沿目标进厂与麦克和崔佛会合。",
+          "completion": "三主角进入布防阶段。",
+          "controls": [
+            "car_accelerate",
+            "move"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "the_third_way_02",
+          "objective": "依次接应队友",
+          "direction": "按目标切换主角，接应拉玛与失联队友。",
+          "action": "先依托铸造厂掩体，接到拉玛无线电后用富兰克林支援入口；随后按提示切到麦克接应崔佛。",
+          "completion": "敌人清理后队友在正门重聚。",
+          "controls": [
+            "character_wheel",
+            "take_cover",
+            "aim",
+            "fire"
+          ],
+          "phase": "combat"
+        },
+        {
+          "id": "the_third_way_03",
+          "objective": "处理三条目标线",
+          "direction": "逐个完成三位主角的目标，切换以画面为准。",
+          "action": "崔佛处理史蒂夫，麦克处理史崔奇，富兰克林处理陈伟；逐个核对各主角任务标记。",
+          "completion": "三条目标线全部结束。",
+          "controls": [
+            "character_wheel",
+            "mission_prompt"
+          ],
+          "phase": "interaction_or_special"
+        },
+        {
+          "id": "the_third_way_04",
+          "objective": "送车到海岸",
+          "direction": "按导航送指定车辆到海岸会合点。",
+          "action": "控制崔佛驾驶德温所在的任务车辆，到悬崖集合并按画面完成终局互动。",
+          "completion": "触发结局过场。",
+          "controls": [
+            "car_accelerate",
+            "mission_prompt"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "pulling_favors": {
+      "id": "sf_tonya_1",
+      "name": "Pulling Favors",
+      "title_zh": "牵拖人情（一）",
+      "title_zh_hant": "牽拖人生一",
+      "aliases": [
+        "牽拖人生一"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-pulling-favors-gold-medal-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "pulling_favors_01",
+          "objective": "跟汤雅取拖车",
+          "direction": "跟汤雅到扣押场，使用停车场的拖车。",
+          "action": "和汤雅上拖车，按导航前往需要拖走的汽车。",
+          "completion": "拖车到目标车附近。",
+          "controls": [
+            "enter_exit_vehicle",
+            "car_accelerate"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "pulling_favors_02",
+          "objective": "挂车并交付",
+          "direction": "对准目标前保险杠倒车挂钩，再送回扣押场。",
+          "action": "降低拖钩，慢倒让挂钩接车，再升钩，跟导航把车辆拖回扣押场。",
+          "completion": "标线内卸钩完成交付。",
+          "controls": [
+            "mission_prompt",
+            "car_brake_reverse"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "shift_work": {
+      "id": "shift_work",
+      "name": "Shift Work",
+      "title_zh": "换班工作",
+      "title_zh_hant": "競速時刻",
+      "aliases": [
+        "競速時刻"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-shift-work-gold-medal-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "shift_work_01",
+          "objective": "与阿浩会合",
+          "direction": "按夜间任务标记前往竞速集合点。",
+          "action": "富兰克林在夜间见阿浩，开合适的车进入起跑位。",
+          "completion": "倒计时开始。",
+          "controls": [
+            "enter_exit_vehicle"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "shift_work_02",
+          "objective": "完成街头竞速",
+          "direction": "循检查点路线跑完比赛。",
+          "action": "在急弯前减速，必要时使用富兰克林驾驶特技，逐个穿过检查点。",
+          "completion": "冲线出现赛果。",
+          "controls": [
+            "car_accelerate",
+            "special_ability"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "paparazzo": {
+      "id": "paparazzo",
+      "name": "Paparazzo",
+      "title_zh": "狗仔队",
+      "title_zh_hant": "狗仔",
+      "aliases": [
+        "狗仔"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-paparazzo-gold-medal-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "paparazzo_01",
+          "objective": "载比佛利跟拍",
+          "direction": "上摩托带着比佛利跟拍目标车辆。",
+          "action": "追随豪华轿车并保持可拍摄的距离，注意车流。",
+          "completion": "任务目标切换到竞争对手。",
+          "controls": [
+            "enter_exit_vehicle",
+            "car_accelerate"
+          ],
+          "phase": "driving_or_chase"
+        },
+        {
+          "id": "paparazzo_02",
+          "objective": "甩掉竞争对手",
+          "direction": "等画面确认竞争对手位置后跟上。",
+          "action": "按任务提示骑到竞争对手附近，交给比佛利处理，然后送他到指定位置。",
+          "completion": "比佛利下车。",
+          "controls": [
+            "car_accelerate"
+          ],
+          "phase": "driving_or_chase"
+        }
+      ]
+    },
+    "paparazzo_the_partnership": {
+      "id": "paparazzo_the_partnership",
+      "name": "Paparazzo - The Partnership",
+      "title_zh": "狗仔队：合作伙伴",
+      "title_zh_hant": "狗仔-合作關係",
+      "aliases": [
+        "狗仔-合作關係"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-paparazzo-the-partnership-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "paparazzo_the_partnership_01",
+          "objective": "到比佛利的位置",
+          "direction": "跟随地图标记到约定地点。",
+          "action": "富兰克林走进标记，触发与比佛利的会面。",
+          "completion": "出现合作对话。",
+          "controls": [
+            "move"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "paparazzo_the_partnership_02",
+          "objective": "等待拍摄委托",
+          "direction": "听完委托，留意后续电话和新标记。",
+          "action": "离开会合点，等待比佛利告知具体拍摄目标。",
+          "completion": "自由探索恢复并收到后续委托。",
+          "controls": [
+            "phone_open"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "far_out": {
+      "id": "far_out",
+      "name": "Far Out",
+      "title_zh": "有朋自远方来",
+      "title_zh_hant": "遠方的朋友",
+      "aliases": [
+        "遠方的朋友"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "far_out_01",
+          "objective": "到沙漠见欧米加",
+          "direction": "前往沙漠任务标记与欧米加会面。",
+          "action": "富兰克林走近欧米加听完他对失散零件的说明。",
+          "completion": "解锁飞船零件收集。",
+          "controls": [
+            "move"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "far_out_02",
+          "objective": "开始收集零件",
+          "direction": "从可确认的地标开始逐个收集飞船零件。",
+          "action": "保留收集进度，满 50 个后按任务标记返回交付。",
+          "completion": "50 个零件满足后开放返回任务。",
+          "controls": [
+            "move"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "the_final_frontier": {
+      "id": "the_final_frontier",
+      "name": "The Final Frontier",
+      "title_zh": "冲向外太空",
+      "title_zh_hant": "航向未知",
+      "aliases": [
+        "航向未知"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "the_final_frontier_01",
+          "objective": "带齐零件回去",
+          "direction": "收齐 50 个飞船零件再前往欧米加的车库。",
+          "action": "地图出现返回标记后，用富兰克林抵达指定地点。",
+          "completion": "进入车库过场。",
+          "controls": [
+            "car_accelerate"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "the_final_frontier_02",
+          "objective": "查看任务奖励",
+          "direction": "完成会面后确认车库里的奖励载具。",
+          "action": "等待过场结束，按正常上车键查看奖励。",
+          "completion": "任务完成。",
+          "controls": [
+            "enter_exit_vehicle"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "a_starlet_in_vinewood": {
+      "id": "a_starlet_in_vinewood",
+      "name": "A Starlet in Vinewood",
+      "title_zh": "好麦坞明日之星",
+      "title_zh_hant": "好麥塢的明日之星",
+      "aliases": [
+        "好麥塢的明日之星"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-a-starlet-in-vinewood-gold-medal-walkthrough/"
+      ],
+      "prereq": [],
+      "fails": [],
+      "gold": [],
+      "steps": [
+        {
+          "id": "a_starlet_in_vinewood_01",
+          "objective": "调查信件线索",
+          "direction": "收齐 50 份信件碎片后查看相遇地点。",
+          "action": "用富兰克林前往地图上出现的任务标记。",
+          "completion": "触发与德赖弗斯的对话。",
+          "controls": [
+            "move"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "a_starlet_in_vinewood_02",
+          "objective": "处理逃离目标",
+          "direction": "按画面确认目标，及时跟上。",
+          "action": "对话后看清跑走的游戏目标和任务要求，有条件时留意金牌目标。",
+          "completion": "记录相遇结果。",
+          "controls": [
+            "mission_prompt"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "pulling_another_favor": {
+      "id": "sf_tonya_2",
+      "name": "Pulling Another Favor",
+      "title_zh": "牵拖人情（二）",
+      "title_zh_hant": "牽拖人生二",
+      "aliases": [
+        "牽拖人生二"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://www.powerpyx.com/gta-v-pulling-another-favor-gold-medal-walkthrough/"
+      ],
+      "prereq": [
+        "sf_tonya_1"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "sf_tonya_2_01",
+          "objective": "随汤雅去取拖车",
+          "direction": "先和汤雅到扣押场取拖车。",
+          "action": "到指定扣押场取拖车，再按黄线驶向任务车辆。",
+          "completion": "抵达需要拖走的车辆。",
+          "controls": [
+            "enter_exit_vehicle",
+            "car_accelerate"
+          ],
+          "phase": "mission_prep"
+        },
+        {
+          "id": "sf_tonya_2_02",
+          "objective": "拖回任务车辆",
+          "direction": "对准车辆降下拖钩，再送回扣押场。",
+          "action": "慢倒到车头并确认挂牢，抬起拖钩。进入指定区域后放下车辆。",
+          "completion": "目标车辆在交付区域脱钩。",
+          "controls": [
+            "mission_prompt"
+          ],
+          "phase": "interaction_or_special"
+        }
+      ]
+    },
+    "pulling_favors_again": {
+      "id": "pulling_favors_again",
+      "name": "Pulling Favors Again",
+      "title_zh": "牵拖人情（三）",
+      "title_zh_hant": "牽拖人生三",
+      "aliases": [
+        "牽拖人生三"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://gta.fandom.com/wiki/Pulling_Favors_Again"
+      ],
+      "prereq": [
+        "sf_tonya_2"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "pulling_favors_again_zh_1",
+          "objective": "赶到铁路区",
+          "direction": "取得拖车后按标记赶到铁路上的故障车。",
+          "action": "接近车头前提前调整拖车角度，准备挂钩。",
+          "completion": "拖车与汽车在同一轨道方向。",
+          "phase": "mission_prep",
+          "controls": [
+            "car_accelerate"
+          ]
+        },
+        {
+          "id": "pulling_favors_again_zh_2",
+          "objective": "拖离铁轨并交车",
+          "direction": "先让故障车离开铁轨，随后送到修理店。",
+          "action": "挂稳后立即驶出轨道；让车主上车并按导航送往修理店，停入标线卸钩。",
+          "completion": "故障车在修理区交付。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "still_pulling_favors": {
+      "id": "still_pulling_favors",
+      "name": "Still Pulling Favors",
+      "title_zh": "牵拖人情（四）",
+      "title_zh_hant": "牽拖人生四",
+      "aliases": [
+        "牽拖人生四"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://gta.fandom.com/wiki/Still_Pulling_Favors"
+      ],
+      "prereq": [
+        "pulling_favors_again"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "still_pulling_favors_zh_1",
+          "objective": "接汤雅委托",
+          "direction": "读短信并回电话，再去取拖车。",
+          "action": "读完汤雅的讯息并联系她，按导航从扣押场取得拖车。",
+          "completion": "故障车位置出现。",
+          "phase": "mission_prep",
+          "controls": [
+            "phone_open",
+            "phone_select"
+          ]
+        },
+        {
+          "id": "still_pulling_favors_zh_2",
+          "objective": "拖车去修理店",
+          "direction": "挂车后带上司机去标记的修理店。",
+          "action": "对正车头降钩，车主坐好后开往指定地点，停到标线内再卸钩。",
+          "completion": "车辆与司机安全抵达。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "pulling_one_last_favor": {
+      "id": "pulling_one_last_favor",
+      "name": "Pulling One Last Favor",
+      "title_zh": "牵拖人情（五）",
+      "title_zh_hant": "牽拖人生五",
+      "aliases": [
+        "牽拖人生五"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://gta.fandom.com/wiki/Pulling_One_Last_Favor"
+      ],
+      "prereq": [
+        "still_pulling_favors"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "pulling_one_last_favor_zh_1",
+          "objective": "接人并取拖车",
+          "direction": "在酒铺见汤雅，再开拖车去事故地点。",
+          "action": "和汤雅上车，沿导航抵达受损汽车所在位置。",
+          "completion": "出现拖车目标提示。",
+          "phase": "mission_prep",
+          "controls": [
+            "car_accelerate"
+          ]
+        },
+        {
+          "id": "pulling_one_last_favor_zh_2",
+          "objective": "拖回戴维斯扣押场",
+          "direction": "确认挂牢后沿黄线拖回扣押场。",
+          "action": "用低速转弯防止碰撞，进指定车位再放下车辆。",
+          "completion": "交付完成。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    },
+    "paparazzo_the_sex_tape": {
+      "id": "paparazzo_the_sex_tape",
+      "name": "Paparazzo - The Sex Tape",
+      "title_zh": "狗仔队：性爱录像",
+      "title_zh_hant": "狗仔-性愛影片",
+      "aliases": [
+        "狗仔-性愛影片"
+      ],
+      "chapter": 1,
+      "stages": [],
+      "stuck_fixes": [],
+      "sources": [
+        "https://gta.fandom.com/wiki/Paparazzo_-_The_Sex_Tape"
+      ],
+      "prereq": [
+        "paparazzo"
+      ],
+      "gold": [],
+      "steps": [
+        {
+          "id": "paparazzo_the_sex_tape_zh_1",
+          "objective": "带比佛利到取景位置",
+          "direction": "跟比佛利到指定地点，避开游戏警卫视线。",
+          "action": "以当前任务路线前进，按画面进入拍摄模式。",
+          "completion": "画面出现目标与取景提示。",
+          "phase": "mission_prep",
+          "controls": [
+            "move"
+          ]
+        },
+        {
+          "id": "paparazzo_the_sex_tape_zh_2",
+          "objective": "稳定镜头与撤离",
+          "direction": "围绕目标保持取景，跟比佛利撤回车上。",
+          "action": "镜头中心对准标记对象，坐上任务车后继续保持取景。",
+          "completion": "录制任务完成。",
+          "phase": "interaction_or_special",
+          "controls": [
+            "mission_prompt"
+          ]
+        }
+      ]
+    }
+  },
+  "controls_pc": {
+    "move": "W/A/S/D",
+    "sprint": "Left Shift",
+    "jump": "Space",
+    "stealth": "Left Ctrl",
+    "enter_exit_vehicle": "F",
+    "context_action": "E",
+    "special_ability": "Caps Lock",
+    "character_wheel": "Left Alt (hold)",
+    "switch_michael": "F5",
+    "switch_franklin": "F6",
+    "switch_trevor": "F7",
+    "cycle_camera": "V",
+    "look_behind_on_foot": "C",
+    "pause_map": "P",
+    "aim": "Right mouse",
+    "fire": "Left mouse",
+    "reload": "R",
+    "take_cover": "Q",
+    "throw_grenade_sticky": "G（瞄准时快捷投掷）",
+    "detonate_sticky": "G",
+    "melee_light": "R",
+    "melee_heavy": "O",
+    "melee_dodge": "Space",
+    "weapon_wheel": "Tab (hold)",
+    "weapon_next_prev": "Mouse wheel",
+    "weapon_direct": "1-9 (4 heavy, 5 special, 6 pistol, 7 SMG, 8 rifle, 9 sniper)",
+    "car_accelerate": "W",
+    "car_brake_reverse": "S",
+    "car_steer": "A/D",
+    "car_handbrake": "Space",
+    "car_horn": "E",
+    "car_headlights": "H",
+    "bike_front_brake": "Q",
+    "bicycle_sprint": "Caps Lock",
+    "sub_throttle": "W/S",
+    "sub_turn": "A/D",
+    "sub_pitch": "Num8/Num5",
+    "sub_ascend_descend": "Left Shift / Left Ctrl",
+    "air_throttle": "W (up) / S (down)",
+    "air_yaw": "A/D",
+    "air_roll": "Num4/Num6",
+    "air_pitch": "Num8/Num5",
+    "air_fire": "Space",
+    "air_landing_gear": "G",
+    "air_hook": "E",
+    "parachute_deploy": "Left mouse or F",
+    "parachute_steer": "W/A/S/D",
+    "parachute_brake": "Q/E",
+    "parachute_precision": "Left Shift",
+    "parachute_smoke": "X",
+    "parachute_detach": "F",
+    "phone_open": "Up arrow",
+    "phone_navigate": "Arrow keys",
+    "phone_select": "Enter or Left mouse",
+    "phone_back": "Backspace or Right mouse",
+    "phone_special": "Space (e.g. snap a photo / camera options)",
+    "yoga_pose": "随画面按住 W/A/S/D 的指定组合并移鼠标",
+    "yoga_breathe": "稳住姿势后同时按住鼠标左键和右键",
+    "thermal_camera": "E（任务显示热成像提示时）",
+    "mission_prompt": "按当前任务画面显示的 PC 键位",
+    "ejector_seat": "E（弹射提示出现时）",
+    "news_camera": "R（出现新闻镜头提示时）",
+    "jb700_spikes": "E（JB 700 撒钉提示出现时）"
+  },
+  "cards": [
+    {
+      "card_id": "complications_window",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "armenian3"
+      ],
+      "tags": [
+        "翻窗",
+        "进屋",
+        "皮卡"
+      ],
+      "hints": {
+        "direction": "找贴着低屋檐的园丁皮卡。",
+        "approach": "从皮卡爬上矮屋顶，再找打开的浴室窗。",
+        "walkthrough": "跨过院墙后找到园丁皮卡，爬上车顶和低屋檐，穿过浴室窗。进入浴室即完成入屋。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-complications-gold-medal-walkthrough/",
+      "chapter": 1
+    },
+    {
+      "card_id": "jewel_photo",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "jewelry_setup1"
+      ],
+      "tags": [
+        "拍照",
+        "门禁",
+        "摄像头"
+      ],
+      "hints": {
+        "direction": "先站到能同时拍齐三处安保设施的位置。",
+        "approach": "取景时把通风口、摄像头和门禁键盘同时放进画面。",
+        "walkthrough": "打开手机拍照，把三处设施收入一帧并发给莱斯特。等任务目标更新。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
+      "chapter": 1
+    },
+    {
+      "card_id": "jewel_vent",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "jewelry_setup1"
+      ],
+      "tags": [
+        "屋顶",
+        "通风口",
+        "通风设备"
+      ],
+      "hints": {
+        "direction": "沿旁边工地的楼梯找屋顶通风设备。",
+        "approach": "先看相邻工地入口，爬上屋顶后寻找空气流通设备。",
+        "walkthrough": "从工地楼梯上顶层，找到通风设施并按取景要求给莱斯特拍照。新任务指示确认成功。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
+      "chapter": 1
+    },
+    {
+      "card_id": "jewel_gas",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "jewelry_heist"
+      ],
+      "tags": [
+        "毒气",
+        "投掷",
+        "通风管"
+      ],
+      "hints": {
+        "direction": "在有通风管的屋顶等投掷提示。",
+        "approach": "切到富兰克林并对准进气口，确认投掷线后再松手。",
+        "walkthrough": "登上已侦察的屋顶，对准指定通风孔投掷游戏道具。看到店内触发过场即已投中。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/",
+      "chapter": 1
+    },
+    {
+      "card_id": "port_crane",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "scouting_the_port"
+      ],
+      "tags": [
+        "吊机",
+        "起重机",
+        "吊具",
+        "对准"
+      ],
+      "hints": {
+        "direction": "把吊具放到标记箱的正上方。",
+        "approach": "先校准吊具与箱顶，再按任务提示下降；抓牢后才起升。",
+        "walkthrough": "沿轨道移动吊车到标记箱上方，对齐四角，下降并锁住箱体，提升后缓慢送至指定装载区。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "port_photo",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "scouting_the_port"
+      ],
+      "tags": [
+        "拍船",
+        "三张照片",
+        "货船拍照"
+      ],
+      "hints": {
+        "direction": "先对照提示拍齐船首、甲板和船尾。",
+        "approach": "站在任务指定观察点，通过手机分开拍摄三处。",
+        "walkthrough": "逐张发送，确认任务由拍照更新为离开港区。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "interrogation_identity",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "by_the_book"
+      ],
+      "tags": [
+        "审讯",
+        "线索",
+        "怎么认",
+        "辨认"
+      ],
+      "hints": {
+        "direction": "先听完整身份线索，再用瞄准镜核对。",
+        "approach": "对照口述的外貌与行为线索，保持镜头观察到条件吻合。",
+        "walkthrough": "等队友补全线索后切换观察人物，逐项核对。画面提示更新后执行当前游戏目标。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "yoga_pose",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "did_somebody_say_yoga"
+      ],
+      "tags": [
+        "瑜伽",
+        "呼吸",
+        "姿势",
+        "鼠标"
+      ],
+      "hints": {
+        "direction": "先保持屏幕指定的姿势，再按住双鼠标键。",
+        "approach": "按住指定的 W/A/S/D 组合，并把鼠标移到目标方向。等姿势稳定才呼吸。",
+        "walkthrough": "按照画面保持键盘和鼠标方向。稳定后同时按住鼠标左右键，等呼吸指示结束后再松开。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "roof_parachute",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "the_bureau_raid"
+      ],
+      "tags": [
+        "跳伞",
+        "开伞",
+        "降落"
+      ],
+      "hints": {
+        "direction": "用降落伞对准 FIB 楼顶的大平台。",
+        "approach": "到可开伞位置按 F 或鼠标左键。通过 W/A/S/D 修正，低速降落时用 Q/E 制动。",
+        "walkthrough": "保持屋顶处于可达滑翔路线，开伞后校准主屋顶；看见落在主屋顶并更新任务目标再解开。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+      "approach": "roof",
+      "chapter": 5
+    },
+    {
+      "card_id": "roof_hacker",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "the_bureau_raid"
+      ],
+      "tags": [
+        "黑客",
+        "破解",
+        "IP",
+        "密码"
+      ],
+      "hints": {
+        "direction": "逐项核对画面给出的目标地址和字母。",
+        "approach": "IP 界面找与屏幕目标相同的数字组合。密码界面依序确认经过选区的目标字母。",
+        "walkthrough": "打开任务电脑并选中破解程序，按屏幕确认键匹配目标地址，再完成字母题。等下载任务出现。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+      "approach": "roof",
+      "chapter": 5
+    },
+    {
+      "card_id": "bureau_mop",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "the_bureau_raid"
+      ],
+      "tags": [
+        "拖地",
+        "水桶",
+        "消防员"
+      ],
+      "hints": {
+        "direction": "先到水桶旁清洗拖把。",
+        "approach": "用画面互动键清理指定污迹，拖把变脏后回水桶清洗。",
+        "walkthrough": "完成每个标记污迹，最后按任务目标处理设备。屏幕目标更新即结束拖地。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+      "approach": "fire_crew",
+      "chapter": 5
+    },
+    {
+      "card_id": "sub_dive",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "minisub",
+        "the_merryweather_heist"
+      ],
+      "tags": [
+        "潜艇",
+        "下潜",
+        "声呐"
+      ],
+      "hints": {
+        "direction": "先下潜到目标深度，沿导航标记移动。",
+        "approach": "以目标和海底地标校准深度，随任务提示操纵推进与俯仰。",
+        "walkthrough": "降低深度变化速度，逐步接近标记物；标记由搜寻切到回收或返航即已接触目标。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "cargobob_hook",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "cargobob",
+        "the_merryweather_heist",
+        "sidetracked"
+      ],
+      "tags": [
+        "挂钩",
+        "磁铁",
+        "运兵直升机"
+      ],
+      "hints": {
+        "direction": "先在吊物正上方悬停，再按 E。",
+        "approach": "对齐目标后慢慢下降，留出悬停空间，看到提示后用 E 操作挂钩或磁铁。",
+        "walkthrough": "稳住高度，垂直对准吊物，按 E 操作吊具，确认目标跟着机体升起后再加速。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "three_character_cues",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "three_s_company",
+        "the_third_way"
+      ],
+      "tags": [
+        "切换主角",
+        "换人",
+        "切换角色"
+      ],
+      "hints": {
+        "direction": "等游戏出现切换提示，再切到标记的主角。",
+        "approach": "左 Alt 打开角色轮盘。默认也可用 F5、F6、F7 选择麦克、富兰克林和崔佛。",
+        "walkthrough": "读底部的新目标与角色高亮。在队友需要接应或视角切换解锁后选提示主角，确认目标更新。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-threes-company-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "sticky_pc",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "docks_heista",
+        "the_merryweather_heist",
+        "the_third_way"
+      ],
+      "tags": [
+        "黏弹",
+        "粘性炸弹",
+        "引爆键"
+      ],
+      "hints": {
+        "direction": "游戏道具已放置时，用默认 G 键引爆。",
+        "approach": "确认当前阶段要求引爆，再退到有掩体、远离队友的位置。",
+        "walkthrough": "在剧情允许的阶段准备好，按 G 引爆已放置的虚拟道具。确认目标标记更新。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "train_magnet",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "sidetracked"
+      ],
+      "tags": [
+        "吊火车",
+        "吊车厢",
+        "列车"
+      ],
+      "hints": {
+        "direction": "用天吊直升机对准火车头再降高度。",
+        "approach": "吊车头和车厢分两趟，交付时分别对准机场的两个拖板。",
+        "walkthrough": "接近车头或平板车厢后按 E 吸附，飞往机场。对准对应拖板，当提示出现后放货。"
+      },
+      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/",
+      "chapter": 6
+    },
+    {
+      "card_id": "driller_wall",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "the_big_score"
+      ],
+      "tags": [
+        "启动钻机",
+        "钻墙",
+        "隧道尽头"
+      ],
+      "hints": {
+        "direction": "让钻头对准隧道尽头标出的金库墙。",
+        "approach": "给后轮转向留余量，以低速修正并停稳，等待启钻提示。",
+        "walkthrough": "沿施工隧道对准标记墙面。不要紧贴墙再试着急转。出现操作提示后启钻。"
+      },
+      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+      "approach": "obvious",
+      "chapter": 6
+    },
+    {
+      "card_id": "subtle_lights",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "the_big_score"
+      ],
+      "tags": [
+        "信号灯",
+        "交通灯",
+        "放行"
+      ],
+      "hints": {
+        "direction": "使己方车队通过路口，阻断追来的车辆。",
+        "approach": "切到富兰克林，参考小地图的车队位置，避免把己方两车分开。",
+        "walkthrough": "按屏幕键位调整路口灯号。让己方车先过，再对追踪车辆的路口切换信号。"
+      },
+      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+      "approach": "subtle",
+      "chapter": 6
+    },
+    {
+      "card_id": "gauntlet_mail",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "gauntlet"
+      ],
+      "tags": [
+        "铁腕",
+        "找车",
+        "邮件"
+      ],
+      "hints": {
+        "direction": "先核对莱斯特的邮件照片再找车。",
+        "approach": "到邮件标明的三个城区找同款车，主线交付要求配置劫案改装。",
+        "walkthrough": "用圆堡山停车楼、罗克福德山购物区和米申罗的邮件线索找到三辆车，分别改装和交付。"
+      },
+      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/",
+      "chapter": 6
+    },
+    {
+      "card_id": "by_the_book_getaway",
+      "card_type": "mechanic",
+      "mission_keys": [
+        "m_getaway_vehicle_blitz",
+        "m_getaway_vehicle_bureau",
+        "m_getaway_vehicle_big_score"
+      ],
+      "tags": [
+        "怎么登记",
+        "撤离车",
+        "逃亡载具"
+      ],
+      "hints": {
+        "direction": "接到准备撤离车的任务后检查停车地点。",
+        "approach": "找适用车辆，停到当前任务要求的位置，等游戏出现电话登记选项。",
+        "walkthrough": "停车后打开电话联系当前任务联系人；选中标记撤离位置的选项，听到确认或见目标更新。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-getaway-vehicle-walkthrough-blitz-play-vehicle/",
+      "chapter": 3
+    },
+    {
+      "card_id": "jewel_plan",
+      "card_type": "planning",
+      "mission_keys": [
+        "jewelry_setup1",
+        "jewelry_heist"
+      ],
+      "title": "珠宝店劫案筹备",
+      "tags": [
+        "筹备",
+        "路线对比",
+        "选人",
+        "团员",
+        "方案"
+      ],
+      "hints": {
+        "direction": "先核对方案前置条件与成员岗位。",
+        "approach": "巧妙路线重视潜入准备，大胆路线准备卡宾步枪。",
+        "walkthrough": "巧妙路线重视潜入准备，大胆路线准备卡宾步枪。\n巧妙路线可用瑞奇（4%）节省分成，代价是取货窗口较短。帕奇（12%，若已解锁）比低经验枪手可靠；卡里姆（8%）的撤离能力取决于历练。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
+      "chapter": 1
+    },
+    {
+      "card_id": "merryweather_plan",
+      "card_type": "planning",
+      "mission_keys": [
+        "scouting_the_port",
+        "minisub",
+        "cargobob"
+      ],
+      "title": "梅利威瑟劫案筹备",
+      "tags": [
+        "筹备",
+        "路线对比",
+        "选人",
+        "团员",
+        "方案"
+      ],
+      "hints": {
+        "direction": "先核对方案前置条件与成员岗位。",
+        "approach": "货轮路线重潜入与水下回收，离岸路线增做运兵机。",
+        "walkthrough": "货轮路线重潜入与水下回收，离岸路线增做运兵机。\n本案使用剧情队伍；选择你更熟悉的狙击支援或直升机吊运流程。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
+      "chapter": 2
+    },
+    {
+      "card_id": "paleto_plan",
+      "card_type": "planning",
+      "mission_keys": [
+        "paleto_score_setup",
+        "military_hardware"
+      ],
+      "title": "佩立托劫案筹备",
+      "tags": [
+        "筹备",
+        "路线对比",
+        "选人",
+        "团员",
+        "方案"
+      ],
+      "hints": {
+        "direction": "先核对方案前置条件与成员岗位。",
+        "approach": "佩立托劫案走单一路线，筹备重点是装备和枪手。",
+        "walkthrough": "佩立托劫案走单一路线，筹备重点是装备和枪手。\n厨师或帕奇的分成均为 12%。经验较少的枪手可能拖慢撤离并影响战利品，先核对计划板上的可选人。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
+      "chapter": 4
+    },
+    {
+      "card_id": "bureau_plan",
+      "card_type": "planning",
+      "mission_keys": [
+        "architect_s_plans",
+        "fire_truck",
+        "m_getaway_vehicle_bureau"
+      ],
+      "title": "FIB 突袭筹备",
+      "tags": [
+        "筹备",
+        "路线对比",
+        "选人",
+        "团员",
+        "方案"
+      ],
+      "hints": {
+        "direction": "先核对方案前置条件与成员岗位。",
+        "approach": "消防员方案要准备消防车和撤离车，屋顶方案需要跳伞与破解。",
+        "walkthrough": "消防员方案要准备消防车和撤离车，屋顶方案需要跳伞与破解。\n屋顶入口的骇客可比较瑞奇（4%，破解较慢）与佩姬（15%，经验高）。消防员路线把可靠性留给要进楼的队员。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
+      "chapter": 5
+    },
+    {
+      "card_id": "score_plan",
+      "card_type": "planning",
+      "mission_keys": [
+        "planning_the_big_score",
+        "stingers",
+        "gauntlet",
+        "driller",
+        "sidetracked"
+      ],
+      "title": "大干一票筹备",
+      "tags": [
+        "筹备",
+        "路线对比",
+        "选人",
+        "团员",
+        "方案"
+      ],
+      "hints": {
+        "direction": "先核对方案前置条件与成员岗位。",
+        "approach": "巧妙路线准备胎刺和三辆铁腕，大胆路线准备钻机、列车和撤离车。",
+        "walkthrough": "巧妙路线准备胎刺和三辆铁腕，大胆路线准备钻机、列车和撤离车。\n大胆路线可用已解锁的塔莉安娜（5%）驾驶直升机，卡里姆（8%）负责列车。若飞行员缺乏经验，省下的分成可能抵不了损失。"
+      },
+      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-planning-the-score-mission-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
+      "chapter": 6
+    },
+    {
+      "card_id": "ending_choice",
+      "card_type": "planning",
+      "mission_keys": [
+        "planning_the_big_score",
+        "the_big_score"
+      ],
+      "tags": [
+        "结局预警",
+        "终局选择"
+      ],
+      "hints": {
+        "direction": "终局选项会影响自由探索，看到选择时先保留独立存档。",
+        "approach": "三个选项会影响通关后可用角色及未做的支线，请在确认前另存一档。",
+        "walkthrough": "选项出现前保留存档；确认前阅读游戏列出的三个选项，再决定是否先完成只对特定角色开放的内容。"
+      },
+      "source_ref": "https://www.powerpyx.com/gta-v-gold-medals-walkthrough-all-missions/",
+      "chapter": 6
+    }
+  ]
+}

@@ -58,6 +58,10 @@ class StateHub:
     def unsubscribe(self, callback: Subscriber) -> None:
         self._subscribers.discard(callback)
 
+    def frame_is_recent(self, game_id: str, max_age_sec: float = 5.0) -> bool:
+        metrics = self._metrics.get(game_id)
+        return metrics is not None and time.monotonic() - metrics.last_received_mono <= max_age_sec
+
     async def _broadcast(self, message: dict[str, Any]) -> None:
         if not self._subscribers:
             return

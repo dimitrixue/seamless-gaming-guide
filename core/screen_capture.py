@@ -55,6 +55,11 @@ def _get_process_name_win32(pid: int) -> str:
 
     PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
     kernel32 = ctypes.windll.kernel32
+    from ctypes import wintypes as wt
+
+    kernel32.OpenProcess.restype = wt.HANDLE
+    kernel32.CloseHandle.argtypes = (wt.HANDLE,)
+    kernel32.QueryFullProcessImageNameW.argtypes = (wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD))
     handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
     if not handle:
         return ""
@@ -77,9 +82,31 @@ class WindowMatch(BaseModel):
     client_rect: tuple[int, int, int, int]
 
 
+def _current_window_match(hwnd: int, title: str) -> WindowMatch | None:
+    from ctypes import wintypes as wt
+
+    user32 = ctypes.windll.user32
+    handle = wt.HWND(hwnd)
+    if not user32.IsWindowVisible(handle) or user32.IsIconic(handle):
+        return None
+    rect, client, origin = wt.RECT(), wt.RECT(), wt.POINT()
+    if not user32.GetWindowRect(handle, ctypes.byref(rect)):
+        return None
+    if not user32.GetClientRect(handle, ctypes.byref(client)) or not user32.ClientToScreen(handle, ctypes.byref(origin)):
+        return None
+    if client.right < 64 or client.bottom < 64:
+        return None
+    return WindowMatch(
+        hwnd=hwnd, title=title, window_rect=(rect.left, rect.top, rect.right, rect.bottom),
+        client_rect=(origin.x, origin.y, origin.x + client.right, origin.y + client.bottom),
+    )
+
+
 def _find_matching_window_win32(
     process_names: list[str],
     window_titles: list[str],
+    *,
+    require_process: bool = False,
 ) -> WindowMatch | None:
     if sys.platform != "win32" or (not process_names and not window_titles):
         return None
@@ -121,7 +148,7 @@ def _find_matching_window_win32(
             proc_hit = pname in proc_targets if proc_targets and pname else False
             title_hit = any(tok in title_lower for tok in title_targets) if title_targets and title_lower else False
 
-            if proc_hit or title_hit:
+            if proc_hit or (title_hit and not require_process):
                 win_rect = (rect.left, rect.top, rect.right, rect.bottom)
                 client_rect = win_rect
                 crect = wt.RECT()
@@ -153,11 +180,20 @@ def _find_matching_window_win32(
     return matches[0][1]
 
 
+_WINDOW_CACHE: dict[tuple[Path, str], tuple[float, WindowMatch | None]] = {}
+
+
 def find_game_window_rect(game_id: str, games_dir: Path | None = None) -> WindowMatch | None:
     """Locate the matching visible game window and return both window and client rects."""
     if sys.platform != "win32" or not game_id:
         return None
-    manifests = discover_manifests(games_dir or GAMES_DIR)
+    root = games_dir or GAMES_DIR
+    now = time.monotonic()
+    key = (root, game_id)
+    checked_at, cached = _WINDOW_CACHE.get(key, (float("-inf"), None))
+    if now - checked_at < 1.5:
+        return _current_window_match(cached.hwnd, cached.title) if cached else None
+    manifests = discover_manifests(root)
     entry = manifests.get(game_id) or {}
     manifest = entry.get("manifest") or {}
     wc = manifest.get("window_capture")
@@ -165,7 +201,37 @@ def find_game_window_rect(game_id: str, games_dir: Path | None = None) -> Window
         return None
     procs = [str(p) for p in (wc.get("process_names") or []) if p]
     titles = [str(t) for t in (wc.get("window_titles") or []) if t]
-    return _find_matching_window_win32(procs, titles)
+    win = _find_matching_window_win32(procs, titles, require_process=True) if wc.get("require_process") else _find_matching_window_win32(procs, titles)
+    _WINDOW_CACHE[key] = (now, win)
+    return win
+
+
+def diagnose_game_environment(
+    game_id: str, *, game_dir: Path | None = None, games_dir: Path | None = None,
+    hub_health: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Read window, installed loader and unified telemetry status from manifest data."""
+    entry = discover_manifests(games_dir).get(game_id)
+    if entry is None:
+        raise ValueError(f"Unknown game: {game_id}")
+    manifest = entry["manifest"]
+    win = find_game_window_rect(game_id, games_dir)
+    metrics = ((hub_health or {}).get("connected_games") or {}).get(game_id) or {}
+    checks = []
+    if game_dir is not None:
+        processes = (manifest.get("window_capture") or {}).get("process_names") or []
+        requirements = (manifest.get("diagnostics") or {}).get("required_files") or {}
+        groups = {"game_executable": processes, **requirements} if processes else requirements
+        for label, candidates in groups.items():
+            active = next((name for name in candidates if (game_dir / name).is_file()), None)
+            disabled = next((name for name in candidates if (game_dir / (name + ".disabled")).is_file()), None)
+            checks.append({"component": label, "status": "present" if active else "disabled" if disabled else "missing",
+                           "file": active or disabled, "candidates": candidates})
+    return {
+        "game_id": game_id, "window_found": win is not None, "hub_reachable": hub_health is not None,
+        "telemetry_connected": metrics.get("connected"), "telemetry_hz": metrics.get("hz"),
+        "last_frame_age_sec": metrics.get("last_seen_age_sec"), "loader_checks": checks,
+    }
 
 
 def _capture_hwnd_printwindow_win32(hwnd: int, rect: tuple[int, int, int, int]) -> Image.Image | None:
@@ -181,6 +247,19 @@ def _capture_hwnd_printwindow_win32(hwnd: int, rect: tuple[int, int, int, int]) 
 
     user32 = ctypes.windll.user32
     gdi32 = ctypes.windll.gdi32
+    user32.GetWindowDC.argtypes = (wt.HWND,)
+    user32.GetWindowDC.restype = wt.HDC
+    user32.ReleaseDC.argtypes = (wt.HWND, wt.HDC)
+    user32.PrintWindow.argtypes = (wt.HWND, wt.HDC, wt.UINT)
+    gdi32.CreateCompatibleDC.argtypes = (wt.HDC,)
+    gdi32.CreateCompatibleDC.restype = wt.HDC
+    gdi32.CreateCompatibleBitmap.argtypes = (wt.HDC, ctypes.c_int, ctypes.c_int)
+    gdi32.CreateCompatibleBitmap.restype = wt.HBITMAP
+    gdi32.SelectObject.argtypes = (wt.HDC, wt.HGDIOBJ)
+    gdi32.SelectObject.restype = wt.HGDIOBJ
+    gdi32.DeleteObject.argtypes = (wt.HGDIOBJ,)
+    gdi32.DeleteDC.argtypes = (wt.HDC,)
+    gdi32.GetDIBits.argtypes = (wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT, ctypes.c_void_p, ctypes.c_void_p, wt.UINT)
 
     class BITMAPINFOHEADER(ctypes.Structure):
         _fields_ = [
@@ -226,6 +305,8 @@ def _capture_hwnd_printwindow_win32(hwnd: int, rect: tuple[int, int, int, int]) 
         bmi.biBitCount = 32
         bmi.biCompression = 0  # BI_RGB
 
+        gdi32.SelectObject(mem_dc, old_obj)
+        old_obj = None
         buf = ctypes.create_string_buffer(width * height * 4)
         lines = gdi32.GetDIBits(mem_dc, bmp, 0, height, buf, ctypes.byref(bmi), 0)
         if lines == 0:
@@ -374,22 +455,27 @@ class ScreenCaptureService:
                 )
 
         last_err: str | None = None
+        entry = discover_manifests(self.games_dir).get(game_id) or {}
+        window_options = entry.get("manifest", {}).get("window_capture") or {}
+        window_only = window_options.get("window_only", False)
         if sys.platform == "win32":
             _ensure_dpi_awareness()
             procs, titles = self._window_hints(game_id)
-            win = _find_matching_window_win32(procs, titles)
+            win = (_find_matching_window_win32(procs, titles, require_process=True)
+                   if window_options.get("require_process") else _find_matching_window_win32(procs, titles))
             if win is not None:
                 try:
-                    grabbed = ImageGrab.grab(bbox=win.client_rect, all_screens=True)
-                    if not _is_all_black(grabbed):
-                        return self._encode_and_optionally_save(
-                            grabbed,
-                            game_id,
-                            "game_window",
-                            window_title=win.title,
-                            save=save,
-                        )
-                    last_err = "window_grab_black_frame"
+                    from ctypes import wintypes as wt
+
+                    get_foreground = ctypes.windll.user32.GetForegroundWindow
+                    get_foreground.restype = wt.HWND
+                    if not window_only or get_foreground() == win.hwnd:
+                        grabbed = ImageGrab.grab(bbox=win.client_rect, all_screens=True)
+                        if not _is_all_black(grabbed):
+                            return self._encode_and_optionally_save(
+                                grabbed, game_id, "game_window", window_title=win.title, save=save,
+                            )
+                        last_err = "window_grab_black_frame"
                 except Exception as exc:
                     last_err = str(exc)
 
@@ -417,6 +503,8 @@ class ScreenCaptureService:
                 except Exception as exc:
                     last_err = str(exc)
 
+        if window_only:
+            return CapturedFrame(ok=False, source="unavailable", error=last_err or "game_window_unavailable")
         try:
             screen_img = ImageGrab.grab()
             return self._encode_and_optionally_save(

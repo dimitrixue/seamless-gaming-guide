@@ -1,0 +1,3558 @@
+[
+  {
+    "node_id": "gta5_prologue1:hostage_and_vault",
+    "chapter": 1,
+    "objective_ids": [
+      "prologue1:hostage_and_vault"
+    ],
+    "title": "控场并与手机引爆金库",
+    "source_ref": "https://www.powerpyx.com/gta-v-prologue-walkthrough/",
+    "hints": {
+      "direction": "先留意金库入口周围的任务标记。",
+      "approach": "对照当前场景再执行：右键瞄准未进屋的NPC使其走入房间，切勿误伤。",
+      "walkthrough": "1. 右键瞄准未进屋的NPC使其走入房间，切勿误伤。\n2. 接着按提示掏出手机进联系人选择 Detonate 炸开金库大门进入拿钱。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_prologue1:escape_shootout",
+    "chapter": 1,
+    "objective_ids": [
+      "prologue1:escape_shootout"
+    ],
+    "title": "掩体突围并驾车按黄线撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-prologue-walkthrough/",
+    "hints": {
+      "direction": "先靠掩体推进到标出的撤离方向。",
+      "approach": "对照当前场景再执行：进入挟持动画后切换角色单发点射上方目标解围。",
+      "walkthrough": "1. 进入挟持动画后切换角色单发点射上方目标解围。\n2. 室外依托掩体逐波推进，上车后沿小地图黄色GPS路线全速开向道口。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian1:race_studio",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian1:race_studio"
+    ],
+    "title": "选车竞速穿行片场",
+    "source_ref": "https://www.powerpyx.com/gta-v-franklin-and-lamar-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "驾驶选中的跑车，跟住拉玛的任务标记。",
+      "approach": "对照当前场景再执行：靠近两辆跑车任选其一上车，跟随蓝标拉玛竞速。",
+      "walkthrough": "1. 靠近两辆跑车任选其一上车，跟随蓝标拉玛竞速。\n2. 穿行片场道具区与急弯时按 Caps Lock（手柄双摇杆按压）开驾驶慢动作稳控过弯。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian1:lose_cops_return",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian1:lose_cops_return"
+    ],
+    "title": "摆脱2星通缉开回西米恩车行",
+    "source_ref": "https://www.powerpyx.com/gta-v-franklin-and-lamar-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先开走任务跑车，避开能直接看见你的警车。",
+      "approach": "对照当前场景再执行：触发2星后别换车，离开主干道绕行小巷或背街切视线。",
+      "walkthrough": "1. 触发2星后别换车，离开主干道绕行小巷或背街切视线，等待警星闪烁归零再顺黄线驶入西米恩车行完成交付。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian2:garage_fight",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian2:garage_fight"
+    ],
+    "title": "车库巷战与利用油迹",
+    "source_ref": "https://www.powerpyx.com/gta-v-repossession-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "沿墙找掩体推进，可射击地面汽油漏痕或掩体后敌人快速清场。",
+      "approach": "对照当前场景再执行：抵达车库触发交火后贴墙进入掩体，优先清除车库里持枪的目标。",
+      "walkthrough": "1. 抵达车库触发交火后贴墙进入掩体，优先清除车库里持枪的目标。\n2. 注意地上泄露的油迹可协助清敌。\n3. 清完门口还会刷出增援。\n4. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian2:chase_green_bike",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian2:chase_green_bike"
+    ],
+    "title": "追截逃跑绿色摩托车并送回",
+    "source_ref": "https://www.powerpyx.com/gta-v-repossession-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "清完增援后立刻回车全速追截绿点摩托，拦停骑手即可骑车送回。",
+      "approach": "对照当前场景再执行：出现骑绿摩托逃跑的敌人后快速上车沿路追赶。",
+      "walkthrough": "1. 出现骑绿摩托逃跑的敌人后快速上车沿路追赶，直线段拉近距离用碰撞或点射逼停对方，注意不要把目标绿摩托打爆，随后骑回拉玛指定的停放点。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian3:stealth_house",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian3:stealth_house"
+    ],
+    "title": "翻墙潜行上屋顶窗户进屋",
+    "source_ref": "https://www.powerpyx.com/gta-v-complications-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "顺着院子和车库寻找住宅可进入的位置。",
+      "approach": "对照当前场景再执行：翻进麦克家院子后按潜行键（默认左 Ctrl）贴墙行动。",
+      "walkthrough": "1. 翻进麦克家院子后按潜行键（默认左 Ctrl）贴墙行动，绕开花园和网球场NPC（可悄悄从背后击晕园丁）。\n2. 爬上黑色越野车顶即可从二楼开着的窗户潜入室内。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_armenian3:car_and_fight",
+    "chapter": 1,
+    "objective_ids": [
+      "armenian3:car_and_fight"
+    ],
+    "title": "开车驶向车行并完成近战对决",
+    "source_ref": "https://www.powerpyx.com/gta-v-complications-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开车冲破西米恩车行橱窗后进入肉搏，按格斗反击键躲闪反打击败西米恩。",
+      "approach": "对照当前场景再执行：取车按黄线开回西米恩车行并直接撞进展示玻璃。",
+      "walkthrough": "1. 取车按黄线开回西米恩车行并直接撞进展示玻璃。\n2. 随后的肉搏战中留意空格闪避+反击，很快就能击倒西米恩。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_chop:van_chase_foot",
+    "chapter": 1,
+    "objective_ids": [
+      "chop:van_chase_foot"
+    ],
+    "title": "尾随白色厢车并在铁路站追捕",
+    "source_ref": "https://www.powerpyx.com/gta-v-chop-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开车跟紧目标厢车直至其撞车，下车跳上铁网追到铁路编组场。",
+      "approach": "对照当前场景再执行：开拉玛的车追逐逃跑的白色厢车，切忌开枪打爆或提前撞毁车辆。",
+      "walkthrough": "1. 开拉玛的车追逐逃跑的白色厢车，切忌开枪打爆或提前撞毁车辆。\n2. 目标翻车后下车翻过栅栏追入铁路调车场。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_chop:search_train_cars",
+    "chapter": 1,
+    "objective_ids": [
+      "chop:search_train_cars"
+    ],
+    "title": "切换小查嗅探并拉开目标车厢门",
+    "source_ref": "https://www.powerpyx.com/gta-v-chop-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟提示切到小查视角依次在各红亮车厢门前嗅探，第三节车厢即为目标。",
+      "approach": "对照当前场景再执行：跳进车厢区域后，按画面指示切换至小查视角走近高亮货车厢门前…。",
+      "walkthrough": "1. 跳进车厢区域后，按画面指示切换至小查视角走近高亮货车厢门前触发搜索。\n2. 若小查跑去骚扰另一只狗，按提示唤回再搜下一节，最终切回富兰克林拉开对应车门。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_father_son:chase_yacht",
+    "chapter": 1,
+    "objective_ids": [
+      "father_son:chase_yacht"
+    ],
+    "title": "高速追截拖车游艇让富兰克林跳船",
+    "source_ref": "https://www.powerpyx.com/gta-v-fatherson-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "让汽车和拖车保持并行，继续追踪拖载的游艇。",
+      "approach": "对照当前场景再执行：追车全程不计入最后“毫发无伤”金牌（后面会强制去改车王免费全修）。",
+      "walkthrough": "1. 追车全程不计入最后“毫发无伤”金牌（后面会强制去改车王免费全修）。\n2. 不要为了躲车频繁刹车，遇车流按 Caps Lock（手柄 L3+R3）开富兰克林慢动作稳穿缝隙，紧贴拖车与游艇尾侧即可触发富兰克林跳上船。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_father_son:catch_franklin_and_repair",
+    "chapter": 1,
+    "objective_ids": [
+      "father_son:catch_franklin_and_repair"
+    ],
+    "title": "接回富兰克林并去改车王修车回家",
+    "source_ref": "https://www.powerpyx.com/gta-v-fatherson-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "再贴游艇尾接住富兰克林，按黄线去改车王免费修车后再慢开回麦克家。",
+      "approach": "对照当前场景再执行：接上吉米后继续贴近船尾接回富兰克林。",
+      "walkthrough": "1. 接上吉米后继续贴近船尾接回富兰克林，随后发动机受损，按黄色导航驶入洛圣都改车王完成免费修理。\n2. 从改车王出门回麦克家这一段才算“毫发无伤”金牌，稳速避车开回家即可。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_marriage_counseling:chase_coach",
+    "chapter": 1,
+    "objective_ids": [
+      "marriage_counseling:chase_coach"
+    ],
+    "title": "驾卡车追截教练至山腰别墅",
+    "source_ref": "https://www.powerpyx.com/gta-v-marriage-counseling-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开麦克驾皮卡跟紧黄色路线追上山腰，注意急弯减速别翻下山崖。",
+      "approach": "对照当前场景再执行：接任务后坐进皮卡沿途追击白色越野车。",
+      "walkthrough": "1. 接任务后坐进皮卡沿途追击白色越野车，紧跟进好麦坞山腰高脚屋大门触发动画，随后把缆绳挂上支柱。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_marriage_counseling:pull_house_and_escape",
+    "chapter": 1,
+    "objective_ids": [
+      "marriage_counseling:pull_house_and_escape"
+    ],
+    "title": "加速拉塌支柱并掩护回程",
+    "source_ref": "https://www.powerpyx.com/gta-v-marriage-counseling-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "挂好绳后持续油门前拉直到支柱断裂倒塌，回程切富兰克林或停车射击追兵。",
+      "approach": "对照当前场景再执行：按提示按死油门前拉（切忌半途倒车）拉塌建筑。",
+      "walkthrough": "1. 按提示按死油门前拉（切忌半途倒车）拉塌建筑。\n2. 返程出现敌方追击车辆时，可用车内射击或停车快速点射清掉再开回麦克家。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_daddy_s_little_girl:bike_and_swim",
+    "chapter": 1,
+    "objective_ids": [
+      "daddy_s_little_girl:bike_and_swim"
+    ],
+    "title": "骑自行车去码头并下水游向游艇",
+    "source_ref": "https://www.powerpyx.com/gta-v-daddys-little-girl-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「骑自行车去码头并下水游向游艇」的任务标记。",
+      "approach": "对照当前场景再执行：与吉米一起骑脚踏车沿海岸线前往码头的游艇下方。",
+      "walkthrough": "1. 与吉米一起骑脚踏车沿海岸线前往码头的游艇下方。\n2. 注意控制体力条不要耗尽掉血，抵达码头停好车跳入海中游向远处游艇。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_daddy_s_little_girl:jetski_escape",
+    "chapter": 1,
+    "objective_ids": [
+      "daddy_s_little_girl:jetski_escape"
+    ],
+    "title": "驾水上摩托甩开船只返回海滩",
+    "source_ref": "https://www.powerpyx.com/gta-v-daddys-little-girl-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "骑上水上摩托穿过水闸/窄道拉大差距，带崔茜顺利开回指定海滩。",
+      "approach": "对照当前场景再执行：过场后带崔茜骑上红色水上摩托沿着运河与开阔海域冲刺。",
+      "walkthrough": "1. 过场后带崔茜骑上红色水上摩托沿着运河与开阔海域冲刺，按加速避开侧面挡路的游艇和障碍柱，最终登岸回到吉米身边即可完成。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_lester1:prep_outfit_and_infiltrate",
+    "chapter": 1,
+    "objective_ids": [
+      "lester1:prep_outfit_and_infiltrate"
+    ],
+    "title": "穿休闲装进园区并在工位关弹窗",
+    "source_ref": "https://www.powerpyx.com/gta-v-friend-request-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先去郊区服饰买工装感休闲短裤装，进园区工位把广告弹窗全点×后再插U盘/运行程序。",
+      "approach": "对照当前场景再执行：先开车到郊区服饰店换上短裤凉鞋或休闲装（换好上车前往）。",
+      "walkthrough": "1. 先开车到郊区服饰店换上短裤凉鞋或休闲装（换好上车前往），进园区门禁后先跟员工上工位操作电脑：把屏幕上不断弹出的广告窗口点右上角 X 全部关完，再运行杀毒清理与程序植入。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_lester1:implant_and_detonate",
+    "chapter": 1,
+    "objective_ids": [
+      "lester1:implant_and_detonate"
+    ],
+    "title": "进研发室改样机后回家看直播拨号",
+    "source_ref": "https://www.powerpyx.com/gta-v-friend-request-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "进最里间改装桌面样机后撤离园区；回家坐沙发开电视等杰伊展示样机时拨他电话。",
+      "approach": "对照当前场景再执行：潜入里面研发工作台替样机动手脚后离开大楼回家。",
+      "walkthrough": "1. 潜入里面研发工作台替样机动手脚后离开大楼回家。\n2. 坐客厅看电视直播等杰伊在台上举起黑色样机的瞬间，拿出手机拨打 Jay Norris 联系人电话完成任务。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_the_long_stretch:ammo_to_warehouse",
+    "chapter": 1,
+    "objective_ids": [
+      "the_long_stretch:ammo_to_warehouse"
+    ],
+    "title": "武装商店配枪后赴仓库谈判",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-long-stretch-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按黄线到武装国度买手电筒配件，再接拉玛与D前往废旧工厂。",
+      "approach": "对照当前场景再执行：依指引进入武装国度为霰弹枪装上战术手电筒（开手电按对应方向键）。",
+      "walkthrough": "1. 依指引进入武装国度为霰弹枪装上战术手电筒（开手电按对应方向键），随后驱车到目标工厂二楼触发交易剧情。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_the_long_stretch:warehouse_breakout_and_escape",
+    "chapter": 1,
+    "objective_ids": [
+      "the_long_stretch:warehouse_breakout_and_escape"
+    ],
+    "title": "二楼突围点射直升机并甩掉3星警力",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-long-stretch-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "贴掩体从二楼下撤到厂房外，爬屋顶时先射掉警用直升机驾驶员再上路脱警。",
+      "approach": "对照当前场景再执行：冲突爆发后全程靠门口、木箱掩体稳扎推进。",
+      "walkthrough": "1. 冲突爆发后全程靠门口、木箱掩体稳扎推进，边走边保护拉玛与D的队友生命。\n2. 出厂房后沿着铁梯爬上仓库屋顶，先打下盘旋警方直升机的驾驶员或尾桨，再从巷口跳下抢车摆脱3星通缉。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_setup1:in_store_photos",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_setup1:in_store_photos"
+    ],
+    "title": "戴眼镜进珠宝店拍齐安全设施",
+    "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「戴眼镜进珠宝店拍齐安全设施」的任务标记。",
+      "approach": "对照当前场景再执行：到店门口等麦克带上特制眼镜后进店：依次对准头顶摄像头、墙上…。",
+      "walkthrough": "1. 到店门口等麦克带上特制眼镜后进店：依次对准头顶摄像头、墙上警铃箱及站岗保安，调整焦距把目标套进框内拍清并上传给莱斯特，直到右上/底提示离开店内。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_setup1:roof_vent_and_plan",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_setup1:roof_vent_and_plan"
+    ],
+    "title": "上工地屋顶拍通风口并回制衣厂选方案",
+    "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "到对面工地爬楼梯/脚手架上天台，切到指定角度拍屋顶灰色通风口，回制衣厂选智取或强攻。",
+      "approach": "对照当前场景再执行：绕到珠宝店旁正在施工的建筑通道。",
+      "walkthrough": "1. 绕到珠宝店旁正在施工的建筑通道，沿着脚手架楼梯一路爬到最顶层天台边缘，拿出相机按指示找到对面珠宝店屋顶灰色矩形空调通风井拍好照，回车送莱斯特回制衣厂挑选「智取(Smart)」或「强攻(Loud)」与车手枪手。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_smart_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_smart_zh_1"
+    ],
+    "title": "到珠宝店周边待命",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开灭虫车到装修中的门店附近。",
+      "approach": "对照当前目标的画面提示，按导航停车等待切换。",
+      "walkthrough": "1. 按导航停车等待切换。\n2. 完成标志：切到富兰克林。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_smart_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_smart_zh_2"
+    ],
+    "title": "从屋顶投放毒气",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "对准通风口投掷任务道具。",
+      "approach": "对照当前场景再执行：从已勘察的工地楼梯到屋顶。",
+      "walkthrough": "1. 从已勘察的工地楼梯到屋顶，确认进气口标记并投进。\n2. 完成标志：画面切回店内。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_smart_zh_3",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_smart_zh_3"
+    ],
+    "title": "取走展柜物品",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按标记清理展柜并撤离。",
+      "approach": "对照当前场景再执行：查看店内小地图逐一完成标记，随后跟紧队友上摩托。",
+      "walkthrough": "1. 查看店内小地图逐一完成标记，随后跟紧队友上摩托。\n2. 完成标志：三名骑手驶离。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_smart_zh_4",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_smart_zh_4"
+    ],
+    "title": "护送摩托撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按任务指示穿过隧道并护送车队。",
+      "approach": "切到货车驾驶阶段后保护队友摩托，保持目标车辆安全。",
+      "walkthrough": "1. 切到货车驾驶阶段后保护队友摩托，保持目标车辆安全。\n2. 完成标志：队伍抵达交车点。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_loud_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_loud_zh_1"
+    ],
+    "title": "车队前往店门",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按导航到珠宝店入口。",
+      "approach": "对照当前目标的画面提示，依提示与队友会合并进入门店。",
+      "walkthrough": "1. 依提示与队友会合并进入门店。\n2. 完成标志：店内目标出现。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_loud_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_loud_zh_2"
+    ],
+    "title": "按标记清理展柜",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先观察有标记的展柜。",
+      "approach": "依次取走标记物品，听到撤离提示后及时离店。",
+      "walkthrough": "1. 依次取走标记物品，听到撤离提示后及时离店。\n2. 完成标志：骑手可以上车。"
+    }
+  },
+  {
+    "node_id": "gta5_jewelry_heist_loud_zh_3",
+    "chapter": 1,
+    "objective_ids": [
+      "jewelry_heist_loud_zh_3"
+    ],
+    "title": "护送摩托撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟上队友，穿隧道去交车点。",
+      "approach": "对照当前场景再执行：切到货车驾驶之后保住所有队友的摩托。",
+      "walkthrough": "1. 切到货车驾驶之后保住所有队友的摩托，按标记撤离。\n2. 完成标志：任务完成。"
+    }
+  },
+  {
+    "node_id": "gta5_trevor1:track_and_farm_fight",
+    "chapter": 2,
+    "objective_ids": [
+      "trevor1:track_and_farm_fight"
+    ],
+    "title": "跟踪摩托手至农场并开启狂暴技能清敌",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-philips-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟随离开的摩托车进入农场区域。",
+      "approach": "对照当前场景再执行：先载人沿黄线开向红标小聚点追赶逃跑车手直至大农场。",
+      "walkthrough": "1. 先载人沿黄线开向红标小聚点追赶逃跑车手直至大农场。\n2. 正式交火时敌人数十名密集火力猛，按下 Caps Lock 开启崔佛狂暴（双倍伤害+超高减伤），边打边进仓房掩体清敌，不要让敌人开车跑掉太远。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_trevor1:destroy_trailers",
+    "chapter": 2,
+    "objective_ids": [
+      "trevor1:destroy_trailers"
+    ],
+    "title": "摧毁拖车营地完成初章",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-philips-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "回到营地撞入指定拖车或在岸边清理奥提嘉并炸毁目标载具。",
+      "approach": "返回提示区开车直接把奥提嘉的拖车撞翻进河，并在最后对话处理完毕后收尾。",
+      "walkthrough": "1. 返回提示区开车直接把奥提嘉的拖车撞翻进河，并在最后对话处理完毕后收尾。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_nervous_ron:tower_snipe",
+    "chapter": 2,
+    "objective_ids": [
+      "nervous_ron:tower_snipe"
+    ],
+    "title": "爬水塔买消音狙击并掩护小罗穿行机场",
+    "source_ref": "https://www.powerpyx.com/gta-v-nervous-ron-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "优先买高级步枪消音/狙击消音器，上水塔先打探照灯再一枪解决对应警卫。",
+      "approach": "对照当前场景再执行：去武器店配备消音狙击步枪，跟着小罗爬上高水塔。",
+      "walkthrough": "1. 去武器店配备消音狙击步枪，跟着小罗爬上高水塔。\n2. 开镜按小罗提示先敲掉各处强光灯或孤立巡逻哨兵，务必在敌人拉警报前爆头或补枪放倒，接着再把试图赶来的警车和敌方直升机点掉。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_nervous_ron:plane_steal_and_drop",
+    "chapter": 2,
+    "objective_ids": [
+      "nervous_ron:plane_steal_and_drop"
+    ],
+    "title": "蹲机翼掩护再开飞机贴雷达低空投货",
+    "source_ref": "https://www.powerpyx.com/gta-v-nervous-ron-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "趴在机翼上点掉尾追摩托与车辆；起飞后全程超低空贴沙漠地面飞行躲雷达。",
+      "approach": "对照当前场景再执行：小罗进机库准备时崔佛爬在右机翼掩护并点射追来的摩托帮和吉普。",
+      "walkthrough": "1. 小罗进机库准备时崔佛爬在右机翼掩护并点射追来的摩托帮和吉普，起飞夺得控制权后紧贴海面或沙漠低空飞行（低于雷达警示线），过桥梁时压稳机身按提示投下货物，再开回麦肯锡机场降落停进机库。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_crystal_maze:snipe_or_assault_farm",
+    "chapter": 2,
+    "objective_ids": [
+      "crystal_maze:snipe_or_assault_farm"
+    ],
+    "title": "坡顶狙杀外围后潜入/强攻进屋",
+    "source_ref": "https://www.powerpyx.com/gta-v-crystal-maze-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先在山坡用消音狙清理门口与阳台明哨，再压近农舍清除室内与地下室剩余敌人。",
+      "approach": "对照当前场景再执行：开到山顶高坡趴伏开镜先解决门口巡逻和二楼阳台敌手。",
+      "walkthrough": "1. 开到山顶高坡趴伏开镜先解决门口巡逻和二楼阳台敌手，再顺斜坡摸进正屋一楼清理残敌，最后下地下室解决藏身主谋。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_crystal_maze:burn_lab",
+    "chapter": 2,
+    "objective_ids": [
+      "crystal_maze:burn_lab"
+    ],
+    "title": "浇汽油轨迹并远离引爆撤出农场",
+    "source_ref": "https://www.powerpyx.com/gta-v-crystal-maze-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "拎起地下室汽油桶一路倒油到院外草地，退到门外开枪打地面油迹引燃。",
+      "approach": "对照当前场景再执行：进地下室拿起红色汽油桶。",
+      "walkthrough": "1. 进地下室拿起红色汽油桶，按住左键从地下室装置一路沿着楼梯倒油直到门外安全空地（不要停在屋里面），出去后朝地上油线开一枪即会引爆。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_three_s_company:rappel_and_snipe_rescue",
+    "chapter": 2,
+    "objective_ids": [
+      "three_s_company:rappel_and_snipe_rescue"
+    ],
+    "title": "降落玻璃墙破窗并在对面楼交替狙击掩护",
+    "source_ref": "https://www.powerpyx.com/gta-v-threes-company-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "用崔佛稳悬停让麦克破窗进屋；被要求切人物时立即转富兰克林对面狙击，再切回麦克点敌。",
+      "approach": "对照当前场景再执行：飞抵IAA大厦后先在指示悬停圈微调使麦克降绳破窗突入。",
+      "walkthrough": "1. 飞抵IAA大厦后先在指示悬停圈微调使麦克降绳破窗突入。\n2. 画面提示可切换角色时优先切到富兰克林用消音狙依次清除窗内敌对，随后再切到麦克清除室内警卫确保目标安全。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_three_s_company:heli_dogfight_escape",
+    "chapter": 2,
+    "objective_ids": [
+      "three_s_company:heli_dogfight_escape"
+    ],
+    "title": "起飞切副驾驶打敌方直升机并返回停机坪",
+    "source_ref": "https://www.powerpyx.com/gta-v-threes-company-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "离开大楼后可快速切换麦克/富兰克林用连发步枪或火箭点掉追击直升机，回机坪降落。",
+      "approach": "对照当前场景再执行：拉起人上机后会有敌方多架直升机追火。",
+      "walkthrough": "1. 拉起人上机后会有敌方多架直升机追火。\n2. 开着崔佛微拉高躲避导弹与扫射，或切换副驾座麦克开枪集中攻击敌机尾桨与驾驶员，击毁追机再飞返停机坪即可。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_hood_safari:grove_ambush",
+    "chapter": 3,
+    "objective_ids": [
+      "hood_safari:grove_ambush"
+    ],
+    "title": "掩体突围并一路向下杀向排洪道",
+    "source_ref": "https://www.powerpyx.com/gta-v-hood-safari-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "靠房角和砖墙掩护，优先清空街口巴勒帮再随着拉玛、崔佛冲向巷后水道。",
+      "approach": "对照当前场景再执行：谈判破裂后别站在空地对射，躲到街侧矮墙利用自动步枪爆头点清…。",
+      "walkthrough": "1. 谈判破裂后别站在空地对射，躲到街侧矮墙利用自动步枪爆头点清迎面敌人，随着崔佛狂暴压进巷口，在警车到达前冲入后面水渠。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_hood_safari:jetski_disperse",
+    "chapter": 3,
+    "objective_ids": [
+      "hood_safari:jetski_disperse"
+    ],
+    "title": "骑水上摩托分散逃入外海消星",
+    "source_ref": "https://www.powerpyx.com/gta-v-hood-safari-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟提示顺运河出海分散逃跑，按地形切开警艇和直升机视线即可脱警。",
+      "approach": "对照当前场景再执行：三人上水上摩托冲出排水口后按照提示分开航线躲避。",
+      "walkthrough": "1. 三人上水上摩托冲出排水口后按照提示分开航线躲避，贴海湾礁石或钻大码头/桥底视线盲区，待右上角星标熄灭后各自脱身。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_scouting_the_port:handler_containers",
+    "chapter": 2,
+    "objective_ids": [
+      "scouting_the_port:handler_containers"
+    ],
+    "title": "开码头装卸车吊起两个指定货柜送到红标位置",
+    "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "用小键盘/方向键微调货架升降对准黄色货柜顶部卡扣，吊起后开到目的地按放开键卸货。",
+      "approach": "对照当前场景再执行：换好橙色工作服跟弗洛伊德走进港区开黄色大型装卸车：按照屏幕…。",
+      "walkthrough": "1. 换好橙色工作服跟弗洛伊德走进港区开黄色大型装卸车：按照屏幕左上操作提示升高抓取臂对正集装箱四个角卡紧（灯变绿或系统自动吸附），缓缓退车运到红标空地上放平脱钩，需搬两个。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_scouting_the_port:gantry_crane_and_photos",
+    "chapter": 2,
+    "objective_ids": [
+      "scouting_the_port:gantry_crane_and_photos"
+    ],
+    "title": "爬上高空桥吊操作室装卸船柜并拍完3张照片",
+    "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "爬至塔吊顶层按操作键左右平移抓起货柜放到货车拖挂上，最后下至船舷连拍 3 处重点图。",
+      "approach": "对照当前场景再执行：沿铁梯一直爬上高空桥吊驾驶室。",
+      "walkthrough": "1. 沿铁梯一直爬上高空桥吊驾驶室，使用上下前后微调操作让抓钩降到指定颜色货柜顶部吸住，平移悬停并降到下方大货轮车斗正上方放下。\n2. 随后按指示在廊桥拍齐 3 张照片（安保、船身、接应口），逃离并回弗洛伊德家规划抢劫方法。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_freighter_zh_1",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_freighter_zh_1"
+    ],
+    "title": "找桥上观察点",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "带富兰克林到任务桥边，在楼梯平台准备支援。",
+      "approach": "对照当前场景再执行：按任务导航找到洛波塔高速路桥的围栏门和阶梯平台。",
+      "walkthrough": "1. 按任务导航找到洛波塔高速路桥的围栏门和阶梯平台。\n2. 完成标志：富兰克林就位。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_freighter_zh_2",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_freighter_zh_2"
+    ],
+    "title": "按任务标记登船",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "根据切换提示掩护登船队友。",
+      "approach": "用富兰克林确认沿线游戏守卫，随后由麦克到标记处放置游戏任务道具。",
+      "walkthrough": "1. 用富兰克林确认沿线游戏守卫，随后由麦克到标记处放置游戏任务道具。\n2. 完成标志：布置完成并出现撤离提示。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_freighter_zh_3",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_freighter_zh_3"
+    ],
+    "title": "按水下标记回收",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "切到潜水段后，沿水下信号找货物。",
+      "approach": "潜入指定水域定位货物，再用崔佛的潜艇完成拖运。",
+      "walkthrough": "1. 潜入指定水域定位货物，再用崔佛的潜艇完成拖运。\n2. 完成标志：潜艇抵达提取点。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_offshore_zh_1",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_offshore_zh_1"
+    ],
+    "title": "吊运潜艇到海域",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「吊运潜艇到海域」的任务标记。",
+      "approach": "对齐潜艇后降低高度，挂牢再往目标海域飞行。",
+      "walkthrough": "1. 对齐潜艇后降低高度，挂牢再往目标海域飞行。\n2. 完成标志：潜艇在目标海域下水。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_offshore_zh_2",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_offshore_zh_2"
+    ],
+    "title": "下潜搜索目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按潜艇标记和信号定位目标物。",
+      "approach": "控制潜艇深度并低速接近标记物，找到后按提示回收。",
+      "walkthrough": "1. 控制潜艇深度并低速接近标记物，找到后按提示回收。\n2. 完成标志：任务提示重新吊起潜艇。"
+    }
+  },
+  {
+    "node_id": "gta5_the_merryweather_heist_offshore_zh_3",
+    "chapter": 2,
+    "objective_ids": [
+      "the_merryweather_heist_offshore_zh_3"
+    ],
+    "title": "保护吊运机返航",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "切换任务角色支援返航，保留潜艇。",
+      "approach": "对照当前场景再执行：在防守提示后护送任务直升机，以机场目标标记为最终交付点。",
+      "walkthrough": "1. 在防守提示后护送任务直升机，以机场目标标记为最终交付点。\n2. 完成标志：抵达机场。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_blitz_zh_1",
+    "chapter": 3,
+    "objective_ids": [
+      "m_getaway_vehicle_blitz_zh_1"
+    ],
+    "title": "选四门车",
+    "source_ref": "https://www.powerpyx.com/gta-v-getaway-vehicle-walkthrough-blitz-play-vehicle/",
+    "hints": {
+      "direction": "找一辆适合作撤离车的四门车。",
+      "approach": "对照当前目标的画面提示，上车后等画面确认车辆适用。",
+      "walkthrough": "1. 上车后等画面确认车辆适用。\n2. 完成标志：显示可用撤离车提示。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_blitz_zh_2",
+    "chapter": 3,
+    "objective_ids": [
+      "m_getaway_vehicle_blitz_zh_2"
+    ],
+    "title": "标记撤离位置",
+    "source_ref": "https://www.powerpyx.com/gta-v-getaway-vehicle-walkthrough-blitz-play-vehicle/",
+    "hints": {
+      "direction": "把车停在可用的隐蔽车位，再联系麦克。",
+      "approach": "对照当前场景再执行：在任务活动区附近选择不会堵路的停车点，停妥后用手机登记撤离位置。",
+      "walkthrough": "1. 在任务活动区附近选择不会堵路的停车点，停妥后用手机登记撤离位置。\n2. 完成标志：收到登记确认。"
+    }
+  },
+  {
+    "node_id": "gta5_assassin_valet:snipe_outside_hotel",
+    "chapter": 3,
+    "objective_ids": [
+      "assassin_valet:snipe_outside_hotel"
+    ],
+    "title": "提前在对面多层停车场卡位等待粉色衬衫目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-hotel-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先别进门口黄圈，对面二层露台停车场架消音狙等目标出来时远程解决最安全。",
+      "approach": "对照当前场景再执行：任务接完可在倒计时前去对面多层停车场二楼架设消音狙（或在门…。",
+      "walkthrough": "1. 任务接完可在倒计时前去对面多层停车场二楼架设消音狙（或在门口外停车隐蔽蹲守），倒计时结束后注意穿着粉色衬衫走向黑色轿车的人物，一枪解决立刻开车远离摆脱警力。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_blitz_play:holdout_and_swap",
+    "chapter": 3,
+    "objective_ids": [
+      "blitz_play:holdout_and_swap"
+    ],
+    "title": "三人交替点射警察与直升机，最后开接应车毁垃圾车",
+    "source_ref": "https://www.powerpyx.com/gta-v-blitz-play-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "从附近掩体观察当前目标所在的区域。",
+      "approach": "对照当前场景再执行：大批特警和警用直升机到场时不要硬冲：切崔佛用自带火箭筒/加…。",
+      "walkthrough": "1. 大批特警和警用直升机到场时不要硬冲：切崔佛用自带火箭筒/加特林直接秒掉悬停警用直升机与屋顶狙击手，切麦克、富兰克林靠墙防侧翼。\n2. 警力退后上垃圾车全速逃至之前停好的接应点换车并扔黏弹炸毁垃圾车。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_the_multi_target_assassination_zh_1",
+    "chapter": 3,
+    "objective_ids": [
+      "the_multi_target_assassination_zh_1"
+    ],
+    "title": "查看限时目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-multi-target-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按小地图逐个确认四处目标标记。",
+      "approach": "对照当前场景再执行：先核对当前标记及剩余时间。",
+      "walkthrough": "1. 先核对当前标记及剩余时间，按游戏次序处理每一处目标。\n2. 完成标志：下一个目标更新。"
+    }
+  },
+  {
+    "node_id": "gta5_the_multi_target_assassination_zh_2",
+    "chapter": 3,
+    "objective_ids": [
+      "the_multi_target_assassination_zh_2"
+    ],
+    "title": "按地点处理各目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-multi-target-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "对照当前场景辨认海滩、游艇、清洁平台或骑手。",
+      "approach": "对照当前场景再执行：保持当前目标所在区域的视线。",
+      "walkthrough": "1. 保持当前目标所在区域的视线，完成后重新读取标记，直到第四处。\n2. 完成标志：四处任务标记消失。"
+    }
+  },
+  {
+    "node_id": "gta5_the_vice_assassination_zh_1",
+    "chapter": 3,
+    "objective_ids": [
+      "the_vice_assassination_zh_1"
+    ],
+    "title": "到观察地点",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-vice-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "前往约定区域等待目标车辆。",
+      "approach": "对照当前场景再执行：按游戏标记停车，把注意力放在进入会面位置的敞篷车。",
+      "walkthrough": "1. 按游戏标记停车，把注意力放在进入会面位置的敞篷车。\n2. 完成标志：游戏标出目标。"
+    }
+  },
+  {
+    "node_id": "gta5_the_vice_assassination_zh_2",
+    "chapter": 3,
+    "objective_ids": [
+      "the_vice_assassination_zh_2"
+    ],
+    "title": "核对目标再撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-vice-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "区分游戏目标和上车的路人。",
+      "approach": "等车辆和游戏目标对应后按任务指示行动，再离开触发区域。",
+      "walkthrough": "1. 等车辆和游戏目标对应后按任务指示行动，再离开触发区域。\n2. 完成标志：离开现场并完成结算。"
+    }
+  },
+  {
+    "node_id": "gta5_assassin_bus_zh_1",
+    "chapter": 3,
+    "objective_ids": [
+      "assassin_bus_zh_1"
+    ],
+    "title": "到巴士站取车",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bus-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "去大猎犬总站，开走任务巴士。",
+      "approach": "对照当前目标的画面提示，进入标记的空巴士，沿黄线行驶。",
+      "walkthrough": "1. 进入标记的空巴士，沿黄线行驶。\n2. 完成标志：开始接乘客。"
+    }
+  },
+  {
+    "node_id": "gta5_assassin_bus_zh_2",
+    "chapter": 3,
+    "objective_ids": [
+      "assassin_bus_zh_2"
+    ],
+    "title": "按路线停车",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bus-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "照黄线依次到站，观察当前标记。",
+      "approach": "让乘客按任务提示完成上下车，等游戏显示目标后再行动。",
+      "walkthrough": "1. 让乘客按任务提示完成上下车，等游戏显示目标后再行动。\n2. 完成标志：出现待跟踪目标标记。"
+    }
+  },
+  {
+    "node_id": "gta5_assassin_bus_zh_3",
+    "chapter": 3,
+    "objective_ids": [
+      "assassin_bus_zh_3"
+    ],
+    "title": "结束后离开",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bus-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按画面要求完成目标并离开巴士。",
+      "approach": "对照当前场景再执行：确认目标已处理，离开巴士并等待莱斯特确认。",
+      "walkthrough": "1. 确认目标已处理，离开巴士并等待莱斯特确认。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_the_construction_assassination_zh_1",
+    "chapter": 3,
+    "objective_ids": [
+      "the_construction_assassination_zh_1"
+    ],
+    "title": "找工地电梯",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-construction-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "在工地按标记找通往上层的电梯。",
+      "approach": "对照当前目标的画面提示，靠近施工电梯并按游戏提示乘梯。",
+      "walkthrough": "1. 靠近施工电梯并按游戏提示乘梯。\n2. 完成标志：抵达有标记的上层。"
+    }
+  },
+  {
+    "node_id": "gta5_the_construction_assassination_zh_2",
+    "chapter": 3,
+    "objective_ids": [
+      "the_construction_assassination_zh_2"
+    ],
+    "title": "到屋顶处理目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-construction-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "依托工地掩体推进到屋顶目标。",
+      "approach": "跟标记经过上层施工区；到屋顶先看屏幕当前目标和直升机提示。",
+      "walkthrough": "1. 跟标记经过上层施工区。\n2. 到屋顶先看屏幕当前目标和直升机提示。\n3. 完成标志：目标已处理并提示撤离。"
+    }
+  },
+  {
+    "node_id": "gta5_the_construction_assassination_zh_3",
+    "chapter": 3,
+    "objective_ids": [
+      "the_construction_assassination_zh_3"
+    ],
+    "title": "从工地退出",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-construction-assassination-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "使用标记的电梯或降落伞路径。",
+      "approach": "确认撤离目标后沿指定路径离开施工区。",
+      "walkthrough": "1. 确认撤离目标后沿指定路径离开施工区。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_minor_turbulence:fly_into_cargo_bay",
+    "chapter": 3,
+    "objective_ids": [
+      "minor_turbulence:fly_into_cargo_bay"
+    ],
+    "title": "超低空躲雷达贴近货机尾舱门飞进去",
+    "source_ref": "https://www.powerpyx.com/gta-v-minor-turbulence-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "过军事基地一带保持贴水面或低谷低空，上空追近运输机打开的后货舱门稳稳冲进去。",
+      "approach": "对照当前场景再执行：开农用螺旋桨飞机起飞后先保持低空贴海避开桑库多雷达。",
+      "walkthrough": "1. 开农用螺旋桨飞机起飞后先保持低空贴海避开桑库多雷达，过境再拉升追向超大运输机尾部放下的斜坡。\n2. 保持航向正对货舱口中心略微调小油门直接冲着舱门口飞进去即进舱内战斗。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_minor_turbulence:cargo_hold_bail",
+    "chapter": 3,
+    "objective_ids": [
+      "minor_turbulence:cargo_hold_bail"
+    ],
+    "title": "车斗狂暴清敌并开吉普/降落伞逃生",
+    "source_ref": "https://www.powerpyx.com/gta-v-minor-turbulence-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "在货舱里寻找任务标出的撤离位置。",
+      "approach": "对照当前场景再执行：舱内掩体点清全部梅利威瑟雇佣兵然后冲入货机驾驶舱调头。",
+      "walkthrough": "1. 舱内掩体点清全部梅利威瑟雇佣兵然后冲入货机驾驶舱调头。\n2. 几秒后战机飞弹袭来被迫弃机，跑到货舱尾部直接进那辆吉普车踩死油门开出舱门跳伞落地。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_the_paleto_score:bulldozer_and_train",
+    "chapter": 4,
+    "objective_ids": [
+      "the_paleto_score:bulldozer_and_train"
+    ],
+    "title": "切富兰克林开铲车护送搭档进鸡肉工厂，乘火车脱身",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-paleto-score-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "富兰克林开推土机全程举起铲斗挡在身前压路推进掩护麦克和崔佛进工厂跳火车。",
+      "approach": "对照当前场景再执行：切回富兰克林后迅速进重型黄色铲车全速开回工厂入口接应。",
+      "walkthrough": "1. 切回富兰克林后迅速进重型黄色铲车全速开回工厂入口接应，全程按高举起铁铲遮挡挡风玻璃顺街铲开路障，让同伴冲进鸡肉工厂沿通道跳上行驶中的货运火车完美退场。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_derailed:cut_container_and_escape_boat",
+    "chapter": 4,
+    "objective_ids": [
+      "derailed:cut_container_and_escape_boat"
+    ],
+    "title": "装黏弹炸集装箱拿公文包并用大艇沿大河撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-derailed-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先往桥下河滩用火箭筒/黏弹轰开指定车厢门取得目标箱，上冲锋艇清掉追机沿峡谷开出外海。",
+      "approach": "对照当前场景再执行：切麦克潜行或对枪解决少数残敌后把黏弹贴在沉水集装箱侧面门框…。",
+      "walkthrough": "1. 切麦克潜行或对枪解决少数残敌后把黏弹贴在沉水集装箱侧面门框上引爆拿到目标物品，全速驶入快艇并切换用狙或机枪射下盘旋追击的敌方直升机。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_monkey_business:dive_and_cut_grate",
+    "chapter": 4,
+    "objective_ids": [
+      "monkey_business:dive_and_cut_grate"
+    ],
+    "title": "水底用切割器切开铁栅栏4个红点焊口，潜入用电磁电击枪推进",
+    "source_ref": "https://www.powerpyx.com/gta-v-monkey-business-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "游到发光水下管口按提示切掉 4 处红色锁点即可推开栅栏进馆内。",
+      "approach": "对照当前场景再执行：穿好潜水服下潜到大通道外铁网前。",
+      "walkthrough": "1. 穿好潜水服下潜到大通道外铁网前，拿出氧焊切割器分别对准铁条上 4 个高亮焊点左右按住切割烧穿，游入通风排水道进馆。\n2. 馆内使用高能电击枪(Stun Gun)放倒挡路研究员偷入安全区拿到容器。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_monkey_business:container_escape_heli",
+    "chapter": 4,
+    "objective_ids": [
+      "monkey_business:container_escape_heli"
+    ],
+    "title": "边防守码头等崔佛运兵直升机吊起货柜脱险",
+    "source_ref": "https://www.powerpyx.com/gta-v-monkey-business-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "退到码头的任务接应区等候支援。",
+      "approach": "对照当前场景再执行：出大厦到码头的集装箱门边守住入口清除前几波特种队员与水鬼。",
+      "walkthrough": "1. 出大厦到码头的集装箱门边守住入口清除前几波特种队员与水鬼，很快崔佛驾驶运兵直升机降临下放磁铁钩吊走集装箱并返回高空机场降落。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_bureau_zh_1",
+    "chapter": 5,
+    "objective_ids": [
+      "m_getaway_vehicle_bureau_zh_1"
+    ],
+    "title": "确认撤离车",
+    "source_ref": "https://grandtheftwiki.com/Getaway_Vehicle | https://www.igrandtheftauto.com/gta5/guides/the-bureau-raid-and-set-up | https://www.gamepressure.com/gtav/66-getaway-vehicle-2/z455e5",
+    "hints": {
+      "direction": "找未被三位主角占用的四门车。",
+      "approach": "进入驾驶位检查任务提示，保留合适的车辆。",
+      "walkthrough": "1. 进入驾驶位检查任务提示，保留合适的车辆。\n2. 完成标志：车辆被判定适用。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_bureau_zh_2",
+    "chapter": 5,
+    "objective_ids": [
+      "m_getaway_vehicle_bureau_zh_2"
+    ],
+    "title": "在 FIB 大厦附近登记",
+    "source_ref": "https://grandtheftwiki.com/Getaway_Vehicle | https://www.igrandtheftauto.com/gta5/guides/the-bureau-raid-and-set-up | https://www.gamepressure.com/gtav/66-getaway-vehicle-2/z455e5",
+    "hints": {
+      "direction": "把车开到远离入口的可停车位置。",
+      "approach": "对照当前场景再执行：将车停在大厦周边的僻静停车点，打给莱斯特并选登记撤离车。",
+      "walkthrough": "1. 将车停在大厦周边的僻静停车点，打给莱斯特并选登记撤离车。\n2. 完成标志：莱斯特确认位置。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_fire_crew_zh_1",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_fire_crew_zh_1"
+    ],
+    "title": "以清洁工身份进楼",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "出示证件，通过闸机到指定楼层。",
+      "approach": "穿清洁工制服到 FIB 大厦，经安检登记后乘任务电梯。",
+      "walkthrough": "1. 穿清洁工制服到 FIB 大厦，经安检登记后乘任务电梯。\n2. 完成标志：到达指定办公室区域。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_fire_crew_zh_2",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_fire_crew_zh_2"
+    ],
+    "title": "完成清洁与设备布置",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "清洁标记地面，按提示处理设备。",
+      "approach": "对照当前场景再执行：拖把弄脏后回水桶清洗。",
+      "walkthrough": "1. 拖把弄脏后回水桶清洗。\n2. 完成指定办公区域的任务互动再离开。\n3. 完成标志：切换到消防车队。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_fire_crew_zh_3",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_fire_crew_zh_3"
+    ],
+    "title": "取回资料后撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取回资料后撤离」的任务标记。",
+      "approach": "关注氧气状态，跟上队友并按电梯井提示下降。",
+      "walkthrough": "1. 关注氧气状态，跟上队友并按电梯井提示下降。\n2. 完成标志：全队撤到任务车。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_roof_zh_1",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_roof_zh_1"
+    ],
+    "title": "跳伞进入屋顶",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开伞后对准 FIB 主屋顶。",
+      "approach": "对照当前场景再执行：从直升机跳下，保持高度滑向主楼顶，开伞后修正落点。",
+      "walkthrough": "1. 从直升机跳下，保持高度滑向主楼顶，开伞后修正落点。\n2. 完成标志：在主楼顶会合。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_roof_zh_2",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_roof_zh_2"
+    ],
+    "title": "在电脑上破解",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "匹配任务 IP 和字母组合，等待下载。",
+      "approach": "进入目标房间操作电脑，逐项核对地址与密码，然后护住队友和下载进度。",
+      "walkthrough": "1. 进入目标房间操作电脑，逐项核对地址与密码，然后护住队友和下载进度。\n2. 完成标志：下载完成并刷新撤离目标。"
+    }
+  },
+  {
+    "node_id": "gta5_the_bureau_raid_roof_zh_3",
+    "chapter": 5,
+    "objective_ids": [
+      "the_bureau_raid_roof_zh_3"
+    ],
+    "title": "循撤离标记下楼",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟队友到楼外会合点。",
+      "approach": "对照当前场景再执行：借掩体通过走廊。",
+      "walkthrough": "1. 借掩体通过走廊，按任务交互走下撤离路线，找到原定队友车辆。\n2. 完成标志：队伍驶离大厦。"
+    }
+  },
+  {
+    "node_id": "gta5_m_legal_trouble_01",
+    "chapter": 5,
+    "objective_ids": [
+      "m_legal_trouble_01"
+    ],
+    "title": "追踪莫莉的车",
+    "source_ref": "https://www.powerpyx.com/gta-v-legal-trouble-gold-medal-walkthrough/ | https://thegta.wiki/wiki/legal-trouble/ | https://docs.fivem.net/docs/game-references/controls/",
+    "hints": {
+      "direction": "跟随莫莉的车驶进机场，避开跑道上的障碍。",
+      "approach": "对照当前场景再执行：保持车距跟到机场。",
+      "walkthrough": "1. 保持车距跟到机场。\n2. 冲金牌时，可在直线安全路段按 R 看新闻镜头，累计观看 15 秒。\n3. 完成标志：莫莉在机库附近弃车。"
+    }
+  },
+  {
+    "node_id": "gta5_m_legal_trouble_02",
+    "chapter": 5,
+    "objective_ids": [
+      "m_legal_trouble_02"
+    ],
+    "title": "拿回胶片",
+    "source_ref": "https://www.powerpyx.com/gta-v-legal-trouble-gold-medal-walkthrough/ | https://thegta.wiki/wiki/legal-trouble/ | https://docs.fivem.net/docs/game-references/controls/",
+    "hints": {
+      "direction": "下车跟进机库，在目标标记处取胶片。",
+      "approach": "进机库后跟上任务目标，等画面更新再捡起胶片罐。",
+      "walkthrough": "1. 进机库后跟上任务目标，等画面更新再捡起胶片罐。\n2. 完成标志：胶片已回收，目标变为解除通缉。"
+    }
+  },
+  {
+    "node_id": "gta5_m_legal_trouble_03",
+    "chapter": 5,
+    "objective_ids": [
+      "m_legal_trouble_03"
+    ],
+    "title": "撤离机场",
+    "source_ref": "https://www.powerpyx.com/gta-v-legal-trouble-gold-medal-walkthrough/ | https://thegta.wiki/wiki/legal-trouble/ | https://docs.fivem.net/docs/game-references/controls/",
+    "hints": {
+      "direction": "沿机库出口撤离机场，留意标出的可用载具。",
+      "approach": "若使用机库外的飞机，沿可用跑道起飞并远离警力搜索区。",
+      "walkthrough": "1. 若使用机库外的飞机，沿可用跑道起飞并远离警力搜索区。\n2. 完成标志：通缉解除后收到任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_legal_trouble:airport_runway_chase",
+    "chapter": 5,
+    "objective_ids": [
+      "legal_trouble:airport_runway_chase"
+    ],
+    "title": "高速跟入国际机场跑道贴紧车辆直至过场并抢走胶片罐",
+    "source_ref": "https://www.powerpyx.com/gta-v-legal-trouble-gold-medal-walkthrough/ | https://thegta.wiki/wiki/legal-trouble/ | https://docs.fivem.net/docs/game-references/controls/",
+    "hints": {
+      "direction": "冲进机场栅栏避开对面冲撞的警车紧跟到底触发动画，拿胶片开跑入附近跑道角落脱星。",
+      "approach": "对照当前场景再执行：在马路保持中等距离不要把莫莉逼下海但也不能跟丢。",
+      "walkthrough": "1. 在马路保持中等距离不要把莫莉逼下海但也不能跟丢，随其冲破大门驶入国际机场后小心躲避跑道横向堵截的警车，一路跟进指定大机库触发剧情拿回胶片。\n2. 随后抢出停旁边的跑车绕着机场高架下阴影处停稳等消星。\n3. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_meltdown:meltdown_premiere",
+    "chapter": 5,
+    "objective_ids": [
+      "meltdown:meltdown_premiere"
+    ],
+    "title": "参加首映礼",
+    "source_ref": "https://www.powerpyx.com/gta-v-meltdown-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "换上正装，随吉米去首映礼。",
+      "approach": "到服装店买正装，按任务标记上加长轿车并进入红毯。",
+      "walkthrough": "1. 到服装店买正装，按任务标记上加长轿车并进入红毯。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_meltdown:meltdown_home",
+    "chapter": 5,
+    "objective_ids": [
+      "meltdown:meltdown_home"
+    ],
+    "title": "返回住所保护家人",
+    "source_ref": "https://www.powerpyx.com/gta-v-meltdown-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "赶回家，从掩体接应家人。",
+      "approach": "抵达住所后先确认受威胁的家人位置，处理游戏敌人，再清理入口。",
+      "walkthrough": "1. 抵达住所后先确认受威胁的家人位置，处理游戏敌人，再清理入口。\n2. 完成标志：确认画面目标更新后重新判断。"
+    }
+  },
+  {
+    "node_id": "gta5_planning_the_big_score_01",
+    "chapter": 6,
+    "objective_ids": [
+      "planning_the_big_score_01"
+    ],
+    "title": "前往香草独角兽",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-planning-the-score-mission-walkthrough/",
+    "hints": {
+      "direction": "进入香草独角兽办公室开会。",
+      "approach": "对照当前场景再执行：跟随任务标记前往俱乐部办公室并触发筹备会议。",
+      "walkthrough": "1. 跟随任务标记前往俱乐部办公室并触发筹备会议。\n2. 完成标志：出现计划板。"
+    }
+  },
+  {
+    "node_id": "gta5_planning_the_big_score_02",
+    "chapter": 6,
+    "objective_ids": [
+      "planning_the_big_score_02"
+    ],
+    "title": "确认路线与团员",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-planning-the-score-mission-walkthrough/",
+    "hints": {
+      "direction": "在计划板核对两条路线的前置与团员。",
+      "approach": "选定巧妙或大胆方案，核对车手岗位与分成后提交。",
+      "walkthrough": "1. 选定巧妙或大胆方案，核对车手岗位与分成后提交。\n2. 完成标志：莱斯特发送所选方案的前置任务。"
+    }
+  },
+  {
+    "node_id": "gta5_stingers_01",
+    "chapter": 6,
+    "objective_ids": [
+      "stingers_01"
+    ],
+    "title": "取得警用运输车",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-stingers-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "找警署停车区的警用运输车。",
+      "approach": "对照当前场景再执行：前往任务标记的警署停车区。",
+      "walkthrough": "1. 前往任务标记的警署停车区，确认车厢内载有胎刺的警用运输车并开走。\n2. 完成标志：任务改为脱警或交付。"
+    }
+  },
+  {
+    "node_id": "gta5_stingers_02",
+    "chapter": 6,
+    "objective_ids": [
+      "stingers_02"
+    ],
+    "title": "交付胎刺",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-stingers-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "妥善甩开警车，把运输车完整送回。",
+      "approach": "保留任务车，解除通缉后沿标记驶入交付点。",
+      "walkthrough": "1. 保留任务车，解除通缉后沿标记驶入交付点。\n2. 完成标志：运输车入库。"
+    }
+  },
+  {
+    "node_id": "gta5_gauntlet_01",
+    "chapter": 6,
+    "objective_ids": [
+      "gauntlet_01"
+    ],
+    "title": "按邮件找车",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按莱斯特的三封线索辨认铁腕。",
+      "approach": "对照当前场景再执行：用邮件照片核对圆堡山停车楼、罗克福德山购物区与米申罗的位置。",
+      "walkthrough": "1. 用邮件照片核对圆堡山停车楼、罗克福德山购物区与米申罗的位置，逐辆取得。\n2. 完成标志：坐上对应铁腕，出现改车路线。"
+    }
+  },
+  {
+    "node_id": "gta5_gauntlet_02",
+    "chapter": 6,
+    "objective_ids": [
+      "gauntlet_02"
+    ],
+    "title": "改装铁腕",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "把每辆铁腕开到改车行做劫案改装。",
+      "approach": "购买劫案专用套件；追求金牌时核对改装花费及车身状况。",
+      "walkthrough": "1. 购买劫案专用套件。\n2. 追求金牌时核对改装花费及车身状况。\n3. 完成标志：改装完成，给出车库标记。"
+    }
+  },
+  {
+    "node_id": "gta5_gauntlet_03",
+    "chapter": 6,
+    "objective_ids": [
+      "gauntlet_03"
+    ],
+    "title": "将车交到指定车库",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "沿黄线稳妥送车，避免碰撞。",
+      "approach": "安装任务套件后将车辆完整停进交付车库，重复直到三辆齐全。",
+      "walkthrough": "1. 安装任务套件后将车辆完整停进交付车库，重复直到三辆齐全。\n2. 完成标志：莱斯特确认车辆备齐。"
+    }
+  },
+  {
+    "node_id": "gta5_driller_01",
+    "chapter": 6,
+    "objective_ids": [
+      "driller_01"
+    ],
+    "title": "进入钻机停放区",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-driller-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "寻找装载钻孔机的牵引车。",
+      "approach": "对照当前场景再执行：沿仓场外围观察看守与目标拖车，选择看守无法发现的时机进入驾驶室。",
+      "walkthrough": "1. 沿仓场外围观察看守与目标拖车，选择看守无法发现的时机进入驾驶室。\n2. 完成标志：驾驶目标牵引车。"
+    }
+  },
+  {
+    "node_id": "gta5_driller_02",
+    "chapter": 6,
+    "objective_ids": [
+      "driller_02"
+    ],
+    "title": "交付钻机",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-driller-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "保住牵引车与挂车，把钻机送到交付点。",
+      "approach": "对照当前场景再执行：带着钻机驶离，若已被发现则先清除通缉。",
+      "walkthrough": "1. 带着钻机驶离，若已被发现则先清除通缉，按标记把挂车送入指定区域。\n2. 完成标志：钻机交付。"
+    }
+  },
+  {
+    "node_id": "gta5_sidetracked_01",
+    "chapter": 6,
+    "objective_ids": [
+      "sidetracked_01"
+    ],
+    "title": "在采石场改道",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "到采石场信号室，先确保工人不会报警。",
+      "approach": "对照当前场景再执行：在车站附近按游戏目标处理两名工人，进入信号室操作道岔。",
+      "walkthrough": "1. 在车站附近按游戏目标处理两名工人，进入信号室操作道岔，等车头停入支线。\n2. 完成标志：目标列车停入支线。"
+    }
+  },
+  {
+    "node_id": "gta5_sidetracked_02",
+    "chapter": 6,
+    "objective_ids": [
+      "sidetracked_02"
+    ],
+    "title": "用天吊运车头",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "切到直升机驾驶员，下降到车头上方再挂磁铁。",
+      "approach": "对照当前场景再执行：对齐车头按 E 启用磁铁，飞到机场货车拖板上方降稳后按提示卸载。",
+      "walkthrough": "1. 对齐车头按 E 启用磁铁，飞到机场货车拖板上方降稳后按提示卸载。\n2. 完成标志：第一辆拖板收到车头。"
+    }
+  },
+  {
+    "node_id": "gta5_sidetracked_03",
+    "chapter": 6,
+    "objective_ids": [
+      "sidetracked_03"
+    ],
+    "title": "吊运平板车厢",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "用同样方法把一节平板车厢吊到另一辆货车。",
+      "approach": "对照当前场景再执行：回支线吊起平板车厢，返回机场将其对准另一辆拖板再释放。",
+      "walkthrough": "1. 回支线吊起平板车厢，返回机场将其对准另一辆拖板再释放。\n2. 完成标志：两件货物都已交付。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_big_score_01",
+    "chapter": 6,
+    "objective_ids": [
+      "m_getaway_vehicle_big_score_01"
+    ],
+    "title": "选适用车辆",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "找一辆状况良好的四门车准备撤离。",
+      "approach": "对照当前场景再执行：选车后查看屏幕是否确认适用。",
+      "walkthrough": "1. 选车后查看屏幕是否确认适用，按照莱斯特给出的地点前往。\n2. 完成标志：出现指定停车位置。"
+    }
+  },
+  {
+    "node_id": "gta5_m_getaway_vehicle_big_score_02",
+    "chapter": 6,
+    "objective_ids": [
+      "m_getaway_vehicle_big_score_02"
+    ],
+    "title": "确认停放地点",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "把车停入标记区域并向莱斯特确认。",
+      "approach": "驶到指定位置，停好后遵循电话提示登记这辆车。",
+      "walkthrough": "1. 驶到指定位置，停好后遵循电话提示登记这辆车。\n2. 完成标志：莱斯特确认撤离车已就位。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_subtle_01",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_subtle_01"
+    ],
+    "title": "隧道中布置胎刺",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "早上八点前到隧道口，按提示铺设胎刺。",
+      "approach": "开到标记位置按互动键部署胎刺，挪开己方车并等待运钞车。",
+      "walkthrough": "1. 开到标记位置按互动键部署胎刺，挪开己方车并等待运钞车。\n2. 完成标志：运钞车停下，队友开始换轮胎。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_subtle_02",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_subtle_02"
+    ],
+    "title": "运钞车进入储蓄所",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "开运钞车进联合储蓄所，随经理办理交接。",
+      "approach": "对照当前场景再执行：跟着领队与银行经理，通过升降机进入金库并护送推车回运钞车。",
+      "walkthrough": "1. 跟着领队与银行经理，通过升降机进入金库并护送推车回运钞车。\n2. 完成标志：黄金装上两辆运钞车。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_subtle_03",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_subtle_03"
+    ],
+    "title": "控制路口信号",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "切到富兰克林，绿灯放行己方车辆。",
+      "approach": "按小地图调节信号灯，阻滞追踪车辆，保持两辆己方车前进。",
+      "walkthrough": "1. 按小地图调节信号灯，阻滞追踪车辆，保持两辆己方车前进。\n2. 完成标志：运钞车驶到装运点。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_subtle_04",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_subtle_04"
+    ],
+    "title": "护送转装与撤离",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "在转装点依托掩体守住车队。",
+      "approach": "对照当前场景再执行：清理来袭的游戏敌人后上铁腕，维持车队速度并把车开入运输挂车。",
+      "walkthrough": "1. 清理来袭的游戏敌人后上铁腕，维持车队速度并把车开入运输挂车。\n2. 完成标志：车队装载完成。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_obvious_01",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_obvious_01"
+    ],
+    "title": "驾驶钻机开墙",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "让钻头对准施工隧道尽头的金库墙。",
+      "approach": "切到富兰克林后慢速调整钻机，停稳对准墙体，按提示启动钻头。",
+      "walkthrough": "1. 切到富兰克林后慢速调整钻机，停稳对准墙体，按提示启动钻头。\n2. 完成标志：墙体打开，进入装运阶段。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_obvious_02",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_obvious_02"
+    ],
+    "title": "装载并护送黄金",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "掩护装载，让队友把黄金运上吊挂直升机。",
+      "approach": "利用金库出入口掩体控制游戏敌人，按标记逐段保护队友与黄金。",
+      "walkthrough": "1. 利用金库出入口掩体控制游戏敌人，按标记逐段保护队友与黄金。\n2. 完成标志：两架直升机带着吊货起飞。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_obvious_03",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_obvious_03"
+    ],
+    "title": "到会合点撤离",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "接上队友，使用选好的四门撤离车脱警。",
+      "approach": "跟随任务标记离开街区，在交付前按要求消除通缉。",
+      "walkthrough": "1. 跟随任务标记离开街区，在交付前按要求消除通缉。\n2. 完成标志：地面队伍离开警戒区。"
+    }
+  },
+  {
+    "node_id": "gta5_the_big_score_obvious_04",
+    "chapter": 6,
+    "objective_ids": [
+      "the_big_score_obvious_04"
+    ],
+    "title": "与列车对齐后卸货",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "驾驶吊挂直升机对准移动列车，在提示出现时放货。",
+      "approach": "跟随队机前进，接近列车后保持与目标平板车节同向同速。",
+      "walkthrough": "1. 跟随队机前进，按剧情配合莱斯特处理追击，最后保持与平板车节同向同速再卸下黄金。\n2. 完成标志：黄金落在列车上，飞往机场。"
+    }
+  },
+  {
+    "node_id": "gta5_something_sensible_01",
+    "chapter": 6,
+    "objective_ids": [
+      "something_sensible_01"
+    ],
+    "title": "跟住崔佛的车",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-something-sensible-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "盯住崔佛的车辆，保持路线内跟车。",
+      "approach": "驾驶富兰克林追到油田，避免目标脱离视野。",
+      "walkthrough": "1. 驾驶富兰克林追到油田，避免目标脱离视野。\n2. 完成标志：追逐进入油罐区过场。"
+    }
+  },
+  {
+    "node_id": "gta5_something_sensible_02",
+    "chapter": 6,
+    "objective_ids": [
+      "something_sensible_02"
+    ],
+    "title": "完成油田对峙",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-something-sensible-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "停稳后按当前画面目标解决对峙。",
+      "approach": "对照当前场景再执行：等过场结束后对准目标附近的燃油。",
+      "walkthrough": "1. 等过场结束后对准目标附近的燃油，完成富兰克林这一段的终局动作。\n2. 完成标志：触发结局过场。"
+    }
+  },
+  {
+    "node_id": "gta5_the_time_s_come_01",
+    "chapter": 6,
+    "objective_ids": [
+      "the_time_s_come_01"
+    ],
+    "title": "追往发电厂",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-times-come-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟住麦克的车直到发电厂。",
+      "approach": "沿道路追至发电厂，之后下车跟上楼梯与平台的标记。",
+      "walkthrough": "1. 沿道路追至发电厂，之后下车跟上楼梯与平台的标记。\n2. 完成标志：两人到达高处对峙。"
+    }
+  },
+  {
+    "node_id": "gta5_the_time_s_come_02",
+    "chapter": 6,
+    "objective_ids": [
+      "the_time_s_come_02"
+    ],
+    "title": "按提示完成最终选择",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-times-come-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "到达平台后按画面确认当前选择。",
+      "approach": "完成高台互动；两种即时操作都会结束当前路线。",
+      "walkthrough": "1. 完成高台互动。\n2. 两种即时操作都会结束当前路线。\n3. 完成标志：触发结局过场。"
+    }
+  },
+  {
+    "node_id": "gta5_the_third_way_01",
+    "chapter": 6,
+    "objective_ids": [
+      "the_third_way_01"
+    ],
+    "title": "进入铸造厂",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-third-way-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "接上拉玛，到铸造厂集合。",
+      "approach": "对照当前场景再执行：富兰克林开车接拉玛并把他送到铸造厂入口。",
+      "walkthrough": "1. 富兰克林开车接拉玛并把他送到铸造厂入口，沿目标进厂与麦克和崔佛会合。\n2. 完成标志：三主角进入布防阶段。"
+    }
+  },
+  {
+    "node_id": "gta5_the_third_way_02",
+    "chapter": 6,
+    "objective_ids": [
+      "the_third_way_02"
+    ],
+    "title": "依次接应队友",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-third-way-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按目标切换主角，接应拉玛与失联队友。",
+      "approach": "对照当前场景再执行：先依托铸造厂掩体，接到拉玛无线电后用富兰克林支援入口。",
+      "walkthrough": "1. 先依托铸造厂掩体，接到拉玛无线电后用富兰克林支援入口。\n2. 随后按提示切到麦克接应崔佛。\n3. 完成标志：敌人清理后队友在正门重聚。"
+    }
+  },
+  {
+    "node_id": "gta5_the_third_way_03",
+    "chapter": 6,
+    "objective_ids": [
+      "the_third_way_03"
+    ],
+    "title": "处理三条目标线",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-third-way-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "逐个完成三位主角的目标，切换以画面为准。",
+      "approach": "对照当前场景再执行：崔佛处理史蒂夫，麦克处理史崔奇，富兰克林处理陈伟。",
+      "walkthrough": "1. 崔佛处理史蒂夫，麦克处理史崔奇，富兰克林处理陈伟。\n2. 逐个核对各主角任务标记。\n3. 完成标志：三条目标线全部结束。"
+    }
+  },
+  {
+    "node_id": "gta5_the_third_way_04",
+    "chapter": 6,
+    "objective_ids": [
+      "the_third_way_04"
+    ],
+    "title": "送车到海岸",
+    "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-third-way-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按导航送指定车辆到海岸会合点。",
+      "approach": "对照当前场景再执行：控制崔佛驾驶德温所在的任务车辆，到悬崖集合并按画面完成终局互动。",
+      "walkthrough": "1. 控制崔佛驾驶德温所在的任务车辆，到悬崖集合并按画面完成终局互动。\n2. 完成标志：触发结局过场。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_favors_01",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_favors_01"
+    ],
+    "title": "跟汤雅取拖车",
+    "source_ref": "https://www.powerpyx.com/gta-v-pulling-favors-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "跟汤雅到扣押场，使用停车场的拖车。",
+      "approach": "和汤雅上拖车，按导航前往需要拖走的汽车。",
+      "walkthrough": "1. 和汤雅上拖车，按导航前往需要拖走的汽车。\n2. 完成标志：拖车到目标车附近。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_favors_02",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_favors_02"
+    ],
+    "title": "挂车并交付",
+    "source_ref": "https://www.powerpyx.com/gta-v-pulling-favors-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "对准目标前保险杠倒车挂钩，再送回扣押场。",
+      "approach": "降低拖钩，慢倒让挂钩接车，再升钩，跟导航把车辆拖回扣押场。",
+      "walkthrough": "1. 降低拖钩，慢倒让挂钩接车，再升钩，跟导航把车辆拖回扣押场。\n2. 完成标志：标线内卸钩完成交付。"
+    }
+  },
+  {
+    "node_id": "gta5_shift_work_01",
+    "chapter": 1,
+    "objective_ids": [
+      "shift_work_01"
+    ],
+    "title": "与阿浩会合",
+    "source_ref": "https://www.powerpyx.com/gta-v-shift-work-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按夜间任务标记前往竞速集合点。",
+      "approach": "对照当前场景再执行：富兰克林在夜间见阿浩，开合适的车进入起跑位。",
+      "walkthrough": "1. 富兰克林在夜间见阿浩，开合适的车进入起跑位。\n2. 完成标志：倒计时开始。"
+    }
+  },
+  {
+    "node_id": "gta5_shift_work_02",
+    "chapter": 1,
+    "objective_ids": [
+      "shift_work_02"
+    ],
+    "title": "完成街头竞速",
+    "source_ref": "https://www.powerpyx.com/gta-v-shift-work-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "循检查点路线跑完比赛。",
+      "approach": "对照当前场景再执行：在急弯前减速，必要时使用富兰克林驾驶特技，逐个穿过检查点。",
+      "walkthrough": "1. 在急弯前减速，必要时使用富兰克林驾驶特技，逐个穿过检查点。\n2. 完成标志：冲线出现赛果。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_01",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_01"
+    ],
+    "title": "载比佛利跟拍",
+    "source_ref": "https://www.powerpyx.com/gta-v-paparazzo-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "上摩托带着比佛利跟拍目标车辆。",
+      "approach": "追随豪华轿车并保持可拍摄的距离，注意车流。",
+      "walkthrough": "1. 追随豪华轿车并保持可拍摄的距离，注意车流。\n2. 完成标志：任务目标切换到竞争对手。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_02",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_02"
+    ],
+    "title": "甩掉竞争对手",
+    "source_ref": "https://www.powerpyx.com/gta-v-paparazzo-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "等画面确认竞争对手位置后跟上。",
+      "approach": "对照当前场景再执行：按任务提示骑到竞争对手附近，交给比佛利处理。",
+      "walkthrough": "1. 按任务提示骑到竞争对手附近，交给比佛利处理，然后送他到指定位置。\n2. 完成标志：比佛利下车。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_the_partnership_01",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_the_partnership_01"
+    ],
+    "title": "到比佛利的位置",
+    "source_ref": "https://www.powerpyx.com/gta-v-paparazzo-the-partnership-walkthrough/",
+    "hints": {
+      "direction": "跟随地图标记到约定地点。",
+      "approach": "富兰克林走进标记，触发与比佛利的会面。",
+      "walkthrough": "1. 富兰克林走进标记，触发与比佛利的会面。\n2. 完成标志：出现合作对话。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_the_partnership_02",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_the_partnership_02"
+    ],
+    "title": "等待拍摄委托",
+    "source_ref": "https://www.powerpyx.com/gta-v-paparazzo-the-partnership-walkthrough/",
+    "hints": {
+      "direction": "听完委托，留意后续电话和新标记。",
+      "approach": "离开会合点，等待比佛利告知具体拍摄目标。",
+      "walkthrough": "1. 离开会合点，等待比佛利告知具体拍摄目标。\n2. 完成标志：自由探索恢复并收到后续委托。"
+    }
+  },
+  {
+    "node_id": "gta5_far_out_01",
+    "chapter": 1,
+    "objective_ids": [
+      "far_out_01"
+    ],
+    "title": "到沙漠见欧米加",
+    "source_ref": "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/",
+    "hints": {
+      "direction": "前往沙漠任务标记与欧米加会面。",
+      "approach": "富兰克林走近欧米加听完他对失散零件的说明。",
+      "walkthrough": "1. 富兰克林走近欧米加听完他对失散零件的说明。\n2. 完成标志：解锁飞船零件收集。"
+    }
+  },
+  {
+    "node_id": "gta5_far_out_02",
+    "chapter": 1,
+    "objective_ids": [
+      "far_out_02"
+    ],
+    "title": "开始收集零件",
+    "source_ref": "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/",
+    "hints": {
+      "direction": "从可确认的地标开始逐个收集飞船零件。",
+      "approach": "保留收集进度，满 50 个后按任务标记返回交付。",
+      "walkthrough": "1. 保留收集进度，满 50 个后按任务标记返回交付。\n2. 完成标志：50 个零件满足后开放返回任务。"
+    }
+  },
+  {
+    "node_id": "gta5_the_final_frontier_01",
+    "chapter": 1,
+    "objective_ids": [
+      "the_final_frontier_01"
+    ],
+    "title": "带齐零件回去",
+    "source_ref": "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/",
+    "hints": {
+      "direction": "收齐 50 个飞船零件再前往欧米加的车库。",
+      "approach": "地图出现返回标记后，用富兰克林抵达指定地点。",
+      "walkthrough": "1. 地图出现返回标记后，用富兰克林抵达指定地点。\n2. 完成标志：进入车库过场。"
+    }
+  },
+  {
+    "node_id": "gta5_the_final_frontier_02",
+    "chapter": 1,
+    "objective_ids": [
+      "the_final_frontier_02"
+    ],
+    "title": "查看任务奖励",
+    "source_ref": "https://www.powerpyx.com/gta-v-far-out-gold-the-final-frontier-walkthrough/",
+    "hints": {
+      "direction": "完成会面后确认车库里的奖励载具。",
+      "approach": "等待过场结束，按正常上车键查看奖励。",
+      "walkthrough": "1. 等待过场结束，按正常上车键查看奖励。\n2. 完成标志：任务完成。"
+    }
+  },
+  {
+    "node_id": "gta5_a_starlet_in_vinewood_01",
+    "chapter": 1,
+    "objective_ids": [
+      "a_starlet_in_vinewood_01"
+    ],
+    "title": "调查信件线索",
+    "source_ref": "https://www.powerpyx.com/gta-v-a-starlet-in-vinewood-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "收齐 50 份信件碎片后查看相遇地点。",
+      "approach": "用富兰克林前往地图上出现的任务标记。",
+      "walkthrough": "1. 用富兰克林前往地图上出现的任务标记。\n2. 完成标志：触发与德赖弗斯的对话。"
+    }
+  },
+  {
+    "node_id": "gta5_a_starlet_in_vinewood_02",
+    "chapter": 1,
+    "objective_ids": [
+      "a_starlet_in_vinewood_02"
+    ],
+    "title": "处理逃离目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-a-starlet-in-vinewood-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "按画面确认目标，及时跟上。",
+      "approach": "对照当前场景再执行：对话后看清跑走的游戏目标和任务要求，有条件时留意金牌目标。",
+      "walkthrough": "1. 对话后看清跑走的游戏目标和任务要求，有条件时留意金牌目标。\n2. 完成标志：记录相遇结果。"
+    }
+  },
+  {
+    "node_id": "gta5_sf_tonya_2_01",
+    "chapter": 1,
+    "objective_ids": [
+      "sf_tonya_2_01"
+    ],
+    "title": "随汤雅去取拖车",
+    "source_ref": "https://www.powerpyx.com/gta-v-pulling-another-favor-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "先和汤雅到扣押场取拖车。",
+      "approach": "到指定扣押场取拖车，再按黄线驶向任务车辆。",
+      "walkthrough": "1. 到指定扣押场取拖车，再按黄线驶向任务车辆。\n2. 完成标志：抵达需要拖走的车辆。"
+    }
+  },
+  {
+    "node_id": "gta5_sf_tonya_2_02",
+    "chapter": 1,
+    "objective_ids": [
+      "sf_tonya_2_02"
+    ],
+    "title": "拖回任务车辆",
+    "source_ref": "https://www.powerpyx.com/gta-v-pulling-another-favor-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "对准车辆降下拖钩，再送回扣押场。",
+      "approach": "慢倒到车头并确认挂牢，抬起拖钩。进入指定区域后放下车辆。",
+      "walkthrough": "1. 慢倒到车头并确认挂牢，抬起拖钩。\n2. 进入指定区域后放下车辆。\n3. 完成标志：目标车辆在交付区域脱钩。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_favors_again_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_favors_again_zh_1"
+    ],
+    "title": "赶到铁路区",
+    "source_ref": "https://gta.fandom.com/wiki/Pulling_Favors_Again",
+    "hints": {
+      "direction": "取得拖车后按标记赶到铁路上的故障车。",
+      "approach": "接近车头前提前调整拖车角度，准备挂钩。",
+      "walkthrough": "1. 接近车头前提前调整拖车角度，准备挂钩。\n2. 完成标志：拖车与汽车在同一轨道方向。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_favors_again_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_favors_again_zh_2"
+    ],
+    "title": "拖离铁轨并交车",
+    "source_ref": "https://gta.fandom.com/wiki/Pulling_Favors_Again",
+    "hints": {
+      "direction": "留意小地图里「拖离铁轨并交车」的任务标记。",
+      "approach": "对照当前场景再执行：挂稳后立即驶出轨道。",
+      "walkthrough": "1. 挂稳后立即驶出轨道。\n2. 让车主上车并按导航送往修理店，停入标线卸钩。\n3. 完成标志：故障车在修理区交付。"
+    }
+  },
+  {
+    "node_id": "gta5_still_pulling_favors_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "still_pulling_favors_zh_1"
+    ],
+    "title": "接汤雅委托",
+    "source_ref": "https://gta.fandom.com/wiki/Still_Pulling_Favors",
+    "hints": {
+      "direction": "读短信并回电话，再去取拖车。",
+      "approach": "读完汤雅的讯息并联系她，按导航从扣押场取得拖车。",
+      "walkthrough": "1. 读完汤雅的讯息并联系她，按导航从扣押场取得拖车。\n2. 完成标志：故障车位置出现。"
+    }
+  },
+  {
+    "node_id": "gta5_still_pulling_favors_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "still_pulling_favors_zh_2"
+    ],
+    "title": "拖车去修理店",
+    "source_ref": "https://gta.fandom.com/wiki/Still_Pulling_Favors",
+    "hints": {
+      "direction": "挂车后带上司机去标记的修理店。",
+      "approach": "对正车头降钩，车主坐好后开往指定地点，停到标线内再卸钩。",
+      "walkthrough": "1. 对正车头降钩，车主坐好后开往指定地点，停到标线内再卸钩。\n2. 完成标志：车辆与司机安全抵达。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_one_last_favor_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_one_last_favor_zh_1"
+    ],
+    "title": "接人并取拖车",
+    "source_ref": "https://gta.fandom.com/wiki/Pulling_One_Last_Favor",
+    "hints": {
+      "direction": "在酒铺见汤雅，再开拖车去事故地点。",
+      "approach": "和汤雅上车，沿导航抵达受损汽车所在位置。",
+      "walkthrough": "1. 和汤雅上车，沿导航抵达受损汽车所在位置。\n2. 完成标志：出现拖车目标提示。"
+    }
+  },
+  {
+    "node_id": "gta5_pulling_one_last_favor_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "pulling_one_last_favor_zh_2"
+    ],
+    "title": "拖回戴维斯扣押场",
+    "source_ref": "https://gta.fandom.com/wiki/Pulling_One_Last_Favor",
+    "hints": {
+      "direction": "确认挂牢后沿黄线拖回扣押场。",
+      "approach": "对照当前场景再执行：用低速转弯防止碰撞，进指定车位再放下车辆。",
+      "walkthrough": "1. 用低速转弯防止碰撞，进指定车位再放下车辆。\n2. 完成标志：交付完成。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_the_sex_tape_zh_1",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_the_sex_tape_zh_1"
+    ],
+    "title": "带比佛利到取景位置",
+    "source_ref": "https://gta.fandom.com/wiki/Paparazzo_-_The_Sex_Tape",
+    "hints": {
+      "direction": "跟比佛利到指定地点，避开游戏警卫视线。",
+      "approach": "以当前任务路线前进，按画面进入拍摄模式。",
+      "walkthrough": "1. 以当前任务路线前进，按画面进入拍摄模式。\n2. 完成标志：画面出现目标与取景提示。"
+    }
+  },
+  {
+    "node_id": "gta5_paparazzo_the_sex_tape_zh_2",
+    "chapter": 1,
+    "objective_ids": [
+      "paparazzo_the_sex_tape_zh_2"
+    ],
+    "title": "稳定镜头与撤离",
+    "source_ref": "https://gta.fandom.com/wiki/Paparazzo_-_The_Sex_Tape",
+    "hints": {
+      "direction": "围绕目标保持取景，跟比佛利撤回车上。",
+      "approach": "对照当前场景再执行：镜头中心对准标记对象，坐上任务车后继续保持取景。",
+      "walkthrough": "1. 镜头中心对准标记对象，坐上任务车后继续保持取景。\n2. 完成标志：录制任务完成。"
+    }
+  },
+  {
+    "node_id": "gta5_lamar_down:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "lamar_down:guide_01"
+    ],
+    "title": "前往锯木厂",
+    "source_ref": "https://www.powerpyx.com/gta-v-lamar-down-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往锯木厂」的任务标记。",
+      "approach": "对照当前目标的画面提示，按任务标记和队友会合。",
+      "walkthrough": "1. 按任务标记和队友会合。\n2. 完成标志：会合过场开始。"
+    }
+  },
+  {
+    "node_id": "gta5_lamar_down:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "lamar_down:guide_02"
+    ],
+    "title": "进入锯木厂",
+    "source_ref": "https://www.powerpyx.com/gta-v-lamar-down-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「进入锯木厂」的任务标记。",
+      "approach": "沿木料堆推进并留意屋顶和传送带附近的敌人。",
+      "walkthrough": "1. 沿木料堆推进并留意屋顶和传送带附近的敌人。\n2. 完成标志：队友报告狙击手。"
+    }
+  },
+  {
+    "node_id": "gta5_lamar_down:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "lamar_down:guide_03"
+    ],
+    "title": "找到拉玛",
+    "source_ref": "https://www.powerpyx.com/gta-v-lamar-down-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「找到拉玛」的任务标记。",
+      "approach": "对照当前场景再执行：按提示切换队友清理高处和平台上的敌人并到拉玛身边。",
+      "walkthrough": "1. 按提示切换队友清理高处和平台上的敌人并到拉玛身边。\n2. 完成标志：拉玛开始跟随。"
+    }
+  },
+  {
+    "node_id": "gta5_lamar_down:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "lamar_down:guide_04"
+    ],
+    "title": "送拉玛回家",
+    "source_ref": "https://www.powerpyx.com/gta-v-lamar-down-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「送拉玛回家」的任务标记。",
+      "approach": "对照当前目标的画面提示，等增援清完后带拉玛乘车去他家。",
+      "walkthrough": "1. 等增援清完后带拉玛乘车去他家。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_family4:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "family4:guide_01"
+    ],
+    "title": "前往花园银行体育场",
+    "source_ref": "https://www.powerpyx.com/gta-v-fame-or-shame-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往花园银行体育场」的任务标记。",
+      "approach": "对照当前目标的画面提示，载崔佛到场馆标记停车。",
+      "walkthrough": "1. 载崔佛到场馆标记停车。\n2. 完成标志：下车后目标更新。"
+    }
+  },
+  {
+    "node_id": "gta5_family4:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "family4:guide_02"
+    ],
+    "title": "寻找雷兹罗",
+    "source_ref": "https://www.powerpyx.com/gta-v-fame-or-shame-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「寻找雷兹罗」的任务标记。",
+      "approach": "进入演出场地并前往试镜区的任务标记。",
+      "walkthrough": "1. 进入演出场地并前往试镜区的任务标记。\n2. 完成标志：雷兹罗跑出场馆。"
+    }
+  },
+  {
+    "node_id": "gta5_family4:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "family4:guide_03"
+    ],
+    "title": "追赶雷兹罗",
+    "source_ref": "https://www.powerpyx.com/gta-v-fame-or-shame-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追赶雷兹罗」的任务标记。",
+      "approach": "上任务卡车跟住标记车辆，按场景路线开到河道。",
+      "walkthrough": "1. 上任务卡车跟住标记车辆，按场景路线开到河道。\n2. 完成标志：对方停车触发过场。"
+    }
+  },
+  {
+    "node_id": "gta5_did_somebody_say_yoga:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "did_somebody_say_yoga:guide_01"
+    ],
+    "title": "完成瑜伽动作",
+    "source_ref": "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「完成瑜伽动作」的任务标记。",
+      "approach": "依次保持画面显示的姿势并按呼吸提示松放。",
+      "walkthrough": "1. 依次保持画面显示的姿势并按呼吸提示松放。\n2. 完成标志：三套动作结束。"
+    }
+  },
+  {
+    "node_id": "gta5_did_somebody_say_yoga:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "did_somebody_say_yoga:guide_02"
+    ],
+    "title": "载吉米前往汉堡店",
+    "source_ref": "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「载吉米前往汉堡店」的任务标记。",
+      "approach": "对照当前目标的画面提示，按地图目标接送吉米并等待过场结束。",
+      "walkthrough": "1. 按地图目标接送吉米并等待过场结束。\n2. 完成标志：麦克恢复行动。"
+    }
+  },
+  {
+    "node_id": "gta5_did_somebody_say_yoga:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "did_somebody_say_yoga:guide_03"
+    ],
+    "title": "返回家中",
+    "source_ref": "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「返回家中」的任务标记。",
+      "approach": "对照当前目标的画面提示，按任务标记回到麦克家查看厨房留言。",
+      "walkthrough": "1. 按任务标记回到麦克家查看厨房留言。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_reuniting_the_family:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "reuniting_the_family:guide_01"
+    ],
+    "title": "去咖啡店找阿曼达",
+    "source_ref": "https://www.powerpyx.com/gta-v-reuniting-the-family-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「去咖啡店找阿曼达」的任务标记。",
+      "approach": "对照当前场景再执行：驾车到标记的 Bean Machine 与阿曼达会合。",
+      "walkthrough": "1. 驾车到标记的 Bean Machine 与阿曼达会合。\n2. 完成标志：会合过场开始。"
+    }
+  },
+  {
+    "node_id": "gta5_reuniting_the_family:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "reuniting_the_family:guide_02"
+    ],
+    "title": "在纹身店找崔茜",
+    "source_ref": "https://www.powerpyx.com/gta-v-reuniting-the-family-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「在纹身店找崔茜」的任务标记。",
+      "approach": "对照当前场景再执行：前往纹身店并按雷兹罗场景的提示完成互动。",
+      "walkthrough": "1. 前往纹身店并按雷兹罗场景的提示完成互动。\n2. 完成标志：崔茜跟随。"
+    }
+  },
+  {
+    "node_id": "gta5_reuniting_the_family:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "reuniting_the_family:guide_03"
+    ],
+    "title": "送家人去心理诊所",
+    "source_ref": "https://www.powerpyx.com/gta-v-reuniting-the-family-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「送家人去心理诊所」的任务标记。",
+      "approach": "对照当前场景再执行：载家人到弗里德兰德医生处并按目标返家。",
+      "walkthrough": "1. 载家人到弗里德兰德医生处并按目标返家。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_carbine_rifles:guide_01",
+    "chapter": 1,
+    "objective_ids": [
+      "carbine_rifles:guide_01"
+    ],
+    "title": "追上战术警车",
+    "source_ref": "https://www.powerpyx.com/gta-v-carbine-rifles-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追上战术警车」的任务标记。",
+      "approach": "小地图的目标车在移动，持续核对标记并接近。",
+      "walkthrough": "1. 小地图的目标车在移动，持续核对标记并接近。\n2. 完成标志：进入可接管距离。"
+    }
+  },
+  {
+    "node_id": "gta5_carbine_rifles:guide_02",
+    "chapter": 1,
+    "objective_ids": [
+      "carbine_rifles:guide_02"
+    ],
+    "title": "取得战术警车",
+    "source_ref": "https://www.powerpyx.com/gta-v-carbine-rifles-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得战术警车」的任务标记。",
+      "approach": "对照当前场景再执行：让目标车停下后接管，保留这辆任务指定车。",
+      "walkthrough": "1. 让目标车停下后接管，保留这辆任务指定车。\n2. 完成标志：警星出现。"
+    }
+  },
+  {
+    "node_id": "gta5_carbine_rifles:guide_03",
+    "chapter": 1,
+    "objective_ids": [
+      "carbine_rifles:guide_03"
+    ],
+    "title": "摆脱警方",
+    "source_ref": "https://www.powerpyx.com/gta-v-carbine-rifles-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「摆脱警方」的任务标记。",
+      "approach": "保持任务车完好，脱离警察视线并等警星清零。",
+      "walkthrough": "1. 保持任务车完好，脱离警察视线并等警星清零。\n2. 完成标志：交车标记出现。"
+    }
+  },
+  {
+    "node_id": "gta5_carbine_rifles:guide_04",
+    "chapter": 1,
+    "objective_ids": [
+      "carbine_rifles:guide_04"
+    ],
+    "title": "交付战术警车",
+    "source_ref": "https://www.powerpyx.com/gta-v-carbine-rifles-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「交付战术警车」的任务标记。",
+      "approach": "对照当前场景再执行：将任务车停进莱斯特工厂旁桥下的隧道标记。",
+      "walkthrough": "1. 将任务车停进莱斯特工厂旁桥下的隧道标记。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_bugstars_equipment:guide_01",
+    "chapter": 1,
+    "objective_ids": [
+      "bugstars_equipment:guide_01"
+    ],
+    "title": "前往除虫公司仓库",
+    "source_ref": "https://www.powerpyx.com/gta-v-bugstars-equipment-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往除虫公司仓库」的任务标记。",
+      "approach": "从装卸区接近任务厢式货车并观察员工。",
+      "walkthrough": "1. 从装卸区接近任务厢式货车并观察员工。\n2. 完成标志：厢式货车标记清晰。"
+    }
+  },
+  {
+    "node_id": "gta5_bugstars_equipment:guide_02",
+    "chapter": 1,
+    "objective_ids": [
+      "bugstars_equipment:guide_02"
+    ],
+    "title": "取得除虫车",
+    "source_ref": "https://www.powerpyx.com/gta-v-bugstars-equipment-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得除虫车」的任务标记。",
+      "approach": "等通道可以通过时上任务厢式货车并驶离仓库。",
+      "walkthrough": "1. 等通道可以通过时上任务厢式货车并驶离仓库。\n2. 完成标志：车辆驶出装货区。"
+    }
+  },
+  {
+    "node_id": "gta5_bugstars_equipment:guide_03",
+    "chapter": 1,
+    "objective_ids": [
+      "bugstars_equipment:guide_03"
+    ],
+    "title": "把除虫车交到工厂",
+    "source_ref": "https://www.powerpyx.com/gta-v-bugstars-equipment-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把除虫车交到工厂」的任务标记。",
+      "approach": "对照当前场景再执行：把车停在莱斯特工厂桥下指定位置并下车。",
+      "walkthrough": "1. 把车停在莱斯特工厂桥下指定位置并下车。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_bz_gas_grenades:guide_01",
+    "chapter": 1,
+    "objective_ids": [
+      "bz_gas_grenades:guide_01"
+    ],
+    "title": "找到运货车",
+    "source_ref": "https://www.powerpyx.com/gta-v-bz-gas-grenades-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「找到运货车」的任务标记。",
+      "approach": "对照当前目标的画面提示，跟随地图上的移动货车标记。",
+      "walkthrough": "1. 跟随地图上的移动货车标记。\n2. 完成标志：接近货车后部。"
+    }
+  },
+  {
+    "node_id": "gta5_bz_gas_grenades:guide_02",
+    "chapter": 1,
+    "objective_ids": [
+      "bz_gas_grenades:guide_02"
+    ],
+    "title": "取得运输箱",
+    "source_ref": "https://www.powerpyx.com/gta-v-bz-gas-grenades-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得运输箱」的任务标记。",
+      "approach": "从任务货车取出掉落的箱子并拾取一箱。",
+      "walkthrough": "1. 从任务货车取出掉落的箱子并拾取一箱。\n2. 完成标志：道具标记消失并出现警星。"
+    }
+  },
+  {
+    "node_id": "gta5_bz_gas_grenades:guide_03",
+    "chapter": 1,
+    "objective_ids": [
+      "bz_gas_grenades:guide_03"
+    ],
+    "title": "摆脱警方",
+    "source_ref": "https://www.powerpyx.com/gta-v-bz-gas-grenades-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「摆脱警方」的任务标记。",
+      "approach": "对照当前目标的画面提示，离开追捕视线并等警星清零。",
+      "walkthrough": "1. 离开追捕视线并等警星清零。\n2. 完成标志：工厂的交付标记出现。"
+    }
+  },
+  {
+    "node_id": "gta5_bz_gas_grenades:guide_04",
+    "chapter": 1,
+    "objective_ids": [
+      "bz_gas_grenades:guide_04"
+    ],
+    "title": "把箱子送到工厂",
+    "source_ref": "https://www.powerpyx.com/gta-v-bz-gas-grenades-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把箱子送到工厂」的任务标记。",
+      "approach": "对照当前目标的画面提示，带箱子去莱斯特办公室旁的交接点。",
+      "walkthrough": "1. 带箱子去莱斯特办公室旁的交接点。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_friends_reunited:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "friends_reunited:guide_01"
+    ],
+    "title": "靠近摩托帮营地",
+    "source_ref": "https://www.powerpyx.com/gta-v-friends-reunited-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「靠近摩托帮营地」的任务标记。",
+      "approach": "对照当前目标的画面提示，到拖车标记区域并保持低调。",
+      "walkthrough": "1. 到拖车标记区域并保持低调。\n2. 完成标志：五个拖车目标可见。"
+    }
+  },
+  {
+    "node_id": "gta5_friends_reunited:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "friends_reunited:guide_02"
+    ],
+    "title": "安置任务道具",
+    "source_ref": "https://www.powerpyx.com/gta-v-friends-reunited-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「安置任务道具」的任务标记。",
+      "approach": "按 HUD 标记逐一完成拖车互动，完成数达到五后再退开。",
+      "walkthrough": "1. 按 HUD 标记逐一完成拖车互动，完成数达到五后再退开。\n2. 完成标志：五处目标均已处理。"
+    }
+  },
+  {
+    "node_id": "gta5_friends_reunited:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "friends_reunited:guide_03"
+    ],
+    "title": "前往洛圣都",
+    "source_ref": "https://www.powerpyx.com/gta-v-friends-reunited-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往洛圣都」的任务标记。",
+      "approach": "对照当前场景再执行：完成营地任务后按导航去弗洛伊德公寓并跟随韦德上楼。",
+      "walkthrough": "1. 完成营地任务后按导航去弗洛伊德公寓并跟随韦德上楼。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_hang_ten:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "hang_ten:guide_01"
+    ],
+    "title": "前往香草独角兽",
+    "source_ref": "https://www.powerpyx.com/gta-v-hang-ten-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往香草独角兽」的任务标记。",
+      "approach": "对照当前目标的画面提示，驾车前往夜总会门外的任务标记。",
+      "walkthrough": "1. 驾车前往夜总会门外的任务标记。\n2. 完成标志：抵达停车点。"
+    }
+  },
+  {
+    "node_id": "gta5_hang_ten:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "hang_ten:guide_02"
+    ],
+    "title": "进入任务过场",
+    "source_ref": "https://www.powerpyx.com/gta-v-hang-ten-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「进入任务过场」的任务标记。",
+      "approach": "对照当前目标的画面提示，停在指定位置等待夜总会过场结束。",
+      "walkthrough": "1. 停在指定位置等待夜总会过场结束。\n2. 完成标志：切换回麦克并收到任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_trevor_philips_industries:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "trevor_philips_industries:guide_01"
+    ],
+    "title": "送成家来客到实验室",
+    "source_ref": "https://www.powerpyx.com/gta-v-trevor-philips-industries-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「送成家来客到实验室」的任务标记。",
+      "approach": "驾车把客人和翻译载到任务标出的工场。",
+      "walkthrough": "1. 驾车把客人和翻译载到任务标出的工场。\n2. 完成标志：防守目标出现。"
+    }
+  },
+  {
+    "node_id": "gta5_trevor_philips_industries:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "trevor_philips_industries:guide_02"
+    ],
+    "title": "守住实验室",
+    "source_ref": "https://www.powerpyx.com/gta-v-trevor-philips-industries-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「守住实验室」的任务标记。",
+      "approach": "依次完成楼上、院内和入口处的防守目标并随厨师换位。",
+      "walkthrough": "1. 依次完成楼上、院内和入口处的防守目标并随厨师换位。\n2. 完成标志：最后一波敌人清除。"
+    }
+  },
+  {
+    "node_id": "gta5_trevor_philips_industries:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "trevor_philips_industries:guide_03"
+    ],
+    "title": "打开冷柜",
+    "source_ref": "https://www.powerpyx.com/gta-v-trevor-philips-industries-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「打开冷柜」的任务标记。",
+      "approach": "清场后按提示到工场旁冷柜与客人会合。",
+      "walkthrough": "1. 清场后按提示到工场旁冷柜与客人会合。\n2. 完成标志：结束过场开始。"
+    }
+  },
+  {
+    "node_id": "gta5_dead_man_walking:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "dead_man_walking:guide_01"
+    ],
+    "title": "确认太平间身份",
+    "source_ref": "https://www.powerpyx.com/gta-v-dead-man-walking-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「确认太平间身份」的任务标记。",
+      "approach": "从起始房间脱身后到邻室检查指定脚牌。",
+      "walkthrough": "1. 从起始房间脱身后到邻室检查指定脚牌。\n2. 完成标志：麦克联系戴夫。"
+    }
+  },
+  {
+    "node_id": "gta5_dead_man_walking:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "dead_man_walking:guide_02"
+    ],
+    "title": "离开验尸楼层",
+    "source_ref": "https://www.powerpyx.com/gta-v-dead-man-walking-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「离开验尸楼层」的任务标记。",
+      "approach": "循电梯厅和楼梯推进，到证物室取回装备。",
+      "walkthrough": "1. 循电梯厅和楼梯推进，到证物室取回装备。\n2. 完成标志：获得装备后出现撤离目标。"
+    }
+  },
+  {
+    "node_id": "gta5_dead_man_walking:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "dead_man_walking:guide_03"
+    ],
+    "title": "从窗户撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-dead-man-walking-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「从窗户撤离」的任务标记。",
+      "approach": "对照当前目标的画面提示，到任务指定窗户触发离楼过程。",
+      "walkthrough": "1. 到任务指定窗户触发离楼过程。\n2. 完成标志：麦克落到楼外。"
+    }
+  },
+  {
+    "node_id": "gta5_dead_man_walking:guide_04",
+    "chapter": 2,
+    "objective_ids": [
+      "dead_man_walking:guide_04"
+    ],
+    "title": "甩开警方去会合",
+    "source_ref": "https://www.powerpyx.com/gta-v-dead-man-walking-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「甩开警方去会合」的任务标记。",
+      "approach": "对照当前场景再执行：用撤离车辆甩开警星。",
+      "walkthrough": "1. 用撤离车辆甩开警星，再到油井一带的富兰克林标记。\n2. 完成标志：会合过场开始。"
+    }
+  },
+  {
+    "node_id": "gta5_by_the_book:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "by_the_book:guide_01"
+    ],
+    "title": "跟随仓库审问提示",
+    "source_ref": "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「跟随仓库审问提示」的任务标记。",
+      "approach": "按游戏界面的当前互动提示推进，在史蒂夫喊停时结束本轮。",
+      "walkthrough": "1. 按游戏界面的当前互动提示推进，在史蒂夫喊停时结束本轮。\n2. 完成标志：画面切回麦克或出现新线索。"
+    }
+  },
+  {
+    "node_id": "gta5_by_the_book:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "by_the_book:guide_02"
+    ],
+    "title": "确认派对目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「确认派对目标」的任务标记。",
+      "approach": "对照当前场景再执行：结合对话给出的衣着和手部动作辨认目标，核对后按任务提示行动。",
+      "walkthrough": "1. 结合对话给出的衣着和手部动作辨认目标，核对后按任务提示行动。\n2. 完成标志：任务镜头切回崔佛。"
+    }
+  },
+  {
+    "node_id": "gta5_by_the_book:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "by_the_book:guide_03"
+    ],
+    "title": "送乘客前往机场",
+    "source_ref": "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「送乘客前往机场」的任务标记。",
+      "approach": "对照当前目标的画面提示，按地图把乘客送到机场标记。",
+      "walkthrough": "1. 按地图把乘客送到机场标记。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_blitz_play_intro:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "blitz_play_intro:guide_01"
+    ],
+    "title": "前往油田与联邦探员会合",
+    "source_ref": "https://gta.wiki/w/Blitz_Play_Intro",
+    "hints": {
+      "direction": "留意小地图里「前往油田与联邦探员会合」的任务标记。",
+      "approach": "对照当前目标的画面提示，到油田任务标记听取行动安排。",
+      "walkthrough": "1. 到油田任务标记听取行动安排。\n2. 完成标志：会议过场结束。"
+    }
+  },
+  {
+    "node_id": "gta5_blitz_play_intro:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "blitz_play_intro:guide_02"
+    ],
+    "title": "驶离油田",
+    "source_ref": "https://gta.wiki/w/Blitz_Play_Intro",
+    "hints": {
+      "direction": "留意小地图里「驶离油田」的任务标记。",
+      "approach": "会议结束后离开会面区域并等待筹备标记出现。",
+      "walkthrough": "1. 会议结束后离开会面区域并等待筹备标记出现。\n2. 完成标志：筹备任务开放。"
+    }
+  },
+  {
+    "node_id": "gta5_trash_truck:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "trash_truck:guide_01"
+    ],
+    "title": "找到垃圾车",
+    "source_ref": "https://www.powerpyx.com/gta-v-trash-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「找到垃圾车」的任务标记。",
+      "approach": "对照当前场景再执行：按地图接近移动的 Trashmaster 并让它停下来。",
+      "walkthrough": "1. 按地图接近移动的 Trashmaster 并让它停下来。\n2. 完成标志：可以接管任务车。"
+    }
+  },
+  {
+    "node_id": "gta5_trash_truck:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "trash_truck:guide_02"
+    ],
+    "title": "取得垃圾车",
+    "source_ref": "https://www.powerpyx.com/gta-v-trash-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得垃圾车」的任务标记。",
+      "approach": "对照当前目标的画面提示，接管后确认警星和当前任务目标。",
+      "walkthrough": "1. 接管后确认警星和当前任务目标。\n2. 完成标志：任务切到脱离警情。"
+    }
+  },
+  {
+    "node_id": "gta5_trash_truck:guide_03",
+    "chapter": 3,
+    "objective_ids": [
+      "trash_truck:guide_03"
+    ],
+    "title": "甩开警方",
+    "source_ref": "https://www.powerpyx.com/gta-v-trash-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「甩开警方」的任务标记。",
+      "approach": "离开追踪范围并确认警星清零，同时保留任务车。",
+      "walkthrough": "1. 离开追踪范围并确认警星清零，同时保留任务车。\n2. 完成标志：目标更新为交车。"
+    }
+  },
+  {
+    "node_id": "gta5_trash_truck:guide_04",
+    "chapter": 3,
+    "objective_ids": [
+      "trash_truck:guide_04"
+    ],
+    "title": "交付垃圾车",
+    "source_ref": "https://www.powerpyx.com/gta-v-trash-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「交付垃圾车」的任务标记。",
+      "approach": "对照当前场景再执行：将车开入 Covington Engineering 院内…。",
+      "walkthrough": "1. 将车开入 Covington Engineering 院内标记后下车。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_tow_truck:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "tow_truck:guide_01"
+    ],
+    "title": "在修理厂取得拖车",
+    "source_ref": "https://www.powerpyx.com/gta-v-tow-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「在修理厂取得拖车」的任务标记。",
+      "approach": "对照当前目标的画面提示，抵达修理厂后接管目标拖车。",
+      "walkthrough": "1. 抵达修理厂后接管目标拖车。\n2. 完成标志：驾驶席接管。"
+    }
+  },
+  {
+    "node_id": "gta5_tow_truck:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "tow_truck:guide_02"
+    ],
+    "title": "把拖车送到交接点",
+    "source_ref": "https://www.powerpyx.com/gta-v-tow-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把拖车送到交接点」的任务标记。",
+      "approach": "对照当前场景再执行：沿游戏导航停进 Covington Engineering…。",
+      "walkthrough": "1. 沿游戏导航停进 Covington Engineering 院内并下车。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_masks:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "masks:guide_01"
+    ],
+    "title": "购买三张面具",
+    "source_ref": "https://www.powerpyx.com/gta-v-masks-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「购买三张面具」的任务标记。",
+      "approach": "在面具摊菜单为三位角色各买一张；金牌可选白色曲棍球面具。",
+      "walkthrough": "1. 在面具摊菜单为三位角色各买一张。\n2. 金牌可选白色曲棍球面具。\n3. 完成标志：三份购买均已记录。"
+    }
+  },
+  {
+    "node_id": "gta5_masks:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "masks:guide_02"
+    ],
+    "title": "退出面具商店",
+    "source_ref": "https://www.powerpyx.com/gta-v-masks-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「退出面具商店」的任务标记。",
+      "approach": "对照当前目标的画面提示，离开购买菜单使结算触发。",
+      "walkthrough": "1. 离开购买菜单使结算触发。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_boiler_suits:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "boiler_suits:guide_01"
+    ],
+    "title": "购买三套工作服",
+    "source_ref": "https://www.powerpyx.com/gta-v-boiler-suits-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「购买三套工作服」的任务标记。",
+      "approach": "对照当前场景再执行：到武装国度服装架，为三位角色各选一套工作服。",
+      "walkthrough": "1. 到武装国度服装架，为三位角色各选一套工作服。\n2. 金牌选不同颜色。\n3. 完成标志：购买数量达到三。"
+    }
+  },
+  {
+    "node_id": "gta5_boiler_suits:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "boiler_suits:guide_02"
+    ],
+    "title": "离开服装店",
+    "source_ref": "https://www.powerpyx.com/gta-v-boiler-suits-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「离开服装店」的任务标记。",
+      "approach": "对照当前目标的画面提示，退出购买界面并走出店门。",
+      "walkthrough": "1. 退出购买界面并走出店门。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_minisub:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "minisub:guide_01"
+    ],
+    "title": "将潜水器放入水中",
+    "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「将潜水器放入水中」的任务标记。",
+      "approach": "对照当前目标的画面提示，在货船旁解除任务潜水器的吊索。",
+      "walkthrough": "1. 在货船旁解除任务潜水器的吊索。\n2. 完成标志：潜水器落水。"
+    }
+  },
+  {
+    "node_id": "gta5_minisub:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "minisub:guide_02"
+    ],
+    "title": "进入潜水器",
+    "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「进入潜水器」的任务标记。",
+      "approach": "对照当前目标的画面提示，游到艇身并通过顶部舱口接管。",
+      "walkthrough": "1. 游到艇身并通过顶部舱口接管。\n2. 完成标志：切换到潜航控制。"
+    }
+  },
+  {
+    "node_id": "gta5_minisub:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "minisub:guide_03"
+    ],
+    "title": "驾驶潜水器到回收点",
+    "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「驾驶潜水器到回收点」的任务标记。",
+      "approach": "对照当前目标的画面提示，绕港区到弗洛伊德的起吊标记。",
+      "walkthrough": "1. 绕港区到弗洛伊德的起吊标记。\n2. 完成标志：出现装车过场。"
+    }
+  },
+  {
+    "node_id": "gta5_minisub:guide_04",
+    "chapter": 2,
+    "objective_ids": [
+      "minisub:guide_04"
+    ],
+    "title": "将运输车开进仓库",
+    "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「将运输车开进仓库」的任务标记。",
+      "approach": "对照当前目标的画面提示，过场后把平板车驶进指定仓库并停好。",
+      "walkthrough": "1. 过场后把平板车驶进指定仓库并停好。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_cargobob:guide_01",
+    "chapter": 2,
+    "objective_ids": [
+      "cargobob:guide_01"
+    ],
+    "title": "到达桑库多堡飞机坪",
+    "source_ref": "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「到达桑库多堡飞机坪」的任务标记。",
+      "approach": "对照当前目标的画面提示，按任务标记进基地并寻找货运直升机。",
+      "walkthrough": "1. 按任务标记进基地并寻找货运直升机。\n2. 完成标志：可接近目标飞机。"
+    }
+  },
+  {
+    "node_id": "gta5_cargobob:guide_02",
+    "chapter": 2,
+    "objective_ids": [
+      "cargobob:guide_02"
+    ],
+    "title": "起飞离开基地",
+    "source_ref": "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「起飞离开基地」的任务标记。",
+      "approach": "对照当前目标的画面提示，登机起飞，远离基地警情。",
+      "walkthrough": "1. 登机起飞，远离基地警情。\n2. 完成标志：离开交火区。"
+    }
+  },
+  {
+    "node_id": "gta5_cargobob:guide_03",
+    "chapter": 2,
+    "objective_ids": [
+      "cargobob:guide_03"
+    ],
+    "title": "飞往沙滩海岸机场",
+    "source_ref": "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「飞往沙滩海岸机场」的任务标记。",
+      "approach": "对照当前场景再执行：沿任务航向离开军事区并在机场标记着陆。",
+      "walkthrough": "1. 沿任务航向离开军事区并在机场标记着陆。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_i_fought_the_law:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "i_fought_the_law:guide_01"
+    ],
+    "title": "开车前往加油站",
+    "source_ref": "https://www.powerpyx.com/gta-v-i-fought-the-law-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「开车前往加油站」的任务标记。",
+      "approach": "对照当前目标的画面提示，将 F620 驶入任务标记。",
+      "walkthrough": "1. 将 F620 驶入任务标记。\n2. 完成标志：镜头切换到富兰克林。"
+    }
+  },
+  {
+    "node_id": "gta5_i_fought_the_law:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "i_fought_the_law:guide_02"
+    ],
+    "title": "跟住两辆跑车",
+    "source_ref": "https://www.powerpyx.com/gta-v-i-fought-the-law-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「跟住两辆跑车」的任务标记。",
+      "approach": "跟着标记目标走，车流密集时可用富兰克林的驾驶能力。",
+      "walkthrough": "1. 跟着标记目标走，车流密集时可用富兰克林的驾驶能力。\n2. 完成标志：富兰克林联系麦克。"
+    }
+  },
+  {
+    "node_id": "gta5_i_fought_the_law:guide_03",
+    "chapter": 3,
+    "objective_ids": [
+      "i_fought_the_law:guide_03"
+    ],
+    "title": "驾驶警用车辆跟进",
+    "source_ref": "https://www.powerpyx.com/gta-v-i-fought-the-law-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「驾驶警用车辆跟进」的任务标记。",
+      "approach": "对照当前目标的画面提示，开警笛跟住崔佛直到拦车场景。",
+      "walkthrough": "1. 开警笛跟住崔佛直到拦车场景。\n2. 完成标志：切到接管目标车辆。"
+    }
+  },
+  {
+    "node_id": "gta5_i_fought_the_law:guide_04",
+    "chapter": 3,
+    "objective_ids": [
+      "i_fought_the_law:guide_04"
+    ],
+    "title": "把跑车送到车库",
+    "source_ref": "https://www.powerpyx.com/gta-v-i-fought-the-law-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把跑车送到车库」的任务标记。",
+      "approach": "对照当前目标的画面提示，按游戏目标把车开进德凡的车库。",
+      "walkthrough": "1. 按游戏目标把车开进德凡的车库。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_eye_in_the_sky:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "eye_in_the_sky:guide_01"
+    ],
+    "title": "登上警用直升机",
+    "source_ref": "https://www.powerpyx.com/gta-v-eye-in-the-sky-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「登上警用直升机」的任务标记。",
+      "approach": "对照当前目标的画面提示，在警局确认任务后乘屋顶直升机。",
+      "walkthrough": "1. 在警局确认任务后乘屋顶直升机。\n2. 完成标志：进入直升机摄像视角。"
+    }
+  },
+  {
+    "node_id": "gta5_eye_in_the_sky:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "eye_in_the_sky:guide_02"
+    ],
+    "title": "扫描富兰克林和嫌疑人",
+    "source_ref": "https://www.powerpyx.com/gta-v-eye-in-the-sky-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「扫描富兰克林和嫌疑人」的任务标记。",
+      "approach": "先对准富兰克林标记，再用摄像和定向麦克风逐组排查。",
+      "walkthrough": "1. 先对准富兰克林标记，再用摄像和定向麦克风逐组排查。\n2. 完成标志：查德的目标标记出现。"
+    }
+  },
+  {
+    "node_id": "gta5_eye_in_the_sky:guide_03",
+    "chapter": 3,
+    "objective_ids": [
+      "eye_in_the_sky:guide_03"
+    ],
+    "title": "追踪查德的汽车",
+    "source_ref": "https://www.powerpyx.com/gta-v-eye-in-the-sky-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追踪查德的汽车」的任务标记。",
+      "approach": "对照当前场景再执行：保持镜头跟住 Z-Type，进停车楼后用热成像识别并确认查德。",
+      "walkthrough": "1. 保持镜头跟住 Z-Type，进停车楼后用热成像识别并确认查德。\n2. 完成标志：镜头切回富兰克林。"
+    }
+  },
+  {
+    "node_id": "gta5_eye_in_the_sky:guide_04",
+    "chapter": 3,
+    "objective_ids": [
+      "eye_in_the_sky:guide_04"
+    ],
+    "title": "把 Z-Type 送到机场",
+    "source_ref": "https://www.powerpyx.com/gta-v-eye-in-the-sky-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把 Z-Type 送到机场」的任务标记。",
+      "approach": "对照当前目标的画面提示，接管车辆后稳妥驶入德凡的机场机库。",
+      "walkthrough": "1. 接管车辆后稳妥驶入德凡的机场机库。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_deep_inside:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "deep_inside:guide_01"
+    ],
+    "title": "进入电影制片厂",
+    "source_ref": "https://www.powerpyx.com/gta-v-deep-inside-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「进入电影制片厂」的任务标记。",
+      "approach": "对照当前目标的画面提示，翻过任务标记附近的外围出入口。",
+      "walkthrough": "1. 翻过任务标记附近的外围出入口。\n2. 完成标志：进入片场。"
+    }
+  },
+  {
+    "node_id": "gta5_deep_inside:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "deep_inside:guide_02"
+    ],
+    "title": "取得替身身份",
+    "source_ref": "https://www.powerpyx.com/gta-v-deep-inside-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得替身身份」的任务标记。",
+      "approach": "对照当前场景再执行：到一号摄影棚一带等工作人员走开。",
+      "walkthrough": "1. 到一号摄影棚一带等工作人员走开，再完成与演员的目标互动。\n2. 完成标志：富兰克林完成换装。"
+    }
+  },
+  {
+    "node_id": "gta5_deep_inside:guide_03",
+    "chapter": 3,
+    "objective_ids": [
+      "deep_inside:guide_03"
+    ],
+    "title": "开走 JB 700",
+    "source_ref": "https://www.powerpyx.com/gta-v-deep-inside-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「开走 JB 700」的任务标记。",
+      "approach": "驾驶目标车驶离片场，按屏幕提示处理车载装置。",
+      "walkthrough": "1. 驾驶目标车驶离片场，按屏幕提示处理车载装置。\n2. 完成标志：摆脱追赶车辆。"
+    }
+  },
+  {
+    "node_id": "gta5_deep_inside:guide_04",
+    "chapter": 3,
+    "objective_ids": [
+      "deep_inside:guide_04"
+    ],
+    "title": "把 JB 700 交到车库",
+    "source_ref": "https://www.powerpyx.com/gta-v-deep-inside-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把 JB 700 交到车库」的任务标记。",
+      "approach": "对照当前目标的画面提示，将任务车停上车库标记并保护车身。",
+      "walkthrough": "1. 将任务车停上车库标记并保护车身。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_pack_man:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "pack_man:guide_01"
+    ],
+    "title": "把 Monroe 装上运车拖板",
+    "source_ref": "https://www.powerpyx.com/gta-v-pack-man-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把 Monroe 装上运车拖板」的任务标记。",
+      "approach": "对照当前场景再执行：从取车点开到 Hayes Autos，对准运车车道驶上拖板。",
+      "walkthrough": "1. 从取车点开到 Hayes Autos，对准运车车道驶上拖板。\n2. 完成标志：镜头切到崔佛。"
+    }
+  },
+  {
+    "node_id": "gta5_pack_man:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "pack_man:guide_02"
+    ],
+    "title": "驾驶运车卡车",
+    "source_ref": "https://www.powerpyx.com/gta-v-pack-man-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「驾驶运车卡车」的任务标记。",
+      "approach": "按导航开往休息站，富兰克林换车时尽量保持平稳。",
+      "walkthrough": "1. 按导航开往休息站，富兰克林换车时尽量保持平稳。\n2. 完成标志：出现富兰克林切换提示。"
+    }
+  },
+  {
+    "node_id": "gta5_pack_man:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "pack_man:guide_03"
+    ],
+    "title": "利用 JB 700 甩开追兵",
+    "source_ref": "https://www.powerpyx.com/gta-v-pack-man-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「利用 JB 700 甩开追兵」的任务标记。",
+      "approach": "依任务提示开出运车卡车并使用车载装置。",
+      "walkthrough": "1. 依任务提示开出运车卡车并使用车载装置。\n2. 完成标志：警车停止追赶。"
+    }
+  },
+  {
+    "node_id": "gta5_pack_man:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "pack_man:guide_04"
+    ],
+    "title": "交付整车车队",
+    "source_ref": "https://www.powerpyx.com/gta-v-pack-man-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「交付整车车队」的任务标记。",
+      "approach": "对照当前目标的画面提示，去普罗科皮奥休息站跟莫莉会合。",
+      "walkthrough": "1. 去普罗科皮奥休息站跟莫莉会合。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_mr_richards:guide_01",
+    "chapter": 3,
+    "objective_ids": [
+      "mr_richards:guide_01"
+    ],
+    "title": "到达夜店",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「到达夜店」的任务标记。",
+      "approach": "对照当前目标的画面提示，驾驶到夜店外的标记。",
+      "walkthrough": "1. 驾驶到夜店外的标记。\n2. 完成标志：停车后出现屋顶目标。"
+    }
+  },
+  {
+    "node_id": "gta5_mr_richards:guide_02",
+    "chapter": 3,
+    "objective_ids": [
+      "mr_richards:guide_02"
+    ],
+    "title": "潜入屋顶",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「潜入屋顶」的任务标记。",
+      "approach": "从后方围栏进场，借设备掩蔽经过屋顶工作人员。",
+      "walkthrough": "1. 从后方围栏进场，借设备掩蔽经过屋顶工作人员。\n2. 完成标志：抵达直升机平台。"
+    }
+  },
+  {
+    "node_id": "gta5_mr_richards:guide_03",
+    "chapter": 3,
+    "objective_ids": [
+      "mr_richards:guide_03"
+    ],
+    "title": "对付罗科",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「对付罗科」的任务标记。",
+      "approach": "对照当前目标的画面提示，按近战提示躲避后反击。",
+      "walkthrough": "1. 按近战提示躲避后反击。\n2. 完成标志：罗科倒下。"
+    }
+  },
+  {
+    "node_id": "gta5_mr_richards:guide_04",
+    "chapter": 3,
+    "objective_ids": [
+      "mr_richards:guide_04"
+    ],
+    "title": "用直升机载乘客回片场",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「用直升机载乘客回片场」的任务标记。",
+      "approach": "先按游戏提示让乘客同意回去，再平稳停到片场标记。",
+      "walkthrough": "1. 先按游戏提示让乘客同意回去，再平稳停到片场标记。\n2. 完成标志：可以步行去所罗门办公室。"
+    }
+  },
+  {
+    "node_id": "gta5_mr_richards:guide_05",
+    "chapter": 3,
+    "objective_ids": [
+      "mr_richards:guide_05"
+    ],
+    "title": "向所罗门复命",
+    "source_ref": "https://www.powerpyx.com/gta-v-mr-richards-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「向所罗门复命」的任务标记。",
+      "approach": "对照当前目标的画面提示，进入办公室的任务标记。",
+      "walkthrough": "1. 进入办公室的任务标记。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_the_ballad_of_rocco:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "the_ballad_of_rocco:guide_01"
+    ],
+    "title": "追上罗科",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-ballad-of-rocco-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追上罗科」的任务标记。",
+      "approach": "对照当前目标的画面提示，使用近处的车辆跟住逃离的目标。",
+      "walkthrough": "1. 使用近处的车辆跟住逃离的目标。\n2. 完成标志：罗科仍在任务范围内。"
+    }
+  },
+  {
+    "node_id": "gta5_the_ballad_of_rocco:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "the_ballad_of_rocco:guide_02"
+    ],
+    "title": "完成追车目标",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-ballad-of-rocco-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「完成追车目标」的任务标记。",
+      "approach": "按任务提示解决标记车辆上的目标人物。",
+      "walkthrough": "1. 按任务提示解决标记车辆上的目标人物。\n2. 完成标志：出现撤离目标。"
+    }
+  },
+  {
+    "node_id": "gta5_the_ballad_of_rocco:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "the_ballad_of_rocco:guide_03"
+    ],
+    "title": "离开现场",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-ballad-of-rocco-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「离开现场」的任务标记。",
+      "approach": "对照当前场景再执行：按游戏要求离开事发区域并处理所罗门来电。",
+      "walkthrough": "1. 按游戏要求离开事发区域并处理所罗门来电。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_predator:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "predator:guide_01"
+    ],
+    "title": "追踪奥尼尔兄弟",
+    "source_ref": "https://www.powerpyx.com/gta-v-predator-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追踪奥尼尔兄弟」的任务标记。",
+      "approach": "富兰克林先跟住越野车，撞车后到残骸标记。",
+      "walkthrough": "1. 富兰克林先跟住越野车，撞车后到残骸标记。\n2. 完成标志：镜头切到崔佛。"
+    }
+  },
+  {
+    "node_id": "gta5_predator:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "predator:guide_02"
+    ],
+    "title": "驾驶直升机去森林",
+    "source_ref": "https://www.powerpyx.com/gta-v-predator-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「驾驶直升机去森林」的任务标记。",
+      "approach": "对照当前目标的画面提示，从机场接管直升机并飞到任务搜索区。",
+      "walkthrough": "1. 从机场接管直升机并飞到任务搜索区。\n2. 完成标志：麦克取得热成像视角。"
+    }
+  },
+  {
+    "node_id": "gta5_predator:guide_03",
+    "chapter": 4,
+    "objective_ids": [
+      "predator:guide_03"
+    ],
+    "title": "搜索森林和河道",
+    "source_ref": "https://www.powerpyx.com/gta-v-predator-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「搜索森林和河道」的任务标记。",
+      "approach": "对照当前场景再执行：在麦克视角核对热成像目标。",
+      "walkthrough": "1. 在麦克视角核对热成像目标，按提醒切回富兰克林并跟随小查。\n2. 完成标志：剩余目标标记消失。"
+    }
+  },
+  {
+    "node_id": "gta5_predator:guide_04",
+    "chapter": 4,
+    "objective_ids": [
+      "predator:guide_04"
+    ],
+    "title": "接上富兰克林和小查",
+    "source_ref": "https://www.powerpyx.com/gta-v-predator-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「接上富兰克林和小查」的任务标记。",
+      "approach": "对照当前目标的画面提示，在任务着陆点接人，再飞回机场。",
+      "walkthrough": "1. 在任务着陆点接人，再飞回机场。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_paleto_score_setup:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "paleto_score_setup:guide_01"
+    ],
+    "title": "接上莱斯特",
+    "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「接上莱斯特」的任务标记。",
+      "approach": "对照当前目标的画面提示，去佩立托湾的标记接莱斯特。",
+      "walkthrough": "1. 去佩立托湾的标记接莱斯特。\n2. 完成标志：银行踩点目标出现。"
+    }
+  },
+  {
+    "node_id": "gta5_paleto_score_setup:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "paleto_score_setup:guide_02"
+    ],
+    "title": "检查银行警报",
+    "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「检查银行警报」的任务标记。",
+      "approach": "按任务提示触发银行警报测试，到对面的加油站观察。",
+      "walkthrough": "1. 按任务提示触发银行警报测试，到对面的加油站观察。\n2. 完成标志：警车抵达并出现下一目标。"
+    }
+  },
+  {
+    "node_id": "gta5_paleto_score_setup:guide_03",
+    "chapter": 4,
+    "objective_ids": [
+      "paleto_score_setup:guide_03"
+    ],
+    "title": "返回筹备点",
+    "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「返回筹备点」的任务标记。",
+      "approach": "对照当前目标的画面提示，按游戏目标返回实验室一带。",
+      "walkthrough": "1. 按游戏目标返回实验室一带。\n2. 完成标志：可进入计划界面。"
+    }
+  },
+  {
+    "node_id": "gta5_paleto_score_setup:guide_04",
+    "chapter": 4,
+    "objective_ids": [
+      "paleto_score_setup:guide_04"
+    ],
+    "title": "挑选枪手",
+    "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「挑选枪手」的任务标记。",
+      "approach": "对照当前目标的画面提示，在计划板确认本次行动的枪手和方案。",
+      "walkthrough": "1. 在计划板确认本次行动的枪手和方案。\n2. 完成标志：筹备任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_military_hardware:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "military_hardware:guide_01"
+    ],
+    "title": "找到军方车队",
+    "source_ref": "https://www.powerpyx.com/gta-v-military-hardware-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「找到军方车队」的任务标记。",
+      "approach": "根据地图目标接近车队行驶路线并预留接管空间。",
+      "walkthrough": "1. 根据地图目标接近车队行驶路线并预留接管空间。\n2. 完成标志：可见任务运输车。"
+    }
+  },
+  {
+    "node_id": "gta5_military_hardware:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "military_hardware:guide_02"
+    ],
+    "title": "让车队停下",
+    "source_ref": "https://www.powerpyx.com/gta-v-military-hardware-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「让车队停下」的任务标记。",
+      "approach": "完成护送车交战目标，保住需要交付的军用卡车。",
+      "walkthrough": "1. 完成护送车交战目标，保住需要交付的军用卡车。\n2. 完成标志：任务卡车可以接管。"
+    }
+  },
+  {
+    "node_id": "gta5_military_hardware:guide_03",
+    "chapter": 4,
+    "objective_ids": [
+      "military_hardware:guide_03"
+    ],
+    "title": "把军用卡车停入仓库",
+    "source_ref": "https://www.powerpyx.com/gta-v-military-hardware-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「把军用卡车停入仓库」的任务标记。",
+      "approach": "对照当前场景再执行：驾驶目标车到 Liquor Ace 后方的库房标记。",
+      "walkthrough": "1. 驾驶目标车到 Liquor Ace 后方的库房标记。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_bury_the_hatchet:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "bury_the_hatchet:guide_01"
+    ],
+    "title": "到机场出发",
+    "source_ref": "https://www.powerpyx.com/gta-v-bury-the-hatchet-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「到机场出发」的任务标记。",
+      "approach": "对照当前目标的画面提示，到洛圣都机场航站楼的任务入口。",
+      "walkthrough": "1. 到洛圣都机场航站楼的任务入口。\n2. 完成标志：切往北扬克顿。"
+    }
+  },
+  {
+    "node_id": "gta5_bury_the_hatchet:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "bury_the_hatchet:guide_02"
+    ],
+    "title": "前往鲁登多夫墓地",
+    "source_ref": "https://www.powerpyx.com/gta-v-bury-the-hatchet-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往鲁登多夫墓地」的任务标记。",
+      "approach": "对照当前目标的画面提示，驾车到墓园并走到任务标出的墓碑。",
+      "walkthrough": "1. 驾车到墓园并走到任务标出的墓碑。\n2. 完成标志：过场并更新战斗目标。"
+    }
+  },
+  {
+    "node_id": "gta5_bury_the_hatchet:guide_03",
+    "chapter": 4,
+    "objective_ids": [
+      "bury_the_hatchet:guide_03"
+    ],
+    "title": "从墓地撤离",
+    "source_ref": "https://www.powerpyx.com/gta-v-bury-the-hatchet-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「从墓地撤离」的任务标记。",
+      "approach": "对照当前目标的画面提示，借墓碑掩护推进到指定车辆并进入。",
+      "walkthrough": "1. 借墓碑掩护推进到指定车辆并进入。\n2. 完成标志：任务结束过场开始。"
+    }
+  },
+  {
+    "node_id": "gta5_fresh_meat:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "fresh_meat:guide_01"
+    ],
+    "title": "从莱斯特处取得追踪应用",
+    "source_ref": "https://www.powerpyx.com/gta-v-fresh-meat-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「从莱斯特处取得追踪应用」的任务标记。",
+      "approach": "按任务提示联系莱斯特并打开 Trackify。",
+      "walkthrough": "1. 按任务提示联系莱斯特并打开 Trackify。\n2. 完成标志：富兰克林可以读取定位信号。"
+    }
+  },
+  {
+    "node_id": "gta5_fresh_meat:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "fresh_meat:guide_02"
+    ],
+    "title": "用 Trackify 找到仓库",
+    "source_ref": "https://www.powerpyx.com/gta-v-fresh-meat-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「用 Trackify 找到仓库」的任务标记。",
+      "approach": "依据应用信号缩小范围并进入对应厂房。",
+      "walkthrough": "1. 依据应用信号缩小范围并进入对应厂房。\n2. 完成标志：出现营救场景。"
+    }
+  },
+  {
+    "node_id": "gta5_fresh_meat:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "fresh_meat:guide_03"
+    ],
+    "title": "营救麦克",
+    "source_ref": "https://www.powerpyx.com/gta-v-fresh-meat-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「营救麦克」的任务标记。",
+      "approach": "沿仓库目标推进，切换后先处理迫近富兰克林的敌人。",
+      "walkthrough": "1. 沿仓库目标推进，切换后先处理迫近富兰克林的敌人。\n2. 完成标志：麦克恢复自由行动。"
+    }
+  },
+  {
+    "node_id": "gta5_fresh_meat:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "fresh_meat:guide_04"
+    ],
+    "title": "从码头撤离并返回",
+    "source_ref": "https://www.powerpyx.com/gta-v-fresh-meat-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「从码头撤离并返回」的任务标记。",
+      "approach": "按新目标取车脱身，再驾车回到麦克家。",
+      "walkthrough": "1. 按新目标取车脱身，再驾车回到麦克家。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_the_wrap_up:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "the_wrap_up:guide_01"
+    ],
+    "title": "前往科尔茨中心阳台",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-wrap-up-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「前往科尔茨中心阳台」的任务标记。",
+      "approach": "对照当前目标的画面提示，从中庭沿任务区域的楼梯上去找戴夫。",
+      "walkthrough": "1. 从中庭沿任务区域的楼梯上去找戴夫。\n2. 完成标志：会面过场后出现敌人。"
+    }
+  },
+  {
+    "node_id": "gta5_the_wrap_up:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "the_wrap_up:guide_02"
+    ],
+    "title": "守住阳台",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-wrap-up-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「守住阳台」的任务标记。",
+      "approach": "依提示切换角色并清理压制阳台的敌人和直升机。",
+      "walkthrough": "1. 依提示切换角色并清理压制阳台的敌人和直升机。\n2. 完成标志：能下楼支援戴夫。"
+    }
+  },
+  {
+    "node_id": "gta5_the_wrap_up:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "the_wrap_up:guide_03"
+    ],
+    "title": "护送戴夫到停车场",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-wrap-up-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「护送戴夫到停车场」的任务标记。",
+      "approach": "跟住戴夫处理沿路威胁，直到他的车辆离开。",
+      "walkthrough": "1. 跟住戴夫处理沿路威胁，直到他的车辆离开。\n2. 完成标志：只剩玩家撤离目标。"
+    }
+  },
+  {
+    "node_id": "gta5_the_wrap_up:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "the_wrap_up:guide_04"
+    ],
+    "title": "驶向会合点",
+    "source_ref": "https://www.powerpyx.com/gta-v-the-wrap-up-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「驶向会合点」的任务标记。",
+      "approach": "对照当前场景再执行：从停车场取得车辆并沿地图驶往晨光区标记。",
+      "walkthrough": "1. 从停车场取得车辆并沿地图驶往晨光区标记。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_cleaning_out_the_bureau:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "cleaning_out_the_bureau:guide_01"
+    ],
+    "title": "在车库出口辨认清洁工",
+    "source_ref": "https://www.powerpyx.com/gta-v-cleaning-out-the-bureau-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「在车库出口辨认清洁工」的任务标记。",
+      "approach": "接上莱斯特后停到 FIB 车库的观察点，逐辆查看车牌。",
+      "walkthrough": "1. 接上莱斯特后停到 FIB 车库的观察点，逐辆查看车牌。\n2. 完成标志：确认要跟踪的车辆。"
+    }
+  },
+  {
+    "node_id": "gta5_cleaning_out_the_bureau:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "cleaning_out_the_bureau:guide_02"
+    ],
+    "title": "保持距离跟踪清洁工",
+    "source_ref": "https://www.powerpyx.com/gta-v-cleaning-out-the-bureau-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「保持距离跟踪清洁工」的任务标记。",
+      "approach": "驾驶尾随到公寓一带，再步行跟到其楼门。",
+      "walkthrough": "1. 驾驶尾随到公寓一带，再步行跟到其楼门。\n2. 完成标志：目标进屋。"
+    }
+  },
+  {
+    "node_id": "gta5_cleaning_out_the_bureau:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "cleaning_out_the_bureau:guide_03"
+    ],
+    "title": "到公寓门口",
+    "source_ref": "https://www.powerpyx.com/gta-v-cleaning-out-the-bureau-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「到公寓门口」的任务标记。",
+      "approach": "对照当前目标的画面提示，上楼到目标入口触发交谈。",
+      "walkthrough": "1. 上楼到目标入口触发交谈。\n2. 完成标志：公寓过场结束。"
+    }
+  },
+  {
+    "node_id": "gta5_cleaning_out_the_bureau:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "cleaning_out_the_bureau:guide_04"
+    ],
+    "title": "返回服装厂向莱斯特汇报",
+    "source_ref": "https://www.powerpyx.com/gta-v-cleaning-out-the-bureau-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「返回服装厂向莱斯特汇报」的任务标记。",
+      "approach": "对照当前目标的画面提示，会合后把车开回工厂并上楼。",
+      "walkthrough": "1. 会合后把车开回工厂并上楼。\n2. 完成标志：任务结算。"
+    }
+  },
+  {
+    "node_id": "gta5_architect_s_plans:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "architect_s_plans:guide_01"
+    ],
+    "title": "进入施工现场",
+    "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「进入施工现场」的任务标记。",
+      "approach": "从工地门进入并接过工人提供的安全帽。",
+      "walkthrough": "1. 从工地门进入并接过工人提供的安全帽。\n2. 完成标志：可以继续跟随建筑师。"
+    }
+  },
+  {
+    "node_id": "gta5_architect_s_plans:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "architect_s_plans:guide_02"
+    ],
+    "title": "搭电梯跟到作业层",
+    "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「搭电梯跟到作业层」的任务标记。",
+      "approach": "保持距离，使用另一部施工电梯跟到上层。",
+      "walkthrough": "1. 保持距离，使用另一部施工电梯跟到上层。\n2. 完成标志：建筑师进入下一片作业区。"
+    }
+  },
+  {
+    "node_id": "gta5_architect_s_plans:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "architect_s_plans:guide_03"
+    ],
+    "title": "拿到图纸公文包",
+    "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「拿到图纸公文包」的任务标记。",
+      "approach": "对照当前场景再执行：等建筑师远离其他工人后取得任务公文包并从施工电梯离开。",
+      "walkthrough": "1. 等建筑师远离其他工人后取得任务公文包并从施工电梯离开。\n2. 完成标志：公文包目标完成。"
+    }
+  },
+  {
+    "node_id": "gta5_architect_s_plans:guide_04",
+    "chapter": 5,
+    "objective_ids": [
+      "architect_s_plans:guide_04"
+    ],
+    "title": "回到服装厂选择方案",
+    "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「回到服装厂选择方案」的任务标记。",
+      "approach": "上楼查看计划板并确认消防员或屋顶方案。",
+      "walkthrough": "1. 上楼查看计划板并确认消防员或屋顶方案。\n2. 完成标志：筹备任务更新。"
+    }
+  },
+  {
+    "node_id": "gta5_fire_truck:guide_01",
+    "chapter": 5,
+    "objective_ids": [
+      "fire_truck:guide_01"
+    ],
+    "title": "取得消防车",
+    "source_ref": "https://www.powerpyx.com/gta-v-fire-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「取得消防车」的任务标记。",
+      "approach": "对照当前场景再执行：可通过游戏手机的紧急服务呼叫消防部门，车辆到达后按目标接管。",
+      "walkthrough": "1. 可通过游戏手机的紧急服务呼叫消防部门，车辆到达后按目标接管。\n2. 完成标志：车已接管并出现警星。"
+    }
+  },
+  {
+    "node_id": "gta5_fire_truck:guide_02",
+    "chapter": 5,
+    "objective_ids": [
+      "fire_truck:guide_02"
+    ],
+    "title": "甩开警方",
+    "source_ref": "https://www.powerpyx.com/gta-v-fire-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「甩开警方」的任务标记。",
+      "approach": "对照当前目标的画面提示，保护任务消防车并脱离警方视线。",
+      "walkthrough": "1. 保护任务消防车并脱离警方视线。\n2. 完成标志：警星清零。"
+    }
+  },
+  {
+    "node_id": "gta5_fire_truck:guide_03",
+    "chapter": 5,
+    "objective_ids": [
+      "fire_truck:guide_03"
+    ],
+    "title": "交付消防车",
+    "source_ref": "https://www.powerpyx.com/gta-v-fire-truck-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「交付消防车」的任务标记。",
+      "approach": "对照当前目标的画面提示，驶到服装厂桥下的标记停车并下车。",
+      "walkthrough": "1. 驶到服装厂桥下的标记停车并下车。\n2. 完成标志：筹备完成。"
+    }
+  },
+  {
+    "node_id": "gta5_surveying_the_score:guide_01",
+    "chapter": 4,
+    "objective_ids": [
+      "surveying_the_score:guide_01"
+    ],
+    "title": "查看联合储蓄银行出入口",
+    "source_ref": "https://www.powerpyx.com/gta-v-surveying-the-score-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「查看联合储蓄银行出入口」的任务标记。",
+      "approach": "对照当前目标的画面提示，驾车依次查看银行标出的两处出入口。",
+      "walkthrough": "1. 驾车依次查看银行标出的两处出入口。\n2. 完成标志：镜头切到崔佛。"
+    }
+  },
+  {
+    "node_id": "gta5_surveying_the_score:guide_02",
+    "chapter": 4,
+    "objective_ids": [
+      "surveying_the_score:guide_02"
+    ],
+    "title": "起飞寻找装甲车队",
+    "source_ref": "https://www.powerpyx.com/gta-v-surveying-the-score-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「起飞寻找装甲车队」的任务标记。",
+      "approach": "去机场接管直升机，跟随莱斯特指示找到地图车队标记。",
+      "walkthrough": "1. 去机场接管直升机，跟随莱斯特指示找到地图车队标记。\n2. 完成标志：车队出现在视野。"
+    }
+  },
+  {
+    "node_id": "gta5_surveying_the_score:guide_03",
+    "chapter": 4,
+    "objective_ids": [
+      "surveying_the_score:guide_03"
+    ],
+    "title": "追踪装甲车队",
+    "source_ref": "https://www.powerpyx.com/gta-v-surveying-the-score-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「追踪装甲车队」的任务标记。",
+      "approach": "维持跟随距离，通过桥梁和隧道区域时观察车队去向。",
+      "walkthrough": "1. 维持跟随距离，通过桥梁和隧道区域时观察车队去向。\n2. 完成标志：车队进入施工区。"
+    }
+  },
+  {
+    "node_id": "gta5_surveying_the_score:guide_04",
+    "chapter": 4,
+    "objective_ids": [
+      "surveying_the_score:guide_04"
+    ],
+    "title": "检查施工洞口",
+    "source_ref": "https://www.powerpyx.com/gta-v-surveying-the-score-gold-medal-walkthrough/",
+    "hints": {
+      "direction": "留意小地图里「检查施工洞口」的任务标记。",
+      "approach": "对照当前场景再执行：按标记到阿卡迪乌斯商务中心附近，在指定洞口上方悬停让莱斯特观察。",
+      "walkthrough": "1. 按标记到阿卡迪乌斯商务中心附近，在指定洞口上方悬停让莱斯特观察。\n2. 完成标志：触发着陆或任务结算。"
+    }
+  }
+]

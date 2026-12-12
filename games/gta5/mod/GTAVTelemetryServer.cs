@@ -1,0 +1,886 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Drawing;
+using System.Net;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+using GTA.UI;
+
+namespace GTAVCopilotTelemetry
+{
+    public class GTAVTelemetryMod : Script
+    {
+        private readonly string _telemetryFilePath;
+        private readonly string _commandsFilePath;
+        private readonly string _staticPoisFilePath;
+        private readonly string _modErrorLogPath;
+        private readonly string _modLoadedMarkerPath;
+        private readonly JavaScriptSerializer _serializer = new JavaScriptSerializer();
+        private readonly string _sourceSession = Guid.NewGuid().ToString("N");
+        private DateTime _lastIoUtc = DateTime.MinValue;
+        private DateTime _lastObjectiveScanUtc = DateTime.MinValue;
+        private string _lastObjectiveMission;
+        private string _objectiveBlipsJson = "[]";
+        private DateTime _lastErrorLogUtc = DateTime.MinValue;
+        private DateTime _commandsExpireUtc = DateTime.MinValue;
+        private bool _staticPoisExported;
+        private bool _cutsceneActive;
+        private readonly bool _enableInGameHints =
+            Environment.GetEnvironmentVariable("GTAV_COPILOT_IN_GAME_HINTS") == "1";
+        private readonly bool _useFileBridge =
+            Environment.GetEnvironmentVariable("GTAV_COPILOT_FILE_BRIDGE") == "1";
+        private readonly object _outputLock = new object();
+        private readonly Dictionary<string, Action> _pendingOutput = new Dictionary<string, Action>();
+        private bool _stoppingOutput;
+        private Dictionary<string, object> _commandSnapshot;
+        private List<Dictionary<string, object>> _drawMarkers = new List<Dictionary<string, object>>();
+        private string _notification;
+        private Blip _evasionBlip;
+        private bool _hasGpsTarget;
+        private Vector3 _gpsTarget;
+        private int _gpsDirection;
+        private float _gpsDistM;
+        private string _hudArrow = "";
+        private float? _hudBearingDeg;
+        private string _hudText = "";
+        private Color _hudColor = Color.FromArgb(230, 0, 220, 140);
+
+        private static readonly string[] KnownMissionScripts = new string[]
+        {
+            "prologue1", "armenian1", "armenian2", "armenian3",
+            "franklin0", "lamar1", "franklin1", "franklin2",
+            "family1", "family2", "family3", "family4", "family5", "family6",
+            "lester1", "jewelry_setup1", "jewelry_prep1a", "jewelry_prep1b", "jewelry_prep2a", "jewelry_heist",
+            "trevor1", "trevor2", "trevor3", "trevor4", "chinese1", "chinese2",
+            "fbi1", "fbi2", "fbi3", "fbi4_intro", "fbi4_prep1", "fbi4_prep2", "fbi4_prep3", "fbi4_prep4", "fbi4_prep5", "fbi4", "fbi5a",
+            "docks_setup", "docks_prep1", "docks_prep2b", "docks_heista", "docks_heistb",
+            "carsteal1", "carsteal2", "carsteal3", "carsteal4",
+            "solomon1", "solomon2", "solomon3", "martin1", "exile1", "exile2", "exile3",
+            "rural_bank_setup", "rural_bank_prep1", "rural_bank_heist",
+            "Michael1", "Michael2", "Michael3", "Michael4",
+            "agency_heist1", "agency_heist2", "agency_prep1", "agency_heist3a", "agency_heist3b",
+            "finale_heist1", "finale_heist2_intro", "finale_heist_prepa", "finale_heist_prepb", "finale_heist_prepc", "finale_heist_prepd",
+            "finale_heist2a", "finale_heist2b", "finalea", "finaleb", "finalec1", "finalec2",
+            "assassin_bus", "assassin_hooker", "assassin_multi", "assassin_rankup", "assassin_valet",
+            "tonya1", "tonya2", "tonya3", "tonya4", "tonya5",
+            "hao1", "paparazzo1", "paparazzo2", "paparazzo3", "omega1", "omega2", "dreyfuss1",
+            // Ambient setup scripts can coexist with the live mission. Check them last.
+            "fbi4_prep3amb", "agency_prep2amb", "finale_heist_prepeamb"
+        };
+
+        private static readonly int[] KnownMissionHashes = Array.ConvertAll(
+            KnownMissionScripts, name => unchecked((int)Game.GenerateHash(name)));
+
+        public GTAVTelemetryMod()
+        {
+            string tempDir = Path.GetTempPath();
+            _telemetryFilePath = Path.Combine(tempDir, "gtav_ai_telemetry.json");
+            _commandsFilePath = Path.Combine(tempDir, "gtav_ai_commands.json");
+            _staticPoisFilePath = Path.Combine(tempDir, "gtav_engine_static_pois.json");
+            _modErrorLogPath = Path.Combine(tempDir, "gtav_telemetry_mod_error.log");
+            _modLoadedMarkerPath = Path.Combine(tempDir, "gtav_telemetry_mod_loaded.txt");
+            new Thread(FlushOutput) { IsBackground = true, Name = "GTA telemetry output" }.Start();
+            Aborted += (sender, args) =>
+            {
+                lock (_outputLock)
+                {
+                    _stoppingOutput = true;
+                    Monitor.Pulse(_outputLock);
+                }
+            };
+            WriteLoadedMarker();
+            Tick += OnTick;
+            Interval = 0;
+        }
+
+        private void WriteLoadedMarker()
+        {
+            try
+            {
+                string ver = typeof(Script).Assembly.GetName().Version != null
+                    ? typeof(Script).Assembly.GetName().Version.ToString()
+                    : "unknown";
+                string text = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "loaded_utc={0:O}\r\ntelemetry_path={1}\r\nshvdn_version={2}\r\n",
+                    DateTime.UtcNow,
+                    _telemetryFilePath,
+                    ver);
+                QueueWrite(_modLoadedMarkerPath, text);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void LogModError(string stage, Exception ex)
+        {
+            QueueOutput(_modErrorLogPath, () => WriteModError(stage, ex));
+        }
+
+        private void WriteModError(string stage, Exception ex)
+        {
+            try
+            {
+                DateTime now = DateTime.UtcNow;
+                if ((now - _lastErrorLogUtc).TotalSeconds < 5.0) return;
+                _lastErrorLogUtc = now;
+                FileInfo info = new FileInfo(_modErrorLogPath);
+                if (info.Exists && info.Length > 65536)
+                    File.WriteAllText(_modErrorLogPath, "", new UTF8Encoding(false));
+                string msg = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "[{0:O}] [{1}] {2}: {3}\r\n",
+                    now,
+                    stage,
+                    ex.GetType().Name,
+                    ex.Message);
+                File.AppendAllText(_modErrorLogPath, msg, new UTF8Encoding(false));
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void OnTick(object sender, EventArgs e)
+        {
+            try
+            {
+                Ped playerPed = Game.Player.Character;
+                if (playerPed == null || !playerPed.Exists()) return;
+
+                if (!_staticPoisExported)
+                {
+                    ExportStaticBlips();
+                    _staticPoisExported = true;
+                }
+
+                _cutsceneActive = Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE);
+                if (_cutsceneActive && _enableInGameHints) ClearEvasionState();
+
+                DateTime now = DateTime.UtcNow;
+                if ((now - _lastIoUtc).TotalMilliseconds >= 200)
+                {
+                    if (_enableInGameHints && !_cutsceneActive)
+                    {
+                        ApplyCommands(Interlocked.Exchange(ref _commandSnapshot, null));
+                        QueueOutput(_commandsFilePath, ReadCommandFile);
+                    }
+                    WriteTelemetry(playerPed);
+                    _lastIoUtc = now;
+                }
+                if (_enableInGameHints && !_cutsceneActive) DrawCommands(playerPed);
+            }
+            catch (Exception ex)
+            {
+                LogModError("OnTick", ex);
+            }
+        }
+
+        private static string SafeZoneName(Vector3 pos)
+        {
+            try { return World.GetZoneLocalizedName(pos) ?? ""; }
+            catch (Exception) { return ""; }
+        }
+
+        private static string SafeStreetName(Vector3 pos)
+        {
+            try { return World.GetStreetName(pos) ?? ""; }
+            catch (Exception) { return ""; }
+        }
+
+        private static string SafeZoneCode(Vector3 pos)
+        {
+            try { return Function.Call<string>(Hash.GET_NAME_OF_ZONE, pos.X, pos.Y, pos.Z); }
+            catch (Exception) { return null; }
+        }
+
+        private static string SafeWeaponName(Ped playerPed)
+        {
+            try
+            {
+                if (playerPed.Weapons != null && playerPed.Weapons.Current != null)
+                    return playerPed.Weapons.Current.Hash.ToString();
+            }
+            catch (Exception)
+            {
+            }
+            return null;
+        }
+
+        private static int? SafeWantedLevel()
+        {
+            try
+            {
+                return Function.Call<int>(Hash.GET_PLAYER_WANTED_LEVEL, Game.Player);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private void WriteTelemetry(Ped playerPed)
+        {
+            try
+            {
+                Vector3 pos = playerPed.Position;
+                float heading = playerPed.Heading;
+                bool inVeh = playerPed.IsInVehicle();
+                Vehicle currentVeh = inVeh ? playerPed.CurrentVehicle : null;
+                float speedMps = (currentVeh != null && currentVeh.Exists())
+                    ? currentVeh.Velocity.Length()
+                    : playerPed.Velocity.Length();
+                string protagonist = "Unknown";
+                int modelHash = playerPed.Model.Hash;
+                if (modelHash == unchecked((int)PedHash.Michael)) protagonist = "Michael";
+                else if (modelHash == unchecked((int)PedHash.Franklin)) protagonist = "Franklin";
+                else if (modelHash == unchecked((int)PedHash.Trevor)) protagonist = "Trevor";
+
+                string zoneName = SafeZoneName(pos);
+                string streetName = SafeStreetName(pos);
+                bool isMissionActive = Game.IsMissionActive;
+                string activeMissionScript = isMissionActive ? "unknown" : "freeroam";
+                bool playerControlOn = Function.Call<bool>(Hash.IS_PLAYER_CONTROL_ON, Game.Player);
+                int interiorId = Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, playerPed);
+                try
+                {
+                    for (int i = 0; isMissionActive && i < KnownMissionHashes.Length; i++)
+                    {
+                        int runningCount = Function.Call<int>(
+                            Hash.GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH,
+                            KnownMissionHashes[i]);
+                        if (runningCount > 0)
+                        {
+                            activeMissionScript = KnownMissionScripts[i];
+                            break;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                }
+
+                DateTime now = DateTime.UtcNow;
+                if (activeMissionScript != _lastObjectiveMission || (now - _lastObjectiveScanUtc).TotalMilliseconds >= 600)
+                {
+                    try { _objectiveBlipsJson = GetActiveObjectiveBlipsJson(pos); }
+                    catch (Exception ex)
+                    {
+                        _objectiveBlipsJson = "[]";
+                        LogModError("GetActiveObjectiveBlipsJson", ex);
+                    }
+                    _lastObjectiveScanUtc = now;
+                    _lastObjectiveMission = activeMissionScript;
+                }
+
+                string vehicleInfo = inVeh ? "Unknown" : "On Foot";
+                string vehicleModel = "";
+                string vehicleModelHashJson = "null";
+                int tyresBurstCount = 0;
+                bool tyresMeasured = false;
+                List<string> burstWheelIds = new List<string>();
+                string engineHealthJson = "null";
+                string isVehOnFireJson = "null";
+                string isVehUpsideDownJson = "null";
+                if (inVeh && currentVeh != null && currentVeh.Exists())
+                {
+                    try
+                    {
+                        int vehicleHash = currentVeh.Model.Hash;
+                        vehicleModelHashJson = vehicleHash.ToString(CultureInfo.InvariantCulture);
+                        vehicleModel = Function.Call<string>(Hash.GET_DISPLAY_NAME_FROM_VEHICLE_MODEL, vehicleHash);
+                        string vehName = "Vehicle";
+                        try { vehName = currentVeh.LocalizedName ?? "Vehicle"; }
+                        catch (Exception) { }
+                        vehicleInfo = string.Format(CultureInfo.InvariantCulture, "{0} (HP: {1}/{2})", vehName, currentVeh.Health, currentVeh.MaxHealth);
+                        try { engineHealthJson = string.Format(CultureInfo.InvariantCulture, "{0:F1}", currentVeh.EngineHealth); }
+                        catch (Exception) { }
+                        try { isVehOnFireJson = currentVeh.IsOnFire ? "true" : "false"; }
+                        catch (Exception) { }
+                        try { isVehUpsideDownJson = currentVeh.IsUpsideDown ? "true" : "false"; }
+                        catch (Exception) { }
+                        tyresMeasured = true;
+                        for (int wheelId = 0; wheelId <= 5; wheelId++)
+                        {
+                            try
+                            {
+                                if (Function.Call<bool>(Hash.IS_VEHICLE_TYRE_BURST, currentVeh, wheelId, false))
+                                {
+                                    tyresBurstCount++;
+                                    burstWheelIds.Add(wheelId.ToString(CultureInfo.InvariantCulture));
+                                }
+                            }
+                            catch (Exception)
+                            {
+                                tyresMeasured = false;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        LogModError("VehicleInspect", ex);
+                    }
+                }
+                string burstWheelIdsJson = tyresMeasured ? "[" + string.Join(",", burstWheelIds.ToArray()) + "]" : "null";
+                string isDeadJson = playerPed.IsDead ? "true" : "false";
+                int? wantedLevel = SafeWantedLevel();
+                bool starsFlashing = wantedLevel > 0 && Function.Call<bool>(Hash.ARE_PLAYER_STARS_GREYED_OUT, Game.Player);
+                bool anyTyreBurst = tyresBurstCount > 0;
+                string nearbyPoliceJson = "[]";
+                if (wantedLevel > 0)
+                {
+                    try { nearbyPoliceJson = GetNearbyPoliceJson(playerPed); }
+                    catch (Exception ex) { LogModError("GetNearbyPoliceJson", ex); }
+                }
+
+                string json = string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{{\n" +
+                    "  \"timestamp\": {0},\n" +
+                    "  \"source_session\": \"{37}\",\n" +
+                    "  \"protagonist\": \"{1}\",\n" +
+                    "  \"is_mission_active\": {2},\n" +
+                    "  \"active_mission_script\": \"{3}\",\n" +
+                    "  \"is_cutscene_active\": {31},\n" +
+                    "  \"is_player_control_on\": {32},\n" +
+                    "  \"interior_id\": {33},\n" +
+                    "  \"location\": {{\n" +
+                    "    \"x\": {4:F2},\n    \"y\": {5:F2},\n    \"z\": {6:F2},\n    \"heading\": {7:F1},\n    \"speed_mps\": {18:F2},\n" +
+                    "    \"zone_name\": {8},\n    \"street_name\": {9},\n    \"zone_code\": {36}\n  }},\n" +
+                    "  \"player_status\": {{\n    \"hp\": {10},\n    \"max_hp\": {11},\n" +
+                    "    \"armor\": {12},\n    \"wanted_level\": {13},\n    \"is_dead\": {30},\n" +
+                    "    \"stars_flashing\": {19},\n    \"in_police_sight\": {20},\n" +
+                    "    \"any_tyre_burst\": {21},\n    \"tyres_burst_count\": {22},\n    \"burst_wheel_ids\": {26},\n" +
+                    "    \"engine_health\": {27},\n    \"is_vehicle_on_fire\": {28},\n    \"is_vehicle_upside_down\": {29},\n" +
+                    "    \"gps_turn\": {23},\n    \"gps_dist_m\": {24},\n" +
+                    "    \"money\": {14},\n    \"current_weapon\": {15},\n    \"vehicle\": \"{16}\",\n" +
+                    "    \"vehicle_model\": {34},\n    \"vehicle_model_hash\": {35}\n  }},\n" +
+                    "  \"nearby_police\": {25},\n" +
+                    "  \"active_objectives\": {17}\n}}",
+                    DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), EscapeJson(protagonist),
+                    isMissionActive ? "true" : "false", EscapeJson(activeMissionScript),
+                    pos.X, pos.Y, pos.Z, heading, JsonText(zoneName), JsonText(streetName),
+                    playerPed.Health - 100, playerPed.MaxHealth - 100, playerPed.Armor,
+                    wantedLevel.HasValue ? wantedLevel.Value.ToString(CultureInfo.InvariantCulture) : "null",
+                    Game.Player.Money, JsonText(SafeWeaponName(playerPed)),
+                    EscapeJson(vehicleInfo), _objectiveBlipsJson, speedMps,
+                    wantedLevel.HasValue ? (starsFlashing ? "true" : "false") : "null",
+                    "null",
+                    tyresMeasured ? (anyTyreBurst ? "true" : "false") : "null",
+                    tyresMeasured ? tyresBurstCount.ToString(CultureInfo.InvariantCulture) : "null",
+                    _hasGpsTarget && _gpsDirection > 0 ? _gpsDirection.ToString(CultureInfo.InvariantCulture) : "null",
+                    _hasGpsTarget ? _gpsDistM.ToString("F1", CultureInfo.InvariantCulture) : "null",
+                    nearbyPoliceJson,
+                    burstWheelIdsJson,
+                    engineHealthJson,
+                    isVehOnFireJson,
+                    isVehUpsideDownJson,
+                    isDeadJson,
+                    _cutsceneActive ? "true" : "false",
+                    playerControlOn ? "true" : "false",
+                    interiorId,
+                    JsonText(vehicleModel), vehicleModelHashJson, JsonText(SafeZoneCode(pos)), _sourceSession);
+
+                if (_useFileBridge) QueueWrite(_telemetryFilePath, json);
+                else QueueOutput("telemetry", () => PostTelemetry(json));
+            }
+            catch (Exception ex)
+            {
+                LogModError("WriteTelemetry", ex);
+            }
+        }
+
+        private string GetActiveObjectiveBlipsJson(Vector3 playerPos)
+        {
+            List<string> blipEntries = new List<string>();
+            foreach (Blip b in World.GetAllBlips())
+            {
+                if (b == null || !b.Exists() || (_evasionBlip != null && b.Handle == _evasionBlip.Handle)) continue;
+                bool isMissionTarget = b.ShowRoute || b.IsFlashing || b.Color == BlipColor.Yellow ||
+                                       b.Color == BlipColor.Red || b.Color == BlipColor.Blue || b.Color == BlipColor.Green;
+                if (isMissionTarget && b.Type != 4)
+                {
+                    Vector3 bPos = b.Position;
+                    float dist = World.GetDistance(playerPos, bPos);
+                    string role = b.Color.ToString();
+                    if (b.Color == BlipColor.Yellow) role = "Destination_Route";
+                    else if (b.Color == BlipColor.Red) role = "Enemy_Target";
+                    else if (b.Color == BlipColor.Blue) role = "Ally_Target";
+                    else if (b.Color == BlipColor.Green) role = "Vehicle_Or_Item_Target";
+                    OutputArgument screenX = new OutputArgument();
+                    OutputArgument screenY = new OutputArgument();
+                    bool isOnScreen = Function.Call<bool>((Hash)0x34E82F05DF2974F5,
+                        bPos.X, bPos.Y, bPos.Z, screenX, screenY);
+                    float sx = isOnScreen ? screenX.GetResult<float>() : -1f;
+                    float sy = isOnScreen ? screenY.GetResult<float>() : -1f;
+                    string entry = string.Format(CultureInfo.InvariantCulture,
+                        "{{\"role\":\"{0}\",\"name\":\"{1}\",\"x\":{2:F1},\"y\":{3:F1},\"z\":{4:F1},\"distance_m\":{5:F1},\"has_gps_route\":{6},\"screen_x\":{7:F5},\"screen_y\":{8:F5},\"is_on_screen\":{9}}}",
+                        role, EscapeJson(b.Name), bPos.X, bPos.Y, bPos.Z, dist, b.ShowRoute ? "true" : "false",
+                        sx, sy, isOnScreen ? "true" : "false");
+                    blipEntries.Add(entry);
+                    if (blipEntries.Count >= 8) break;
+                }
+            }
+            return "[" + string.Join(",", blipEntries.ToArray()) + "]";
+        }
+
+        private void ExportStaticBlips()
+        {
+            try
+            {
+                List<object> records = new List<object>();
+                foreach (Blip blip in World.GetAllBlips())
+                {
+                    if (blip == null || !blip.Exists()) continue;
+                    Vector3 p = blip.Position;
+                    records.Add(new Dictionary<string, object>
+                    {
+                        { "name", blip.Name ?? "" }, { "sprite", (int)blip.Sprite },
+                        { "x", p.X }, { "y", p.Y }, { "z", p.Z }, { "category", BlipCategory((int)blip.Sprite) }
+                    });
+                }
+                QueueOutput(_staticPoisFilePath, () => WriteAtomic(_staticPoisFilePath, _serializer.Serialize(new Dictionary<string, object>
+                {
+                    { "exported_at", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }, { "pois", records }
+                })));
+            }
+            catch (Exception ex)
+            {
+                LogModError("ExportStaticBlips", ex);
+            }
+        }
+
+        private static string BlipCategory(int sprite)
+        {
+            switch (sprite)
+            {
+                case 72: return "vehicle_mod_shop";
+                case 110: return "weapon_shop";
+                case 40: return "safehouse";
+                case 61: return "hospital";
+                case 73: return "clothing_shop";
+                case 362: return "mask_shop";
+                case 36: return "cable_car";
+                default: return "engine_static_blip";
+            }
+        }
+
+        private void ClearEvasionState()
+        {
+            _drawMarkers.Clear();
+            _notification = null;
+            _commandsExpireUtc = DateTime.MinValue;
+            _hasGpsTarget = false;
+            _gpsDirection = 0;
+            _gpsDistM = 0f;
+            _hudArrow = "";
+            _hudBearingDeg = null;
+            _hudText = "";
+            if (_evasionBlip != null && _evasionBlip.Exists())
+                _evasionBlip.Delete();
+            _evasionBlip = null;
+        }
+
+        private void UpdateGpsRouteAndDirections()
+        {
+            if (!_hasGpsTarget || SafeWantedLevel().GetValueOrDefault() <= 0)
+            {
+                if (_evasionBlip != null && _evasionBlip.Exists())
+                    _evasionBlip.Delete();
+                _evasionBlip = null;
+                _gpsDirection = 0;
+                _gpsDistM = 0f;
+                return;
+            }
+            if (_evasionBlip == null || !_evasionBlip.Exists())
+            {
+                _evasionBlip = World.CreateBlip(_gpsTarget);
+                _evasionBlip.Sprite = BlipSprite.Standard;
+                _evasionBlip.Color = BlipColor.Green;
+                _evasionBlip.Name = "Evasion Cover";
+                _evasionBlip.ShowRoute = true;
+            }
+            else if (_evasionBlip.Position.DistanceTo(_gpsTarget) > 3.0f)
+            {
+                _evasionBlip.Position = _gpsTarget;
+                _evasionBlip.ShowRoute = true;
+            }
+            OutputArgument outDir = new OutputArgument();
+            OutputArgument outUnk = new OutputArgument();
+            OutputArgument outDist = new OutputArgument();
+            Function.Call<int>((Hash)0xF90125F1F79ECDF8,
+                _gpsTarget.X, _gpsTarget.Y, _gpsTarget.Z, false, outDir, outUnk, outDist);
+            _gpsDirection = outDir.GetResult<int>();
+            _gpsDistM = Math.Max(0f, outDist.GetResult<float>());
+        }
+
+        private void ReadCommandFile()
+        {
+            Dictionary<string, object> root = null;
+            try
+            {
+                if (File.Exists(_commandsFilePath))
+                    root = _serializer.Deserialize<Dictionary<string, object>>(File.ReadAllText(_commandsFilePath, Encoding.UTF8));
+            }
+            catch (Exception ex) { WriteModError("ReadCommands", ex); }
+            Interlocked.Exchange(ref _commandSnapshot, root);
+        }
+
+        private void ApplyCommands(Dictionary<string, object> root)
+        {
+            if (root == null) return;
+            try
+            {
+                long expires = Convert.ToInt64(root.ContainsKey("expires_at") ? root["expires_at"] : 0, CultureInfo.InvariantCulture);
+                if (expires <= DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+                {
+                    ClearEvasionState();
+                    return;
+                }
+                _commandsExpireUtc = DateTimeOffset.FromUnixTimeMilliseconds(expires).UtcDateTime;
+                _drawMarkers = new List<Dictionary<string, object>>();
+                object markerValue;
+                if (root.TryGetValue("draw_3d_markers", out markerValue))
+                {
+                    object[] markers = markerValue as object[];
+                    if (markers != null)
+                        foreach (object value in markers)
+                        {
+                            Dictionary<string, object> marker = value as Dictionary<string, object>;
+                            if (marker != null) _drawMarkers.Add(marker);
+                        }
+                }
+                object gpsValue;
+                if (root.TryGetValue("gps_target", out gpsValue) && gpsValue is Dictionary<string, object>)
+                {
+                    Dictionary<string, object> gps = (Dictionary<string, object>)gpsValue;
+                    _gpsTarget = new Vector3(Number(gps, "x"), Number(gps, "y"), Number(gps, "z"));
+                    _hasGpsTarget = true;
+                }
+                else
+                {
+                    _hasGpsTarget = false;
+                }
+                UpdateGpsRouteAndDirections();
+
+                object bannerValue;
+                if (root.TryGetValue("hud_banner", out bannerValue) && bannerValue is Dictionary<string, object>)
+                {
+                    Dictionary<string, object> banner = (Dictionary<string, object>)bannerValue;
+                    _hudArrow = banner.ContainsKey("arrow") ? (banner["arrow"] as string ?? "") : "";
+                    _hudText = banner.ContainsKey("text") ? (banner["text"] as string ?? "") : "";
+                    object bearing;
+                    _hudBearingDeg = banner.TryGetValue("bearing_deg", out bearing) && bearing != null
+                        ? (float?)Convert.ToSingle(bearing, CultureInfo.InvariantCulture) : null;
+                    object[] cVals = banner.ContainsKey("color") ? banner["color"] as object[] : null;
+                    if (cVals != null && cVals.Length >= 4)
+                    {
+                        int[] rgba = Array.ConvertAll(cVals, v => Convert.ToInt32(v, CultureInfo.InvariantCulture));
+                        _hudColor = Color.FromArgb(Clamp(rgba[3]), Clamp(rgba[0]), Clamp(rgba[1]), Clamp(rgba[2]));
+                    }
+                }
+                else
+                {
+                    _hudArrow = "";
+                    _hudBearingDeg = null;
+                    _hudText = "";
+                }
+
+                string notification = root.ContainsKey("in_game_notification") ? root["in_game_notification"] as string : null;
+                if (!string.IsNullOrEmpty(notification) && notification != _notification)
+                {
+                    Screen.ShowSubtitle(notification, 3500);
+                    _notification = notification;
+                }
+            }
+            catch (Exception)
+            {
+                ClearEvasionState();
+            }
+        }
+
+        private string FormatHudTurnLabel()
+        {
+            if (_hudArrow == "HOLD" || _hudArrow == "BAIL" || !_hasGpsTarget || _gpsDirection <= 0)
+                return _hudText;
+            string turn;
+            switch (_gpsDirection)
+            {
+                case 1: turn = "<< 掉头"; break;
+                case 3:
+                case 4: turn = "<-- 左转"; break;
+                case 5:
+                case 6: turn = "右转 -->"; break;
+                default: turn = "^^^ 直行"; break;
+            }
+            string dist = (_gpsDistM >= 5f && _gpsDistM < 999f) ? string.Format(CultureInfo.InvariantCulture, " {0:F0}m", _gpsDistM) : "";
+            return string.IsNullOrEmpty(_hudText) ? (turn + dist) : (turn + dist + " | " + _hudText);
+        }
+
+        private string GetNearbyPoliceJson(Ped playerPed)
+        {
+            List<string> entries = new List<string>();
+            Vector3 playerPos = playerPed.Position;
+            Ped[] peds = World.GetNearbyPeds(playerPed, 160f);
+            foreach (Ped ped in peds)
+            {
+                if (ped == null || !ped.Exists() || !ped.IsAlive) continue;
+                int pedType = Function.Call<int>(Hash.GET_PED_TYPE, ped);
+                bool inPoliceVeh = Function.Call<bool>(Hash.IS_PED_IN_ANY_POLICE_VEHICLE, ped);
+                if (pedType != 6 && pedType != 27 && !inPoliceVeh) continue;
+
+                Entity tracker = ped.IsInVehicle() && ped.CurrentVehicle != null && ped.CurrentVehicle.Exists()
+                    ? (Entity)ped.CurrentVehicle
+                    : (Entity)ped;
+                Vector3 pos = tracker.Position;
+                Vector3 toPlayer = playerPos - pos;
+                float dist = toPlayer.Length();
+                if (dist > 170f) continue;
+
+                string kind = "officer";
+                if (ped.IsInHeli) kind = "helicopter";
+                else if (ped.IsInVehicle()) kind = "cruiser";
+
+                bool hasLos = Function.Call<bool>(Hash.HAS_ENTITY_CLEAR_LOS_TO_ENTITY, tracker, playerPed, 17);
+                float forwardDot = dist > 0.1f ? Vector3.Dot(tracker.ForwardVector, Vector3.Normalize(toPlayer)) : 1f;
+                bool sweepRisk = (dist <= 65f && hasLos) || (dist <= 85f && forwardDot >= 0.45f);
+
+                entries.Add(string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{{\"kind\":\"{0}\",\"x\":{1:F1},\"y\":{2:F1},\"z\":{3:F1},\"dist\":{4:F1},\"in_sight\":{5},\"sweep_risk\":{6}}}",
+                    kind, pos.X, pos.Y, pos.Z, dist,
+                    hasLos ? "true" : "false",
+                    sweepRisk ? "true" : "false"));
+                if (entries.Count >= 12) break;
+            }
+            return "[" + string.Join(",", entries.ToArray()) + "]";
+        }
+
+        private float ResolveArrowHeadingDeg(Ped playerPed)
+        {
+            if (_hudBearingDeg.HasValue)
+                return _hudBearingDeg.Value - 90f;
+            if (_hasGpsTarget && _gpsDirection > 0)
+            {
+                switch (_gpsDirection)
+                {
+                    case 1: return 90f;    // U-turn / down
+                    case 3:
+                    case 4: return 180f;   // Left
+                    case 5:
+                    case 6: return 0f;     // Right
+                    default: return -90f;  // Straight / up
+                }
+            }
+            if (_hasGpsTarget)
+            {
+                Vector3 toTarget = _gpsTarget - playerPed.Position;
+                float targetYaw = (float)(Math.Atan2(toTarget.X, toTarget.Y) * 180.0 / Math.PI);
+                float delta = ((targetYaw + playerPed.Heading + 180f) % 360f + 360f) % 360f - 180f;
+                return delta - 90f;
+            }
+            return -90f;
+        }
+
+        private void DrawCommands(Ped playerPed)
+        {
+            if (DateTime.UtcNow > _commandsExpireUtc) return;
+            if (!playerPed.IsDead && SafeWantedLevel() > 0 && (!string.IsNullOrEmpty(_hudText) || _hasGpsTarget))
+            {
+                // Highway road-sign card on right side (larger icon + hold sign)
+                float boxX = 0.870f;
+                float boxY = 0.715f;
+                Function.Call(Hash.DRAW_RECT, boxX, boxY, 0.225f, 0.118f, 255, 255, 255, 230);
+                Function.Call(Hash.DRAW_RECT, boxX, boxY, 0.219f, 0.110f, 11, 78, 48, 235);
+                Function.Call(Hash.DRAW_RECT, boxX, boxY - 0.052f, 0.219f, 0.007f, _hudColor.R, _hudColor.G, _hudColor.B, 255);
+
+                if (_hudArrow == "HOLD")
+                {
+                    // Large graphical HOLD / pause road-sign icon
+                    Function.Call(Hash.DRAW_RECT, 0.798f, boxY, 0.044f, 0.078f, 0, 180, 110, 235);
+                    Function.Call(Hash.DRAW_RECT, 0.789f, boxY, 0.010f, 0.048f, 255, 255, 255, 255);
+                    Function.Call(Hash.DRAW_RECT, 0.807f, boxY, 0.010f, 0.048f, 255, 255, 255, 255);
+                }
+                else if (_hudArrow == "BAIL" || _hudArrow == "CAUTION")
+                {
+                    // Large red warning badge for tire burst / bail out
+                    Function.Call(Hash.DRAW_RECT, 0.798f, boxY, 0.044f, 0.078f, 210, 45, 45, 240);
+                    Function.Call(Hash.DRAW_RECT, 0.798f, boxY - 0.010f, 0.009f, 0.036f, 255, 255, 255, 255);
+                    Function.Call(Hash.DRAW_RECT, 0.798f, boxY + 0.020f, 0.009f, 0.012f, 255, 255, 255, 255);
+                }
+                else if (_hudArrow == "NAV" && (_hasGpsTarget || _hudBearingDeg.HasValue))
+                {
+                    if (!Function.Call<bool>(Hash.HAS_STREAMED_TEXTURE_DICT_LOADED, "commonmenu"))
+                        Function.Call(Hash.REQUEST_STREAMED_TEXTURE_DICT, "commonmenu", true);
+                    else
+                    {
+                        float arrowHeading = ResolveArrowHeadingDeg(playerPed);
+                        Function.Call(Hash.DRAW_SPRITE, "commonmenu", "arrowright", 0.798f, boxY, 0.054f, 0.088f, arrowHeading, 255, 255, 255, 255);
+                    }
+                }
+
+                string distStr = (_hasGpsTarget && !_hudBearingDeg.HasValue && _gpsDistM >= 5f && _gpsDistM < 999f)
+                    ? string.Format(CultureInfo.InvariantCulture, "{0:F0}m ", _gpsDistM)
+                    : "";
+                string signText = string.IsNullOrEmpty(_hudText) ? distStr : (distStr + _hudText);
+                new TextElement(signText, new PointF(Screen.ScaledWidth * 0.897f, Screen.Height * 0.694f),
+                    0.45f, Color.White, GTA.UI.Font.ChaletLondon, Alignment.Center, true, false).ScaledDraw();
+            }
+            Vector3 playerPos = playerPed.Position;
+            foreach (Dictionary<string, object> marker in _drawMarkers)
+            {
+                try
+                {
+                    float x = Number(marker, "x"), y = Number(marker, "y"), z = Number(marker, "z");
+                    if (z == 0f) z = World.GetGroundHeight(new Vector2(x, y));
+                    Vector3 target = new Vector3(x, y, z);
+                    object[] colorValues = marker.ContainsKey("color") ? marker["color"] as object[] : null;
+                    int[] rgba = colorValues == null ? null : Array.ConvertAll(colorValues, value => Convert.ToInt32(value, CultureInfo.InvariantCulture));
+                    Color color = rgba != null && rgba.Length >= 4
+                        ? Color.FromArgb(Clamp(rgba[3]), Clamp(rgba[0]), Clamp(rgba[1]), Clamp(rgba[2]))
+                        : Color.FromArgb(180, 0, 255, 200);
+                    World.DrawMarker(MarkerType.Cylinder, target + new Vector3(0f, 0f, 1.5f),
+                        new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), new Vector3(1.2f, 1.2f, 3f),
+                        color, false, true, false, null, null, false);
+                    object drawLine;
+                    if (!marker.TryGetValue("draw_line_from_player", out drawLine) || Convert.ToBoolean(drawLine, CultureInfo.InvariantCulture))
+                        Function.Call((Hash)0x6B7256074AE34680,
+                            playerPos.X, playerPos.Y, playerPos.Z + 0.5f, target.X, target.Y, target.Z, color.R, color.G, color.B, color.A);
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+
+        private static float Number(Dictionary<string, object> values, string key)
+        {
+            return Convert.ToSingle(values[key], CultureInfo.InvariantCulture);
+        }
+
+        private static int Clamp(int value)
+        {
+            return Math.Max(0, Math.Min(255, value));
+        }
+
+        private static void PostTelemetry(string json)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes("{\"adapter_game_id\":\"gta5\",\"raw\":" +
+                "{\"transport\":\"http_push\"," + json.Substring(1) + "}");
+            var request = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:17890/api/v1/telemetry");
+            request.Method = "POST";
+            request.ContentType = "application/json";
+            request.Proxy = null;
+            request.AllowAutoRedirect = false;
+            request.Timeout = 650;
+            request.ReadWriteTimeout = 650;
+            request.ContentLength = bytes.Length;
+            using (Stream stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
+            using (var response = (HttpWebResponse)request.GetResponse())
+            {
+                if (response.StatusCode != HttpStatusCode.OK)
+                    throw new IOException("Telemetry HTTP status " + (int)response.StatusCode);
+                using (Stream stream = response.GetResponseStream()) stream.CopyTo(Stream.Null);
+            }
+        }
+
+        private void QueueWrite(string path, string contents)
+        {
+            QueueOutput(path, () => WriteAtomic(path, contents));
+        }
+
+        private void QueueOutput(string key, Action write)
+        {
+            lock (_outputLock)
+            {
+                if (_stoppingOutput) return;
+                // Keep the newest snapshot for each file if the disk falls behind.
+                _pendingOutput[key] = write;
+                Monitor.Pulse(_outputLock);
+            }
+        }
+
+        private void FlushOutput()
+        {
+            while (true)
+            {
+                List<Action> batch;
+                lock (_outputLock)
+                {
+                    while (_pendingOutput.Count == 0 && !_stoppingOutput) Monitor.Wait(_outputLock);
+                    if (_pendingOutput.Count == 0) return;
+                    batch = new List<Action>(_pendingOutput.Values);
+                    _pendingOutput.Clear();
+                }
+                foreach (Action output in batch)
+                {
+                    try { output(); }
+                    catch (Exception ex) { WriteModError("FlushOutput", ex); }
+                }
+            }
+        }
+
+        private static void WriteAtomic(string path, string contents)
+        {
+            string tempFile = path + ".tmp." + Guid.NewGuid().ToString("N");
+            byte[] bytes = new UTF8Encoding(false).GetBytes(contents);
+            try
+            {
+                File.WriteAllBytes(tempFile, bytes);
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    try
+                    {
+                        if (File.Exists(path))
+                        {
+                            File.Replace(tempFile, path, null);
+                        }
+                        else
+                        {
+                            File.Move(tempFile, path);
+                        }
+                        return;
+                    }
+                    catch (IOException)
+                    {
+                        if (attempt == 2) throw;
+                        Thread.Sleep(5);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        if (attempt == 2) throw;
+                        Thread.Sleep(5);
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempFile)) File.Delete(tempFile);
+                }
+                catch (Exception)
+                {
+                }
+            }
+        }
+
+        private string JsonText(string input)
+        {
+            return string.IsNullOrEmpty(input) ? "null" : "\"" + EscapeJson(input) + "\"";
+        }
+
+        private string EscapeJson(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return "";
+            return input.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", " ").Replace("\r", "");
+        }
+    }
+}
