@@ -36,6 +36,15 @@ def build_pois(source: str) -> list[dict]:
                 "poi_id": f"{kind}_{index:02d}", "name": f"{label} {index:02d}",
                 "category": kind, "zone_id": "world", "across_zones": True, "chapter": chapter, "position": pos,
             })
+    # Keep hand-authored location notes in the pack. Reject a changed slot order.
+    published = Path(__file__).resolve().parents[1] / "knowledge" / "pois.json"
+    entries = {item["poi_id"]: item for item in json.loads(published.read_text(encoding="utf-8"))}
+    for poi in pois:
+        previous = entries.get(poi["poi_id"], {})
+        if previous.get("summary"):
+            if previous["position"] != poi["position"]:
+                raise ValueError(f"{poi['poi_id']}: verify location note before changing coordinates")
+            poi.update({k: previous[k] for k in ("summary", "guide_numbers") if k in previous})
     return pois
 
 

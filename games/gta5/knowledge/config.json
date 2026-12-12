@@ -5,6 +5,10 @@
     "spaceship_part": "零件", "letter_scrap": "信件", "stunt_jump": "跳跃",
     "under_bridge": "穿桥", "nuclear_waste": "核废料", "epsilon_tract": "文献"
   },
+  "poi_location_exclusions": ["飞船", "太空船", "外星", "核废料", "潜艇"],
+  "poi_location_terms": {
+    "letter_scrap": ["信件碎片", "信件", "碎片", "信纸", "纸片", "残页", "信箋", "紙片", "letter scrap"]
+  },
   "supply_kinds": [],
   "priority_supply_kinds": [],
   "valuable_kinds": [],

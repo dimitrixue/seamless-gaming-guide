@@ -2,9 +2,6 @@
   {
     "card_id": "complications_window",
     "card_type": "mechanic",
-    "mission_keys": [
-      "armenian3"
-    ],
     "tags": [
       "翻窗",
       "进屋",
@@ -26,9 +23,6 @@
   {
     "card_id": "jewel_photo",
     "card_type": "mechanic",
-    "mission_keys": [
-      "jewelry_setup1"
-    ],
     "tags": [
       "拍照",
       "门禁",
@@ -50,9 +44,6 @@
   {
     "card_id": "jewel_vent",
     "card_type": "mechanic",
-    "mission_keys": [
-      "jewelry_setup1"
-    ],
     "tags": [
       "屋顶",
       "通风口",
@@ -74,9 +65,6 @@
   {
     "card_id": "jewel_gas",
     "card_type": "mechanic",
-    "mission_keys": [
-      "jewelry_heist"
-    ],
     "tags": [
       "毒气",
       "投掷",
@@ -98,9 +86,6 @@
   {
     "card_id": "port_crane",
     "card_type": "mechanic",
-    "mission_keys": [
-      "scouting_the_port"
-    ],
     "tags": [
       "吊机",
       "起重机",
@@ -123,9 +108,6 @@
   {
     "card_id": "port_photo",
     "card_type": "mechanic",
-    "mission_keys": [
-      "scouting_the_port"
-    ],
     "tags": [
       "拍船",
       "三张照片",
@@ -147,9 +129,6 @@
   {
     "card_id": "interrogation_identity",
     "card_type": "mechanic",
-    "mission_keys": [
-      "by_the_book"
-    ],
     "tags": [
       "审讯",
       "线索",
@@ -172,9 +151,6 @@
   {
     "card_id": "yoga_pose",
     "card_type": "mechanic",
-    "mission_keys": [
-      "did_somebody_say_yoga"
-    ],
     "tags": [
       "瑜伽",
       "呼吸",
@@ -197,9 +173,6 @@
   {
     "card_id": "roof_parachute",
     "card_type": "mechanic",
-    "mission_keys": [
-      "the_bureau_raid"
-    ],
     "tags": [
       "跳伞",
       "开伞",
@@ -211,7 +184,6 @@
       "walkthrough": "1. 保持屋顶处于可达滑翔路线，开伞后校准主屋顶。\n2. 看见落在主屋顶并更新任务目标再解开。"
     },
     "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-    "approach": "roof",
     "chapter": 5,
     "quest_ids": [
       "the_bureau_raid:roof"
@@ -222,9 +194,6 @@
   {
     "card_id": "roof_hacker",
     "card_type": "mechanic",
-    "mission_keys": [
-      "the_bureau_raid"
-    ],
     "tags": [
       "黑客",
       "破解",
@@ -237,7 +206,6 @@
       "walkthrough": "1. 打开任务电脑并选中破解程序，按屏幕确认键匹配目标地址，再完成字母题。\n2. 等下载任务出现。"
     },
     "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-    "approach": "roof",
     "chapter": 5,
     "quest_ids": [
       "the_bureau_raid:roof"
@@ -248,9 +216,6 @@
   {
     "card_id": "bureau_mop",
     "card_type": "mechanic",
-    "mission_keys": [
-      "the_bureau_raid"
-    ],
     "tags": [
       "拖地",
       "水桶",
@@ -262,7 +227,6 @@
       "walkthrough": "1. 完成每个标记污迹，最后按任务目标处理设备。\n2. 屏幕目标更新即结束拖地。"
     },
     "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-    "approach": "fire_crew",
     "chapter": 5,
     "quest_ids": [
       "the_bureau_raid:fire_crew"
@@ -273,10 +237,6 @@
   {
     "card_id": "sub_dive",
     "card_type": "mechanic",
-    "mission_keys": [
-      "minisub",
-      "the_merryweather_heist"
-    ],
     "tags": [
       "潜艇",
       "下潜",
@@ -299,11 +259,6 @@
   {
     "card_id": "cargobob_hook",
     "card_type": "mechanic",
-    "mission_keys": [
-      "cargobob",
-      "the_merryweather_heist",
-      "sidetracked"
-    ],
     "tags": [
       "挂钩",
       "磁铁",
@@ -327,10 +282,6 @@
   {
     "card_id": "three_character_cues",
     "card_type": "mechanic",
-    "mission_keys": [
-      "three_s_company",
-      "the_third_way"
-    ],
     "tags": [
       "切换主角",
       "换人",
@@ -353,11 +304,6 @@
   {
     "card_id": "sticky_pc",
     "card_type": "mechanic",
-    "mission_keys": [
-      "docks_heista",
-      "the_merryweather_heist",
-      "the_third_way"
-    ],
     "tags": [
       "黏弹",
       "粘性炸弹",
@@ -371,8 +317,7 @@
     "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
     "chapter": 2,
     "quest_ids": [
-      "docks_heista",
-      "the_merryweather_heist",
+      "the_merryweather_heist:freighter",
       "the_third_way"
     ],
     "requires_active_quest": true,
@@ -381,9 +326,6 @@
   {
     "card_id": "train_magnet",
     "card_type": "mechanic",
-    "mission_keys": [
-      "sidetracked"
-    ],
     "tags": [
       "吊火车",
       "吊车厢",
@@ -405,9 +347,6 @@
   {
     "card_id": "driller_wall",
     "card_type": "mechanic",
-    "mission_keys": [
-      "the_big_score"
-    ],
     "tags": [
       "启动钻机",
       "钻墙",
@@ -419,7 +358,6 @@
       "walkthrough": "1. 沿施工隧道对准标记墙面。\n2. 不要紧贴墙再试着急转。\n3. 出现操作提示后启钻。"
     },
     "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
-    "approach": "obvious",
     "chapter": 6,
     "quest_ids": [
       "the_big_score:obvious"
@@ -430,9 +368,6 @@
   {
     "card_id": "subtle_lights",
     "card_type": "mechanic",
-    "mission_keys": [
-      "the_big_score"
-    ],
     "tags": [
       "信号灯",
       "交通灯",
@@ -444,7 +379,6 @@
       "walkthrough": "1. 按屏幕键位调整路口灯号。\n2. 让己方车先过，再对追踪车辆的路口切换信号。"
     },
     "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
-    "approach": "subtle",
     "chapter": 6,
     "quest_ids": [
       "the_big_score:subtle"
@@ -455,9 +389,6 @@
   {
     "card_id": "gauntlet_mail",
     "card_type": "mechanic",
-    "mission_keys": [
-      "gauntlet"
-    ],
     "tags": [
       "铁腕",
       "找车",
@@ -479,11 +410,6 @@
   {
     "card_id": "by_the_book_getaway",
     "card_type": "mechanic",
-    "mission_keys": [
-      "m_getaway_vehicle_blitz",
-      "m_getaway_vehicle_bureau",
-      "m_getaway_vehicle_big_score"
-    ],
     "tags": [
       "怎么登记",
       "撤离车",
@@ -507,10 +433,6 @@
   {
     "card_id": "jewel_plan",
     "card_type": "planning",
-    "mission_keys": [
-      "jewelry_setup1",
-      "jewelry_heist"
-    ],
     "title": "珠宝店劫案筹备",
     "tags": [
       "筹备",
@@ -535,11 +457,6 @@
   {
     "card_id": "merryweather_plan",
     "card_type": "planning",
-    "mission_keys": [
-      "scouting_the_port",
-      "minisub",
-      "cargobob"
-    ],
     "title": "梅利威瑟劫案筹备",
     "tags": [
       "筹备",
@@ -565,10 +482,6 @@
   {
     "card_id": "paleto_plan",
     "card_type": "planning",
-    "mission_keys": [
-      "paleto_score_setup",
-      "military_hardware"
-    ],
     "title": "佩立托劫案筹备",
     "tags": [
       "筹备",
@@ -593,11 +506,6 @@
   {
     "card_id": "bureau_plan",
     "card_type": "planning",
-    "mission_keys": [
-      "architect_s_plans",
-      "fire_truck",
-      "m_getaway_vehicle_bureau"
-    ],
     "title": "FIB 突袭筹备",
     "tags": [
       "筹备",
@@ -623,13 +531,6 @@
   {
     "card_id": "score_plan",
     "card_type": "planning",
-    "mission_keys": [
-      "planning_the_big_score",
-      "stingers",
-      "gauntlet",
-      "driller",
-      "sidetracked"
-    ],
     "title": "大干一票筹备",
     "tags": [
       "筹备",
@@ -657,10 +558,6 @@
   {
     "card_id": "ending_choice",
     "card_type": "planning",
-    "mission_keys": [
-      "planning_the_big_score",
-      "the_big_score"
-    ],
     "tags": [
       "结局预警",
       "终局选择"

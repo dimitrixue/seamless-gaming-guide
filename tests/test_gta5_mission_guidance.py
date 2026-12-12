@@ -205,6 +205,19 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
         self.assertIn("紧急避险", g_urgent.primary_action)
         self.assertIn("任务约束", g_urgent.primary_action)
 
+    def test_driving_does_not_confirm_late_stage_and_correction_wins(self):
+        coord = MissionCoordinator()
+        raw = _mission_frame(script="armenian3", vehicle="Sedan (HP: 1000/1000)",
+                             objectives=[{"role": "Destination_Route", "distance_m": 500}])
+        guide = coord.evaluate(raw)
+        self.assertEqual(guide.mission.stage_confidence, "pending_confirmation")
+        self.assertNotIn("橱窗", guide.l1_text)
+        coord.set_player_correction("怎么进屋")
+        guide = coord.evaluate(dict(raw, objective_text="开车驶向车行并完成近战对决"))
+        self.assertEqual(guide.mission.stage_id, "armenian3:stealth_house")
+        self.assertIn("园丁皮卡", guide.l1_text)
+        self.assertNotIn("橱窗", guide.l2_text)
+
     def test_progressive_tiers_l1_l2_l3_no_spoiler_dump(self) -> None:
         coord = MissionCoordinator()
         drive = _mission_frame(
@@ -315,15 +328,21 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
             ).mission.reminder
         )
         packie = coord_ch1.evaluate(
-            _mission_frame(script="freeroam", is_mission=False, protagonist="Franklin", zone_code="STRAW", zone_name="Strawberry", chapter=1)
+            _mission_frame(script="freeroam", is_mission=False, protagonist="Franklin", zone_code="STRAW", zone_name="Strawberry", chapter=1), now_ms=0
         )
         self.assertIn("帕奇", packie.mission.reminder or "")
-        # Deduplicated once per session
+        # Deduplicated during cooldown
         self.assertIsNone(
             coord_ch1.evaluate(
-                _mission_frame(script="freeroam", is_mission=False, protagonist="Franklin", zone_code="STRAW", zone_name="Strawberry", chapter=1)
+                _mission_frame(script="freeroam", is_mission=False, protagonist="Franklin", zone_code="STRAW", zone_name="Strawberry", chapter=1), now_ms=599_999
             ).mission.reminder
         )
+
+        repeated = coord_ch1.evaluate(
+            _mission_frame(script="freeroam", is_mission=False, protagonist="Franklin", zone_code="STRAW"),
+            now_ms=600_000,
+        )
+        self.assertIn("帕奇", repeated.mission.reminder or "")
 
         # Chapter 2+ Altruist: Trevor gets delivery tip, Michael/Franklin gets switch-to-Trevor tip
         coord_trevor = MissionCoordinator()

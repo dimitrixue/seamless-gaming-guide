@@ -16,7 +16,7 @@ from .evasion_copilot import (
     normalize_telemetry,
 )
 from .rag_retriever import (
-    ASSASSINATION_KEYS, ENDING_KEYS, get_tactical_context, mission_brief,
+    ASSASSINATION_KEYS, ENDING_KEYS, get_tactical_context, mission_brief, mission_cards,
     normalize_mission_name, random_events, resolve_catalog_key, story_knowledge,
 )
 
@@ -252,7 +252,7 @@ def _infer_prologue_stage(
             "goal": "确认序章当前所处室内环节或过场状态",
             "action": "查看屏幕底部任务目标文本；若处于过场动画请等待，若已可操作请按 Num 1 / F8 识别画面。",
             "why": "当前缺少具体目标标识，不凭时间流逝猜测进度。",
-            "op": "观察屏幕左下/底部提示，或按 2 / F9 直接告诉引路人你正在做什么。",
+            "op": "观察屏幕左下/底部提示，或按 F9 直接告诉引路人你正在做什么。",
             "done": "出现明确黄色路径点或进入交火/驾车状态。",
             "avoid": ["在人质房间盲目开枪"],
             "reassess": ["目标标记出现", "玩家补充当前画面进度"],
@@ -415,11 +415,16 @@ def _structured_stage(
     hints = [stage for stage in strategies if any(matches(word) for word in stage["keywords"])]
     phase_steps = [step for step in clean_steps if step.get("phase") == phase]
     phase_strategies = [stage for stage in strategies if stage["phase"] == phase]
-    step = explicit[0] if len(explicit) == 1 else phase_steps[0] if len(phase_steps) == 1 and not hints else None
-    stage = hints[0] if len(hints) == 1 else phase_strategies[0] if len(phase_strategies) == 1 else None
-    card = next((card for card in story_knowledge().get("cards", [])
-                 if card["card_type"] == "mechanic" and catalog_key in card["mission_keys"]
-                 and (not card.get("approach") or card["approach"] == approach)
+    # Resolve the explicit goal before considering broad signals like being in a vehicle.
+    step = explicit[0] if len(explicit) == 1 else None
+    stage = hints[0] if len(hints) == 1 else None
+    if step:
+        stage = next((s for s in strategies if step["id"] == f"{catalog_key}:{s['stage_id']}"), None)
+    elif not hints and not explicit:
+        step = phase_steps[0] if len(phase_steps) == 1 else None
+        stage = phase_strategies[0] if len(phase_strategies) == 1 else None
+    card = next((card for card in mission_cards(catalog_key, approach)
+                 if card["card_type"] == "mechanic"
                  and any(matches(tag) for tag in card["tags"])), None)
     if not (step or stage):
         if not card:
@@ -604,7 +609,7 @@ def _infer_stage_from_telemetry(
                 )
             return (
                 "driving_or_chase" if has_veh_item else "travel_to_target",
-                "pending_confirmation" if knowledge_gap else "confirmed",
+                "pending_confirmation",
                 f"{title} · 驾车前往任务标记",
                 {
                     "goal": "安全驾驶前往当前黄色/绿色任务目标点",
@@ -668,7 +673,7 @@ def _infer_stage_from_telemetry(
         )
 
     # Insufficient objective signals -> explicitly pending_confirmation (never auto-advance by timer!)
-    gap_note = "（该任务资料缺口或含未清洗残句，建议按 Num 1 / F8 识别当前画面或按 2 / F9 补充）" if knowledge_gap else ""
+    gap_note = "（该任务资料缺口或含未清洗残句，建议按 Num 1 / F8 识别当前画面或按 F9 补充）" if knowledge_gap else ""
     return (
         "mission_prep",
         "pending_confirmation",
@@ -677,7 +682,7 @@ def _infer_stage_from_telemetry(
             "goal": "确认当前任务目标并避免误判阶段",
             "action": f"当前任务脚本已激活但缺少目标标记，请先查看屏幕底部字幕，或按 Num 1 / F8 识图确认。{gap_note}",
             "why": "系统不凭经过时间猜测任务进度；缺少目标 Blip 或画面信息时必须保持保守。",
-            "op": "按 Num 1 / F8 触发单帧游戏窗口分析，或按 2 / F9 直接告诉引路人当前字幕。",
+            "op": "按 Num 1 / F8 触发单帧游戏窗口分析，或按 F9 直接告诉引路人当前字幕。",
             "done": "确认当前子目标或遥测出现新的任务标记。",
             "avoid": ["按固定攻略顺序盲目操作导致任务失败"],
             "reassess": ["获得画面识别结果、玩家纠偏或新任务标记"],
@@ -701,16 +706,18 @@ def _infer_generic_stage(
     if not catalog_key or not raw_telemetry.get("is_mission_active"):
         return baseline
     primary = _pick_primary_objective(objectives) or {}
-    cue = f"{player_correction} {visual_hint} {raw_telemetry.get('objective_text') or primary.get('name', '')}"
+    cue = player_correction or visual_hint or raw_telemetry.get("objective_text") or primary.get("name") or ""
     structured = _structured_stage(
         catalog_key, kb_context["walkthrough"], kb_context["clean_steps"], baseline[0],
         cue, approach=kb_context["approach"],
     )
     if not structured:
         return baseline
+    if not structured["confirmed"]:
+        # Retain a retrieval candidate without turning a generic phase into a specific instruction.
+        return baseline[0], "pending_confirmation", baseline[2], {**baseline[3], "stage_id": structured["stage_id"]}
     title = mission_rec.get("title_zh") or catalog_key
-    confidence = "confirmed" if structured["confirmed"] else "pending_confirmation"
-    return structured["phase"], confidence, f"{title} · {structured['goal']}", structured
+    return structured["phase"], "confirmed", f"{title} · {structured['goal']}", structured
 
 
 class MissionCoordinator:
@@ -729,9 +736,9 @@ class MissionCoordinator:
         self._correction_deadline = 0.0
         self.visual_summary: str = ""
         self.visual_summary_epoch: int = 0
-        self.story_chapter = 1
+        self.story_chapter: int | None = None
         self.big_score_finished = False
-        self._reminded_events: set[str] = set()
+        self._event_cooldowns: dict[str, int] = {}
 
     def set_player_correction(self, text: str) -> None:
         cleaned = text.strip()
@@ -823,14 +830,18 @@ class MissionCoordinator:
         walkthrough = kb_ctx["walkthrough"]
         approach = kb_ctx["approach"]
         if not telemetry_stale:
-            raw_chapter = telem.get("chapter")
-            if isinstance(raw_chapter, int) and not isinstance(raw_chapter, bool) and 1 <= raw_chapter <= 6:
-                self.story_chapter = max(self.story_chapter, raw_chapter)
-        if not telemetry_stale and telem.get("is_mission_active") is True and catalog_key:
-            if catalog_key in ENDING_KEYS:
+            active = telem.get("is_mission_active") is True
+            chapter = walkthrough.get("chapter") if active else telem.get("chapter")
+            if telem.get("story_completed") is True:
                 self.big_score_finished = True
-            if walkthrough.get("chapter"):
-                self.story_chapter = max(self.story_chapter, walkthrough["chapter"])
+                if not active:
+                    chapter = 6
+            elif active and catalog_key in ENDING_KEYS:
+                self.big_score_finished = True
+            elif not active and _clean_protagonist(telem.get("protagonist")) == "Trevor":
+                chapter = max(2, chapter) if type(chapter) is int and chapter <= 6 else 2
+            if type(chapter) is int and 1 <= chapter <= 6:
+                self.story_chapter = max(self.story_chapter or 1, chapter)
         coverage_tier = str(kb_ctx.get("coverage_tier") or "missing_data")
         knowledge_gap = bool(kb_ctx.get("knowledge_gap", True))
         objectives = telem.get("active_objectives") if isinstance(telem.get("active_objectives"), list) else []
@@ -884,10 +895,10 @@ class MissionCoordinator:
                 next_action=(
                     f"玩家纠偏生效中：{self.player_correction}（可按 Num 1 / F8 结合游戏窗口画面分析）"
                     if self.player_correction
-                    else "当前无实时遥测，请看游戏左下角/底部提示；按 Num 1 / F8 分析游戏画面，或按 2 / F9 提问并补充当前位置。"
+                    else "当前无实时遥测，请看游戏左下角/底部提示；按 Num 1 / F8 分析游戏画面，或按 F9 提问并补充当前位置。"
                 ),
                 why="遥测插件未启用或超过 5 秒未更新，无法自动读取任务脚本与警情。",
-                operation_needed="按 Num 1 / F8 截取 GTA 游戏窗口分析，或按 2 / F9 输入当前任务。",
+                operation_needed="按 Num 1 / F8 截取 GTA 游戏窗口分析，或按 F9 输入当前任务。",
                 completion_check="恢复实时遥测或获得画面/玩家确认。",
                 avoid=["在无遥测时盲信过时提示"],
                 reassess_when=["遥测恢复更新", "执行一次画面分析或玩家纠偏"],
@@ -911,7 +922,7 @@ class MissionCoordinator:
         vis = self.visual_summary if self.visual_summary_epoch == self.context_epoch else ""
         specific = (
             _infer_mission_specific_details(catalog_key, mission_rec, norm, objectives, self.player_correction, vis)
-            if catalog_key
+            if catalog_key and telem.get("is_mission_active")
             else None
         )
         if specific is not None:
@@ -928,7 +939,16 @@ class MissionCoordinator:
                 kb_ctx,
             )
 
-        stage = (m_phase, fields.get("stage_id"))
+        # Resolve hand-written phases against the same route-scoped steps as generic missions.
+        stage_id = fields.get("stage_id")
+        if not stage_id and clean_steps and telem.get("is_mission_active"):
+            matches = [step for step in clean_steps if step["phase"] == m_phase]
+            if len(matches) == 1:
+                stage_id = matches[0]["id"]
+            elif m_conf == "pending_confirmation":
+                # Use the selected route's entry for retrieval, without claiming a confirmed goal.
+                stage_id = clean_steps[0]["id"]
+        stage = (m_phase, stage_id)
         if self._last_stage is not None and stage != self._last_stage:
             self.context_epoch += 1
         self._last_stage = stage
@@ -969,10 +989,11 @@ class MissionCoordinator:
             and (norm.wanted_level or 0) == 0
             and reminder is None
         ):
-            matched_event = _match_random_event_reminder(telem, self.story_chapter, self._reminded_events)
+            now = now_ms if now_ms is not None else int(time.monotonic() * 1000)
+            matched_event = _match_random_event_reminder(telem, self.story_chapter or 1, self._event_cooldowns, now)
             if matched_event is not None:
                 ev_id, ev_title, ev_reminder = matched_event
-                self._reminded_events.add(ev_id)
+                self._event_cooldowns[ev_id] = now + 600_000
                 reminder = ev_reminder
                 sub_label = ev_title
                 fields = {**fields, "goal": ev_title, "action": ev_reminder}
@@ -1029,7 +1050,7 @@ class MissionCoordinator:
             coverage_tier=coverage_tier,
             knowledge_gap=knowledge_gap,
             reset_occurred=bool(reset_reason),
-            stage_id=fields.get("stage_id"),
+            stage_id=stage_id,
             stage_detail=fields.get("detail", ""),
             reminder=reminder,
             briefing=mission_brief(catalog_key, approach) if catalog_key else "",
@@ -1089,32 +1110,34 @@ class MissionCoordinator:
         avoid_all = list(dict.fromkeys([*(mission.avoid if primary_source != "evasion" else []), *(evasion.avoid_actions if evasion.wanted_level > 0 else [])]))
         reassess_all = list(dict.fromkeys([*mission.reassess_when, *(evasion.reassess_triggers if evasion.wanted_level > 0 else [])]))
         rationale = evasion.rationale if primary_source == "evasion" else mission.why
-        l2 = (
-            f"阶段：{mission.phase_label}{conf_tag}\n"
-            f"目标：{mission.current_goal}\n"
-            f"行动：{primary_action}\n"
-            f"理由：{rationale}\n"
-            f"操作：{mission.operation_needed}\n"
-            f"避免：{'；'.join(avoid_all[:3]) if avoid_all else '无'}\n"
-            f"重判：{'；'.join(reassess_all[:3]) if reassess_all else '状态变化时'}"
-        )
+        l2_lines = [f"目标：{mission.current_goal}{conf_tag}"]
+        if primary_action != l1 and primary_action != rationale:
+            l2_lines.append(primary_action)
+        l2_lines.append(f"理由：{rationale}")
+        if mission.operation_needed != "按当前目标的画面指示操作。":
+            l2_lines.append(f"操作：{mission.operation_needed}")
+        if avoid_all:
+            l2_lines.append(f"避免：{avoid_all[0]}")
+        if reassess_all:
+            l2_lines.append(f"留意：{reassess_all[0]}")
+        l2 = "\n".join(l2_lines)
 
-        # L3: detailed step-by-step for CURRENT stage only + completion check + evidence/uncertainty + source
         ev_all = list(dict.fromkeys([*mission.evidence, *evasion.evidence]))
         un_all = list(dict.fromkeys([*mission.uncertainties, *evasion.uncertainties]))
-        src_txt = mission.source_ref or (evasion.hud_hint.get("source_ref") if evasion.wanted_level > 0 else None) or "本地实时规则"
+        src_txt = mission.source_ref or (evasion.hud_hint.get("source_ref") if evasion.wanted_level > 0 else None)
         l3_lines = [
-            f"1. 当前目标：{mission.current_goal}",
-            f"2. 当前步骤：{mission.stage_detail or primary_action}",
-            f"3. 操作与完成标志：{mission.operation_needed} → 完成标志：{mission.completion_check}",
+            f"1. {mission.current_goal}{conf_tag}",
+            f"2. {mission.stage_detail or primary_action}",
+            f"3. {mission.operation_needed}",
+            f"完成标志：{mission.completion_check}",
         ]
         if evasion.wanted_level > 0 and primary_source == "mission":
-            l3_lines.append(f"4. 同步警情应对（{evasion.phase_label}）：{evasion.primary_action}")
-        l3_lines.append(f"避免：{'；'.join(avoid_all[:4])}")
-        l3_lines.append(f"依据：{'；'.join(ev_all[:4]) if ev_all else '无'}")
-        if un_all:
-            l3_lines.append(f"不确定性：{'；'.join(un_all[:3])}")
-        l3_lines.append(f"来源：{src_txt}")
+            l3_lines.append(f"同时留意（{evasion.phase_label}）：{evasion.primary_action}")
+        if avoid_all:
+            l3_lines.append(f"避免：{'；'.join(avoid_all[:3])}")
+        if conf_tag:
+            l3_lines.append("若与画面不符，按 F8 识图或用 F9 补充当前目标。")
+        l3_lines.append(f"来源：{src_txt.split(' | ')[0] if src_txt else '本地实时规则'}")
         l3 = "\n".join(l3_lines)
 
         return CoordinatedGuidance(
@@ -1137,7 +1160,8 @@ class MissionCoordinator:
 def _match_random_event_reminder(
     telem: dict[str, Any],
     chapter: int,
-    reminded_ids: set[str],
+    cooldowns: dict[str, int],
+    now_ms: int,
 ) -> tuple[str, str, str] | None:
     """Match a chapter-gated protagonist + zone random-event reminder."""
     protagonist = _clean_protagonist(telem.get("protagonist"))
@@ -1152,7 +1176,7 @@ def _match_random_event_reminder(
         return None
     for event in random_events():
         event_id = str(event.get("event_id") or "").strip()
-        if not event_id or event_id in reminded_ids:
+        if not event_id or cooldowns.get(event_id, 0) > now_ms:
             continue
         if protagonist not in (event.get("protagonists") or []):
             continue

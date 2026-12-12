@@ -276,10 +276,13 @@
             "翻墙",
             "屋顶",
             "窗户",
-            "进不去"
+            "进不去",
+            "进屋",
+            "门锁",
+            "皮卡"
           ],
-          "short_tip": "贴右墙翻越后门，等园丁背对时潜行击晕或绕开，爬屋顶车库旁开窗进入。",
-          "detail": "翻进麦克家院子后按潜行键（默认左 Ctrl）贴墙行动，绕开花园和网球场NPC（可悄悄从背后击晕园丁）；爬上黑色越野车顶即可从二楼开着的窗户潜入室内。",
+          "short_tip": "从园丁皮卡爬上低屋檐，找到二楼开着的浴室窗。",
+          "detail": "翻进麦克家院子后按潜行键（默认左 Ctrl），绕开花园和网球场的人员；从园丁皮卡车顶爬上低屋檐，经二楼开着的浴室窗进入。",
           "avoid": [
             "在院子里直接开枪惊动全家导致任务重来",
             "正面撞上巡逻园丁"
@@ -311,7 +314,7 @@
             "门锁",
             "怎么进屋"
           ],
-          "fix": "正门和后门都锁着，先踩车顶或墙沿爬上车库屋顶，再从二楼敞开的浴室/卧室窗户爬进去。"
+          "fix": "入口在二楼浴室。找到靠近低屋檐的园丁皮卡，从车顶借力上屋顶，再从开着的窗户进入。"
         },
         {
           "symptom_keywords": [
@@ -3118,7 +3121,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "side"
     },
     "the_vice_assassination": {
       "id": "m_vice_assassination",
@@ -3180,7 +3184,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "side"
     },
     "assassin_bus": {
       "id": "m_bus_assassination",
@@ -3253,7 +3258,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "side"
     },
     "the_construction_assassination": {
       "id": "m_construction_assassination",
@@ -3325,7 +3331,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "side"
     },
     "eye_in_the_sky": {
       "id": "m_eye_in_the_sky",
@@ -6048,7 +6055,8 @@
       "title_zh": "狗仔队：合作伙伴",
       "title_zh_hant": "狗仔-合作關係",
       "aliases": [
-        "狗仔-合作關係"
+        "狗仔-合作關係",
+        "狗仔-合作關系"
       ],
       "chapter": 1,
       "stages": [],
@@ -6082,7 +6090,8 @@
           ],
           "phase": "interaction_or_special"
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "far_out": {
       "id": "far_out",
@@ -6166,7 +6175,8 @@
           ],
           "phase": "interaction_or_special"
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "a_starlet_in_vinewood": {
       "id": "a_starlet_in_vinewood",
@@ -6252,7 +6262,8 @@
           ],
           "phase": "interaction_or_special"
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "pulling_favors_again": {
       "id": "pulling_favors_again",
@@ -6295,7 +6306,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "still_pulling_favors": {
       "id": "still_pulling_favors",
@@ -6339,7 +6351,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "pulling_one_last_favor": {
       "id": "pulling_one_last_favor",
@@ -6382,7 +6395,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     },
     "paparazzo_the_sex_tape": {
       "id": "paparazzo_the_sex_tape",
@@ -6425,7 +6439,8 @@
             "mission_prompt"
           ]
         }
-      ]
+      ],
+      "kind": "strangers_and_freaks"
     }
   },
   "controls_pc": {
@@ -6492,543 +6507,5 @@
     "ejector_seat": "E（弹射提示出现时）",
     "news_camera": "R（出现新闻镜头提示时）",
     "jb700_spikes": "E（JB 700 撒钉提示出现时）"
-  },
-  "cards": [
-    {
-      "card_id": "complications_window",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "armenian3"
-      ],
-      "tags": [
-        "翻窗",
-        "进屋",
-        "皮卡"
-      ],
-      "hints": {
-        "direction": "找贴着低屋檐的园丁皮卡。",
-        "approach": "从皮卡爬上矮屋顶，再找打开的浴室窗。",
-        "walkthrough": "跨过院墙后找到园丁皮卡，爬上车顶和低屋檐，穿过浴室窗。进入浴室即完成入屋。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-complications-gold-medal-walkthrough/",
-      "chapter": 1
-    },
-    {
-      "card_id": "jewel_photo",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "jewelry_setup1"
-      ],
-      "tags": [
-        "拍照",
-        "门禁",
-        "摄像头"
-      ],
-      "hints": {
-        "direction": "先站到能同时拍齐三处安保设施的位置。",
-        "approach": "取景时把通风口、摄像头和门禁键盘同时放进画面。",
-        "walkthrough": "打开手机拍照，把三处设施收入一帧并发给莱斯特。等任务目标更新。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
-      "chapter": 1
-    },
-    {
-      "card_id": "jewel_vent",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "jewelry_setup1"
-      ],
-      "tags": [
-        "屋顶",
-        "通风口",
-        "通风设备"
-      ],
-      "hints": {
-        "direction": "沿旁边工地的楼梯找屋顶通风设备。",
-        "approach": "先看相邻工地入口，爬上屋顶后寻找空气流通设备。",
-        "walkthrough": "从工地楼梯上顶层，找到通风设施并按取景要求给莱斯特拍照。新任务指示确认成功。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/",
-      "chapter": 1
-    },
-    {
-      "card_id": "jewel_gas",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "jewelry_heist"
-      ],
-      "tags": [
-        "毒气",
-        "投掷",
-        "通风管"
-      ],
-      "hints": {
-        "direction": "在有通风管的屋顶等投掷提示。",
-        "approach": "切到富兰克林并对准进气口，确认投掷线后再松手。",
-        "walkthrough": "登上已侦察的屋顶，对准指定通风孔投掷游戏道具。看到店内触发过场即已投中。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-the-jewel-store-job-smart-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-jewel-store-job-loud-approach-gold-medal-walkthrough/",
-      "chapter": 1
-    },
-    {
-      "card_id": "port_crane",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "scouting_the_port"
-      ],
-      "tags": [
-        "吊机",
-        "起重机",
-        "吊具",
-        "对准"
-      ],
-      "hints": {
-        "direction": "把吊具放到标记箱的正上方。",
-        "approach": "先校准吊具与箱顶，再按任务提示下降；抓牢后才起升。",
-        "walkthrough": "沿轨道移动吊车到标记箱上方，对齐四角，下降并锁住箱体，提升后缓慢送至指定装载区。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "port_photo",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "scouting_the_port"
-      ],
-      "tags": [
-        "拍船",
-        "三张照片",
-        "货船拍照"
-      ],
-      "hints": {
-        "direction": "先对照提示拍齐船首、甲板和船尾。",
-        "approach": "站在任务指定观察点，通过手机分开拍摄三处。",
-        "walkthrough": "逐张发送，确认任务由拍照更新为离开港区。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "interrogation_identity",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "by_the_book"
-      ],
-      "tags": [
-        "审讯",
-        "线索",
-        "怎么认",
-        "辨认"
-      ],
-      "hints": {
-        "direction": "先听完整身份线索，再用瞄准镜核对。",
-        "approach": "对照口述的外貌与行为线索，保持镜头观察到条件吻合。",
-        "walkthrough": "等队友补全线索后切换观察人物，逐项核对。画面提示更新后执行当前游戏目标。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-by-the-book-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "yoga_pose",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "did_somebody_say_yoga"
-      ],
-      "tags": [
-        "瑜伽",
-        "呼吸",
-        "姿势",
-        "鼠标"
-      ],
-      "hints": {
-        "direction": "先保持屏幕指定的姿势，再按住双鼠标键。",
-        "approach": "按住指定的 W/A/S/D 组合，并把鼠标移到目标方向。等姿势稳定才呼吸。",
-        "walkthrough": "按照画面保持键盘和鼠标方向。稳定后同时按住鼠标左右键，等呼吸指示结束后再松开。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-did-somebody-say-yoga-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "roof_parachute",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "the_bureau_raid"
-      ],
-      "tags": [
-        "跳伞",
-        "开伞",
-        "降落"
-      ],
-      "hints": {
-        "direction": "用降落伞对准 FIB 楼顶的大平台。",
-        "approach": "到可开伞位置按 F 或鼠标左键。通过 W/A/S/D 修正，低速降落时用 Q/E 制动。",
-        "walkthrough": "保持屋顶处于可达滑翔路线，开伞后校准主屋顶；看见落在主屋顶并更新任务目标再解开。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-      "approach": "roof",
-      "chapter": 5
-    },
-    {
-      "card_id": "roof_hacker",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "the_bureau_raid"
-      ],
-      "tags": [
-        "黑客",
-        "破解",
-        "IP",
-        "密码"
-      ],
-      "hints": {
-        "direction": "逐项核对画面给出的目标地址和字母。",
-        "approach": "IP 界面找与屏幕目标相同的数字组合。密码界面依序确认经过选区的目标字母。",
-        "walkthrough": "打开任务电脑并选中破解程序，按屏幕确认键匹配目标地址，再完成字母题。等下载任务出现。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-      "approach": "roof",
-      "chapter": 5
-    },
-    {
-      "card_id": "bureau_mop",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "the_bureau_raid"
-      ],
-      "tags": [
-        "拖地",
-        "水桶",
-        "消防员"
-      ],
-      "hints": {
-        "direction": "先到水桶旁清洗拖把。",
-        "approach": "用画面互动键清理指定污迹，拖把变脏后回水桶清洗。",
-        "walkthrough": "完成每个标记污迹，最后按任务目标处理设备。屏幕目标更新即结束拖地。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-the-bureau-raid-fire-crew-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-bureau-raid-roof-entry-approach-gold-medal-walkthrough/",
-      "approach": "fire_crew",
-      "chapter": 5
-    },
-    {
-      "card_id": "sub_dive",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "minisub",
-        "the_merryweather_heist"
-      ],
-      "tags": [
-        "潜艇",
-        "下潜",
-        "声呐"
-      ],
-      "hints": {
-        "direction": "先下潜到目标深度，沿导航标记移动。",
-        "approach": "以目标和海底地标校准深度，随任务提示操纵推进与俯仰。",
-        "walkthrough": "降低深度变化速度，逐步接近标记物；标记由搜寻切到回收或返航即已接触目标。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-minisub-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "cargobob_hook",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "cargobob",
-        "the_merryweather_heist",
-        "sidetracked"
-      ],
-      "tags": [
-        "挂钩",
-        "磁铁",
-        "运兵直升机"
-      ],
-      "hints": {
-        "direction": "先在吊物正上方悬停，再按 E。",
-        "approach": "对齐目标后慢慢下降，留出悬停空间，看到提示后用 E 操作挂钩或磁铁。",
-        "walkthrough": "稳住高度，垂直对准吊物，按 E 操作吊具，确认目标跟着机体升起后再加速。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-cargobob-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "three_character_cues",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "three_s_company",
-        "the_third_way"
-      ],
-      "tags": [
-        "切换主角",
-        "换人",
-        "切换角色"
-      ],
-      "hints": {
-        "direction": "等游戏出现切换提示，再切到标记的主角。",
-        "approach": "左 Alt 打开角色轮盘。默认也可用 F5、F6、F7 选择麦克、富兰克林和崔佛。",
-        "walkthrough": "读底部的新目标与角色高亮。在队友需要接应或视角切换解锁后选提示主角，确认目标更新。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-threes-company-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "sticky_pc",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "docks_heista",
-        "the_merryweather_heist",
-        "the_third_way"
-      ],
-      "tags": [
-        "黏弹",
-        "粘性炸弹",
-        "引爆键"
-      ],
-      "hints": {
-        "direction": "游戏道具已放置时，用默认 G 键引爆。",
-        "approach": "确认当前阶段要求引爆，再退到有掩体、远离队友的位置。",
-        "walkthrough": "在剧情允许的阶段准备好，按 G 引爆已放置的虚拟道具。确认目标标记更新。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-the-merryweather-heist-freighter-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-merryweather-heist-off-shore-approach-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "train_magnet",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "sidetracked"
-      ],
-      "tags": [
-        "吊火车",
-        "吊车厢",
-        "列车"
-      ],
-      "hints": {
-        "direction": "用天吊直升机对准火车头再降高度。",
-        "approach": "吊车头和车厢分两趟，交付时分别对准机场的两个拖板。",
-        "walkthrough": "接近车头或平板车厢后按 E 吸附，飞往机场。对准对应拖板，当提示出现后放货。"
-      },
-      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-sidetracked-gold-medal-walkthrough/",
-      "chapter": 6
-    },
-    {
-      "card_id": "driller_wall",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "the_big_score"
-      ],
-      "tags": [
-        "启动钻机",
-        "钻墙",
-        "隧道尽头"
-      ],
-      "hints": {
-        "direction": "让钻头对准隧道尽头标出的金库墙。",
-        "approach": "给后轮转向留余量，以低速修正并停稳，等待启钻提示。",
-        "walkthrough": "沿施工隧道对准标记墙面。不要紧贴墙再试着急转。出现操作提示后启钻。"
-      },
-      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
-      "approach": "obvious",
-      "chapter": 6
-    },
-    {
-      "card_id": "subtle_lights",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "the_big_score"
-      ],
-      "tags": [
-        "信号灯",
-        "交通灯",
-        "放行"
-      ],
-      "hints": {
-        "direction": "使己方车队通过路口，阻断追来的车辆。",
-        "approach": "切到富兰克林，参考小地图的车队位置，避免把己方两车分开。",
-        "walkthrough": "按屏幕键位调整路口灯号。让己方车先过，再对追踪车辆的路口切换信号。"
-      },
-      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-the-big-score-subtle-approach-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-the-big-score-obvious-approach-gold-medal-walkthrough/",
-      "approach": "subtle",
-      "chapter": 6
-    },
-    {
-      "card_id": "gauntlet_mail",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "gauntlet"
-      ],
-      "tags": [
-        "铁腕",
-        "找车",
-        "邮件"
-      ],
-      "hints": {
-        "direction": "先核对莱斯特的邮件照片再找车。",
-        "approach": "到邮件标明的三个城区找同款车，主线交付要求配置劫案改装。",
-        "walkthrough": "用圆堡山停车楼、罗克福德山购物区和米申罗的邮件线索找到三辆车，分别改装和交付。"
-      },
-      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-gauntlet-pillbox-hill-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-rockford-hills-gold-medal-walkthrough/ | https://www.powerpyx.com/gta-v-gauntlet-mission-row-gold-medal-walkthrough/",
-      "chapter": 6
-    },
-    {
-      "card_id": "by_the_book_getaway",
-      "card_type": "mechanic",
-      "mission_keys": [
-        "m_getaway_vehicle_blitz",
-        "m_getaway_vehicle_bureau",
-        "m_getaway_vehicle_big_score"
-      ],
-      "tags": [
-        "怎么登记",
-        "撤离车",
-        "逃亡载具"
-      ],
-      "hints": {
-        "direction": "接到准备撤离车的任务后检查停车地点。",
-        "approach": "找适用车辆，停到当前任务要求的位置，等游戏出现电话登记选项。",
-        "walkthrough": "停车后打开电话联系当前任务联系人；选中标记撤离位置的选项，听到确认或见目标更新。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-getaway-vehicle-walkthrough-blitz-play-vehicle/",
-      "chapter": 3
-    },
-    {
-      "card_id": "jewel_plan",
-      "card_type": "planning",
-      "mission_keys": [
-        "jewelry_setup1",
-        "jewelry_heist"
-      ],
-      "title": "珠宝店劫案筹备",
-      "tags": [
-        "筹备",
-        "路线对比",
-        "选人",
-        "团员",
-        "方案"
-      ],
-      "hints": {
-        "direction": "先核对方案前置条件与成员岗位。",
-        "approach": "巧妙路线重视潜入准备，大胆路线准备卡宾步枪。",
-        "walkthrough": "巧妙路线重视潜入准备，大胆路线准备卡宾步枪。\n巧妙路线可用瑞奇（4%）节省分成，代价是取货窗口较短。帕奇（12%，若已解锁）比低经验枪手可靠；卡里姆（8%）的撤离能力取决于历练。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-casing-the-jewel-store-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
-      "chapter": 1
-    },
-    {
-      "card_id": "merryweather_plan",
-      "card_type": "planning",
-      "mission_keys": [
-        "scouting_the_port",
-        "minisub",
-        "cargobob"
-      ],
-      "title": "梅利威瑟劫案筹备",
-      "tags": [
-        "筹备",
-        "路线对比",
-        "选人",
-        "团员",
-        "方案"
-      ],
-      "hints": {
-        "direction": "先核对方案前置条件与成员岗位。",
-        "approach": "货轮路线重潜入与水下回收，离岸路线增做运兵机。",
-        "walkthrough": "货轮路线重潜入与水下回收，离岸路线增做运兵机。\n本案使用剧情队伍；选择你更熟悉的狙击支援或直升机吊运流程。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-scouting-the-port-gold-medal-walkthrough/",
-      "chapter": 2
-    },
-    {
-      "card_id": "paleto_plan",
-      "card_type": "planning",
-      "mission_keys": [
-        "paleto_score_setup",
-        "military_hardware"
-      ],
-      "title": "佩立托劫案筹备",
-      "tags": [
-        "筹备",
-        "路线对比",
-        "选人",
-        "团员",
-        "方案"
-      ],
-      "hints": {
-        "direction": "先核对方案前置条件与成员岗位。",
-        "approach": "佩立托劫案走单一路线，筹备重点是装备和枪手。",
-        "walkthrough": "佩立托劫案走单一路线，筹备重点是装备和枪手。\n厨师或帕奇的分成均为 12%。经验较少的枪手可能拖慢撤离并影响战利品，先核对计划板上的可选人。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-paleto-score-setup-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
-      "chapter": 4
-    },
-    {
-      "card_id": "bureau_plan",
-      "card_type": "planning",
-      "mission_keys": [
-        "architect_s_plans",
-        "fire_truck",
-        "m_getaway_vehicle_bureau"
-      ],
-      "title": "FIB 突袭筹备",
-      "tags": [
-        "筹备",
-        "路线对比",
-        "选人",
-        "团员",
-        "方案"
-      ],
-      "hints": {
-        "direction": "先核对方案前置条件与成员岗位。",
-        "approach": "消防员方案要准备消防车和撤离车，屋顶方案需要跳伞与破解。",
-        "walkthrough": "消防员方案要准备消防车和撤离车，屋顶方案需要跳伞与破解。\n屋顶入口的骇客可比较瑞奇（4%，破解较慢）与佩姬（15%，经验高）。消防员路线把可靠性留给要进楼的队员。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-architects-plans-gold-medal-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
-      "chapter": 5
-    },
-    {
-      "card_id": "score_plan",
-      "card_type": "planning",
-      "mission_keys": [
-        "planning_the_big_score",
-        "stingers",
-        "gauntlet",
-        "driller",
-        "sidetracked"
-      ],
-      "title": "大干一票筹备",
-      "tags": [
-        "筹备",
-        "路线对比",
-        "选人",
-        "团员",
-        "方案"
-      ],
-      "hints": {
-        "direction": "先核对方案前置条件与成员岗位。",
-        "approach": "巧妙路线准备胎刺和三辆铁腕，大胆路线准备钻机、列车和撤离车。",
-        "walkthrough": "巧妙路线准备胎刺和三辆铁腕，大胆路线准备钻机、列车和撤离车。\n大胆路线可用已解锁的塔莉安娜（5%）驾驶直升机，卡里姆（8%）负责列车。若飞行员缺乏经验，省下的分成可能抵不了损失。"
-      },
-      "source_ref": "https://www.gamersky.com/z/gta5/handbook/?tag=wap | https://steamcommunity.com/sharedfiles/filedetails/?id=3640512922 | https://www.powerpyx.com/gta-v-planning-the-score-mission-walkthrough/ | https://thegta.wiki/wiki/heist-crew-members-in-gta-v/",
-      "chapter": 6
-    },
-    {
-      "card_id": "ending_choice",
-      "card_type": "planning",
-      "mission_keys": [
-        "planning_the_big_score",
-        "the_big_score"
-      ],
-      "tags": [
-        "结局预警",
-        "终局选择"
-      ],
-      "hints": {
-        "direction": "终局选项会影响自由探索，看到选择时先保留独立存档。",
-        "approach": "三个选项会影响通关后可用角色及未做的支线，请在确认前另存一档。",
-        "walkthrough": "选项出现前保留存档；确认前阅读游戏列出的三个选项，再决定是否先完成只对特定角色开放的内容。"
-      },
-      "source_ref": "https://www.powerpyx.com/gta-v-gold-medals-walkthrough-all-missions/",
-      "chapter": 6
-    }
-  ]
+  }
 }

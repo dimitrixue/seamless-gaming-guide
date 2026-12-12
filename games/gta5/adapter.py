@@ -56,6 +56,43 @@ def _legacy_extension(value: Any) -> Any:
     return value if is_scalar(value) else None
 
 
+_PROTAGONIST_ZH = {
+    "Michael": "麦克",
+    "Franklin": "富兰克林",
+    "Trevor": "崔佛",
+}
+
+
+def _build_hud_status_and_accent(frame: dict[str, Any], coord: Any) -> tuple[str, str]:
+    ext = frame.get("extensions") or {}
+    protagonist_en = str(ext.get("protagonist") or "").title()
+    protagonist_zh = _PROTAGONIST_ZH.get(protagonist_en, "")
+    region = frame.get("region") or {}
+    zone = region.get("zone_name") or region.get("sub_zone") or region.get("zone_id") or ""
+    in_vehicle = ext.get("in_vehicle")
+    locomotion = "驾驶中" if in_vehicle is True else ("步行" if in_vehicle is False else "")
+    wanted = ext.get("wanted_level")
+    is_wanted = isinstance(wanted, int) and wanted > 0
+    if is_wanted:
+        evasion_phase = coord.evasion.phase_label if coord and coord.evasion else ""
+        wanted_txt = f"{wanted}星" + (f" · {evasion_phase}" if evasion_phase else "")
+    elif wanted == 0:
+        wanted_txt = "0星"
+    else:
+        wanted_txt = ""
+    status_line = " · ".join(filter(None, (protagonist_zh, zone, locomotion, wanted_txt))) or "在线遥测"
+
+    if is_wanted:
+        accent_key = "wanted"
+    elif protagonist_zh:
+        accent_key = protagonist_en.lower()
+    elif (frame.get("objective") or {}).get("current_id"):
+        accent_key = "mission_gold"
+    else:
+        accent_key = "franklin"
+    return status_line, accent_key
+
+
 def _vec3(data: Any) -> Vec3 | None:
     if not isinstance(data, dict):
         return None
@@ -73,7 +110,7 @@ class Gta5Adapter(BaseGameAdapter):
     def __init__(self, source: Path | None = None) -> None:
         self.source = source
         self.coordinator = MissionCoordinator()
-        self._observed_chapter: int | None = None
+        self._last_briefing: tuple[str, str | None] | None = None
         self._source_session: str | None = None
 
     def read_raw(self) -> dict[str, Any] | None:
@@ -84,10 +121,23 @@ class Gta5Adapter(BaseGameAdapter):
         return raw if isinstance(raw, dict) else None
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
-        if "location" in raw or "active_mission_script" in raw:
-            return self._transform_shvdn(raw)
-        # The early adapter also accepts the scaffold's flat raw input.
-        return self._transform_flat(raw)
+        native = "location" in raw or "active_mission_script" in raw
+        frame = self._transform_shvdn(raw) if native else self._transform_flat(raw)
+        collected = raw.get("collected_item_ids")
+        if isinstance(collected, list):
+            frame.extensions["collected_item_ids"] = [item for item in collected if isinstance(item, str) and item]
+            status = raw.get("collection_status")
+            if isinstance(status, str):
+                frame.extensions["collection_status"] = status
+        if raw.get("waypoint_ready") is True and native:
+            frame.extensions["waypoint_session"] = raw.get("source_session")
+            frame.extensions["waypoint_receipt"] = raw.get("waypoint_receipt")
+            letters = sum(key.startswith("letter_scrap_") for key in frame.extensions.get("collected_item_ids", []))
+            if raw.get("letters_active") is False and not letters:
+                frame.extensions["waypoint_note"] = "暂未检测到信件脚本。若碎片未出现，可完成《有借有还》后再试。"
+            elif isinstance(collected, list) and "packages" not in str(raw.get("collection_status")):
+                frame.extensions["waypoint_note"] = f"信件碎片已收集 {letters}/50。列表已隐藏确认完成的点位。"
+        return frame
 
     def _transform_shvdn(self, raw: dict[str, Any]) -> TelemetryFrame:
         if "schema_version" in raw or "pose" in raw:
@@ -98,23 +148,23 @@ class Gta5Adapter(BaseGameAdapter):
         source_session = raw.get("source_session")
         if isinstance(source_session, str) and source_session and source_session != self._source_session:
             self.coordinator = MissionCoordinator()
-            self._observed_chapter = None
+            self._last_briefing = None
             self._source_session = source_session
         script = str(raw.get("active_mission_script") or "")
         active = raw.get("is_mission_active") is True
         key = resolve_catalog_key(script) if active else None
         entry = story_knowledge().get("missions", {}).get(key, {})
-        live_chapter = 6 if raw.get("story_completed") is True and not active else entry.get("chapter")
-        if isinstance(live_chapter, int):
-            self._observed_chapter = max(live_chapter, self._observed_chapter or 1)
+        # Legacy plugins can report a loaded cutscene during normal driving.
+        if raw.get("is_cutscene_active") is True and raw.get("is_player_control_on") is True:
+            raw = dict(raw, is_cutscene_active=False)
         paused = raw.get("is_cutscene_active") is True
         coord = self.coordinator.evaluate(raw) if not paused else None
         mission = coord.mission if coord else None
         goal = mission.current_goal if mission and mission.stage_confidence == "confirmed" and mission.stage_id else None
-        objective_id = mission.stage_id if goal else key
+        objective_id = mission.stage_id if mission and key else None
         title = entry.get("title_zh")
         frame = to_unified_telemetry_frame(
-            raw, chapter=live_chapter or self._observed_chapter, mission_key=key,
+            raw, chapter=entry.get("chapter") or self.coordinator.story_chapter, mission_key=key,
             objective_id=objective_id, objective_text=title,
         )
         if raw.get("transport") == "http_push":
@@ -124,6 +174,14 @@ class Gta5Adapter(BaseGameAdapter):
             quest_ids = [key] + ([f"{key}:{route}"] if route else [])
             frame["objective"]["sub_objectives"] = [{"id": item, "kind": "quest"} for item in quest_ids]
         if coord:
+            reminder = mission.reminder if not coord.evasion.active else None
+            reminder_title = None
+            if not active:
+                self._last_briefing = None
+            elif key and mission.briefing and self._last_briefing != (key, route):
+                self._last_briefing = (key, route)
+                reminder_title = "任务红线与金牌"
+                reminder = "\n".join(filter(None, (reminder, mission.briefing)))
             frame["extensions"].update(
                 mission_approach=route,
                 mission_briefing=mission.briefing or None,
@@ -137,10 +195,15 @@ class Gta5Adapter(BaseGameAdapter):
                 guidance_walkthrough=coord.l3_text,
                 guidance_bearing=coord.evasion.relative_bearing_deg if coord.primary_source != "mission" else None,
                 guidance_source=mission.source_ref,
-                guidance_has_evidence=not mission.knowledge_gap or coord.evasion.wanted_level > 0 or bool(mission.reminder),
-                guidance_reminder=mission.reminder if not coord.evasion.active else None,
+                guidance_has_evidence=not mission.knowledge_gap or coord.evasion.wanted_level > 0 or bool(reminder),
+                guidance_reminder=reminder,
+                guidance_reminder_title=reminder_title,
+                stage_confidence=mission.stage_confidence,
                 objective_stage=goal,
             )
+        status_line, accent_key = _build_hud_status_and_accent(frame, coord)
+        frame["extensions"]["hud_status_line"] = status_line
+        frame["extensions"]["hud_accent_key"] = accent_key
         return validate_telemetry_dict(frame)
 
     def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:
@@ -151,7 +214,7 @@ class Gta5Adapter(BaseGameAdapter):
             title=ext["guidance_title"], direction=ext["guidance_direction"],
             approach=ext["guidance_approach"], walkthrough=ext["guidance_walkthrough"],
             direction_deg=ext.get("guidance_bearing"), source_ref=ext.get("guidance_source"),
-            reminder=ext.get("guidance_reminder"),
+            reminder=ext.get("guidance_reminder"), reminder_title=ext.get("guidance_reminder_title"),
         )
 
     def _transform_flat(self, raw: dict[str, Any]) -> TelemetryFrame:
@@ -244,7 +307,6 @@ def _fresh_frame(raw: dict[str, Any] | None) -> bool:
 async def run_bridge(adapter: Gta5Adapter, server_url: str, interval: float) -> None:
     base = server_url.rstrip("/")
     last_timestamp = None
-    last_mission = None
     stale_sent = True
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=2)) as client:
         while True:
@@ -259,15 +321,6 @@ async def run_bridge(adapter: Gta5Adapter, server_url: str, interval: float) -> 
                         response.raise_for_status()
                     last_timestamp = raw["timestamp"]
                     stale_sent = False
-                    ext = frame.extensions or {}
-                    if not ext.get("is_cutscene_active"):
-                        mission = ext.get("mission_key")
-                        briefing = ext.get("mission_briefing")
-                        if mission and mission != last_mission and briefing:
-                            hint = {"game_id": frame.game_id, "title": "任务红线与金牌", "body": briefing, "ttl_sec": 10}
-                            async with client.post(f"{base}/api/v1/hud/hint", json=hint) as response:
-                                response.raise_for_status()
-                        last_mission = mission
                 elif not _fresh_frame(raw) and not stale_sent:
                     stale = adapter.transform({
                         "active_mission_script": "freeroam", "is_mission_active": False,

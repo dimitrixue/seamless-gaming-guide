@@ -6,6 +6,10 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import re
+import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from core.guide_ingestor import validate_progressive_diversity
 from core.knowledge import FileKnowledgeEngine
@@ -40,6 +44,16 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
                 for objective in item["objective_ids"]:
                     bindings[(item["chapter"], str(objective))].append(item)
 
+    scraps = [item for item in files["pois"] if item["category"] == "letter_scrap"]
+    for point in scraps:
+        note = point.get("summary", "")
+        if not note or _RELATIVE_DIRECTION.search(note):
+            issues[point["poi_id"]] = ["missing_or_relative_location"]
+    for guide in ("vandal", "gtamaster"):
+        numbers = {point.get("guide_numbers", {}).get(guide) for point in scraps}
+        if len(scraps) != 50 or numbers != set(range(1, 51)):
+            conflicts.append(f"Invalid letter scrap cross-reference: {guide}")
+
     for (chapter, objective), candidates in bindings.items():
         for index, item in enumerate(candidates):
             for other in candidates[:index]:
@@ -51,6 +65,7 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
 
     return {
         "story_nodes": len(files["story_graph"]), "cards": len(files["cards"]),
+        "letter_scrap_locations": len(scraps),
         "pois": len(files["pois"]), "enemies": len(files["enemies"]),
         "hint_issues": issues, "conflicting_bindings": conflicts,
     }

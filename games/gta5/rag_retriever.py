@@ -1,13 +1,14 @@
 """Small, stable retrieval interface for telemetry-aware GTA V guidance.
 
 Preserves `get_tactical_context(telemetry: dict) -> dict` compatibility while adding:
-- Verified script-ID -> missions_kb.json catalog-key mapping (case-insensitive).
+- Verified script-ID -> story_knowledge.json catalog-key mapping (case-insensitive).
 - Step quality sanitization so Wiki <gallery> tags and truncated stub sentences
   are never treated as verified knowledge hits that block screen-capture fallback.
 """
 
 from __future__ import annotations
 
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -133,28 +134,25 @@ ASSASSINATION_KEYS = frozenset({
 SPECIFIC_STAGE_STRATEGY_KEYS = ASSASSINATION_KEYS | {"prologue1", "armenian1", "armenian2"}
 
 _TRUNCATED_ENDING_RE = re.compile(r"(?:\b(?:the|to|a|an|in|on|at|with|for|of|from)\s*[-.]?\s*$|\s\.\s*-\s*$)", re.IGNORECASE)
-_CACHE: dict[str, dict[str, Any]] = {}
 
 
-def _load_json(name: str) -> dict[str, Any]:
-    if name in _CACHE:
-        return _CACHE[name]
-    try:
-        value = json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    if isinstance(value, dict):
-        _CACHE[name] = value
-        return value
-    return {}
+@cache
+def _load_json(name: str) -> Any:
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
 def clear_kb_cache() -> None:
-    _CACHE.clear()
+    _load_json.cache_clear()
+    _imported_mission_steps.cache_clear()
 
 
 def story_knowledge() -> dict:
-    return _load_json("story_knowledge.json") or _load_json("story_walkthroughs.json")
+    return _load_json("story_knowledge.json")
+
+
+def mission_cards(key: str, approach: str | None) -> list[dict]:
+    quests = {key, f"{key}:{approach}"} if approach else {key}
+    return [card for card in _load_json("cards.json") if quests.intersection(card["quest_ids"])]
 
 
 def random_events() -> list[dict[str, Any]]:
@@ -178,31 +176,13 @@ def mission_brief(key: str, approach: str | None = None) -> str:
 
 
 def resolve_catalog_key(mission_id: str, missions: dict[str, Any] | None = None) -> str | None:
-    """Resolve a C# script ID or catalog key into an existing key in `missions_kb.json`."""
+    """Resolve a C# script ID or catalog key into an existing key in `story_knowledge.json`."""
     raw = str(mission_id or "").strip()
     if not raw or raw.lower() in ("freeroam", "unknown", "none", "null"):
         return None
-    if missions is None:
-        missions = _load_json("missions_kb.json").get("missions", {})
-    if not isinstance(missions, dict):
-        return None
-
-    walkthroughs = story_knowledge().get("missions", {})
-    available = missions.keys() | walkthroughs.keys()
-    if raw in available:
-        return raw
-    low = raw.lower()
-    if low in VERIFIED_SCRIPT_TO_CATALOG_KEY:
-        mapped = VERIFIED_SCRIPT_TO_CATALOG_KEY[low]
-        if mapped in available:
-            return mapped
-    for key in available:
-        rec = missions.get(key, {})
-        if str(key).lower() == low:
-            return str(key)
-        if isinstance(rec, dict) and str(rec.get("script_id") or "").lower() == low:
-            return str(key)
-    return None
+    catalog = story_knowledge()["missions"] if missions is None else missions
+    key = VERIFIED_SCRIPT_TO_CATALOG_KEY.get(raw.lower(), raw.lower())
+    return key if key in catalog else None
 
 
 def normalize_mission_name(name: str) -> str:
@@ -211,18 +191,14 @@ def normalize_mission_name(name: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+|[\u3400-\u9fff]+", text))
 
 
-def _named_mission_key(question: str, catalog: dict, walkthroughs: dict) -> str | None:
+def _named_mission_key(question: str, catalog: dict) -> str | None:
     if not question.strip():
         return None
     query = normalize_mission_name(question)
     candidates: list[tuple[int, bool, str]] = []
-    for key in catalog.keys() | walkthroughs.keys():
-        entry = catalog.get(key, {})
-        walkthrough = walkthroughs.get(key, {})
-        official = {key, entry.get("title_en"), entry.get("title_zh"), entry.get("title_zh_hant"),
-                    entry.get("name"), walkthrough.get("title_zh"), walkthrough.get("title_zh_hant"),
-                    walkthrough.get("name")}
-        for title in official.union(entry.get("aliases", []), walkthrough.get("aliases", [])):
+    for key, entry in catalog.items():
+        official = {key, entry.get("name"), entry.get("title_zh"), entry.get("title_zh_hant")}
+        for title in official.union(entry.get("aliases", [])):
             if not title:
                 continue
             for name in title.split(" / "):
@@ -237,7 +213,7 @@ def _named_mission_key(question: str, catalog: dict, walkthroughs: dict) -> str 
         return None
     best = max((length, official) for length, official, _ in candidates)
     keys = {key for length, official, key in candidates if (length, official) == best}
-    story = {key for key in keys if catalog.get(key, {}).get("kind") == "story"}
+    story = {key for key in keys if catalog[key].get("kind", "story") == "story"}
     if len(keys) == 1:
         return next(iter(keys))
     return next(iter(story)) if len(story) == 1 else None
@@ -292,16 +268,14 @@ def get_mission_guide_for_api(
     max_chapter: int | None = None, allow_endings: bool = False,
 ) -> dict[str, Any] | None:
     """Use correction for mission identity and retain both inputs for section matching."""
-    catalog = _load_json("missions_kb.json").get("missions", {})
     imported = story_knowledge()
     walkthroughs = imported.get("missions", {})
-    corrected = _named_mission_key(player_correction, catalog, walkthroughs)
-    named = _named_mission_key(question, catalog, walkthroughs) if not corrected else None
-    live_key = resolve_catalog_key(mission_id, catalog)
+    corrected = _named_mission_key(player_correction, walkthroughs)
+    named = _named_mission_key(question, walkthroughs) if not corrected else None
+    live_key = resolve_catalog_key(mission_id, walkthroughs)
     key = corrected or named or live_key
     if key is None:
         return None
-    entry = catalog.get(key, {})
     walkthrough = walkthroughs.get(key, {})
     chapter = walkthrough.get("chapter")
     if max_chapter is not None and ((isinstance(chapter, int) and chapter > max_chapter)
@@ -311,7 +285,7 @@ def get_mission_guide_for_api(
     selected = _approach_walkthrough(walkthrough, approach)
     result: dict[str, Any] = {
         "mission_key": key,
-        "mission_name": walkthrough.get("title_zh") or entry.get("title_zh") or walkthrough.get("name") or key,
+        "mission_name": walkthrough.get("title_zh") or walkthrough.get("name") or key,
         "selected_by": "player_correction" if corrected else "player_question" if named else "telemetry",
     }
     if approach:
@@ -344,10 +318,8 @@ def get_mission_guide_for_api(
                 result["steps"] = [{"title": stage["label"], "action": stage["detail"]}]
         cards = [
             {"id": card["card_id"], "method": card["hints"]["approach"]}
-            for card in imported.get("cards", [])
-            if key in card["mission_keys"]
-            and any(normalize_mission_name(tag) in normalize_mission_name(question) for tag in card["tags"])
-            and (not card.get("approach") or card["approach"] == approach)
+            for card in mission_cards(key, approach)
+            if any(normalize_mission_name(tag) in normalize_mission_name(question) for tag in card["tags"])
         ]
         if cards:
             result["cards"] = cards[:2]
@@ -360,10 +332,6 @@ def get_mission_guide_for_api(
             item["id"]: item.get("title_zh") or item["name"]
             for item in walkthroughs.values() if item["id"] in prereq_ids
         }
-    elif not approach:
-        steps = sanitize_mission_steps(entry)
-        if len(steps) >= 2:
-            result.update(steps=steps, source=entry.get("source"))
     return result
 
 
@@ -405,6 +373,7 @@ def sanitize_mission_steps(record: dict[str, Any]) -> list[dict[str, Any]]:
     return clean
 
 
+@cache
 def _imported_mission_steps(catalog_key: str, approach: str | None = None) -> list[dict[str, Any]]:
     walkthrough = story_knowledge().get("missions", {}).get(catalog_key, {})
     selected = _approach_walkthrough(walkthrough, approach)
@@ -477,47 +446,19 @@ def audit_mission_record(
 
 
 def get_tactical_context(telemetry: dict, *, include_pois: bool = True) -> dict:
-    """Return matching mission guidance, coverage audit, and nearby POIs for one telemetry frame."""
+    """Return mission guidance and coverage. Keep include_pois for legacy callers."""
     raw_mission_id = str((telemetry or {}).get("active_mission_script") or "").strip()
-    missions = _load_json("missions_kb.json").get("missions", {})
-    if not isinstance(missions, dict):
-        missions = {}
-
-    resolved_key = resolve_catalog_key(raw_mission_id, missions)
-    mission = missions.get(resolved_key, {}) if resolved_key else {}
-    if not isinstance(mission, dict):
-        mission = {}
-    walkthrough = story_knowledge().get("missions", {}).get(resolved_key, {})
+    resolved_key = resolve_catalog_key(raw_mission_id)
+    walkthrough = story_knowledge()["missions"].get(resolved_key, {})
+    mission = {field: walkthrough[field] for field in ("title_zh", "title_zh_hant", "name", "aliases", "stock_guide")
+               if field in walkthrough}
     approach = SCRIPT_TO_APPROACH.get(raw_mission_id.lower())
-    if walkthrough.get("title_zh"):
-        mission = {**mission, "title_zh": walkthrough["title_zh"]}
     clean_steps = _imported_mission_steps(resolved_key, approach) if resolved_key else []
     if not approach and walkthrough.get("approaches"):
         clean_steps = []
-    elif not clean_steps and not approach:
-        clean_steps = sanitize_mission_steps(mission)
     audit = audit_mission_record(resolved_key, mission, approach=approach)
 
-    location = (telemetry or {}).get("location") or {}
-    try:
-        x, y = float(location["x"]), float(location["y"])
-    except (KeyError, TypeError, ValueError):
-        x = y = None
-
-    matches: list[dict[str, Any]] = []
-    pois = _load_json("world_pois.json").get("pois", []) if include_pois else []
-    if x is not None and y is not None and isinstance(pois, list):
-        for poi in pois:
-            if not isinstance(poi, dict):
-                continue
-            try:
-                distance = ((float(poi["x"]) - x) ** 2 + (float(poi["y"]) - y) ** 2) ** 0.5
-            except (KeyError, TypeError, ValueError):
-                continue
-            if distance <= float(poi.get("radius_m", 500)):
-                matches.append({**poi, "distance_m": round(distance, 1)})
-    matches.sort(key=lambda item: item["distance_m"])
-
+    # Nearby POIs are matched centrally by FileKnowledgeEngine with chapter gates.
     return {
         "mission_id": raw_mission_id,
         "resolved_catalog_key": resolved_key,
@@ -528,5 +469,5 @@ def get_tactical_context(telemetry: dict, *, include_pois: bool = True) -> dict:
         "coverage_tier": audit["coverage_tier"],
         "knowledge_gap": audit["knowledge_gap"],
         "audit": audit,
-        "nearby_pois": matches[:10],
+        "nearby_pois": [],
     }

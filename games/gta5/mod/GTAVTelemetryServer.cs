@@ -22,7 +22,7 @@ namespace GTAVCopilotTelemetry
         private readonly string _modErrorLogPath;
         private readonly string _modLoadedMarkerPath;
         private readonly JavaScriptSerializer _serializer = new JavaScriptSerializer();
-        private readonly string _sourceSession = Guid.NewGuid().ToString("N");
+        private string _sourceSession = Guid.NewGuid().ToString("N");
         private DateTime _lastIoUtc = DateTime.MinValue;
         private DateTime _lastObjectiveScanUtc = DateTime.MinValue;
         private string _lastObjectiveMission;
@@ -161,7 +161,8 @@ namespace GTAVCopilotTelemetry
                     _staticPoisExported = true;
                 }
 
-                _cutsceneActive = Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE);
+                bool playerControlOn = Function.Call<bool>(Hash.IS_PLAYER_CONTROL_ON, Game.Player);
+                _cutsceneActive = !playerControlOn && Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE);
                 if (_cutsceneActive && _enableInGameHints) ClearEvasionState();
 
                 DateTime now = DateTime.UtcNow;
@@ -172,7 +173,7 @@ namespace GTAVCopilotTelemetry
                         ApplyCommands(Interlocked.Exchange(ref _commandSnapshot, null));
                         QueueOutput(_commandsFilePath, ReadCommandFile);
                     }
-                    WriteTelemetry(playerPed);
+                    WriteTelemetry(playerPed, playerControlOn);
                     _lastIoUtc = now;
                 }
                 if (_enableInGameHints && !_cutsceneActive) DrawCommands(playerPed);
@@ -226,10 +227,174 @@ namespace GTAVCopilotTelemetry
             }
         }
 
-        private void WriteTelemetry(Ped playerPed)
+        // Story Mode only. See knowledge/sources.json for the matching coordinate order.
+        private DateTime _nextCollectibleScan;
+        private string _collectionJson = "null";
+        private string _collectionStatus = "waiting";
+        private bool _loadingSave;
+        private bool? _lettersActive;
+
+        private static readonly int[] BridgeSlots = {
+            0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 38, 39,
+            40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 61, 62, 63, 64, 67, 68, 69
+        };
+
+        private static string PointId(string kind, int index)
+        {
+            return kind + "_" + (index + 1).ToString("D2", CultureInfo.InvariantCulture);
+        }
+
+        private static void ReadPackages(List<string> found, string kind, int first, int count)
+        {
+            for (int i = 0; i < count; i++)
+                if (Function.Call<bool>(Hash.GET_PACKED_STAT_BOOL_CODE, first + i, -1))
+                    found.Add(PointId(kind, i));
+        }
+
+        private static bool ReadJumps(List<string> found, OutputArgument value)
+        {
+            int mask = Function.Call<int>(Hash.GET_HASH_KEY, "USJS_COMPLETED_MASK");
+            int start = found.Count;
+            for (int i = 0; i < 50; i++)
+            {
+                if (!Function.Call<bool>(Hash.STAT_GET_MASKED_INT, mask, value, i, 1, -1))
+                    return false;
+                if (value.GetResult<int>() != 0) found.Add(PointId("stunt_jump", i));
+            }
+            return found.Count - start == Function.Call<int>(Hash.GET_NUM_SUCCESSFUL_STUNT_JUMPS);
+        }
+
+        private static bool ReadBridges(List<string> found, OutputArgument value)
+        {
+            // Enhanced TU 1.73 flyunderbridges. Never use these globals on another build.
+            Version v = Game.FileVersion;
+            if (v == null || v.Major != 1 || v.Minor != 0 || v.Build != 1158 ||
+                (v.Revision != 16 && v.Revision != 13)) return false;
+            int stat = Function.Call<int>(Hash.GET_HASH_KEY, "SP_UNDER_THE_BRIDGE_COUNT");
+            if (!Function.Call<bool>(Hash.STAT_GET_INT, stat, value, -1)) return false;
+            int[] words = new int[3];
+            for (int i = 0; i < words.Length; i++)
+                words[i] = GlobalVariable.Get(114990 + 10058 + 96 + i).Read<int>();
+            int start = found.Count;
+            for (int i = 0; i < BridgeSlots.Length; i++)
+            {
+                int slot = BridgeSlots[i];
+                if ((words[slot / 32] & (1 << (slot % 32))) != 0)
+                    found.Add(PointId("under_bridge", i));
+            }
+            return found.Count - start == value.GetResult<int>();
+        }
+
+        private void RefreshCollectibles(DateTime now)
+        {
+            if (now < _nextCollectibleScan) return;
+            _nextCollectibleScan = now.AddSeconds(2);
+            _lettersActive = null;
+            try
+            {
+                int script = Function.Call<int>(Hash.GET_HASH_KEY, "letterscraps");
+                _lettersActive = Function.Call<int>(Hash.GET_NUMBER_OF_THREADS_RUNNING_THE_SCRIPT_WITH_THIS_HASH, script) > 0;
+            }
+            catch (Exception ex) { LogModError("LetterAvailability", ex); }
+            var found = new List<string>();
+            var missing = new List<string>();
+            try
+            {
+                ReadPackages(found, "letter_scrap", 705, 50);
+                ReadPackages(found, "spaceship_part", 755, 50);
+                ReadPackages(found, "epsilon_tract", 805, 10);
+                ReadPackages(found, "nuclear_waste", 815, 30);
+            }
+            catch (Exception ex)
+            {
+                found.Clear();
+                missing.Add("packages");
+                LogModError("Collectibles", ex);
+            }
+            using (var value = new OutputArgument())
+            {
+                foreach (string group in new[] { "stunt_jump", "under_bridge" })
+                {
+                    int start = found.Count;
+                    try
+                    {
+                        if (group == "stunt_jump" ? ReadJumps(found, value) : ReadBridges(found, value))
+                            continue;
+                    }
+                    catch (Exception ex) { LogModError(group, ex); }
+                    found.RemoveRange(start, found.Count - start);
+                    missing.Add(group);
+                }
+            }
+            _collectionJson = _serializer.Serialize(found);
+            _collectionStatus = missing.Count == 0 ? "complete" : "unknown:" + string.Join(",", missing);
+        }
+
+        // A single, short-lived request from the focused POI picker. Disk I/O stays off the game thread.
+        private Dictionary<string, object> _waypointRequest;
+        private string _waypointReceipt;
+        private int _waypointPollPending;
+
+        private void ReadWaypoint(string session)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "sgg-waypoint-" + session + ".json");
+            try
+            {
+                if (!File.Exists(path) || new FileInfo(path).Length > 1024) return;
+                string json = File.ReadAllText(path, Encoding.UTF8);
+                File.Delete(path);
+                var request = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+                Interlocked.Exchange(ref _waypointRequest, request);
+            }
+            catch (Exception ex) { WriteModError("ReadWaypoint", ex); }
+            finally { Interlocked.Exchange(ref _waypointPollPending, 0); }
+        }
+
+        private void UpdateWaypoint(bool freeRoam)
+        {
+            string session = _sourceSession;
+            if (Interlocked.Exchange(ref _waypointPollPending, 1) == 0)
+                QueueOutput("waypoint", () => ReadWaypoint(session));
+            var request = Interlocked.Exchange(ref _waypointRequest, null);
+            if (request == null) return;
+            try
+            {
+                string id = request["id"] as string;
+                Guid token;
+                if (!Guid.TryParseExact(id, "N", out token) || (string)request["session"] != session) return;
+                _waypointReceipt = "rejected:" + id;
+                long age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - Convert.ToInt64(request["created_ms"]);
+                if (!freeRoam || age < -1000 || age > 15000) return;
+                float x = Number(request, "x"), y = Number(request, "y");
+                if (!(x >= -5000 && x <= 5000 && y >= -5000 && y <= 9000)) return;
+                Function.Call(Hash.SET_NEW_WAYPOINT, x, y);
+                _waypointReceipt = "sent:" + id;
+            }
+            catch (Exception ex) { LogModError("UpdateWaypoint", ex); }
+        }
+
+        private void WriteTelemetry(Ped playerPed, bool playerControlOn)
         {
             try
             {
+                if (Function.Call<bool>(Hash.NETWORK_IS_SESSION_ACTIVE)) return;
+                bool loading = Function.Call<bool>(Hash.GET_IS_LOADING_SCREEN_ACTIVE);
+                if (loading)
+                {
+                    _loadingSave = true;
+                    return;
+                }
+                if (_loadingSave)
+                {
+                    _loadingSave = false;
+                    _sourceSession = Guid.NewGuid().ToString("N");
+                    _nextCollectibleScan = DateTime.MinValue;
+                    _collectionJson = "null";
+                    _collectionStatus = "waiting";
+                    _waypointReceipt = null;
+                    _lettersActive = null;
+                }
                 Vector3 pos = playerPed.Position;
                 float heading = playerPed.Heading;
                 bool inVeh = playerPed.IsInVehicle();
@@ -247,7 +412,6 @@ namespace GTAVCopilotTelemetry
                 string streetName = SafeStreetName(pos);
                 bool isMissionActive = Game.IsMissionActive;
                 string activeMissionScript = isMissionActive ? "unknown" : "freeroam";
-                bool playerControlOn = Function.Call<bool>(Hash.IS_PLAYER_CONTROL_ON, Game.Player);
                 int interiorId = Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, playerPed);
                 try
                 {
@@ -268,6 +432,8 @@ namespace GTAVCopilotTelemetry
                 }
 
                 DateTime now = DateTime.UtcNow;
+                UpdateWaypoint(!isMissionActive && !_cutsceneActive && playerControlOn && !playerPed.IsDead);
+                if (!_cutsceneActive && playerControlOn) RefreshCollectibles(now);
                 if (activeMissionScript != _lastObjectiveMission || (now - _lastObjectiveScanUtc).TotalMilliseconds >= 600)
                 {
                     try { _objectiveBlipsJson = GetActiveObjectiveBlipsJson(pos); }
@@ -345,6 +511,11 @@ namespace GTAVCopilotTelemetry
                     "{{\n" +
                     "  \"timestamp\": {0},\n" +
                     "  \"source_session\": \"{37}\",\n" +
+                    "  \"waypoint_ready\": true,\n" +
+                    "  \"waypoint_receipt\": {40},\n" +
+                    "  \"letters_active\": {41},\n" +
+                    "  \"collected_item_ids\": {38},\n" +
+                    "  \"collection_status\": \"{39}\",\n" +
                     "  \"protagonist\": \"{1}\",\n" +
                     "  \"is_mission_active\": {2},\n" +
                     "  \"active_mission_script\": \"{3}\",\n" +
@@ -386,7 +557,9 @@ namespace GTAVCopilotTelemetry
                     _cutsceneActive ? "true" : "false",
                     playerControlOn ? "true" : "false",
                     interiorId,
-                    JsonText(vehicleModel), vehicleModelHashJson, JsonText(SafeZoneCode(pos)), _sourceSession);
+                    JsonText(vehicleModel), vehicleModelHashJson, JsonText(SafeZoneCode(pos)), _sourceSession,
+                    _collectionJson, _collectionStatus, JsonText(_waypointReceipt),
+                    _lettersActive.HasValue ? (_lettersActive.Value ? "true" : "false") : "null");
 
                 if (_useFileBridge) QueueWrite(_telemetryFilePath, json);
                 else QueueOutput("telemetry", () => PostTelemetry(json));

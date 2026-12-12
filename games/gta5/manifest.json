@@ -46,12 +46,18 @@
     ]
   },
   "hud": {
+    "hotkey_defaults": {"toggle_collectibles": "Num 2"},
     "hotkey_aliases": {"screen_analyze": "Num 1"},
     "context_extensions": ["mission_stage_label", "evasion_phase"],
     "static_collectible_radius": 1800,
+    "waypoint_picker": true,
+    "collection_status_extension": "collection_status",
     "telemetry_timeout_ms": 5000,
     "suppress_extension": "is_cutscene_active",
+    "control_extension": "is_player_control_on",
     "briefing_extension": "mission_briefing",
+    "status_line_extension": "hud_status_line",
+    "accent_extension": "hud_accent_key",
     "local_hints": {
       "requires": "guidance_has_evidence",
       "title": "guidance_title",

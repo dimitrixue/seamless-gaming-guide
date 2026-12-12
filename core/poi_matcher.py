@@ -219,6 +219,11 @@ def _observer_yaw_deg(frame: TelemetryFrame) -> float | None:
     return frame.pose.heading_yaw_deg
 
 
+def _collected_ids(frame: TelemetryFrame) -> set[str]:
+    ids = (frame.extensions or {}).get("collected_item_ids")
+    return {str(item) for item in ids} if isinstance(ids, list) else set()
+
+
 def match_pois(
     frame: TelemetryFrame,
     pois: list[PoiEntry],
@@ -248,7 +253,10 @@ def match_pois(
     nearby: list[MatchedPoi] = []
 
     if observer_pos is not None:
+        collected = _collected_ids(frame)
         for poi in pois:
+            if poi.poi_id in collected:
+                continue
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
             if zone_id is not None and not poi.across_zones and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
@@ -371,7 +379,7 @@ def build_collectible_navigation(
 
     live_entities = (frame.entities.nearby_interactables or []) if frame.entities else []
     if static_pois:
-        collected = {str(i) for i in (frame.extensions or {}).get("collected_item_ids", [])}
+        collected = _collected_ids(frame)
         live_entities = [*live_entities, *(
             EntityEntry(id=poi.poi_id, name=poi.name, kind=poi.category, position=poi.position)
             for poi in static_pois if poi.poi_id not in collected

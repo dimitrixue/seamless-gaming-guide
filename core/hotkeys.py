@@ -287,12 +287,12 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         self._native_enabled = native_enabled
         self._raw_registered = False
         self._raw_bindings: dict[tuple[int, int], str] = {}
-        self._raw_pressed: set[int] = set()
+        self._raw_pressed: dict[int, int] = {}
         self.bindings = HotkeyBindings()
 
     @property
     def has_fallback_bindings(self) -> bool:
-        return bool(self._fallback_bindings)
+        return bool(self._fallback_bindings or self._raw_bindings)
 
     def reload(self, bindings: HotkeyBindings, aliases: dict[str, str] | None = None) -> dict[str, str | None]:
         self.unregister_all()
@@ -362,8 +362,10 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         self,
         state_probe: Callable[[int, int], bool] | None = None,
     ) -> list[str]:
-        if not self._fallback_bindings:
-            return []
+        # Recover lost WM_INPUT key-up events using the actual VK (NumLock may be off).
+        for key, vk in list(self._raw_pressed.items()):
+            if not ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000:
+                self._raw_pressed.pop(key, None)
         probe = state_probe or _is_combo_down_win32
         triggered: list[str] = []
         for action, (mods, vk) in list(self._fallback_bindings.items()):
@@ -378,11 +380,11 @@ class Win32HotkeyManager(_QtNativeFilterBase):
     def _on_raw_keyboard(self, scan_code: int, flags: int, virtual_key: int) -> None:
         key = _physical_key(scan_code, flags, virtual_key)
         if flags & 0x01:
-            self._raw_pressed.discard(key)
+            self._raw_pressed.pop(key, None)
             return
         if key in self._raw_pressed:
             return
-        self._raw_pressed.add(key)
+        self._raw_pressed[key] = virtual_key
         user32 = ctypes.windll.user32
         for (mods, vk), action in self._raw_bindings.items():
             if vk == key and _modifiers_match(mods, user32):

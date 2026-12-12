@@ -1171,6 +1171,17 @@ class LlmGuideAgent:
                 "suggested_hud_hint": None,
             }
 
+        location_id = context.get("location_target_id")
+        if (location_id and not correction_applied and not request.image_path and not request.image_base64
+                and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)):
+            hint = HudHint.model_validate(context["suggested_hud_hint"])
+            self._record_turn(session_id, request.question, f"{hint.title} {hint.body}")
+            return GuideAnswer(
+                game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
+                hud_hint=hint, target_poi_id=location_id,
+                context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi"},
+            )
+
         policy, trigger_reason = self._resolve_screen_policy(request, frame)
         captured: CapturedFrame | None = None
         capture_info: dict[str, Any] | None = None
@@ -1195,7 +1206,7 @@ class LlmGuideAgent:
                 context,
                 correction_applied=correction_applied,
                 fallback_reason="llm_not_configured",
-                advisory=LocalAdvisory.from_frame(frame) if policy == "pre_capture" else None,
+                advisory=LocalAdvisory.from_frame(frame),
                 capture_info=capture_info,
                 used_screen=bool(captured and captured.ok),
                 screen_trigger_reason=trigger_reason if (captured and captured.ok) else None,

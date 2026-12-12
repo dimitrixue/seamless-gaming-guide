@@ -119,7 +119,7 @@ def create_app(
         events = await state_hub.ingest(frame)
         _record_discovery(frame)
         if current and current.reminder and (previous is None or current.reminder != previous.reminder):
-            hint = HudHint(game_id=frame.game_id, title=current.title, body=current.reminder, ttl_sec=10)
+            hint = HudHint(game_id=frame.game_id, title=current.reminder_title or current.title, body=current.reminder, ttl_sec=10)
             await state_hub.publish_hud_hint(hint.model_dump(mode="json"))
         return events
 

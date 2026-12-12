@@ -1,25 +1,36 @@
 {
   "theme_id": "gta5_los_santos_hud",
-  "display_name": "GTA V 洛圣都战术电光绿",
+  "display_name": "GTA V 洛圣都战术黑金·混成",
   "palette": {
-    "background": "rgba(10, 12, 16, 0.80)",
-    "surface": "rgba(18, 22, 28, 0.90)",
-    "border": "#36404E",
-    "text_primary": "#F4F6F8",
-    "text_muted": "#9AA6B5",
+    "background": "rgba(9, 12, 17, 0.86)",
+    "surface": "rgba(18, 24, 34, 0.92)",
+    "border": "rgba(104, 122, 148, 0.50)",
+    "text_primary": "#F5F7FA",
+    "text_muted": "#9AA8BA",
     "accent": "#5EB85C",
-    "warning": "#F0AD4E",
-    "danger": "#D9534F",
-    "safe": "#5BC0DE"
+    "warning": "#F2B84B",
+    "danger": "#EF5350",
+    "safe": "#4FC3F7",
+    "dynamic_accents": {
+      "franklin": "#5EB85C",
+      "michael": "#5BA4E5",
+      "trevor": "#EE8F3B",
+      "wanted": "#EF5350",
+      "mission_gold": "#F2B84B"
+    }
   },
   "typography": {
-    "font_family": "\"Chalet\", \"Inter\", \"Microsoft YaHei\", sans-serif",
+    "font_family": "\"Microsoft YaHei UI\", \"Bahnschrift\", \"Inter\", sans-serif",
     "mono_font": "\"Cascadia Mono\", Consolas, monospace",
     "title_letter_spacing": "0.02em"
   },
   "overlay": {
-    "corner_radius_px": 0,
-    "border_width_px": 2,
+    "corner_radius_px": 2,
+    "border_width_px": 1,
+    "top_accent_bar_px": 3,
+    "margin_top_px": 102,
+    "margin_side_px": 20,
+    "style_preset": "tactical_hybrid",
     "scanline_opacity": 0.0,
     "preferred_anchor": "top_right"
   }

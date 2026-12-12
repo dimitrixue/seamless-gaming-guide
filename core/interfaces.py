@@ -22,6 +22,7 @@ class LocalAdvisory(BaseModel):
     direction_deg: float | None = None
     source_ref: str | None = None
     reminder: str | None = None
+    reminder_title: str | None = None
 
     @classmethod
     def from_frame(cls, frame: TelemetryFrame | None) -> LocalAdvisory | None:

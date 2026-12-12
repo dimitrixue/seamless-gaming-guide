@@ -14,5 +14,14 @@
     "license": "LGPL-2.1-only (collectibles.LICENSE)",
     "changes": "Project six native XYZ tables into the standard POI format, retaining source order and adding Chinese labels and spoiler gates. All 240 positions come from the source tables."
   },
+  "gtamaster": "https://gtamaster.com/gta-5/100-percent-walkthrough/letter-scraps/",
+  "vandal": "https://vandal.elespanol.com/en/grand-theft-auto-v/all-letter-scrap-locations-in-grand-theft-auto-5.html",
+  "letter_scraps_unlock_and_davis_mall": "https://gta.fandom.com/wiki/Letter_Scraps",
+  "collectible_progress": {
+    "mapping": "https://github.com/rootBrz/collectibles-on-map-gta-5/blob/f56097d2230ea67de43dd26ae868c5a9792d7f43/src/collectibles/collectible_types.cpp",
+    "bridge_order": "BridgeSlots follows bridgeIndices in coords.h from the same LGPL-2.1-only revision. See collectibles.LICENSE.",
+    "enhanced_1_73": "https://github.com/SourceModzZ/latest-decompiled-scripts-from-gta-v-enhanced_1.73/blob/be8ea2f1bdb4405d49f36f5f64905d2ec49392e6/flyunderbridges.c",
+    "checks": "Read-only packed flags, USJS_COMPLETED_MASK and version-gated bridge words. Check jumps and bridge totals before filtering."
+  },
   "random_events_notes": "random_events.json contains original Chinese protagonist-switch and hidden/missable random event reminders gated by chapter and keyed on native RAGE GET_NAME_OF_ZONE zone codes and localized zone names."
 }

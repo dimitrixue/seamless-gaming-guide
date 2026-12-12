@@ -84,6 +84,74 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertNotIn(poi.poi_id, matches(1))
         self.assertIn(poi.poi_id, matches(4))
 
+    def test_all_static_points_reach_hud_and_respect_reported_progress(self):
+        from types import SimpleNamespace
+        from core.hud_overlay import HudAppController
+        from games.gta5.tools.import_collectibles import SETS
+
+        engine = FileKnowledgeEngine()
+        pack = engine.load_pack("gta5")
+        adapter = Gta5Adapter()
+        options = json.loads((GAME_DIR / "manifest.json").read_text(encoding="utf-8"))["hud"]
+        hud = SimpleNamespace(_knowledge_engine=engine, _collectible_scan=None, _hud_options=lambda _: options)
+        self.assertEqual(len({p.poi_id for p in pack.pois}), 240)
+        self.assertEqual(len({tuple(p.position.model_dump().values()) for p in pack.pois}), 240)
+        for _, kind, label, count, chapter in SETS:
+            points = [p for p in pack.pois if p.category == kind]
+            self.assertEqual(len(points), count)
+            for poi in points:
+                self.assertEqual(poi.chapter, chapter)
+                self.assertIn(label, poi.name)
+                raw = dict(location=dict(poi.position.model_dump(), heading=90), chapter=chapter,
+                           is_mission_active=False, active_mission_script="freeroam")
+                hud._latest_frame = adapter.transform(raw)
+                first = HudAppController._compute_collectibles_snapshot(hud).items[0]
+                self.assertEqual((first.item_id, first.distance_m), (poi.poi_id, 0))
+                hud._latest_frame = adapter.transform(dict(raw, collected_item_ids=[poi.poi_id]))
+                remaining = HudAppController._compute_collectibles_snapshot(hud).items
+                self.assertNotIn(poi.poi_id, {item.item_id for item in remaining})
+            nearby = engine.build_context(hud._latest_frame)["poi_match"]["nearby_pois"]
+            self.assertNotIn(poi.poi_id, {item["poi_id"] for item in nearby})
+
+    def test_trevor_free_roam_and_completion_progress(self):
+        adapter = Gta5Adapter()
+        raw = dict(location={"zone_code": "CMSW"}, protagonist="Trevor", is_mission_active=False)
+        frame = adapter.transform(raw)
+        self.assertEqual(frame.region.chapter, 2)
+        self.assertIn("利他教", frame.extensions["guidance_reminder"])
+        self.assertEqual(adapter.transform(dict(raw, story_completed=True)).region.chapter, 6)
+        self.assertEqual(adapter.transform(route_frame("prologue1")).region.chapter, 1)
+
+    def test_story_retrieval_and_route_cards_for_generic_question(self):
+        engine = FileKnowledgeEngine()
+        adapter = Gta5Adapter()
+        for script in ("prologue1", "armenian1", "armenian3", "family1", "agency_heist3b",
+                       "finale_heist2a", "docks_heista", "docks_heistb"):
+            with self.subTest(script=script):
+                raw = dict(route_frame(script), active_objectives=[], player_status={"wanted_level": 0})
+                frame = adapter.transform(raw)
+                ctx = engine.build_context(frame, "怎么过？")
+                self.assertIsNotNone(ctx["active_story_node"])
+                cards = {c["card_id"] for c in ctx["matched_cards"]}
+                self.assertEqual("sticky_pc" in cards, script == "docks_heista")
+                if script == "armenian3":
+                    self.assertIn("complications_window", cards)
+                    self.assertIsNone(frame.extensions["objective_stage"])
+                if script == "agency_heist3b":
+                    self.assertIn("roof_parachute", cards)
+                    self.assertNotIn("bureau_mop", cards)
+
+    def test_local_point_answer_does_not_hijack_other_questions(self):
+        engine = FileKnowledgeEngine()
+        raw = dict(location={"x": 0, "y": -1734, "z": 31}, is_mission_active=False)
+        adapter = Gta5Adapter()
+        frame = adapter.transform(raw)
+        for question in ("飞船碎片在哪", "信件碎片奖励是什么", "第7号碎片在哪", "车在哪", "怎么过"):
+            self.assertIsNone(engine.build_context(frame, question)["location_target_id"])
+        found = adapter.transform(dict(raw, collected_item_ids=["letter_scrap_08"]))
+        self.assertIsNone(engine.build_context(found, "碎片在哪")["location_target_id"])
+        self.assertEqual(engine.build_context(frame, "信件碎片8在哪里")["location_target_id"], "letter_scrap_08")
+
     def test_loader_diagnosis_reads_manifest_and_service_metrics(self):
         with tempfile.TemporaryDirectory() as temp, patch("core.screen_capture.find_game_window_rect", return_value=None):
             install = Path(temp)
@@ -136,7 +204,7 @@ class Gta5AdapterTests(unittest.TestCase):
     def test_localized_frame_filters_ghost_and_remote_objectives(self):
         frame = Gta5Adapter().transform(route_frame())
         self.assertEqual(frame.region.chapter, 5)
-        self.assertEqual(frame.objective.current_id, "the_bureau_raid")
+        self.assertTrue(frame.objective.current_id.startswith("the_bureau_raid_roof_"))
         self.assertEqual(frame.objective.current_text, "突袭FIB")
         self.assertTrue(frame.capabilities.entities)
         self.assertEqual(len(frame.entities.nearby_interactables), 1)
@@ -167,11 +235,167 @@ class Gta5AdapterTests(unittest.TestCase):
         paused = adapter.transform(dict(route_frame(), is_cutscene_active=True, is_player_control_on=False))
         self.assertTrue(paused.extensions["is_cutscene_active"])
         self.assertNotIn("guidance_direction", paused.extensions)
+        driving = adapter.transform(dict(route_frame(), is_cutscene_active=True, is_player_control_on=True))
+        self.assertFalse(driving.session.in_cutscene)
+        self.assertIn("guidance_direction", driving.extensions)
         legacy = Gta5Adapter(source=GAME_DIR / "samples" / "legacy_frame.json")
         sample = legacy.transform(legacy.read_raw())
         self.assertEqual(sample.game_id, "gta5")
         self.assertIsNone(sample.extensions["is_cutscene_active"])
         self.assertIsNone(sample.objective)
+
+    def test_click_davis_fragment_creates_one_session_bound_waypoint(self):
+        import os
+        from PyQt6.QtCore import Qt
+        from PyQt6.QtTest import QTest
+        from PyQt6.QtWidgets import QApplication, QLineEdit
+        from core.hud_overlay import HudAppController
+        from core.waypoint_picker import request_waypoint
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        session = "a" * 32
+        raw = dict(source_session=session, waypoint_ready=True, letters_active=False,
+                   location=dict(x=-0.28, y=-1732.69, z=31.43, heading=45, zone_code="DAVIS"),
+                   collected_item_ids=[], is_mission_active=False)
+        controller = HudAppController(app, "http://localhost", "gta5")
+        adapter = Gta5Adapter()
+        controller._latest_frame = adapter.transform(raw)
+        with tempfile.TemporaryDirectory() as folder, patch("core.waypoint_picker.tempfile.gettempdir", return_value=folder):
+            controller._handle_hotkey_action("toggle_collectibles")
+            picker = controller._waypoint_picker
+            app.processEvents()
+            self.assertIn("垃圾箱", picker.rows.item(0).text())
+            picker.findChild(QLineEdit).setText("信件碎片 08")
+            row = picker.rows.item(0)
+            QTest.mouseClick(picker.rows.viewport(), Qt.MouseButton.LeftButton, pos=picker.rows.visualItemRect(row).center())
+            self.assertIsNone(controller._waypoint_picker)
+            path = Path(folder) / f"sgg-waypoint-{session}.json"
+            payload = json.loads(path.read_text())
+            self.assertEqual((payload["x"], payload["y"]), (0.067, -1734.027))
+            self.assertEqual(payload["session"], session)
+            with self.assertRaises(ValueError):
+                request_waypoint("../bad", picker.choice)
+            with patch.object(controller, "_waypoint_message", wraps=controller._waypoint_message) as message:
+                receipt = "sent:" + payload["id"]
+                frame = controller._latest_frame.model_dump(mode="json")
+                frame["extensions"]["waypoint_receipt"] = receipt
+                controller._on_telemetry(frame)
+                controller._on_telemetry(frame)
+                self.assertTrue(controller.hud.isVisible())
+                message.assert_called_once()
+                self.assertIn("垃圾箱", message.call_args.args[0])
+            path.unlink()
+            controller._latest_frame = adapter.transform(dict(raw, collected_item_ids=["letter_scrap_08"]))
+            self.assertIn("1/50", controller._latest_frame.extensions["waypoint_note"])
+            controller._handle_hotkey_action("toggle_collectibles")
+            rows = controller._waypoint_picker.rows
+            self.assertFalse(any("信件碎片 08" in rows.item(i).text() for i in range(rows.count())))
+            controller._handle_hotkey_action("toggle_collectibles")
+            self.assertFalse(path.exists())
+            controller._latest_frame = adapter.transform(dict(route_frame(), waypoint_ready=True, source_session=session))
+            self.assertFalse(controller._open_waypoint_picker())
+        controller.hud.hide()
+
+    def test_hybrid_hud_status_dynamic_accents_and_safe_top_margin(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudOverlayWindow
+        from core.models import HudHint
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        _ = app
+        adapter = Gta5Adapter()
+
+        trevor_raw = dict(route_frame(), protagonist="Trevor")
+        trevor_raw["player_status"] = {**trevor_raw["player_status"], "wanted_level": 0}
+        trevor_frame = adapter.transform(trevor_raw)
+        self.assertEqual(trevor_frame.extensions["hud_accent_key"], "trevor")
+        self.assertIn("崔佛", trevor_frame.extensions["hud_status_line"])
+
+        wanted_frame = adapter.transform(dict(route_frame(), protagonist="Franklin"))
+        self.assertEqual(wanted_frame.extensions["hud_accent_key"], "wanted")
+        self.assertIn("2星", wanted_frame.extensions["hud_status_line"])
+
+        ui_theme = json.loads((GAME_DIR / "ui_theme.json").read_text(encoding="utf-8"))
+        hud = HudOverlayWindow(games_dir=GAME_DIR.parent)
+        hud.apply_theme("gta5", ui_theme, display_name="Grand Theft Auto V", secondary_action_label="任务/收集")
+        hud.set_live_status(trevor_frame.extensions["hud_status_line"], accent_key="trevor")
+        hud.render_hint(HudHint(game_id="gta5", title="突袭FIB", body="按提示推进"), zone_label="圆堡山")
+        self.assertTrue(hud._status_label.isVisible())
+        self.assertEqual(hud._dynamic_accent_key, "trevor")
+        placed = hud.reposition_to_target(rect_override=(0, 0, 1920, 1080))
+        self.assertGreaterEqual(placed.top(), 100)
+        self.assertGreater(placed.center().x(), 960)
+        hud.hide()
+
+        from core.hud_overlay import HudAppController
+        with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=True), \
+                patch("core.hud_overlay.QSystemTrayIcon.show"):
+            controller = HudAppController(app, "http://localhost", "gta5", pinned=True)
+        from core.hud_overlay import HotkeySettingsDialog
+        self.assertEqual(controller._bindings.toggle_collectibles, "Num 2")
+        self.assertEqual(controller.collectibles_hud._bindings.toggle_collectibles, "Num 2")
+        self.assertEqual(_physical_key(0x50, 0, 0x28), parse_hotkey("Num 2")[1])
+        self.assertNotEqual(_physical_key(0x50, 2, 0x28), parse_hotkey("Num 2")[1])
+        dialog = HotkeySettingsDialog(controller._bindings, controller._reg_status)
+        dialog._validate_and_accept()
+        self.assertTrue(dialog.result())
+        self.assertEqual(dialog.result_bindings().toggle_collectibles, "Num 2")
+        pin = next(a for a in controller._tray.contextMenu().actions() if a.text().startswith("常驻显示"))
+        self.assertTrue(pin.isChecked())
+        self.assertFalse(controller.hud._show_ttl_bar)
+        frame = Gta5Adapter().transform(route_frame()).model_dump(mode="json")
+        controller._on_telemetry(frame)
+        controller.collectibles_hud.show_nav()
+        controller._expire_frame()
+        self.assertTrue(controller.hud.isVisible())
+        self.assertFalse(controller.collectibles_hud.isVisible())
+        controller._on_telemetry(frame)
+        self.assertTrue(controller.collectibles_hud.isVisible())
+        # Reproduce a live server still running the old adapter during a HUD upgrade.
+        frame["extensions"].update(is_cutscene_active=True, is_player_control_on=True)
+        controller._on_telemetry(frame)
+        self.assertTrue(controller.hud.isVisible())
+        controller._handle_hotkey_action("quick_ask")
+        self.assertTrue(controller.quick_ask.isVisible())
+        controller._handle_hotkey_action("quick_ask")
+        frame["extensions"]["is_player_control_on"] = False
+        for visible in (True, False):
+            frame["extensions"]["is_cutscene_active"] = True
+            controller._on_telemetry(frame)
+            self.assertFalse(controller.hud.isVisible())
+            controller._expire_frame()
+            self.assertFalse(controller._hud_suppressed)
+            self.assertTrue(controller.hud.isVisible())
+            if not visible:
+                controller._handle_hotkey_action("toggle_hud")
+            frame["extensions"]["is_cutscene_active"] = False
+            controller._on_telemetry(frame)
+            self.assertEqual(controller.hud.isVisible(), visible)
+            self.assertTrue(controller.collectibles_hud.isVisible())
+        controller.collectibles_hud.hide()
+        self.assertFalse(controller.hud._ttl_timer.isActive())
+        controller.hud.hide()
+
+
+class GuideLauncherTests(unittest.TestCase):
+    def test_watchdog_respects_clean_exit_and_limits_crash_retries(self):
+        from contextlib import ExitStack
+        from unittest.mock import Mock
+        from games.gta5.tools import launch_live_guide as launcher
+
+        for codes in ([0], [1, 0], [1, 1, 1]):
+            with self.subTest(codes=codes), patch.object(launcher, "_record"), \
+                    patch.object(launcher.subprocess, "Popen") as cli, \
+                    patch.object(launcher, "_start") as start, ExitStack() as stack:
+                terminal = cli.return_value
+                terminal.poll.side_effect = [None] * len(codes) + [0]
+                terminal.wait.return_value = 0
+                start.side_effect = [Mock(pid=i, **{"poll.return_value": code}) for i, code in enumerate(codes)]
+                self.assertEqual(launcher._run_guide(stack, ["cli"], ["--pinned"]), 0)
+                self.assertEqual(start.call_count, len(codes))
 
 
 class Gta5ServerTests(AioHTTPTestCase):
@@ -199,6 +423,68 @@ class Gta5ServerTests(AioHTTPTestCase):
         self.assertTrue(frame.extensions["local_advisory"]["direction"])
         async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": []}) as reply:
             self.assertEqual(reply.status, 422)
+
+    async def test_collection_refresh_and_save_reload(self):
+        point = FileKnowledgeEngine().load_pack("gta5").pois[0]
+        for session, ids in (("old", []), ("old", [point.poi_id]), ("new", [])):
+            raw = dict(source_session=session, transport="http_push", story_completed=True,
+                       location=point.position.model_dump(), is_mission_active=False,
+                       collected_item_ids=ids, collection_status="complete")
+            async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as reply:
+                self.assertEqual(reply.status, 200)
+            async with self.client.get("/api/v1/state/gta5") as reply:
+                frame = validate_telemetry_dict(await reply.json())
+            self.assertEqual(frame.extensions["collection_status"], "complete")
+            nearby = FileKnowledgeEngine().build_context(frame)["poi_match"]["nearby_pois"]
+            self.assertEqual(point.poi_id in {item["poi_id"] for item in nearby}, not ids)
+
+    async def test_f9_letter_location_answers(self):
+        points = [p for p in FileKnowledgeEngine().load_pack("gta5").pois if p.category == "letter_scrap"]
+        self.assertEqual(len({p.summary for p in points if p.summary}), 50)
+        for guide in ("vandal", "gtamaster"):
+            self.assertEqual({p.guide_numbers[guide] for p in points}, set(range(1, 51)))
+
+        async def ask(point, question, height=None):
+            loc = point.position.model_dump()
+            if height is not None:
+                loc["z"] = height
+            raw = dict(location=loc, is_mission_active=False, active_mission_script="freeroam",
+                       player_status={"wanted_level": 0}, collected_item_ids=[])
+            async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as reply:
+                self.assertEqual(reply.status, 200)
+            payload = dict(game_id="gta5", question=question, screen_mode="always", source="hud_quick_ask")
+            async with self.client.post("/api/v1/guide/ask", json=payload) as reply:
+                self.assertEqual(reply.status, 200)
+                answer = await reply.json()
+            self.assertEqual(answer["target_poi_id"], point.poi_id)
+            self.assertEqual(answer["hud_hint"]["body"], point.summary)
+            self.assertFalse(answer["used_screen"])
+            return answer["hud_hint"]
+
+        with patch("core.screen_capture.ScreenCaptureService.capture", side_effect=AssertionError("unexpected screenshot")):
+            for point in points:
+                with self.subTest(point=point.poi_id):
+                    await ask(point, "附近的碎片到底在哪里？")
+            self.assertIn("桥墩", (await ask(points[10], "这个点怎么找？"))["body"])
+            self.assertIn("拱洞", (await ask(points[12], "我到了，怎么找不到？"))["body"])
+            self.assertIn("上方", (await ask(points[13], "14号碎片在哪", 35))["title"])
+            self.assertIn("碎石沟", (await ask(points[33], "在桥上还是桥下？"))["body"])
+
+    async def test_native_briefing_once_after_cutscene(self):
+        async with self.client.ws_connect("/ws/stream?game_id=gta5") as stream:
+            messages = []
+            for paused in (True, False, False, True, False):
+                raw = dict(route_frame(), transport="http_push", is_cutscene_active=paused)
+                async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as reply:
+                    self.assertEqual(reply.status, 200)
+                async with asyncio.timeout(3):
+                    while True:
+                        event = await stream.receive_json()
+                        if event["type"] == "telemetry":
+                            break
+                        if event["type"] == "hud_hint":
+                            messages.append(event["payload"]["title"])
+            self.assertEqual(messages, ["任务红线与金牌"])
 
     async def test_file_bridge_publishes_briefing_and_clears_stale_objectives(self):
         with tempfile.TemporaryDirectory() as tmp:
