@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    BannerlordGuideTelemetry —— 骑砍2 只读遥测 SubModule。
+
+    构建方式（二选一）：
+    1) 本仓库工具脚本（免 VS / 免管理员，自动下载 Roslyn + net472 参考程序集）：
+       powershell -ExecutionPolicy Bypass -File games/bannerlord2/tools/build_submodule.ps1 -GameDir "<骑砍2安装目录>"
+    2) VS / dotnet SDK（需 .NET Framework 4.7.2 目标包，SDK 可自动还原 ReferenceAssemblies 包）：
+       dotnet build -p:GameDir="<骑砍2安装目录>"
+    -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>10.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>BannerlordGuideTelemetry</AssemblyName>
+    <RootNamespace>BannerlordGuideTelemetry</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\Release</OutputPath>
+    <!-- 自动定位骑砍2安装目录（可在命令行 -p:GameDir=... 覆盖） -->
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\Mount &amp; Blade II Bannerlord</GameDir>
+    <GameBinDir>$(GameDir)\bin\Win64_Shipping_Client</GameBinDir>
+    <SandBoxBinDir>$(GameDir)\Modules\SandBox\bin\Win64_Shipping_Client</SandBoxBinDir>
+    <StoryModeBinDir>$(GameDir)\Modules\StoryMode\bin\Win64_Shipping_Client</StoryModeBinDir>
+  </PropertyGroup>
+
+  <!-- 游戏 DLL：只引用不复制（Private=false），运行时由游戏目录加载 -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.CampaignSystem">
+      <HintPath>$(GameBinDir)\TaleWorlds.CampaignSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Core">
+      <HintPath>$(GameBinDir)\TaleWorlds.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Library">
+      <HintPath>$(GameBinDir)\TaleWorlds.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.Localization">
+      <HintPath>$(GameBinDir)\TaleWorlds.Localization.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.MountAndBlade">
+      <HintPath>$(GameBinDir)\TaleWorlds.MountAndBlade.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="TaleWorlds.ObjectSystem">
+      <HintPath>$(GameBinDir)\TaleWorlds.ObjectSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(GameBinDir)\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SandBox">
+      <HintPath>$(SandBoxBinDir)\SandBox.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="StoryMode">
+      <HintPath>$(StoryModeBinDir)\StoryMode.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

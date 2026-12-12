@@ -1,0 +1,6683 @@
+[
+  {
+    "poi_id": "settlement_castle_EN1",
+    "name": "瓦拉戈斯堡",
+    "category": "castle",
+    "zone_id": "castle_EN1",
+    "position": {
+      "x": 493.56,
+      "y": 403.18,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN1_1",
+    "name": "瓦拉戈斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN1_1",
+    "position": {
+      "x": 498.164,
+      "y": 377.53,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN2",
+    "name": "罗卡那堡",
+    "category": "castle",
+    "zone_id": "castle_EN2",
+    "position": {
+      "x": 601.88,
+      "y": 503.195,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN2_1",
+    "name": "罗卡那",
+    "category": "castle",
+    "zone_id": "castle_village_EN2_1",
+    "position": {
+      "x": 622.796,
+      "y": 515.75,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN3",
+    "name": "雷索斯堡",
+    "category": "castle",
+    "zone_id": "castle_EN3",
+    "position": {
+      "x": 445.834,
+      "y": 439.847,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN3_1",
+    "name": "雷索斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN3_1",
+    "position": {
+      "x": 463.498,
+      "y": 432.922,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN4",
+    "name": "伽俄斯堡",
+    "category": "castle",
+    "zone_id": "castle_EN4",
+    "position": {
+      "x": 560.547,
+      "y": 405.221,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN4_1",
+    "name": "伽俄斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN4_1",
+    "position": {
+      "x": 575.501,
+      "y": 384.151,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN5",
+    "name": "阿特里翁堡",
+    "category": "castle",
+    "zone_id": "castle_EN5",
+    "position": {
+      "x": 526.21,
+      "y": 464.23,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN5_1",
+    "name": "阿特里翁",
+    "category": "castle",
+    "zone_id": "castle_village_EN5_1",
+    "position": {
+      "x": 539.847,
+      "y": 445.969,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN6",
+    "name": "阿塔科尼亚堡",
+    "category": "castle",
+    "zone_id": "castle_EN6",
+    "position": {
+      "x": 428.712,
+      "y": 406.186,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN6_1",
+    "name": "阿塔科尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_EN6_1",
+    "position": {
+      "x": 449.761,
+      "y": 395.081,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN7",
+    "name": "厄毗诺萨堡",
+    "category": "castle",
+    "zone_id": "castle_EN7",
+    "position": {
+      "x": 652.684,
+      "y": 512.049,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN7_1",
+    "name": "厄毗诺萨",
+    "category": "castle",
+    "zone_id": "castle_village_EN7_1",
+    "position": {
+      "x": 663.217,
+      "y": 496.621,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN7_2",
+    "name": "庞斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN7_2",
+    "position": {
+      "x": 644.343,
+      "y": 511.862,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN8",
+    "name": "叙拉托斯堡",
+    "category": "castle",
+    "zone_id": "castle_EN8",
+    "position": {
+      "x": 663.562,
+      "y": 477.951,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN8_1",
+    "name": "叙拉托斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN8_1",
+    "position": {
+      "x": 653.055,
+      "y": 472.717,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN8_2",
+    "name": "特美摩斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN8_2",
+    "position": {
+      "x": 647.501,
+      "y": 463.876,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EN9",
+    "name": "墨卡罗维亚堡",
+    "category": "castle",
+    "zone_id": "castle_EN9",
+    "position": {
+      "x": 424.494,
+      "y": 481.205,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN9_1",
+    "name": "墨卡罗维亚",
+    "category": "castle",
+    "zone_id": "castle_village_EN9_1",
+    "position": {
+      "x": 417.965,
+      "y": 471.167,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN9）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN9_2",
+    "name": "阿加尔蒙",
+    "category": "castle",
+    "zone_id": "castle_village_EN9_2",
+    "position": {
+      "x": 415.34,
+      "y": 493.736,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN9）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN1",
+    "name": "厄庇克洛忒亚",
+    "category": "town",
+    "zone_id": "town_EN1",
+    "position": {
+      "x": 407.645,
+      "y": 474.297,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN1_1",
+    "name": "马拉忒亚",
+    "category": "village",
+    "zone_id": "village_EN1_1",
+    "position": {
+      "x": 385.025,
+      "y": 461.536,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN1_2",
+    "name": "斯塔堤摩斯",
+    "category": "village",
+    "zone_id": "village_EN1_2",
+    "position": {
+      "x": 407.717,
+      "y": 451.722,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN1_3",
+    "name": "居摩斯",
+    "category": "village",
+    "zone_id": "village_EN1_3",
+    "position": {
+      "x": 429.111,
+      "y": 460.234,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN3_2",
+    "name": "底俄帕利斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN3_2",
+    "position": {
+      "x": 430.568,
+      "y": 440.203,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN2",
+    "name": "狄亚特马",
+    "category": "town",
+    "zone_id": "town_EN2",
+    "position": {
+      "x": 465.971,
+      "y": 475.17,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN2_1",
+    "name": "阿罗塞亚",
+    "category": "village",
+    "zone_id": "village_EN2_1",
+    "position": {
+      "x": 453.148,
+      "y": 473.214,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN2_2",
+    "name": "耶拉科斯",
+    "category": "village",
+    "zone_id": "village_EN2_2",
+    "position": {
+      "x": 489.935,
+      "y": 459.728,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN5_2",
+    "name": "马珊加拉",
+    "category": "castle",
+    "zone_id": "castle_village_EN5_2",
+    "position": {
+      "x": 517.449,
+      "y": 451.464,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN3",
+    "name": "萨涅俄帕",
+    "category": "town",
+    "zone_id": "town_EN3",
+    "position": {
+      "x": 513.339,
+      "y": 419.099,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN3_1",
+    "name": "厄诺伊萨",
+    "category": "village",
+    "zone_id": "village_EN3_1",
+    "position": {
+      "x": 520.423,
+      "y": 398.929,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN1_2",
+    "name": "艾俄里亚",
+    "category": "castle",
+    "zone_id": "castle_village_EN1_2",
+    "position": {
+      "x": 503.741,
+      "y": 407.223,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN3_3",
+    "name": "克里俄斯",
+    "category": "village",
+    "zone_id": "village_EN3_3",
+    "position": {
+      "x": 485.823,
+      "y": 420.131,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN4",
+    "name": "阿耳戈隆",
+    "category": "town",
+    "zone_id": "town_EN4",
+    "position": {
+      "x": 534.622,
+      "y": 495.804,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN6_2",
+    "name": "珀塔米斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN6_2",
+    "position": {
+      "x": 434.334,
+      "y": 421.463,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN4_2",
+    "name": "阿拉堤斯",
+    "category": "village",
+    "zone_id": "village_EN4_2",
+    "position": {
+      "x": 523.468,
+      "y": 506.288,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN2_2",
+    "name": "诺耳塔尼萨",
+    "category": "castle",
+    "zone_id": "castle_village_EN2_2",
+    "position": {
+      "x": 573.953,
+      "y": 503.563,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN4_4",
+    "name": "赫塔尼亚",
+    "category": "village",
+    "zone_id": "village_EN4_4",
+    "position": {
+      "x": 561.817,
+      "y": 487.846,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN5",
+    "name": "密泽亚",
+    "category": "town",
+    "zone_id": "town_EN5",
+    "position": {
+      "x": 604.173,
+      "y": 426.101,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN5_1",
+    "name": "威亚罗斯",
+    "category": "village",
+    "zone_id": "village_EN5_1",
+    "position": {
+      "x": 574.82,
+      "y": 453.289,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN5_2",
+    "name": "俄耳特拉",
+    "category": "village",
+    "zone_id": "village_EN5_2",
+    "position": {
+      "x": 570.369,
+      "y": 420.634,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EN4_2",
+    "name": "忒密斯",
+    "category": "castle",
+    "zone_id": "castle_village_EN4_2",
+    "position": {
+      "x": 581.338,
+      "y": 405.011,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EN4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN5_4",
+    "name": "萨马塔",
+    "category": "village",
+    "zone_id": "village_EN5_4",
+    "position": {
+      "x": 621.611,
+      "y": 432.645,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EN6",
+    "name": "安普雷拉",
+    "category": "town",
+    "zone_id": "town_EN6",
+    "position": {
+      "x": 620.342,
+      "y": 483.919,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN6_1",
+    "name": "阿瓦辛顿",
+    "category": "village",
+    "zone_id": "village_EN6_1",
+    "position": {
+      "x": 647.195,
+      "y": 488.268,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EN6_2",
+    "name": "玻瑞阿戈拉",
+    "category": "village",
+    "zone_id": "village_EN6_2",
+    "position": {
+      "x": 632.44,
+      "y": 498.726,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EN6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW1",
+    "name": "加隆托堡",
+    "category": "castle",
+    "zone_id": "castle_EW1",
+    "position": {
+      "x": 273.429,
+      "y": 324.02,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW1_1",
+    "name": "加隆托",
+    "category": "castle",
+    "zone_id": "castle_village_EW1_1",
+    "position": {
+      "x": 277.153,
+      "y": 338.961,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW2",
+    "name": "托里俄斯堡",
+    "category": "castle",
+    "zone_id": "castle_EW2",
+    "position": {
+      "x": 467.803,
+      "y": 359.124,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW2_1",
+    "name": "托里俄斯",
+    "category": "castle",
+    "zone_id": "castle_village_EW2_1",
+    "position": {
+      "x": 466.117,
+      "y": 382.977,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW2_2",
+    "name": "柏耳贡",
+    "category": "castle",
+    "zone_id": "castle_village_EW2_2",
+    "position": {
+      "x": 478.986,
+      "y": 381.931,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW3",
+    "name": "俄尼卡堡",
+    "category": "castle",
+    "zone_id": "castle_EW3",
+    "position": {
+      "x": 445.931,
+      "y": 272.569,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW3_1",
+    "name": "俄尼卡",
+    "category": "castle",
+    "zone_id": "castle_village_EW3_1",
+    "position": {
+      "x": 458.472,
+      "y": 269.147,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW4",
+    "name": "色雷刻托堡",
+    "category": "castle",
+    "zone_id": "castle_EW4",
+    "position": {
+      "x": 258.912,
+      "y": 375.931,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW4_1",
+    "name": "色雷刻托",
+    "category": "castle",
+    "zone_id": "castle_village_EW4_1",
+    "position": {
+      "x": 257.234,
+      "y": 346.824,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW5",
+    "name": "维戎堡",
+    "category": "castle",
+    "zone_id": "castle_EW5",
+    "position": {
+      "x": 264.634,
+      "y": 407.65,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW5_1",
+    "name": "维戎",
+    "category": "castle",
+    "zone_id": "castle_village_EW5_1",
+    "position": {
+      "x": 286.102,
+      "y": 417.727,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW5_2",
+    "name": "戈勒林",
+    "category": "castle",
+    "zone_id": "castle_village_EW5_2",
+    "position": {
+      "x": 256.898,
+      "y": 393.747,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW6",
+    "name": "赫托该亚堡",
+    "category": "castle",
+    "zone_id": "castle_EW6",
+    "position": {
+      "x": 347.983,
+      "y": 391.892,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW6_1",
+    "name": "赫托该亚",
+    "category": "castle",
+    "zone_id": "castle_village_EW6_1",
+    "position": {
+      "x": 340.503,
+      "y": 403.2,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW7",
+    "name": "俄里斯托科律斯堡",
+    "category": "castle",
+    "zone_id": "castle_EW7",
+    "position": {
+      "x": 351.791,
+      "y": 278.093,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW7_1",
+    "name": "俄里斯托科律斯",
+    "category": "castle",
+    "zone_id": "castle_village_EW7_1",
+    "position": {
+      "x": 354.026,
+      "y": 309.139,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW7_2",
+    "name": "厄尔凡尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_EW7_2",
+    "position": {
+      "x": 359.023,
+      "y": 290.995,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_EW8",
+    "name": "革耳塞戈斯堡",
+    "category": "castle",
+    "zone_id": "castle_EW8",
+    "position": {
+      "x": 375.321,
+      "y": 445.862,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW8_1",
+    "name": "革耳塞戈斯",
+    "category": "castle",
+    "zone_id": "castle_village_EW8_1",
+    "position": {
+      "x": 363.718,
+      "y": 466.552,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW1",
+    "name": "拉革塔",
+    "category": "town",
+    "zone_id": "town_EW1",
+    "position": {
+      "x": 315.287,
+      "y": 397.114,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW1_1",
+    "name": "普里墨索斯",
+    "category": "village",
+    "zone_id": "village_EW1_1",
+    "position": {
+      "x": 297.847,
+      "y": 386.762,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW1_2",
+    "name": "蒙托斯",
+    "category": "village",
+    "zone_id": "village_EW1_2",
+    "position": {
+      "x": 310.348,
+      "y": 416.18,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW6_2",
+    "name": "尼得翁",
+    "category": "castle",
+    "zone_id": "castle_village_EW6_2",
+    "position": {
+      "x": 331.089,
+      "y": 380.283,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW2",
+    "name": "泽翁尼卡",
+    "category": "town",
+    "zone_id": "town_EW2",
+    "position": {
+      "x": 412.41,
+      "y": 287.631,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW3_2",
+    "name": "塔耳库提斯",
+    "category": "castle",
+    "zone_id": "castle_village_EW3_2",
+    "position": {
+      "x": 434.189,
+      "y": 287.614,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW2_2",
+    "name": "涅俄科律斯",
+    "category": "village",
+    "zone_id": "village_EW2_2",
+    "position": {
+      "x": 393.507,
+      "y": 322.389,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW2_3",
+    "name": "阿尔萨索斯",
+    "category": "village",
+    "zone_id": "village_EW2_3",
+    "position": {
+      "x": 385.096,
+      "y": 302.324,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW2_4",
+    "name": "泽俄科律斯",
+    "category": "village",
+    "zone_id": "village_EW2_4",
+    "position": {
+      "x": 416.539,
+      "y": 309.282,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW3",
+    "name": "贾尔马律斯",
+    "category": "town",
+    "zone_id": "town_EW3",
+    "position": {
+      "x": 376.986,
+      "y": 341.692,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW4_2",
+    "name": "伽玛耳丹",
+    "category": "castle",
+    "zone_id": "castle_village_EW4_2",
+    "position": {
+      "x": 245.466,
+      "y": 356.213,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW3_2",
+    "name": "埃戈斯卡",
+    "category": "village",
+    "zone_id": "village_EW3_2",
+    "position": {
+      "x": 395.889,
+      "y": 343.083,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW3_3",
+    "name": "得拉狄俄斯",
+    "category": "village",
+    "zone_id": "village_EW3_3",
+    "position": {
+      "x": 372.489,
+      "y": 371.154,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW4",
+    "name": "俄耳堤西亚",
+    "category": "town",
+    "zone_id": "town_EW4",
+    "position": {
+      "x": 303.859,
+      "y": 331.889,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW4_1",
+    "name": "阿耳波提斯",
+    "category": "village",
+    "zone_id": "village_EW4_1",
+    "position": {
+      "x": 343.006,
+      "y": 351.064,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW1_2",
+    "name": "吕西亚",
+    "category": "castle",
+    "zone_id": "castle_village_EW1_2",
+    "position": {
+      "x": 287.921,
+      "y": 325.283,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW4_3",
+    "name": "维尼拉",
+    "category": "village",
+    "zone_id": "village_EW4_3",
+    "position": {
+      "x": 340.289,
+      "y": 324.207,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW4_4",
+    "name": "伽伦戈利亚",
+    "category": "village",
+    "zone_id": "village_EW4_4",
+    "position": {
+      "x": 306.242,
+      "y": 349.695,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW5",
+    "name": "阿弥塔堤斯",
+    "category": "town",
+    "zone_id": "town_EW5",
+    "position": {
+      "x": 441.84,
+      "y": 352.923,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW5_1",
+    "name": "厄利帕",
+    "category": "village",
+    "zone_id": "village_EW5_1",
+    "position": {
+      "x": 433.736,
+      "y": 373.599,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW5_2",
+    "name": "法索斯",
+    "category": "village",
+    "zone_id": "village_EW5_2",
+    "position": {
+      "x": 410.858,
+      "y": 367.999,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_EW6",
+    "name": "洛泰",
+    "category": "town",
+    "zone_id": "town_EW6",
+    "position": {
+      "x": 390.118,
+      "y": 393.159,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW6_1",
+    "name": "卡耳斐尼翁",
+    "category": "village",
+    "zone_id": "village_EW6_1",
+    "position": {
+      "x": 395.566,
+      "y": 411.891,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_EW8_2",
+    "name": "瓦忒亚",
+    "category": "castle",
+    "zone_id": "castle_village_EW8_2",
+    "position": {
+      "x": 382.933,
+      "y": 438.412,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_EW8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW6_3",
+    "name": "忒耳塞尼翁",
+    "category": "village",
+    "zone_id": "village_EW6_3",
+    "position": {
+      "x": 378.968,
+      "y": 383.119,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_EW6_4",
+    "name": "勒布伦尼翁",
+    "category": "village",
+    "zone_id": "village_EW6_4",
+    "position": {
+      "x": 355.292,
+      "y": 377.415,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_EW6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES1",
+    "name": "俄德律萨堡",
+    "category": "castle",
+    "zone_id": "castle_ES1",
+    "position": {
+      "x": 693.202,
+      "y": 306.624,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES1_1",
+    "name": "俄德律萨",
+    "category": "castle",
+    "zone_id": "castle_village_ES1_1",
+    "position": {
+      "x": 682.056,
+      "y": 323.76,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES2",
+    "name": "科雷尼亚堡",
+    "category": "castle",
+    "zone_id": "castle_ES2",
+    "position": {
+      "x": 661.582,
+      "y": 363.757,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES2_1",
+    "name": "科雷尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES2_1",
+    "position": {
+      "x": 684.084,
+      "y": 358.238,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES2_2",
+    "name": "墨塔基亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES2_2",
+    "position": {
+      "x": 670.454,
+      "y": 343.708,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES3",
+    "name": "墨利翁堡",
+    "category": "castle",
+    "zone_id": "castle_ES3",
+    "position": {
+      "x": 616.042,
+      "y": 383.801,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES3_1",
+    "name": "墨利翁",
+    "category": "castle",
+    "zone_id": "castle_village_ES3_1",
+    "position": {
+      "x": 616.414,
+      "y": 404.007,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES3_2",
+    "name": "萨戈利那",
+    "category": "castle",
+    "zone_id": "castle_village_ES3_2",
+    "position": {
+      "x": 623.915,
+      "y": 359.987,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES4",
+    "name": "拉文尼亚堡",
+    "category": "castle",
+    "zone_id": "castle_ES4",
+    "position": {
+      "x": 620.957,
+      "y": 254.729,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES4_1",
+    "name": "拉文尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES4_1",
+    "position": {
+      "x": 600.638,
+      "y": 242.03,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES4_2",
+    "name": "厄忒弥萨",
+    "category": "castle",
+    "zone_id": "castle_village_ES4_2",
+    "position": {
+      "x": 622.736,
+      "y": 273.428,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES5",
+    "name": "摩雷尼亚堡",
+    "category": "castle",
+    "zone_id": "castle_ES5",
+    "position": {
+      "x": 557.31,
+      "y": 279.075,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES5_1",
+    "name": "摩雷尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES5_1",
+    "position": {
+      "x": 550.921,
+      "y": 301.539,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES6",
+    "name": "塞斯塔代姆堡",
+    "category": "castle",
+    "zone_id": "castle_ES6",
+    "position": {
+      "x": 493.22,
+      "y": 346.296,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES6_1",
+    "name": "塞斯塔代姆",
+    "category": "castle",
+    "zone_id": "castle_village_ES6_1",
+    "position": {
+      "x": 503.654,
+      "y": 349.408,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES7",
+    "name": "约格律斯堡",
+    "category": "castle",
+    "zone_id": "castle_ES7",
+    "position": {
+      "x": 654.547,
+      "y": 434.009,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES7_1",
+    "name": "约格律斯",
+    "category": "castle",
+    "zone_id": "castle_village_ES7_1",
+    "position": {
+      "x": 640.457,
+      "y": 415.094,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_ES8",
+    "name": "卡诺普西斯堡",
+    "category": "castle",
+    "zone_id": "castle_ES8",
+    "position": {
+      "x": 538.99,
+      "y": 378.31,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES8_1",
+    "name": "卡诺普西斯",
+    "category": "castle",
+    "zone_id": "castle_village_ES8_1",
+    "position": {
+      "x": 570.062,
+      "y": 366.622,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES1",
+    "name": "达努斯提卡",
+    "category": "town",
+    "zone_id": "town_ES1",
+    "position": {
+      "x": 661.191,
+      "y": 276.466,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES1_2",
+    "name": "恺拉",
+    "category": "castle",
+    "zone_id": "castle_village_ES1_2",
+    "position": {
+      "x": 687.202,
+      "y": 276.935,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES1_2",
+    "name": "波利西亚",
+    "category": "village",
+    "zone_id": "village_ES1_2",
+    "position": {
+      "x": 673.13,
+      "y": 260.585,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES1_3",
+    "name": "泰格瑞索斯",
+    "category": "village",
+    "zone_id": "village_ES1_3",
+    "position": {
+      "x": 661.634,
+      "y": 293.11,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES1_4",
+    "name": "厄瑞玻洛斯",
+    "category": "village",
+    "zone_id": "village_ES1_4",
+    "position": {
+      "x": 631.47,
+      "y": 263.573,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES1）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES2",
+    "name": "沃斯特鲁姆",
+    "category": "town",
+    "zone_id": "town_ES2",
+    "position": {
+      "x": 568.779,
+      "y": 239.989,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES5_2",
+    "name": "阿特费尼亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES5_2",
+    "position": {
+      "x": 531.959,
+      "y": 264.372,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES2_2",
+    "name": "戈耳科律斯",
+    "category": "village",
+    "zone_id": "village_ES2_2",
+    "position": {
+      "x": 555.635,
+      "y": 263.71,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES2_3",
+    "name": "阿瓦吕普斯",
+    "category": "village",
+    "zone_id": "village_ES2_3",
+    "position": {
+      "x": 585.845,
+      "y": 276.135,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES2_4",
+    "name": "阿利西翁",
+    "category": "village",
+    "zone_id": "village_ES2_4",
+    "position": {
+      "x": 548.257,
+      "y": 246.249,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES2）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES3",
+    "name": "波罗斯",
+    "category": "town",
+    "zone_id": "town_ES3",
+    "position": {
+      "x": 471.018,
+      "y": 269.821,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES3_1",
+    "name": "卡诺洛斯",
+    "category": "village",
+    "zone_id": "village_ES3_1",
+    "position": {
+      "x": 498.015,
+      "y": 281.822,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES3_2",
+    "name": "特维亚",
+    "category": "village",
+    "zone_id": "village_ES3_2",
+    "position": {
+      "x": 490.177,
+      "y": 299.374,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES3_3",
+    "name": "泽斯特亚",
+    "category": "village",
+    "zone_id": "village_ES3_3",
+    "position": {
+      "x": 467.529,
+      "y": 300.703,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES3）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES4",
+    "name": "吕卡隆",
+    "category": "town",
+    "zone_id": "town_ES4",
+    "position": {
+      "x": 515.33,
+      "y": 333.562,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES4_1",
+    "name": "萨戈拉",
+    "category": "village",
+    "zone_id": "village_ES4_1",
+    "position": {
+      "x": 516.327,
+      "y": 304.76,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES8_2",
+    "name": "波普西亚",
+    "category": "castle",
+    "zone_id": "castle_village_ES8_2",
+    "position": {
+      "x": 513.001,
+      "y": 367.531,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES8）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES4_3",
+    "name": "坎忒里翁",
+    "category": "village",
+    "zone_id": "village_ES4_3",
+    "position": {
+      "x": 535.418,
+      "y": 313.408,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES4）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES5",
+    "name": "俄尼拉",
+    "category": "town",
+    "zone_id": "town_ES5",
+    "position": {
+      "x": 645.315,
+      "y": 325.385,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES5_1",
+    "name": "兰塔斯",
+    "category": "village",
+    "zone_id": "village_ES5_1",
+    "position": {
+      "x": 620.77,
+      "y": 330.599,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES5_2",
+    "name": "拉耳图绪斯",
+    "category": "village",
+    "zone_id": "village_ES5_2",
+    "position": {
+      "x": 638.381,
+      "y": 351.877,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES5_3",
+    "name": "帕拉森诺斯",
+    "category": "village",
+    "zone_id": "village_ES5_3",
+    "position": {
+      "x": 645.093,
+      "y": 305.478,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES5）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES6",
+    "name": "费卡翁",
+    "category": "town",
+    "zone_id": "town_ES6",
+    "position": {
+      "x": 566.24,
+      "y": 347.43,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES6_1",
+    "name": "萨尔丹尼斯",
+    "category": "village",
+    "zone_id": "village_ES6_1",
+    "position": {
+      "x": 565.911,
+      "y": 326.602,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES6_2",
+    "name": "斯珀提亚",
+    "category": "village",
+    "zone_id": "village_ES6_2",
+    "position": {
+      "x": 554.385,
+      "y": 337.425,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES6_2",
+    "name": "阿密孔",
+    "category": "castle",
+    "zone_id": "castle_village_ES6_2",
+    "position": {
+      "x": 480.809,
+      "y": 352.006,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES6）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_ES7",
+    "name": "席隆尼亚",
+    "category": "town",
+    "zone_id": "town_ES7",
+    "position": {
+      "x": 651.026,
+      "y": 387.791,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城镇",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES7_1",
+    "name": "索泰",
+    "category": "village",
+    "zone_id": "village_ES7_1",
+    "position": {
+      "x": 644.79,
+      "y": 365.767,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_ES7_2",
+    "name": "瓦耳戈尼斯",
+    "category": "village",
+    "zone_id": "village_ES7_2",
+    "position": {
+      "x": 659.76,
+      "y": 401.479,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国村庄（隶属 town_ES7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_ES7_2",
+    "name": "优纳利卡",
+    "category": "castle",
+    "zone_id": "castle_village_ES7_2",
+    "position": {
+      "x": 659.415,
+      "y": 419.419,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "帝国城堡（隶属 castle_ES7）",
+    "tags": [
+      "帝国"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S1",
+    "name": "乌斯托科堡",
+    "category": "castle",
+    "zone_id": "castle_S1",
+    "position": {
+      "x": 272.135,
+      "y": 593.449,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S1_1",
+    "name": "乌斯托科",
+    "category": "castle",
+    "zone_id": "castle_village_S1_1",
+    "position": {
+      "x": 239.455,
+      "y": 594.328,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S1）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S2",
+    "name": "马扎丹堡",
+    "category": "castle",
+    "zone_id": "castle_S2",
+    "position": {
+      "x": 395.312,
+      "y": 509.257,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S2_1",
+    "name": "马扎丹",
+    "category": "castle",
+    "zone_id": "castle_village_S2_1",
+    "position": {
+      "x": 397.957,
+      "y": 518.307,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S2）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S3",
+    "name": "涅维扬斯克堡",
+    "category": "castle",
+    "zone_id": "castle_S3",
+    "position": {
+      "x": 268.468,
+      "y": 549.737,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S3_1",
+    "name": "涅夫扬斯克",
+    "category": "castle",
+    "zone_id": "castle_village_S3_1",
+    "position": {
+      "x": 284.425,
+      "y": 530.874,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S3）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S3_2",
+    "name": "德宁",
+    "category": "castle",
+    "zone_id": "castle_village_S3_2",
+    "position": {
+      "x": 293.03,
+      "y": 551.614,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S3）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S4",
+    "name": "克拉尼罗格堡",
+    "category": "castle",
+    "zone_id": "castle_S4",
+    "position": {
+      "x": 367.984,
+      "y": 519.925,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S4_1",
+    "name": "克拉尼罗格",
+    "category": "castle",
+    "zone_id": "castle_village_S4_1",
+    "position": {
+      "x": 381.142,
+      "y": 532.472,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S4）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S4_2",
+    "name": "伊斯米尔科格",
+    "category": "castle",
+    "zone_id": "castle_village_S4_2",
+    "position": {
+      "x": 380.524,
+      "y": 498.991,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S4）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S5",
+    "name": "奥夫堡",
+    "category": "castle",
+    "zone_id": "castle_S5",
+    "position": {
+      "x": 452.961,
+      "y": 543.248,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S5_1",
+    "name": "奥夫",
+    "category": "castle",
+    "zone_id": "castle_village_S5_1",
+    "position": {
+      "x": 434.253,
+      "y": 542.324,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S5）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S5_2",
+    "name": "费赫",
+    "category": "castle",
+    "zone_id": "castle_village_S5_2",
+    "position": {
+      "x": 441.454,
+      "y": 555.856,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S5）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S6",
+    "name": "塔科尔堡",
+    "category": "castle",
+    "zone_id": "castle_S6",
+    "position": {
+      "x": 493.389,
+      "y": 551.866,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S6_1",
+    "name": "塔科尔",
+    "category": "castle",
+    "zone_id": "castle_village_S6_1",
+    "position": {
+      "x": 492.859,
+      "y": 567.844,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S6）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S7",
+    "name": "乌里克斯卡拉堡",
+    "category": "castle",
+    "zone_id": "castle_S7",
+    "position": {
+      "x": 666.54,
+      "y": 553.695,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S7_1",
+    "name": "乌里克斯卡拉",
+    "category": "castle",
+    "zone_id": "castle_village_S7_1",
+    "position": {
+      "x": 670.142,
+      "y": 525.26,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S7）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_S8",
+    "name": "弗拉基夫堡",
+    "category": "castle",
+    "zone_id": "castle_S8",
+    "position": {
+      "x": 612.399,
+      "y": 573.747,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S8_1",
+    "name": "弗拉基夫",
+    "category": "castle",
+    "zone_id": "castle_village_S8_1",
+    "position": {
+      "x": 618.28,
+      "y": 590.097,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S8）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S1",
+    "name": "瓦尔切格",
+    "category": "town",
+    "zone_id": "town_S1",
+    "position": {
+      "x": 361.256,
+      "y": 554.313,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S1_1",
+    "name": "罗多巴斯",
+    "category": "village",
+    "zone_id": "village_S1_1",
+    "position": {
+      "x": 389.676,
+      "y": 547.789,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S1）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S2_2",
+    "name": "福林",
+    "category": "castle",
+    "zone_id": "castle_village_S2_2",
+    "position": {
+      "x": 406.734,
+      "y": 507.526,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S2）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S1_3",
+    "name": "卡格雷夫",
+    "category": "village",
+    "zone_id": "village_S1_3",
+    "position": {
+      "x": 344.755,
+      "y": 541.842,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S1）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S2",
+    "name": "巴尔加德",
+    "category": "town",
+    "zone_id": "town_S2",
+    "position": {
+      "x": 467.86,
+      "y": 570.509,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S2_1",
+    "name": "萨夫纳",
+    "category": "village",
+    "zone_id": "village_S2_1",
+    "position": {
+      "x": 472.342,
+      "y": 557.606,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S2）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S2_2",
+    "name": "马拉布罗特",
+    "category": "village",
+    "zone_id": "village_S2_2",
+    "position": {
+      "x": 453.523,
+      "y": 592.937,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S2）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S6_2",
+    "name": "德沃鲁斯塔",
+    "category": "castle",
+    "zone_id": "castle_village_S6_2",
+    "position": {
+      "x": 475.506,
+      "y": 547.402,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S6）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S3",
+    "name": "奥莫尔",
+    "category": "town",
+    "zone_id": "town_S3",
+    "position": {
+      "x": 451.107,
+      "y": 515.464,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S3_1",
+    "name": "乔诺巴斯",
+    "category": "village",
+    "zone_id": "village_S3_1",
+    "position": {
+      "x": 431.554,
+      "y": 495.919,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S3）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S3_2",
+    "name": "斯科林",
+    "category": "village",
+    "zone_id": "village_S3_2",
+    "position": {
+      "x": 455.437,
+      "y": 497.693,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S3）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S4",
+    "name": "瓦尔诺瓦波尔",
+    "category": "town",
+    "zone_id": "town_S4",
+    "position": {
+      "x": 540.416,
+      "y": 548.273,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S4_1",
+    "name": "博乔瓦戈卡",
+    "category": "village",
+    "zone_id": "village_S4_1",
+    "position": {
+      "x": 574.539,
+      "y": 551.736,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S8_2",
+    "name": "格拉夫斯特伦",
+    "category": "castle",
+    "zone_id": "castle_village_S8_2",
+    "position": {
+      "x": 620.077,
+      "y": 559.744,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S8）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S4_3",
+    "name": "奥姆卡尼",
+    "category": "village",
+    "zone_id": "village_S4_3",
+    "position": {
+      "x": 534.628,
+      "y": 557.699,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S4_4",
+    "name": "扬古图姆",
+    "category": "village",
+    "zone_id": "village_S4_4",
+    "position": {
+      "x": 515.753,
+      "y": 551.25,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S5",
+    "name": "蒂亚尔",
+    "category": "town",
+    "zone_id": "town_S5",
+    "position": {
+      "x": 647.079,
+      "y": 569.108,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S5_1",
+    "name": "维西布罗特",
+    "category": "village",
+    "zone_id": "village_S5_1",
+    "position": {
+      "x": 656.364,
+      "y": 550.811,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S5）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S5_2",
+    "name": "布基茨",
+    "category": "village",
+    "zone_id": "village_S5_2",
+    "position": {
+      "x": 674.436,
+      "y": 568.448,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S5）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S7_2",
+    "name": "阿洛夫",
+    "category": "castle",
+    "zone_id": "castle_village_S7_2",
+    "position": {
+      "x": 654.264,
+      "y": 540.041,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S7）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S6",
+    "name": "西比尔",
+    "category": "town",
+    "zone_id": "town_S6",
+    "position": {
+      "x": 549.771,
+      "y": 586.259,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S6_1",
+    "name": "克沃尔",
+    "category": "village",
+    "zone_id": "village_S6_1",
+    "position": {
+      "x": 573.026,
+      "y": 585.666,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S6_2",
+    "name": "拉达克梅德",
+    "category": "village",
+    "zone_id": "village_S6_2",
+    "position": {
+      "x": 551.725,
+      "y": 572.339,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S6_3",
+    "name": "阿莱巴特",
+    "category": "village",
+    "zone_id": "village_S6_3",
+    "position": {
+      "x": 529.844,
+      "y": 581.841,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_S7",
+    "name": "雷维尔",
+    "category": "town",
+    "zone_id": "town_S7",
+    "position": {
+      "x": 296.82,
+      "y": 580.832,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城镇",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S7_1",
+    "name": "科尔夏斯",
+    "category": "village",
+    "zone_id": "village_S7_1",
+    "position": {
+      "x": 287.861,
+      "y": 568.57,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S7）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_S7_2",
+    "name": "卡布尔",
+    "category": "village",
+    "zone_id": "village_S7_2",
+    "position": {
+      "x": 315.057,
+      "y": 585.752,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚村庄（隶属 town_S7）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_S1_2",
+    "name": "哲米扬",
+    "category": "castle",
+    "zone_id": "castle_village_S1_2",
+    "position": {
+      "x": 264.659,
+      "y": 603.249,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "斯特吉亚城堡（隶属 castle_S1）",
+    "tags": [
+      "斯特吉亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A1",
+    "name": "突比力斯堡",
+    "category": "castle",
+    "zone_id": "castle_A1",
+    "position": {
+      "x": 274.181,
+      "y": 272.167,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A1_1",
+    "name": "突比力斯",
+    "category": "castle",
+    "zone_id": "castle_village_A1_1",
+    "position": {
+      "x": 251.632,
+      "y": 263.255,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A1）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A2",
+    "name": "萨赫勒堡",
+    "category": "castle",
+    "zone_id": "castle_A2",
+    "position": {
+      "x": 617.677,
+      "y": 127.096,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A2_1",
+    "name": "萨赫勒",
+    "category": "castle",
+    "zone_id": "castle_village_A2_1",
+    "position": {
+      "x": 639.009,
+      "y": 117.223,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A2）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A2_2",
+    "name": "阿斯麦特",
+    "category": "castle",
+    "zone_id": "castle_village_A2_2",
+    "position": {
+      "x": 622.677,
+      "y": 107.025,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A2）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A3",
+    "name": "艾因·巴力克堡",
+    "category": "castle",
+    "zone_id": "castle_A3",
+    "position": {
+      "x": 323.167,
+      "y": 186.28,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A3_1",
+    "name": "艾因·巴力克",
+    "category": "castle",
+    "zone_id": "castle_village_A3_1",
+    "position": {
+      "x": 283.666,
+      "y": 187.29,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A3）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A3_2",
+    "name": "代尔·哈瓦",
+    "category": "castle",
+    "zone_id": "castle_village_A3_2",
+    "position": {
+      "x": 344.876,
+      "y": 192.836,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A3）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A4",
+    "name": "迈代尼堡",
+    "category": "castle",
+    "zone_id": "castle_A4",
+    "position": {
+      "x": 444.093,
+      "y": 150.416,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A4_1",
+    "name": "迈代尼",
+    "category": "castle",
+    "zone_id": "castle_village_A4_1",
+    "position": {
+      "x": 436.693,
+      "y": 178.229,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A4）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A4_2",
+    "name": "吉德纳尔",
+    "category": "castle",
+    "zone_id": "castle_village_A4_2",
+    "position": {
+      "x": 423.748,
+      "y": 135.275,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A4）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A5",
+    "name": "贾迈耶堡",
+    "category": "castle",
+    "zone_id": "castle_A5",
+    "position": {
+      "x": 516.555,
+      "y": 130.572,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A5_1",
+    "name": "贾迈耶",
+    "category": "castle",
+    "zone_id": "castle_village_A5_1",
+    "position": {
+      "x": 530.507,
+      "y": 139.644,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A5）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A6",
+    "name": "希巴勒·祖姆尔堡",
+    "category": "castle",
+    "zone_id": "castle_A6",
+    "position": {
+      "x": 666.93,
+      "y": 245.247,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A6_1",
+    "name": "希巴勒·祖姆尔",
+    "category": "castle",
+    "zone_id": "castle_village_A6_1",
+    "position": {
+      "x": 679.928,
+      "y": 245.814,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A7",
+    "name": "乌格巴堡",
+    "category": "castle",
+    "zone_id": "castle_A7",
+    "position": {
+      "x": 357.485,
+      "y": 216.349,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A7_1",
+    "name": "乌格巴",
+    "category": "castle",
+    "zone_id": "castle_village_A7_1",
+    "position": {
+      "x": 378.735,
+      "y": 220.777,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A7）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A7_2",
+    "name": "本盖兹",
+    "category": "castle",
+    "zone_id": "castle_village_A7_2",
+    "position": {
+      "x": 322.492,
+      "y": 210.122,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A7）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A8",
+    "name": "坦姆努堡",
+    "category": "castle",
+    "zone_id": "castle_A8",
+    "position": {
+      "x": 650.405,
+      "y": 210.393,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A8_1",
+    "name": "坦姆努",
+    "category": "castle",
+    "zone_id": "castle_village_A8_1",
+    "position": {
+      "x": 641.98,
+      "y": 241.732,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A8）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_A9",
+    "name": "巴里哈勒堡",
+    "category": "castle",
+    "zone_id": "castle_A9",
+    "position": {
+      "x": 339.854,
+      "y": 156.395,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A9_1",
+    "name": "巴里哈勒",
+    "category": "castle",
+    "zone_id": "castle_village_A9_1",
+    "position": {
+      "x": 357.184,
+      "y": 162.152,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A9）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A1",
+    "name": "古亚兹",
+    "category": "town",
+    "zone_id": "town_A1",
+    "position": {
+      "x": 299.553,
+      "y": 264.853,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A1_1",
+    "name": "塔舍巴",
+    "category": "village",
+    "zone_id": "village_A1_1",
+    "position": {
+      "x": 314.183,
+      "y": 256.015,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A1_2",
+    "name": "巴格",
+    "category": "village",
+    "zone_id": "village_A1_2",
+    "position": {
+      "x": 296.806,
+      "y": 241.59,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A1_2",
+    "name": "法纳卜",
+    "category": "castle",
+    "zone_id": "castle_village_A1_2",
+    "position": {
+      "x": 272.077,
+      "y": 253.368,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A1）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A1_4",
+    "name": "希卜莱特",
+    "category": "village",
+    "zone_id": "village_A1_4",
+    "position": {
+      "x": 279.042,
+      "y": 231.398,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A2",
+    "name": "侯森·富勒格",
+    "category": "town",
+    "zone_id": "town_A2",
+    "position": {
+      "x": 686.263,
+      "y": 234.344,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A6_2",
+    "name": "拉迈萨",
+    "category": "castle",
+    "zone_id": "castle_village_A6_2",
+    "position": {
+      "x": 659.674,
+      "y": 230.062,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A2_2",
+    "name": "艾布·希",
+    "category": "village",
+    "zone_id": "village_A2_2",
+    "position": {
+      "x": 706.23,
+      "y": 202.192,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A2）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A2_3",
+    "name": "胡加",
+    "category": "village",
+    "zone_id": "village_A2_3",
+    "position": {
+      "x": 725.889,
+      "y": 249.251,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A2）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A3",
+    "name": "以亚基斯",
+    "category": "town",
+    "zone_id": "town_A3",
+    "position": {
+      "x": 493.537,
+      "y": 111.743,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A3_1",
+    "name": "阿卜巴",
+    "category": "village",
+    "zone_id": "village_A3_1",
+    "position": {
+      "x": 474.865,
+      "y": 101.265,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A3）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A5_2",
+    "name": "侯纳卜",
+    "category": "castle",
+    "zone_id": "castle_village_A5_2",
+    "position": {
+      "x": 493.275,
+      "y": 130.275,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A5）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A3_3",
+    "name": "比尔·赛义夫",
+    "category": "village",
+    "zone_id": "village_A3_3",
+    "position": {
+      "x": 522.539,
+      "y": 111.056,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A3）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A4",
+    "name": "拉齐赫",
+    "category": "town",
+    "zone_id": "town_A4",
+    "position": {
+      "x": 615.08,
+      "y": 180.537,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A4_1",
+    "name": "加卜拉卜",
+    "category": "village",
+    "zone_id": "village_A4_1",
+    "position": {
+      "x": 591.506,
+      "y": 153.62,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A4_2",
+    "name": "穆苏姆",
+    "category": "village",
+    "zone_id": "village_A4_2",
+    "position": {
+      "x": 630.013,
+      "y": 167.928,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A8_2",
+    "name": "库加",
+    "category": "castle",
+    "zone_id": "castle_village_A8_2",
+    "position": {
+      "x": 652.93,
+      "y": 189.194,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A8）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A4_4",
+    "name": "多加",
+    "category": "village",
+    "zone_id": "village_A4_4",
+    "position": {
+      "x": 630.642,
+      "y": 182.594,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A5",
+    "name": "胡比亚",
+    "category": "town",
+    "zone_id": "town_A5",
+    "position": {
+      "x": 560.451,
+      "y": 107.058,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A5_1",
+    "name": "马赫卢勒",
+    "category": "village",
+    "zone_id": "village_A5_1",
+    "position": {
+      "x": 590.001,
+      "y": 117.982,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A5_2",
+    "name": "利瓦斯",
+    "category": "village",
+    "zone_id": "village_A5_2",
+    "position": {
+      "x": 537.583,
+      "y": 111.158,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A5_3",
+    "name": "瓦勒塔斯",
+    "category": "village",
+    "zone_id": "village_A5_3",
+    "position": {
+      "x": 545.949,
+      "y": 129.287,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A6",
+    "name": "撒纳拉",
+    "category": "town",
+    "zone_id": "town_A6",
+    "position": {
+      "x": 401.068,
+      "y": 207.927,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A6_1",
+    "name": "米贾伊特",
+    "category": "village",
+    "zone_id": "village_A6_1",
+    "position": {
+      "x": 410.054,
+      "y": 178.898,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A6_2",
+    "name": "哈穆沙瓦",
+    "category": "village",
+    "zone_id": "village_A6_2",
+    "position": {
+      "x": 394.921,
+      "y": 177.046,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A6_3",
+    "name": "贾哈西姆",
+    "category": "village",
+    "zone_id": "village_A6_3",
+    "position": {
+      "x": 390.38,
+      "y": 216.602,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A6_4",
+    "name": "纳赫兰",
+    "category": "village",
+    "zone_id": "village_A6_4",
+    "position": {
+      "x": 404.877,
+      "y": 160.318,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A7",
+    "name": "阿斯凯尔",
+    "category": "town",
+    "zone_id": "town_A7",
+    "position": {
+      "x": 379.425,
+      "y": 118.472,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_A9_2",
+    "name": "瓦达尔",
+    "category": "castle",
+    "zone_id": "castle_village_A9_2",
+    "position": {
+      "x": 355.391,
+      "y": 140.124,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城堡（隶属 castle_A9）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A7_2",
+    "name": "拜特·哈提夫",
+    "category": "village",
+    "zone_id": "village_A7_2",
+    "position": {
+      "x": 421.323,
+      "y": 106.433,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A7_3",
+    "name": "马卜瓦兹",
+    "category": "village",
+    "zone_id": "village_A7_3",
+    "position": {
+      "x": 413.587,
+      "y": 124.973,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A7_4",
+    "name": "扎勒姆",
+    "category": "village",
+    "zone_id": "village_A7_4",
+    "position": {
+      "x": 390.254,
+      "y": 97.643,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_A8",
+    "name": "加西拉",
+    "category": "town",
+    "zone_id": "town_A8",
+    "position": {
+      "x": 490.694,
+      "y": 163.097,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱城镇",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A8_1",
+    "name": "艾兹贝特·纳胡勒",
+    "category": "village",
+    "zone_id": "village_A8_1",
+    "position": {
+      "x": 509.571,
+      "y": 147.601,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A8）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_A8_2",
+    "name": "阿卜甘",
+    "category": "village",
+    "zone_id": "village_A8_2",
+    "position": {
+      "x": 465.728,
+      "y": 168.624,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "阿塞莱村庄（隶属 town_A8）",
+    "tags": [
+      "阿塞莱"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V1",
+    "name": "于桑克堡",
+    "category": "castle",
+    "zone_id": "castle_V1",
+    "position": {
+      "x": 223.555,
+      "y": 357.026,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V1_1",
+    "name": "于桑克",
+    "category": "castle",
+    "zone_id": "castle_village_V1_1",
+    "position": {
+      "x": 226.946,
+      "y": 340.034,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V1）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V2",
+    "name": "翁加尔堡",
+    "category": "castle",
+    "zone_id": "castle_V2",
+    "position": {
+      "x": 133.91,
+      "y": 416.794,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V2_1",
+    "name": "翁加尔",
+    "category": "castle",
+    "zone_id": "castle_village_V2_1",
+    "position": {
+      "x": 130.07,
+      "y": 445.606,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V2）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V2_2",
+    "name": "费顿",
+    "category": "castle",
+    "zone_id": "castle_village_V2_2",
+    "position": {
+      "x": 132.827,
+      "y": 425.805,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V2）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V3",
+    "name": "德拉庞堡",
+    "category": "castle",
+    "zone_id": "castle_V3",
+    "position": {
+      "x": 109.383,
+      "y": 514.606,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V3_1",
+    "name": "德拉庞",
+    "category": "castle",
+    "zone_id": "castle_village_V3_1",
+    "position": {
+      "x": 97.509,
+      "y": 489.095,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V3）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V4",
+    "name": "奥曼法德堡",
+    "category": "castle",
+    "zone_id": "castle_V4",
+    "position": {
+      "x": 199.557,
+      "y": 521.81,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V4_1",
+    "name": "奥曼法德",
+    "category": "castle",
+    "zone_id": "castle_village_V4_1",
+    "position": {
+      "x": 180.271,
+      "y": 519.097,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V4）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V5",
+    "name": "蒂尔比堡",
+    "category": "castle",
+    "zone_id": "castle_V5",
+    "position": {
+      "x": 165.989,
+      "y": 564.639,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V5_1",
+    "name": "蒂尔比",
+    "category": "castle",
+    "zone_id": "castle_village_V5_1",
+    "position": {
+      "x": 161.077,
+      "y": 586.582,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V5）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V5_2",
+    "name": "西岚达克",
+    "category": "castle",
+    "zone_id": "castle_village_V5_2",
+    "position": {
+      "x": 152.416,
+      "y": 567.49,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V5）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V6",
+    "name": "卡琉斯堡",
+    "category": "castle",
+    "zone_id": "castle_V6",
+    "position": {
+      "x": 230.536,
+      "y": 552.587,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V6_1",
+    "name": "卡琉斯",
+    "category": "castle",
+    "zone_id": "castle_village_V6_1",
+    "position": {
+      "x": 243.165,
+      "y": 540.646,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V6_2",
+    "name": "德里亚特",
+    "category": "castle",
+    "zone_id": "castle_village_V6_2",
+    "position": {
+      "x": 206.0,
+      "y": 555.33,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V7",
+    "name": "塔利维尔堡",
+    "category": "castle",
+    "zone_id": "castle_V7",
+    "position": {
+      "x": 201.425,
+      "y": 415.486,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V7_1",
+    "name": "塔利维尔",
+    "category": "castle",
+    "zone_id": "castle_village_V7_1",
+    "position": {
+      "x": 181.223,
+      "y": 413.651,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V7）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_V8",
+    "name": "韦雷克桑堡",
+    "category": "castle",
+    "zone_id": "castle_V8",
+    "position": {
+      "x": 190.12,
+      "y": 466.865,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V8_1",
+    "name": "韦雷克桑",
+    "category": "castle",
+    "zone_id": "castle_village_V8_1",
+    "position": {
+      "x": 174.652,
+      "y": 472.815,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V8）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V1",
+    "name": "萨哥特",
+    "category": "town",
+    "zone_id": "town_V1",
+    "position": {
+      "x": 210.378,
+      "y": 383.893,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V1_1",
+    "name": "卡利奥克",
+    "category": "village",
+    "zone_id": "village_V1_1",
+    "position": {
+      "x": 186.614,
+      "y": 391.233,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V1）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V1_2",
+    "name": "埃蒂尔菲德",
+    "category": "village",
+    "zone_id": "village_V1_2",
+    "position": {
+      "x": 217.421,
+      "y": 406.133,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V1）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V7_2",
+    "name": "罗德唐",
+    "category": "castle",
+    "zone_id": "castle_village_V7_2",
+    "position": {
+      "x": 199.02,
+      "y": 438.892,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V7）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V2",
+    "name": "奥克斯·霍尔",
+    "category": "town",
+    "zone_id": "town_V2",
+    "position": {
+      "x": 181.785,
+      "y": 495.348,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V2_1",
+    "name": "马雷汶",
+    "category": "village",
+    "zone_id": "village_V2_1",
+    "position": {
+      "x": 189.148,
+      "y": 486.143,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V2_2",
+    "name": "奥里唐",
+    "category": "village",
+    "zone_id": "village_V2_2",
+    "position": {
+      "x": 185.962,
+      "y": 510.727,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V2_3",
+    "name": "弗雷吉昂",
+    "category": "village",
+    "zone_id": "village_V2_3",
+    "position": {
+      "x": 148.609,
+      "y": 494.408,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V8_2",
+    "name": "马林",
+    "category": "castle",
+    "zone_id": "castle_village_V8_2",
+    "position": {
+      "x": 166.471,
+      "y": 465.155,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V8）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V3",
+    "name": "帕拉汶德",
+    "category": "town",
+    "zone_id": "town_V3",
+    "position": {
+      "x": 139.205,
+      "y": 475.542,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_V3_2",
+    "name": "瓦朗比",
+    "category": "castle",
+    "zone_id": "castle_village_V3_2",
+    "position": {
+      "x": 117.556,
+      "y": 500.746,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城堡（隶属 castle_V3）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V3_2",
+    "name": "鲁兰德",
+    "category": "village",
+    "zone_id": "village_V3_2",
+    "position": {
+      "x": 135.887,
+      "y": 452.216,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V3_3",
+    "name": "拉尔纳克",
+    "category": "village",
+    "zone_id": "village_V3_3",
+    "position": {
+      "x": 124.399,
+      "y": 488.833,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V3_4",
+    "name": "帕利松",
+    "category": "village",
+    "zone_id": "village_V3_4",
+    "position": {
+      "x": 156.43,
+      "y": 455.027,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V5",
+    "name": "加伦",
+    "category": "town",
+    "zone_id": "town_V5",
+    "position": {
+      "x": 107.5,
+      "y": 411.689,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V5_1",
+    "name": "菲尔贝克",
+    "category": "village",
+    "zone_id": "village_V5_1",
+    "position": {
+      "x": 121.298,
+      "y": 398.974,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V5_2",
+    "name": "梅罗克",
+    "category": "village",
+    "zone_id": "village_V5_2",
+    "position": {
+      "x": 114.641,
+      "y": 388.872,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V5_3",
+    "name": "诺格伦",
+    "category": "village",
+    "zone_id": "village_V5_3",
+    "position": {
+      "x": 100.203,
+      "y": 423.756,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V6",
+    "name": "杰屈朗",
+    "category": "town",
+    "zone_id": "town_V6",
+    "position": {
+      "x": 149.91,
+      "y": 392.826,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V6_1",
+    "name": "阿罗曼克",
+    "category": "village",
+    "zone_id": "village_V6_1",
+    "position": {
+      "x": 170.209,
+      "y": 374.64,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V6_2",
+    "name": "莫特",
+    "category": "village",
+    "zone_id": "village_V6_2",
+    "position": {
+      "x": 185.107,
+      "y": 375.822,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V6_3",
+    "name": "阿洛斯唐",
+    "category": "village",
+    "zone_id": "village_V6_3",
+    "position": {
+      "x": 137.567,
+      "y": 394.109,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V6_4",
+    "name": "绍尔纳",
+    "category": "village",
+    "zone_id": "village_V6_4",
+    "position": {
+      "x": 152.551,
+      "y": 407.482,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V7",
+    "name": "沙拉斯",
+    "category": "town",
+    "zone_id": "town_V7",
+    "position": {
+      "x": 174.271,
+      "y": 336.303,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V7_1",
+    "name": "萨万特",
+    "category": "village",
+    "zone_id": "village_V7_1",
+    "position": {
+      "x": 195.25,
+      "y": 350.788,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V7）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V7_2",
+    "name": "韦桑",
+    "category": "village",
+    "zone_id": "village_V7_2",
+    "position": {
+      "x": 165.586,
+      "y": 345.659,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V7）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V8",
+    "name": "奥斯蒂港",
+    "category": "town",
+    "zone_id": "town_V8",
+    "position": {
+      "x": 135.09,
+      "y": 547.52,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V8_1",
+    "name": "奥尔斯热",
+    "category": "village",
+    "zone_id": "village_V8_1",
+    "position": {
+      "x": 151.509,
+      "y": 540.844,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V8_2",
+    "name": "卡南克",
+    "category": "village",
+    "zone_id": "village_V8_2",
+    "position": {
+      "x": 148.495,
+      "y": 578.875,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V8_3",
+    "name": "勒芒塔尔",
+    "category": "village",
+    "zone_id": "village_V8_3",
+    "position": {
+      "x": 146.752,
+      "y": 561.079,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_V9",
+    "name": "罗瓦尔",
+    "category": "town",
+    "zone_id": "town_V9",
+    "position": {
+      "x": 179.501,
+      "y": 548.785,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚城镇",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V9_1",
+    "name": "阿兰塔斯",
+    "category": "village",
+    "zone_id": "village_V9_1",
+    "position": {
+      "x": 162.475,
+      "y": 554.636,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V9）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_V9_2",
+    "name": "阿利斯维斯特",
+    "category": "village",
+    "zone_id": "village_V9_2",
+    "position": {
+      "x": 180.584,
+      "y": 532.908,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "瓦兰迪亚村庄（隶属 town_V9）",
+    "tags": [
+      "瓦兰迪亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B1",
+    "name": "阿布·科梅尔堡",
+    "category": "castle",
+    "zone_id": "castle_B1",
+    "position": {
+      "x": 223.762,
+      "y": 431.444,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B1_1",
+    "name": "阿布·科梅尔",
+    "category": "castle",
+    "zone_id": "castle_village_B1_1",
+    "position": {
+      "x": 236.468,
+      "y": 435.447,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B2",
+    "name": "拉诺克·亨堡",
+    "category": "castle",
+    "zone_id": "castle_B2",
+    "position": {
+      "x": 249.177,
+      "y": 434.045,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B2_1",
+    "name": "拉诺克·亨",
+    "category": "castle",
+    "zone_id": "castle_village_B2_1",
+    "position": {
+      "x": 252.977,
+      "y": 449.402,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B2）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B2_2",
+    "name": "坎特雷克",
+    "category": "castle",
+    "zone_id": "castle_village_B2_2",
+    "position": {
+      "x": 262.262,
+      "y": 425.217,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B2）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B3",
+    "name": "德鲁伊莫尔堡",
+    "category": "castle",
+    "zone_id": "castle_B3",
+    "position": {
+      "x": 231.204,
+      "y": 520.237,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B3_1",
+    "name": "德鲁伊莫尔",
+    "category": "castle",
+    "zone_id": "castle_village_B3_1",
+    "position": {
+      "x": 220.084,
+      "y": 524.894,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B3）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B4",
+    "name": "潘德拉克堡",
+    "category": "castle",
+    "zone_id": "castle_B4",
+    "position": {
+      "x": 274.145,
+      "y": 519.959,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B4_1",
+    "name": "潘德拉克",
+    "category": "castle",
+    "zone_id": "castle_village_B4_1",
+    "position": {
+      "x": 267.041,
+      "y": 533.38,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B5",
+    "name": "雷姆托伊尔堡",
+    "category": "castle",
+    "zone_id": "castle_B5",
+    "position": {
+      "x": 315.343,
+      "y": 446.698,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B5_1",
+    "name": "雷姆托伊尔",
+    "category": "castle",
+    "zone_id": "castle_village_B5_1",
+    "position": {
+      "x": 337.844,
+      "y": 427.693,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B5）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B5_2",
+    "name": "克莱格·班",
+    "category": "castle",
+    "zone_id": "castle_village_B5_2",
+    "position": {
+      "x": 338.171,
+      "y": 443.755,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B5）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B6",
+    "name": "弗林托格堡",
+    "category": "castle",
+    "zone_id": "castle_B6",
+    "position": {
+      "x": 324.518,
+      "y": 525.065,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B6_1",
+    "name": "弗林托格",
+    "category": "castle",
+    "zone_id": "castle_village_B6_1",
+    "position": {
+      "x": 328.057,
+      "y": 503.697,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B6）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B6_2",
+    "name": "格林托尔",
+    "category": "castle",
+    "zone_id": "castle_village_B6_2",
+    "position": {
+      "x": 289.421,
+      "y": 520.739,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B6）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B7",
+    "name": "阿斯特堡",
+    "category": "castle",
+    "zone_id": "castle_B7",
+    "position": {
+      "x": 235.129,
+      "y": 478.09,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B7_1",
+    "name": "阿斯特",
+    "category": "castle",
+    "zone_id": "castle_village_B7_1",
+    "position": {
+      "x": 257.248,
+      "y": 488.724,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B7）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_B8",
+    "name": "乌瑟莱姆堡",
+    "category": "castle",
+    "zone_id": "castle_B8",
+    "position": {
+      "x": 352.646,
+      "y": 497.737,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B8_1",
+    "name": "乌瑟莱姆",
+    "category": "castle",
+    "zone_id": "castle_village_B8_1",
+    "position": {
+      "x": 360.071,
+      "y": 487.902,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B8）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_B1",
+    "name": "马鲁纳斯",
+    "category": "town",
+    "zone_id": "town_B1",
+    "position": {
+      "x": 291.2,
+      "y": 442.757,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城镇",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B1_1",
+    "name": "达尔门格斯",
+    "category": "village",
+    "zone_id": "village_B1_1",
+    "position": {
+      "x": 304.124,
+      "y": 461.07,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B1_2",
+    "name": "埃贝雷斯",
+    "category": "village",
+    "zone_id": "village_B1_2",
+    "position": {
+      "x": 277.938,
+      "y": 456.109,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B1_3",
+    "name": "贝格洛米艾",
+    "category": "village",
+    "zone_id": "village_B1_3",
+    "position": {
+      "x": 301.07,
+      "y": 435.872,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B1_4",
+    "name": "阿斯·卡瓦尔",
+    "category": "village",
+    "zone_id": "village_B1_4",
+    "position": {
+      "x": 271.734,
+      "y": 436.186,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_B2",
+    "name": "邓格拉尼斯",
+    "category": "town",
+    "zone_id": "town_B2",
+    "position": {
+      "x": 266.398,
+      "y": 483.399,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城镇",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B2_1",
+    "name": "迪安托格麦尔",
+    "category": "village",
+    "zone_id": "village_B2_1",
+    "position": {
+      "x": 274.679,
+      "y": 465.324,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B2_2",
+    "name": "格伦利斯里格",
+    "category": "village",
+    "zone_id": "village_B2_2",
+    "position": {
+      "x": 251.317,
+      "y": 498.091,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B2_3",
+    "name": "莫里希格",
+    "category": "village",
+    "zone_id": "village_B2_3",
+    "position": {
+      "x": 252.428,
+      "y": 468.245,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B7_2",
+    "name": "伊姆拉赫",
+    "category": "castle",
+    "zone_id": "castle_village_B7_2",
+    "position": {
+      "x": 260.896,
+      "y": 463.179,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B7）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B4_2",
+    "name": "林杜恩",
+    "category": "castle",
+    "zone_id": "castle_village_B4_2",
+    "position": {
+      "x": 273.162,
+      "y": 499.461,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_B3",
+    "name": "卡·班塞斯",
+    "category": "town",
+    "zone_id": "town_B3",
+    "position": {
+      "x": 255.387,
+      "y": 515.614,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城镇",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B3_1",
+    "name": "博格·贝斯",
+    "category": "village",
+    "zone_id": "village_B3_1",
+    "position": {
+      "x": 221.658,
+      "y": 492.377,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B3_2",
+    "name": "格纳特·纳尔",
+    "category": "village",
+    "zone_id": "village_B3_2",
+    "position": {
+      "x": 262.282,
+      "y": 505.221,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B3_3",
+    "name": "托·莱阿德",
+    "category": "village",
+    "zone_id": "village_B3_3",
+    "position": {
+      "x": 240.285,
+      "y": 498.038,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B3_2",
+    "name": "托·梅利纳",
+    "category": "castle",
+    "zone_id": "castle_village_B3_2",
+    "position": {
+      "x": 214.681,
+      "y": 506.304,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B3）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_B4",
+    "name": "肖农",
+    "category": "town",
+    "zone_id": "town_B4",
+    "position": {
+      "x": 329.92,
+      "y": 474.32,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城镇",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B4_1",
+    "name": "布林·格拉斯",
+    "category": "village",
+    "zone_id": "village_B4_1",
+    "position": {
+      "x": 330.669,
+      "y": 464.535,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B4_2",
+    "name": "安杜恩",
+    "category": "village",
+    "zone_id": "village_B4_2",
+    "position": {
+      "x": 322.65,
+      "y": 490.099,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B4_3",
+    "name": "马格·阿尔巴",
+    "category": "village",
+    "zone_id": "village_B4_3",
+    "position": {
+      "x": 317.477,
+      "y": 463.681,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B4_4",
+    "name": "斯温林",
+    "category": "village",
+    "zone_id": "village_B4_4",
+    "position": {
+      "x": 310.743,
+      "y": 502.263,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B8_2",
+    "name": "肖尔达斯",
+    "category": "castle",
+    "zone_id": "castle_village_B8_2",
+    "position": {
+      "x": 366.386,
+      "y": 502.728,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B8）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_B5",
+    "name": "彭·坎诺克",
+    "category": "town",
+    "zone_id": "town_B5",
+    "position": {
+      "x": 231.631,
+      "y": 451.187,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城镇",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B5_1",
+    "name": "杜恩",
+    "category": "village",
+    "zone_id": "village_B5_1",
+    "position": {
+      "x": 217.348,
+      "y": 436.774,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B5_2",
+    "name": "盖恩塞斯",
+    "category": "village",
+    "zone_id": "village_B5_2",
+    "position": {
+      "x": 222.656,
+      "y": 476.266,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_B5_3",
+    "name": "韦农·埃蒂尔",
+    "category": "village",
+    "zone_id": "village_B5_3",
+    "position": {
+      "x": 232.425,
+      "y": 415.342,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_B1_2",
+    "name": "因韦斯",
+    "category": "castle",
+    "zone_id": "castle_village_B1_2",
+    "position": {
+      "x": 217.671,
+      "y": 418.186,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "巴旦尼亚城堡（隶属 castle_B1）",
+    "tags": [
+      "巴旦尼亚"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K1",
+    "name": "乌赛克堡",
+    "category": "castle",
+    "zone_id": "castle_K1",
+    "position": {
+      "x": 704.358,
+      "y": 451.659,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K1_1",
+    "name": "乌赛克",
+    "category": "castle",
+    "zone_id": "castle_village_K1_1",
+    "position": {
+      "x": 690.542,
+      "y": 441.721,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K1）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K1_2",
+    "name": "埃斯梅",
+    "category": "castle",
+    "zone_id": "castle_village_K1_2",
+    "position": {
+      "x": 717.091,
+      "y": 465.939,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K1）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K2",
+    "name": "阿契赛尔堡",
+    "category": "castle",
+    "zone_id": "castle_K2",
+    "position": {
+      "x": 709.885,
+      "y": 371.244,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K2_1",
+    "name": "阿契赛尔",
+    "category": "castle",
+    "zone_id": "castle_village_K2_1",
+    "position": {
+      "x": 713.851,
+      "y": 397.271,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K2）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K3",
+    "name": "哈坤堡",
+    "category": "castle",
+    "zone_id": "castle_K3",
+    "position": {
+      "x": 721.218,
+      "y": 410.942,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K3_1",
+    "name": "哈坤",
+    "category": "castle",
+    "zone_id": "castle_village_K3_1",
+    "position": {
+      "x": 708.536,
+      "y": 417.264,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K3）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K4",
+    "name": "泰佩斯堡",
+    "category": "castle",
+    "zone_id": "castle_K4",
+    "position": {
+      "x": 710.073,
+      "y": 498.92,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K4_1",
+    "name": "泰佩斯",
+    "category": "castle",
+    "zone_id": "castle_village_K4_1",
+    "position": {
+      "x": 698.84,
+      "y": 500.487,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K4）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K5",
+    "name": "希木利堡",
+    "category": "castle",
+    "zone_id": "castle_K5",
+    "position": {
+      "x": 746.521,
+      "y": 472.011,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K5_1",
+    "name": "希木利",
+    "category": "castle",
+    "zone_id": "castle_village_K5_1",
+    "position": {
+      "x": 740.446,
+      "y": 484.562,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K5）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K6",
+    "name": "迪纳尔堡",
+    "category": "castle",
+    "zone_id": "castle_K6",
+    "position": {
+      "x": 695.454,
+      "y": 573.924,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K6_1",
+    "name": "迪纳尔",
+    "category": "castle",
+    "zone_id": "castle_village_K6_1",
+    "position": {
+      "x": 719.816,
+      "y": 580.276,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K6）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K6_2",
+    "name": "喀拉哈力",
+    "category": "castle",
+    "zone_id": "castle_village_K6_2",
+    "position": {
+      "x": 692.123,
+      "y": 588.924,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K6）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K7",
+    "name": "西米拉堡",
+    "category": "castle",
+    "zone_id": "castle_K7",
+    "position": {
+      "x": 773.039,
+      "y": 379.774,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K7_1",
+    "name": "西米拉",
+    "category": "castle",
+    "zone_id": "castle_village_K7_1",
+    "position": {
+      "x": 780.221,
+      "y": 400.774,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K7）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K8",
+    "name": "埃泽努尔堡",
+    "category": "castle",
+    "zone_id": "castle_K8",
+    "position": {
+      "x": 712.864,
+      "y": 333.277,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K8_1",
+    "name": "埃泽努尔",
+    "category": "castle",
+    "zone_id": "castle_village_K8_1",
+    "position": {
+      "x": 719.985,
+      "y": 262.71,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K8）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_K9",
+    "name": "开撒尔堡",
+    "category": "castle",
+    "zone_id": "castle_K9",
+    "position": {
+      "x": 707.939,
+      "y": 547.437,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K9_1",
+    "name": "开撒尔",
+    "category": "castle",
+    "zone_id": "castle_village_K9_1",
+    "position": {
+      "x": 726.58,
+      "y": 549.436,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K9）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K9_2",
+    "name": "帕亚木",
+    "category": "castle",
+    "zone_id": "castle_village_K9_2",
+    "position": {
+      "x": 715.06,
+      "y": 563.231,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K9）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K1",
+    "name": "巴尔塔罕",
+    "category": "town",
+    "zone_id": "town_K1",
+    "position": {
+      "x": 732.504,
+      "y": 536.542,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K1_1",
+    "name": "菲斯纳尔",
+    "category": "village",
+    "zone_id": "village_K1_1",
+    "position": {
+      "x": 708.931,
+      "y": 531.474,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K1）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K1_2",
+    "name": "乌兰",
+    "category": "village",
+    "zone_id": "village_K1_2",
+    "position": {
+      "x": 727.05,
+      "y": 567.562,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K1）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K4_2",
+    "name": "库鲁卢克",
+    "category": "castle",
+    "zone_id": "castle_village_K4_2",
+    "position": {
+      "x": 713.453,
+      "y": 517.762,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K4）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K1_4",
+    "name": "阿萨利格",
+    "category": "village",
+    "zone_id": "village_K1_4",
+    "position": {
+      "x": 735.834,
+      "y": 514.359,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K1）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K2",
+    "name": "阿克卡拉特",
+    "category": "town",
+    "zone_id": "town_K2",
+    "position": {
+      "x": 726.701,
+      "y": 372.704,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K2_1",
+    "name": "喀拉卡拉特",
+    "category": "village",
+    "zone_id": "village_K2_1",
+    "position": {
+      "x": 755.17,
+      "y": 395.284,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K2）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K2_2",
+    "name": "帖斯密勒",
+    "category": "village",
+    "zone_id": "village_K2_2",
+    "position": {
+      "x": 718.979,
+      "y": 355.624,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K2）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K8_2",
+    "name": "格烈登",
+    "category": "castle",
+    "zone_id": "castle_village_K8_2",
+    "position": {
+      "x": 703.672,
+      "y": 321.564,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K8）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K3_2",
+    "name": "基拉兹",
+    "category": "castle",
+    "zone_id": "castle_village_K3_2",
+    "position": {
+      "x": 738.013,
+      "y": 406.449,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K3）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K3",
+    "name": "马凯布",
+    "category": "town",
+    "zone_id": "town_K3",
+    "position": {
+      "x": 685.692,
+      "y": 480.056,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K3_1",
+    "name": "沙佩什特",
+    "category": "village",
+    "zone_id": "village_K3_1",
+    "position": {
+      "x": 685.203,
+      "y": 495.721,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K3）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K3_2",
+    "name": "哈内希",
+    "category": "village",
+    "zone_id": "village_K3_2",
+    "position": {
+      "x": 713.596,
+      "y": 491.358,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K3）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K3_3",
+    "name": "马津",
+    "category": "village",
+    "zone_id": "village_K3_3",
+    "position": {
+      "x": 679.939,
+      "y": 466.064,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K3）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K4",
+    "name": "奥通加德",
+    "category": "town",
+    "zone_id": "town_K4",
+    "position": {
+      "x": 745.826,
+      "y": 448.187,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K5_2",
+    "name": "鄂木罗托克",
+    "category": "castle",
+    "zone_id": "castle_village_K5_2",
+    "position": {
+      "x": 764.184,
+      "y": 455.996,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K5）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K4_2",
+    "name": "兰萨木",
+    "category": "village",
+    "zone_id": "village_K4_2",
+    "position": {
+      "x": 765.346,
+      "y": 421.777,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K4）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K4_3",
+    "name": "米万占",
+    "category": "village",
+    "zone_id": "village_K4_3",
+    "position": {
+      "x": 778.934,
+      "y": 435.546,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K4）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K4_4",
+    "name": "乌伦占",
+    "category": "village",
+    "zone_id": "village_K4_4",
+    "position": {
+      "x": 729.983,
+      "y": 428.774,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K4）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K5",
+    "name": "柴坎",
+    "category": "town",
+    "zone_id": "town_K5",
+    "position": {
+      "x": 684.811,
+      "y": 421.592,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K2_2",
+    "name": "喀木沙",
+    "category": "castle",
+    "zone_id": "castle_village_K2_2",
+    "position": {
+      "x": 677.361,
+      "y": 384.64,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K2）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K5_2",
+    "name": "奥胡坦",
+    "category": "village",
+    "zone_id": "village_K5_2",
+    "position": {
+      "x": 689.435,
+      "y": 406.915,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K5）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K5_3",
+    "name": "依斯潘塔尔",
+    "category": "village",
+    "zone_id": "village_K5_3",
+    "position": {
+      "x": 692.479,
+      "y": 396.231,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K5）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K5_4",
+    "name": "帕巴斯坦",
+    "category": "village",
+    "zone_id": "village_K5_4",
+    "position": {
+      "x": 677.576,
+      "y": 439.742,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K5）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_town_K6",
+    "name": "奥多赫",
+    "category": "town",
+    "zone_id": "town_K6",
+    "position": {
+      "x": 752.864,
+      "y": 336.823,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城镇",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K6_1",
+    "name": "喀拉罕",
+    "category": "village",
+    "zone_id": "village_K6_1",
+    "position": {
+      "x": 760.082,
+      "y": 309.814,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K6）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K6_2",
+    "name": "努丘克",
+    "category": "village",
+    "zone_id": "village_K6_2",
+    "position": {
+      "x": 772.258,
+      "y": 313.308,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K6）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_village_K6_3",
+    "name": "达纳拉",
+    "category": "village",
+    "zone_id": "village_K6_3",
+    "position": {
+      "x": 752.231,
+      "y": 354.592,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特村庄（隶属 town_K6）",
+    "tags": [
+      "库赛特"
+    ]
+  },
+  {
+    "poi_id": "settlement_castle_village_K7_2",
+    "name": "柯希·阿吉克",
+    "category": "castle",
+    "zone_id": "castle_village_K7_2",
+    "position": {
+      "x": 775.679,
+      "y": 358.509,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "库赛特城堡（隶属 castle_K7）",
+    "tags": [
+      "库赛特"
+    ]
+  }
+]

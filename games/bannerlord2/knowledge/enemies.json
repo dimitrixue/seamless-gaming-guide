@@ -1,0 +1,359 @@
+[
+  {
+    "enemy_id": "battanian_fian_champion",
+    "name": "巴旦尼亚费奥纳冠军",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["battanian_fian_champion", "巴旦尼亚费奥纳冠军", "battanian_fian", "巴旦尼亚费奥纳勇士"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["费奥纳", "巴弓", "Fian Champion"],
+    "weak_points": ["近战极脆、无盾", "怕重骑兵冲锋", "射速依赖开阔视野"],
+    "attack_patterns": ["成排速射", "远距抛射吊射", "后撤拉扯"],
+    "recommended_tools": ["重骑兵绕后冲锋", "重盾步兵盾墙推进", "己方弩手躲盾后对射", "骑兵切后排"],
+    "hints": {
+      "direction": "敌方巴旦尼亚费奥纳冠军是卡拉迪亚最强远程，别在平原与其对射。",
+      "approach": "费奥纳冠军近战极脆且无盾：用重骑兵从侧后冲锋，或让重盾步兵举盾推进吸箭，己方弩手在盾后还击。",
+      "walkthrough": "1. 部署阶段把重骑兵放到侧翼（F1+F2 跟随到侧后）。2. 步兵 F3+F3 盾墙推进吸箭，弓弩手 F3+F1 列队跟随。3. 骑兵 F1+F3 冲锋切其后排，一击脱离。4. 残局用步兵 F1+F3 掩杀，避免追射。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "khuzait_khans_guard",
+    "name": "库赛特可汗卫士",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["khuzait_khans_guard", "库赛特可汗卫士"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["可汗卫士", "可汗亲卫", "Khan's Guard"],
+    "weak_points": ["弓骑绕圈时暴露侧翼", "怕长枪反骑与圆阵", "森林地形难展开"],
+    "attack_patterns": ["环形绕射", "佯退诱敌", "贴身速射"],
+    "recommended_tools": ["长枪步兵圆阵", "背靠地图边缘/障碍", "己方弓骑对位", "步兵盾墙+骑兵反冲"],
+    "hints": {
+      "direction": "库赛特可汗卫士是顶级弓骑兵，会绕圈风筝你的步兵，切勿散开追击。",
+      "approach": "弓骑最怕被挤压与缠斗：让长枪兵 F3+F4 圆阵背靠地图边缘或树林，等对方绕射减速时用骑兵反冲截停。",
+      "walkthrough": "1. 全军移动到地图边缘或树林旁。2. 步兵 F3+F4 圆阵，弓手 F1+F4 站圆阵内侧。3. 骑兵待命，敌方绕圈经过时 F1+F3 冲锋截停。4. 被截停的弓骑近战偏弱，步兵上前掩杀。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "imperial_elite_cataphract",
+    "name": "帝国精英具装骑兵",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["imperial_elite_cataphract", "帝国精英具装骑兵", "imperial_cataphract", "帝国具装骑兵"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["具装骑兵", "Cataphract"],
+    "weak_points": ["冲锋后陷入混战机动差", "怕长枪阵与绊马", "马匹是命门"],
+    "attack_patterns": ["结阵冲锋", "撞阵后肉搏", "重甲骑枪突刺"],
+    "recommended_tools": ["长枪步兵密集方阵", "标枪破马", "地形收窄通道", "重弩集火马匹"],
+    "hints": {
+      "direction": "帝国精英具装骑兵正面冲锋极强，别让远程和轻装兵暴露在它的冲锋线上。",
+      "approach": "具装骑兵一旦被截停，重甲反而拖累机动：用长枪步兵密集结阵（F3+F2 方阵）吸收冲锋，弩手优先集火战马。",
+      "walkthrough": "1. 长枪步兵 F3+F2 方阵顶在最前，两翼用障碍或地图边缘保护。2. 弩手方阵后排待命。3. 敌方冲锋后骑兵陷入阵中，我方骑兵 F1+F3 反冲其身后。4. 优先击杀落马者。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "vlandian_banner_knight",
+    "name": "瓦兰迪亚方旗骑士",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["vlandian_banner_knight", "瓦兰迪亚方旗骑士"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["方旗骑士", "Banner Knight"],
+    "weak_points": ["冲锋依赖直线地形", "重甲耗马", "混战中长枪施展不开"],
+    "attack_patterns": ["长枪楔形冲锋", "反复脱离再冲", "冲散弓手阵型"],
+    "recommended_tools": ["拒马/长枪反骑", "山地狭窄地形", "弩手齐射马匹", "己方重骑对冲"],
+    "hints": {
+      "direction": "瓦兰迪亚方旗骑士擅长反复冲锋，注意保护你的弓手群。",
+      "approach": "方旗骑士的冲锋需要加速距离：把部队压到山脊或树林边压缩其冲锋线，长枪兵反骑，弩手齐射前排战马。",
+      "walkthrough": "1. 观察敌方冲锋方向，全军向反方向高地收缩。2. 长枪兵 F3+F3 盾墙面向冲锋方向。3. 弩手 F1+F4 站高处射马。4. 敌方减速后我方骑兵 F1+F3 对冲，形成混战。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "aserai_mameluke_heavy_cavalry",
+    "name": "阿塞莱马穆鲁克重骑兵",
+    "tier": "elite",
+    "first_chapter": 3,
+    "kind_names": ["aserai_mameluke_heavy_cavalry", "阿塞莱马穆鲁克重骑兵"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["马穆鲁克", "Mameluke"],
+    "weak_points": ["沙漠战马耐力一般", "冲阵后易被包围", "怕长枪与绊马索"],
+    "attack_patterns": ["重装骑枪冲锋", "侧翼包抄", "标枪抛射"],
+    "recommended_tools": ["长枪步兵方阵", "沙丘地形收窄", "弩手集火", "重骑对冲"],
+    "hints": {
+      "direction": "阿塞莱马穆鲁克重骑兵装甲厚、冲锋狠，别让侧翼露给它。",
+      "approach": "马穆鲁克冲完后重整较慢：长枪方阵顶住第一波，利用沙丘地形收窄通道，弩手持续射马。",
+      "walkthrough": "1. 长枪兵 F3+F2 方阵，侧翼贴沙丘。2. 弩手高处就位。3. 敌方冲锋陷入阵后，骑兵绕后截断退路。4. 步兵掩杀落马者，优先集火无马重骑。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "druzhinnik_champion",
+    "name": "斯特吉亚精锐亲卫骑兵",
+    "tier": "elite",
+    "first_chapter": 3,
+    "kind_names": ["druzhinnik_champion", "斯特吉亚精锐亲卫骑兵", "druzhinnik", "斯特吉亚德鲁日尼克"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["德鲁日尼克", "亲卫骑兵", "Druzhinnik"],
+    "weak_points": ["速度偏慢", "怕远程集火马匹", "下马后近战平庸"],
+    "attack_patterns": ["盾骑结阵推进", "贴身肉搏", "盾墙掩护步兵"],
+    "recommended_tools": ["弩手优先射马", "重骑绕后", "步兵盾墙消耗", "高地把弓手隔开"],
+    "hints": {
+      "direction": "斯特吉亚精锐亲卫骑兵是重装盾骑，正面硬冲不划算，优先处理其战马。",
+      "approach": "亲卫骑兵速度慢、盾厚但马匹不耐远程：弩手连续射马，步兵盾墙拖住，重骑兵绕后分割。",
+      "walkthrough": "1. 步兵 F3+F3 盾墙正面接战。2. 弩手持续射马，落马者交给步兵。3. 骑兵 F1+F2 绕到侧后冲锋。4. 击溃后别深追，防被雪地援军反打。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "imperial_palatine_guard",
+    "name": "帝国禁卫射手",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["imperial_palatine_guard", "帝国禁卫射手"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["禁卫射手", "帕拉丁卫队", "Palatine Guard"],
+    "weak_points": ["近战仅中等水平", "怕骑兵冲锋", "射界被盾墙封锁"],
+    "attack_patterns": ["齐射压制", "高坡吊射", "且战且退"],
+    "recommended_tools": ["重骑兵冲锋", "重盾步兵推进", "弩手对射占优", "烟幕/地形遮挡"],
+    "hints": {
+      "direction": "帝国禁卫射手火力凶猛但近战一般，别在开阔地与它长时间对射。",
+      "approach": "用重盾步兵举盾推进压缩射界，重骑兵找机会一波冲锋；弩手在盾后对射有优势。",
+      "walkthrough": "1. 步兵 F3+F3 盾墙推进，弩手跟随。2. 骑兵侧翼待命。3. 距离拉近后步兵 F1+F3 冲锋，骑兵同时冲侧。4. 近战阶段禁卫射手会被迅速瓦解。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "khuzait_heavy_horse_archer",
+    "name": "库赛特重装骑射手",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["khuzait_heavy_horse_archer", "库赛特重装骑射手"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["重装弓骑", "Heavy Horse Archer"],
+    "weak_points": ["缠斗乏力", "怕长枪与圆阵", "地形受限"],
+    "attack_patterns": ["环绕骑射", "试探冲锋", "佯退勾引"],
+    "recommended_tools": ["长枪圆阵", "背靠边缘", "弓骑对位压制", "弩手射马"],
+    "hints": {
+      "direction": "库赛特重装骑射手会持续绕射消耗，追出去必被风筝。",
+      "approach": "收缩成圆阵背靠地图边缘，用弩手射马逼其近战，再让骑兵截停冲锋。",
+      "walkthrough": "1. 步兵 F3+F4 圆阵，弓弩手居中。2. 全员缓慢向地图边缘移动。3. 敌方绕圈时弩手自由射击。4. 对方阵型散乱后骑兵 F1+F3 冲锋收割。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "vlandian_sharpshooter",
+    "name": "瓦兰迪亚狙击弩手",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["vlandian_sharpshooter", "瓦兰迪亚狙击弩手"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["神射手", "狙击弩手", "Sharpshooter"],
+    "weak_points": ["装填慢", "近战弱", "怕重骑冲锋与盾墙"],
+    "attack_patterns": ["远距弩箭点名", "齐射破盾", "依托地形防守"],
+    "recommended_tools": ["重骑兵快速冲锋", "重盾步兵推进", "投掷/弓骑扰射", "分批拉扯其齐射节奏"],
+    "hints": {
+      "direction": "瓦兰迪亚狙击弩手单发极痛，但装填很慢，抓住齐射间隔进攻。",
+      "approach": "弩手齐射有节奏空窗：盾墙步兵在其装填时推进，重骑兵一波冲锋，避开正面硬吃齐射。",
+      "walkthrough": "1. 观察齐射节奏，装填时步兵 F3+F3 举盾推进。2. 重骑兵侧翼就位。3. 再躲过一轮齐射后步兵 F1+F3 冲锋，骑兵同步冲阵。4. 近战后狙击弩手迅速崩溃。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "vlandian_voulgier",
+    "name": "瓦兰迪亚刎戟兵",
+    "tier": "elite",
+    "first_chapter": 3,
+    "kind_names": ["vlandian_voulgier", "瓦兰迪亚刎戟兵"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["刎戟兵", "Voulgier"],
+    "weak_points": ["无盾怕远程", "怕弓骑", "长杆在混战中笨重"],
+    "attack_patterns": ["长戟反骑", "列阵推进", "劈砍破盾"],
+    "recommended_tools": ["弓弩远程消耗", "弓骑绕射", "骑兵绕后", "投掷物"],
+    "hints": {
+      "direction": "瓦兰迪亚刎戟兵是反骑长杆步兵，骑兵别正面撞它。",
+      "approach": "刎戟兵无盾：用弓弩远程白打，弓骑绕射，骑兵绕后，逼它放弃阵型。",
+      "walkthrough": "1. 弓弩手正面压制，逼其推进。2. 骑兵左右分开绕后。3. 阵型散开后骑兵 F1+F3 冲背。4. 步兵跟进清剿，别让刎戟重新列阵。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "imperial_sergeant_crossbowman",
+    "name": "帝国军士弩手",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["imperial_sergeant_crossbowman", "帝国军士弩手"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["军士弩手", "Sergeant Crossbowman"],
+    "weak_points": ["装填慢", "近战中等", "怕骑兵"],
+    "attack_patterns": ["齐射压制", "盾后射击", "结阵防守"],
+    "recommended_tools": ["重骑冲锋", "盾墙推进", "弓手抛射", "分批拉扯"],
+    "hints": {
+      "direction": "帝国军士弩手火力扎实但装填慢，利用齐射间隙推进。",
+      "approach": "与瓦兰迪亚弩手同理：盾墙推进压缩空间，骑兵绕侧，抓装填空窗冲锋。",
+      "walkthrough": "1. 步兵 F3+F3 盾墙推进。2. 骑兵两翼散开。3. 敌方齐射后步兵 F1+F3 冲锋，骑兵冲侧。4. 优先击溃弩阵再打残兵。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "khuzait_darkhan",
+    "name": "库赛特达尔罕",
+    "tier": "elite",
+    "first_chapter": 2,
+    "kind_names": ["khuzait_darkhan", "库赛特达尔罕"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["达尔罕", "Darkhan"],
+    "weak_points": ["带弓但近战不如专职步兵", "机动慢", "怕重骑"],
+    "attack_patterns": ["弓步协同", "列阵放箭", "贴身缠斗"],
+    "recommended_tools": ["重骑兵冲锋", "重装步兵压制", "弩手对射", "侧翼包抄"],
+    "hints": {
+      "direction": "库赛特达尔罕是能射能打的复合步兵，正面硬拼会吃双重伤害。",
+      "approach": "达尔罕近战强度不如顶级专职步兵：重骑冲阵 + 重步压制，弩手对射不亏。",
+      "walkthrough": "1. 步兵 F3+F3 推进吸引。2. 弩手跟随输出。3. 骑兵 F1+F3 冲锋侧翼。4. 混战中重步兵围剿，防其重新列阵放箭。"
+    },
+    "source_ref": "bannerlord XML 兵种目录 + 骑砍中文站/3DM 多源核验"
+  },
+  {
+    "enemy_id": "sea_raiders_boss",
+    "name": "海寇头领",
+    "tier": "boss",
+    "first_chapter": 1,
+    "kind_names": ["sea_raiders_boss", "海寇头领", "sea_raiders_chief", "海寇头目"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["海寇首领", "Sea Raider Boss"],
+    "weak_points": ["藏身处地形狭窄", "远程单位可白打", "单人血量有限"],
+    "attack_patterns": ["贴身猛砍", "掷斧", "盾牌格挡"],
+    "recommended_tools": ["弓弩集火", "重盾步兵围殴", "骑兵在藏身处内受限慎用", "先清杂兵"],
+    "hints": {
+      "direction": "海寇藏身处里最强的敌人就是头领，清剿前先确保远程弹药充足。",
+      "approach": "藏身处地形狭窄不利于骑兵：重盾步兵开路，弓弩手集中火力先点杀头领，避免被掷斧打乱阵型。",
+      "walkthrough": "1. 进藏身处前存好档。2. 步兵 F3+F3 推进，弓弩手 F1+F4 跟随自由射击。3. 优先集火头领与掷斧海寇。4. 头领倒地后清剿剩余残兵。"
+    },
+    "source_ref": "bannerlord XML 目录 + 骑砍中文站多源核验"
+  },
+  {
+    "enemy_id": "mountain_bandits_boss",
+    "name": "山贼头领",
+    "tier": "boss",
+    "first_chapter": 1,
+    "kind_names": ["mountain_bandits_boss", "山贼头领", "mountain_bandits_chief", "山贼头目"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["山贼首领", "Mountain Bandit Boss"],
+    "weak_points": ["装备差", "近战白给", "怕远程"],
+    "attack_patterns": ["群体围殴", "投石", "死守藏身处"],
+    "recommended_tools": ["弓弩点杀", "骑兵冲散", "重步兵碾压"],
+    "hints": {
+      "direction": "山贼藏身处强度不高，适合前期练兵与刷声望。",
+      "approach": "山贼装备差：弓弩手先点掉头领，骑兵冲散杂兵，重步兵收尾即可无伤拿下。",
+      "walkthrough": "1. 让弓弩手先手射击头领。2. 骑兵 F1+F3 冲锋打乱阵型。3. 步兵跟进围剿。4. 战斗胜利后记得搜刮藏身处物资。"
+    },
+    "source_ref": "bannerlord XML 目录 + 骑砍中文站多源核验"
+  },
+  {
+    "enemy_id": "forest_bandits_boss",
+    "name": "绿林强盗头领",
+    "tier": "boss",
+    "first_chapter": 1,
+    "kind_names": ["forest_bandits_boss", "绿林强盗头领", "forest_bandits_chief", "绿林强盗"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["绿林头领", "Forest Bandit Boss"],
+    "weak_points": ["弓兵为主近战弱", "骑兵可冲散", "藏身处无城墙"],
+    "attack_patterns": ["林间放箭", "伏击绕后", "游击拉扯"],
+    "recommended_tools": ["重骑兵冲锋", "盾墙推进", "弩手对射", "快速贴身"],
+    "hints": {
+      "direction": "绿林强盗以弓箭手为主，森林地形会遮挡视野，冲锋前先集结。",
+      "approach": "绿林弓手近战很弱：重骑兵第一时间冲脸，步兵盾墙跟进，别让战斗拖成对射。",
+      "walkthrough": "1. 集结部队再进藏身处。2. 骑兵 F1+F3 直冲弓箭手群。3. 步兵盾墙跟进掩护。4. 头领与残兵被冲散后逐个击破。"
+    },
+    "source_ref": "bannerlord XML 目录 + 骑砍中文站多源核验"
+  },
+  {
+    "enemy_id": "steppe_bandits_boss",
+    "name": "响马头领",
+    "tier": "boss",
+    "first_chapter": 2,
+    "kind_names": ["steppe_bandits_boss", "响马头领", "steppe_bandits_chief", "响马"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["响马首领", "Steppe Bandit Boss"],
+    "weak_points": ["骑射但装甲薄", "缠斗弱", "怕反骑与长枪"],
+    "attack_patterns": ["马上骑射", "高速拉扯", "佯退偷袭"],
+    "recommended_tools": ["长枪反骑", "弓骑对位", "弩手射马", "骑兵截停"],
+    "hints": {
+      "direction": "响马是草原弓骑强盗，追不上就别追，等它自己冲进来。",
+      "approach": "响马甲薄马也脆：长枪兵结阵，弩手射马，骑兵截停，一次冲锋就能打崩。",
+      "walkthrough": "1. 步兵 F3+F4 圆阵或方阵待敌。2. 弩手优先射马。3. 敌方减速后骑兵 F1+F3 截停。4. 落马响马交给步兵清剿。"
+    },
+    "source_ref": "bannerlord XML 目录 + 骑砍中文站多源核验"
+  },
+  {
+    "enemy_id": "desert_bandits_boss",
+    "name": "沙漠强盗头领",
+    "tier": "boss",
+    "first_chapter": 2,
+    "kind_names": ["desert_bandits_boss", "沙漠强盗头领", "desert_bandits_chief", "沙漠强盗"],
+    "shared_kind_names": [],
+    "min_max_health": null,
+    "zone_ids": [],
+    "exclude_zone_ids": [],
+    "aliases": ["沙漠头领", "Desert Bandit Boss"],
+    "weak_points": ["骑兵为主但轻装", "怕长枪与重骑", "沙丘地形可设伏"],
+    "attack_patterns": ["骑枪冲锋", "标枪抛射", "侧翼袭扰"],
+    "recommended_tools": ["长枪方阵", "重骑对冲", "弩手集火", "依托沙丘"],
+    "hints": {
+      "direction": "沙漠强盗以轻骑兵为主，会反复冲锋袭扰你的侧翼。",
+      "approach": "长枪方阵背靠沙丘吸收冲锋，重骑兵对冲，弩手优先射马，轻骑一旦下马就是白给。",
+      "walkthrough": "1. 长枪兵 F3+F2 方阵，侧翼靠沙丘。2. 弩手高地射击。3. 敌方冲锋后重骑 F1+F3 反冲。4. 步兵清理落马者与头领。"
+    },
+    "source_ref": "bannerlord XML 目录 + 骑砍中文站多源核验"
+  }
+]

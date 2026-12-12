@@ -1,0 +1,112 @@
+{
+  "timestamp": "2026-12-12T06:05:30Z",
+  "transport": "file_bridge",
+  "mode": "battle",
+  "campaign": {
+    "clan_tier": 4,
+    "campaign_stage": 4,
+    "campaign_day": 312,
+    "season_day": 18,
+    "denars": 187540,
+    "influence": 218.6,
+    "party_size": 141,
+    "party_limit": 168,
+    "party_morale": 71.8,
+    "food_days": 14.6,
+    "daily_gold_change": 340,
+    "party_wounded_ratio": 0.11,
+    "conspiracy_strength": 420,
+    "dragon_banner_delivered": false,
+    "conspiracy_active": false,
+    "party_composition": {
+      "infantry": 0.38,
+      "ranged": 0.22,
+      "cavalry": 0.26,
+      "horse_archer": 0.14
+    }
+  },
+  "position": { "x": 512.6, "y": 388.9, "z": 12.4 },
+  "heading_yaw_deg": -42.7,
+  "health": 76.0,
+  "max_health": 100.0,
+  "mount_hp": 88.0,
+  "mount_max_hp": 100.0,
+  "quest": {
+    "current_id": "kingdom_defense_war",
+    "current_text": "王国保卫战",
+    "sub_objectives": []
+  },
+  "main_story_id": "dragon_banner_find_pieces",
+  "main_story_text": "追寻龙旗碎片的下落",
+  "active_quests": [
+    { "id": "destroy_raider_party", "name": "击溃库赛特掠袭队", "days_left": 6 }
+  ],
+  "settlement": { "id": null, "name": null, "kind": null },
+  "scene": { "id": "battle_plain", "name": "东部平原战场", "is_siege": false },
+  "troop_roster": [
+    { "id": "imperial_legionary", "name": "帝国军团步兵", "count": 34 },
+    { "id": "imperial_palatine_guard", "name": "帝国帕拉丁卫队", "count": 18 },
+    { "id": "imperial_elite_cataphract", "name": "帝国精英具装骑兵", "count": 22 },
+    { "id": "imperial_sergeant_crossbowman", "name": "帝国弩手军士", "count": 20 }
+  ],
+  "nearby_hostiles": [
+    {
+      "id": "khuzait_khans_guard",
+      "name": "库赛特可汗卫士",
+      "kind": "elite_troop",
+      "position": { "x": 540.2, "y": 402.1, "z": 12.8 },
+      "distance": 30.6,
+      "health": 92.0,
+      "max_health": 100.0,
+      "status": "alive"
+    },
+    {
+      "id": "khuzait_heavy_horse_archer",
+      "name": "库赛特重装弓骑兵",
+      "kind": "troop",
+      "position": { "x": 521.5, "y": 396.7, "z": 12.2 },
+      "distance": 12.1,
+      "health": 60.0,
+      "max_health": 100.0,
+      "status": "alive"
+    },
+    {
+      "id": "khuzait_lancer",
+      "name": "库赛特枪骑兵",
+      "kind": "troop",
+      "position": { "x": 505.1, "y": 380.2, "z": 11.9 },
+      "distance": 11.5,
+      "health": 0.0,
+      "max_health": 100.0,
+      "status": "dead"
+    }
+  ],
+  "allies": [
+    {
+      "id": "party_army_allied_01",
+      "name": "帝国同盟军团",
+      "kind": "army",
+      "position": { "x": 508.0, "y": 392.0, "z": 12.3 },
+      "distance": 5.5,
+      "status": "fighting"
+    }
+  ],
+  "nearby_interactables": [],
+  "active_wars": [
+    { "name": "与库赛特汗国交战（战力比 0.91）", "strength_ratio": 0.91 }
+  ],
+  "fief_alert": null,
+  "siege_state": null,
+  "battle_summary": {
+    "ally_alive": 128,
+    "enemy_alive": 96,
+    "ally_killed": 14,
+    "enemy_killed": 58,
+    "terrain": "plains",
+    "enemy_cav_ratio": 0.45,
+    "enemy_horse_archer_ratio": 0.21
+  },
+  "trade_tip": null,
+  "companion_radar": null,
+  "error": null
+}

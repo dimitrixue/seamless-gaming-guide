@@ -1,6 +1,6 @@
 # 项目进展与开发经验总结 (`Dev Experience & Progress`)
 
-> 更新时间：2026-12-06 | 对应主干基线：RE4 重制版全 16 章知识库合入与实时 HUD+VLM 引导栈完备阶段
+> 更新时间：2026-12-12 | 对应主干基线：RE4 重制版全 16 章知识库合入 + 骑砍 2 C# SubModule 完整接入（全图知识包）阶段
 
 ---
 
@@ -26,11 +26,11 @@
 | :--- | :--- | :--- |
 | `re4_remake` | **全链路跑通（参考实现）** | REFramework Lua 实时遥测 + 全 16 章正式知识包（**99** StoryNodes / **543** KnowledgeCards / **171** 3D POIs / **15** 精英图鉴 / **136** 中文地名）；60 个目录主线目标 100% 对齐，三源冲突 **0**，L1/L2/L3 梯度残留 **0** |
 | `gta5` | 标准适配骨架就绪 | `manifest.json`、`ui_theme.json`、`adapter.py`、Schema 校验单测通过 |
-| `bannerlord2` | 标准适配骨架就绪 | `manifest.json`、`ui_theme.json`、`adapter.py`、Schema 校验单测通过 |
+| `bannerlord2` | **C# SubModule 完整接入（知识包就绪，待实机回归）** | SubModule 直推 + 文件桥接双通道；6+1 知识包（**14** 阶段节点 / **18** 战术卡 / **393** POI / **394** 中文地名 / **17** 兵种图鉴 / **25** 来源）；免 VS 构建部署工具；18 项专项单测通过 |
 | `slime_rancher2` | 标准适配骨架就绪 | `manifest.json`、`ui_theme.json`、`adapter.py`（支持纯画面降级）、Schema 校验单测通过 |
 
 ### 3. 自动化测试保障
-- `tests/` 共 7 个测试模块（`test_unified_layer`、`test_knowledge_and_poi`、`test_guide_agent_and_vlm`、`test_hud_and_hotkeys`、`test_discovery_coverage`、`test_skeleton_builder`、`test_guide_ingestor`），**63 项单元测试全部通过**（耗时约 4.7s）。
+- `tests/` 共 8 个测试模块（`test_unified_layer`、`test_knowledge_and_poi`、`test_guide_agent_and_vlm`、`test_hud_and_hotkeys`、`test_discovery_coverage`、`test_skeleton_builder`、`test_guide_ingestor`、`test_bannerlord2_pack`），**81 项单元测试全部通过**（1 项 RE4 目录环境跳过，耗时约 7.5s）。
 
 ---
 
@@ -80,5 +80,5 @@
 ## 三、后续工作建议
 
 1. **RE4 实机全章回归与纠偏闭环**：基于全 16 章知识包推进实机测试，持续收集 `data/runtime/discovery/re4_remake.json` 与 `corrections.jsonl`，按需微调局部 POI 坐标与精英触发阈值。
-2. **向其余三款游戏复制流水线**：`gta5`、`bannerlord2`、`slime_rancher2` 接入各自遥测/截屏数据源后，可直接复用 `core/skeleton.py`、`core/guide_ingestor.py`、`core/coverage.py` 快速构建知识包，无需改动 `core/`。
+2. **向其余两款游戏复制流水线**：`gta5`、`slime_rancher2` 接入各自遥测/截屏数据源后，可直接复用 `core/skeleton.py`、`core/guide_ingestor.py`、`core/coverage.py` 快速构建知识包，无需改动 `core/`；`bannerlord2` 已按此路径完成接入（C# SubModule + 全图知识包），下一步为实机回归。
 3. **语音交互与主控台完善**：在现有 `core/guide_agent.py` 与 `core/server.py` 接口之上接入轻量 ASR/TTS 与统一主控台监控面板。

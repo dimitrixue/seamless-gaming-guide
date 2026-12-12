@@ -1,0 +1,25 @@
+<Module>
+  <Name value="BannerlordGuideTelemetry" />
+  <Id value="BannerlordGuideTelemetry" />
+  <Version value="v1.0.0" />
+  <SingleplayerModule value="true" />
+  <MultiplayerModule value="false" />
+  <Official value="false" />
+  <DependedModules>
+    <DependedModule Id="Native" />
+    <DependedModule Id="SandBoxCore" />
+    <DependedModule Id="Sandbox" />
+    <DependedModule Id="StoryMode" />
+  </DependedModules>
+  <SubModules>
+    <SubModule>
+      <Name value="BannerlordGuideTelemetry" />
+      <DLLName value="BannerlordGuideTelemetry.dll" />
+      <SubModuleClassType value="BannerlordGuideTelemetry.GuideSubModule" />
+      <Tags>
+        <Tag key="DedicatedServerType" value="none" />
+        <Tag key="IsNoRenderModeElement" value="false" />
+      </Tags>
+    </SubModule>
+  </SubModules>
+</Module>

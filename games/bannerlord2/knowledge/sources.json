@@ -1,0 +1,239 @@
+{
+  "game_id": "bannerlord2",
+  "primary_language": "zh",
+  "audit_keywords": {
+    "dragon_banner": ["龙旗", "龙旗碎片", "组装龙旗", "Dragon Banner"],
+    "conspiracy": ["阴谋", "阴谋值", "阴谋势力", "Conspiracy"],
+    "workshop": ["工坊", "工厂", "开厂", "Workshop"],
+    "caravan": ["商队", "Caravan"],
+    "trade": ["跑商", "贸易", "差价", "物价", "Trade Route"],
+    "smithing": ["打铁", "锻造", "熔炼", "Smithing"],
+    "loyalty": ["忠诚度", "忠诚", "叛乱", "Loyalty"],
+    "noble_troop": ["贵族兵", "贵族青年", "贵族新兵", "Noble Recruit"],
+    "siege_engine": ["攻城器械", "投石机", "攻城塔", "弩炮", "Siege Engine"],
+    "marriage": ["结婚", "求婚", "配偶", "Marriage"],
+    "policy": ["政策", "王国政策", "法案", "Policy"],
+    "arena": ["竞技场", "比武", "Tournament"],
+    "hideout": ["藏身处", "Hideout"],
+    "recruit": ["招募", "征募", "Recruit"]
+  },
+  "chapters": [
+    {
+      "chapter": 1,
+      "primary_sources": [
+        {
+          "name": "3DM 图文全教程攻略：上手指南",
+          "url": "https://www.3dmgame.com/gl/3804481.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 开局思路分享",
+          "url": "https://www.3dmgame.com/gl/3975309.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 家族等级提升",
+          "url": "https://www.3dmgame.com/gl/3804385.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "Vaagame 开局赚钱与第一支部队",
+          "url": "https://vaagame.com/zh-CN/guides/bannerlord-early-money-first-party",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "vaagame"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "Blink5 Clan Tier Progression",
+          "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
+          "lang": "en",
+          "selector": null,
+          "source_group": "blink5"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "primary_sources": [
+        {
+          "name": "3DM 工厂开设方法",
+          "url": "https://www.3dmgame.com/gl/3804379.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "9game 锻造打铁赚钱指南",
+          "url": "https://www.9game.cn/qmyks2/11560525.html",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "9game"
+        },
+        {
+          "name": "Vaagame 开局赚钱与第一支部队（跑商与工坊）",
+          "url": "https://vaagame.com/zh-CN/guides/bannerlord-early-money-first-party",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "vaagame"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "GamerOfPassion Best Workshops for Every Town",
+          "url": "https://gamerofpassion.com/bannerlord-best-workshops/",
+          "lang": "en",
+          "selector": null,
+          "source_group": "gamerofpassion"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "primary_sources": [
+        {
+          "name": "3DM 封地经营指南",
+          "url": "https://www.3dmgame.com/gl/3805124.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 封臣获得封地",
+          "url": "https://www.3dmgame.com/gl/3804566.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 派系特点介绍",
+          "url": "https://www.3dmgame.com/gl/3804449.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "骑砍中文站：1.3 版本自立求助（忠诚度与政策实战）",
+          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "mountblade_bbs"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "GamerOfPassion Best Workshops（领地经济）",
+          "url": "https://gamerofpassion.com/bannerlord-best-workshops/",
+          "lang": "en",
+          "selector": null,
+          "source_group": "gamerofpassion"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "primary_sources": [
+        {
+          "name": "3DM 任务剧情流程",
+          "url": "https://www.3dmgame.com/gl/3805955.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 图文全教程攻略：后期自立篇",
+          "url": "https://www.3dmgame.com/gl/3804481_84.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "骑砍中文站：1.3 版本自立求助",
+          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "mountblade_bbs"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "Blink5 Clan Tier Progression（家族阶段）",
+          "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
+          "lang": "en",
+          "selector": null,
+          "source_group": "blink5"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "primary_sources": [
+        {
+          "name": "3DM 主线任务攻略（龙旗）",
+          "url": "https://www.3dmgame.com/gl/3804376.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "骑砍中文站：阴谋任务机制讨论",
+          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2109858",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "mountblade_bbs"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "Blink5 家族与王国阶段参考",
+          "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
+          "lang": "en",
+          "selector": null,
+          "source_group": "blink5"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "primary_sources": [
+        {
+          "name": "骑砍中文站：1.3 版本自立求助（攻城器械微操）",
+          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
+          "lang": "zh",
+          "selector": null,
+          "source_group": "mountblade_bbs"
+        },
+        {
+          "name": "3DM 图文全教程攻略：攻城与统一篇",
+          "url": "https://www.3dmgame.com/gl/3804481_84.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        },
+        {
+          "name": "3DM 兵种数据图鉴",
+          "url": "https://www.3dmgame.com/gl/3805389.html",
+          "lang": "zh",
+          "selector": ".news_warp_center",
+          "source_group": "3dm"
+        }
+      ],
+      "verify_sources": [
+        {
+          "name": "GamerOfPassion 领地经济参考",
+          "url": "https://gamerofpassion.com/bannerlord-best-workshops/",
+          "lang": "en",
+          "selector": null,
+          "source_group": "gamerofpassion"
+        }
+      ]
+    }
+  ]
+}

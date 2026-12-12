@@ -1,0 +1,226 @@
+[
+  {
+    "node_id": "bl2_ch1_start",
+    "chapter": 1,
+    "objective_ids": ["rebuild_your_clan", "assemble_tutorial"],
+    "title": "开局发展：家族重建",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "开局先完成新手引导，招募 20 人左右部队，沿大城周边剿匪积累声望。",
+      "approach": "优先做村庄里感叹号任务（剿匪、护送），打劫匪卖战利品攒第纳尔；竞技场比武赚赌注与装备。",
+      "walkthrough": "1. 完成新手引导与家族重建任务。2. 沿途村庄招兵至 20 人以上。3. 接剿匪类任务并在主城卖战利品。4. 打竞技场赚启动资金。5. 家族等级升到 1 级解锁雇佣兵之路。"
+    },
+    "missables": ["直面人生模式下不建议开局撩贵族婚姻对象"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 图文全教程 + 开局思路分享 + Vaagame 开局赚钱"
+  },
+  {
+    "node_id": "bl2_ch1_troops",
+    "chapter": 1,
+    "objective_ids": ["recruit_first_army"],
+    "title": "招兵与部队基础",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "前期以低阶兵数量取胜，部队规模优先于质量，注意粮草与军饷。",
+      "approach": "每个村庄可招的兵不同：帝国招步兵线、库赛特招弓骑、巴旦尼亚招弓手；优先保证 1~2 条升级线不散养。",
+      "walkthrough": "1. 路过村庄就招兵，优先补齐步兵前排。2. 把升级点集中到一条主力线。3. 粮草天数低于 3 天时去城镇买粮。4. 每日军饷压力大就多打劫匪补收入。"
+    },
+    "missables": ["招俘虏需要对应文化好感，别囤太多俘虏拖慢移速"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 图文全教程 + 全兵种进阶表"
+  },
+  {
+    "node_id": "bl2_ch2_economy",
+    "chapter": 2,
+    "objective_ids": ["become_mercenary", "establish_workshop"],
+    "title": "经济起飞：跑商与工坊",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "家族 1 级后优先受雇当雇佣兵，用战争收入买下第一批工坊。",
+      "approach": "跑商看价格颜色：买入价绿（低于均价）、卖出价红（高于均价）；工坊选周边绑定村庄产原料的城镇，避免同类工坊扎堆。",
+      "walkthrough": "1. 家族 1 级后找国王受雇当雇佣兵。2. 跟随王国军团打仗卖战利品。3. 攒 2 万第纳尔后在大城买工坊。4. 原料村对应工坊类型（如产铁村配铁匠铺）。5. 再存钱买商队滚动生息。"
+    },
+    "missables": ["战乱期间工坊可能被没收，别把所有钱投在同一敌对王国城镇"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 工厂开设方法 + GamerOfPassion Best Workshops + Vaagame"
+  },
+  {
+    "node_id": "bl2_ch2_smithing",
+    "chapter": 2,
+    "objective_ids": ["smithing_unlock"],
+    "title": "打铁赚钱与配件解锁",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "打铁是前期最稳定的赚钱手段，铁匠铺里熔炼武器解锁配件。",
+      "approach": "集中打一类武器（推荐标枪或双手剑），用低级材料配件反复熔炼刷熟练度，订单收益/体力比最高优先接。",
+      "walkthrough": "1. 进城铁匠铺，先熔炼战利品武器。2. 解锁出标枪/双手剑高价值配件。3. 接铁匠订单，专接收益/体力比高的。4. 卖出锻造武器给领主（比城镇出价更高）。"
+    },
+    "missables": ["高收益标枪订单是版本答案之一，别错过"],
+    "recommended_poi_ids": [],
+    "source_ref": "9game 锻造打铁赚钱指南 + TheGamer Smithing Guide"
+  },
+  {
+    "node_id": "bl2_ch2_arena",
+    "chapter": 2,
+    "objective_ids": ["arena_farming"],
+    "title": "竞技场比武与装备积累",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "竞技场是前期最稳的赚钱与装备来源，奖品随参赛领主数量升级。",
+      "approach": "带高单/双手技能的同伴参加可提升奖品池；夺冠后把奖品装备卖给当地市场，一场可赚数千。",
+      "walkthrough": "1. 主城查看竞技场大赛日程。2. 带上 100+ 单/双手技能的同伴参赛。3. 夺冠领装备。4. 在繁荣度高的城镇出售。"
+    },
+    "missables": ["竞技场奖品与当地参赛领主数挂钩，人多时再下场"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 图文全教程 + 开局思路分享"
+  },
+  {
+    "node_id": "bl2_ch3_vassal",
+    "chapter": 3,
+    "objective_ids": ["join_kingdom_as_vassal"],
+    "title": "效忠王国与领地获取",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "家族 3 级后可以宣誓效忠王国，先拿一座城或城堡作为根据地。",
+      "approach": "选王国看两点：离主要战场近（有仗打有战利品）且文化与你部队兵种匹配；效忠后跟随军团刷战功，王国会按功分配封地。",
+      "walkthrough": "1. 家族 3 级后找国王宣誓效忠。2. 加入军团打大仗刷影响力。3. 用影响力在投票中抢封地。4. 优先要繁荣度高的城镇而非城堡。"
+    },
+    "missables": ["效忠后敌对王国会没收你的工坊/商队，效忠前先转移资产"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 封臣获得封地 + 任务剧情流程"
+  },
+  {
+    "node_id": "bl2_ch3_loyalty",
+    "chapter": 3,
+    "objective_ids": ["govern_first_fief"],
+    "title": "领地治理与防叛乱",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "异文化城镇忠诚度会持续下降，跌破 25 就会叛乱，拿到封地先看忠诚。",
+      "approach": "三步急救：换同文化总督；清空建筑队列让默认「节庆与游戏」生效；清理周边藏身处并争取通过加忠诚政策。",
+      "walkthrough": "1. 派与城镇同文化的同伴当总督。2. 取消在建项目，城镇自动跑节庆与游戏（每日+忠诚）。3. 清理附近藏身处提升治安。4. 王国界面推动「宽恕法案」「公民权」等加忠诚政策。5. 忠诚稳定后再建谷仓等实用建筑。"
+    },
+    "missables": ["忠诚 <25 且持续为负时叛乱几乎必然，别把主力驻军放异文化新城"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站 1.3 自立求助"
+  },
+  {
+    "node_id": "bl2_ch4_found_kingdom",
+    "chapter": 4,
+    "objective_ids": ["found_own_kingdom"],
+    "title": "自立建国条件与准备",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "自立前先攒钱、攒影响力、攒同文化领主关系，并准备好龙旗路线。",
+      "approach": "自立硬条件：家族 4 级 + 独立或脱离王国 + 控制至少一座定居点；软条件：50 万第纳尔、主力精锐 200+、2~3 座稳固城镇。",
+      "walkthrough": "1. 家族 4 级且攒够 50 万第纳尔。2. 拿下 2~3 座繁荣城镇并稳定忠诚。3. 与目标领主刷好关系。4. 在大地图家族界面点击建国或递交龙旗建国。5. 立即用影响力过「皇家卫队」「贵族随从」等加部队上限政策。"
+    },
+    "missables": ["建国后立刻会被邻国宣战，准备不足就是四面楚歌"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 任务剧情流程 + 骑砍中文站 1.3 自立求助 + Blink5 Clan Tier"
+  },
+  {
+    "node_id": "bl2_ch4_lords",
+    "chapter": 4,
+    "objective_ids": ["recruit_lords"],
+    "title": "招募领主与王国政策",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "新王国最缺领主，优先招募同文化、无封地或对原王国不满的家族。",
+      "approach": "与目标领主对话劝降，成功率看关系、性格与对方处境；政策投票用影响力推进神级政策。",
+      "walkthrough": "1. 与无封地领主对话招募（给钱或承诺封地）。2. 优先拉同文化家族。3. 王国界面投票：必过「皇家卫队」（部队上限）、「贵族随从」、「宽恕法案」（忠诚）。4. 避开减忠诚、削领主收益的坑政策。"
+    },
+    "missables": ["劝降失败会掉关系，别对着忠诚度高的领主反复试"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 任务剧情流程"
+  },
+  {
+    "node_id": "bl2_ch5_dragon_banner",
+    "chapter": 5,
+    "objective_ids": ["assemble_dragon_banner"],
+    "title": "龙旗主线：碎片与递交",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "龙旗碎片在各地藏身处首领手中，集齐三片组装后即可递交。",
+      "approach": "主线推进到寻旗阶段后，地图上会标出藏身处：清剿拿到碎片；递交前务必做好建国准备，因为递交后阴谋任务立刻开始。",
+      "walkthrough": "1. 按任务追踪清剿标记的藏身处。2. 三片集齐后与两位导师对话组装。3. 递交前检查：家族 4 级 + 50 万第纳尔 + 2~3 座稳固城镇。4. 选择支持帝国或反帝国路线递交。5. 递交后立刻准备应对阴谋势力。"
+    },
+    "missables": ["过早递交龙旗而国力不足，是多数玩家坏档的原因"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 主线任务攻略 + 骑砍中文站阴谋任务讨论"
+  },
+  {
+    "node_id": "bl2_ch5_conspiracy",
+    "chapter": 5,
+    "objective_ids": ["suppress_conspiracy"],
+    "title": "阴谋值与决战准备",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "递交龙旗后阴谋值开始增长，涨到 2000 会触发反帝国势力集体宣战。",
+      "approach": "阴谋任务的核心不是完成而是拖延：不断接取阴谋清剿任务压低进度条，同时扩充主力军团备战。",
+      "walkthrough": "1. 阴谋任务刷新后第一时间接取。2. 清剿阴谋部队与商队拖住进度。3. 期间继续扩军、囤粮、补满精锐。4. 进度实在压不住时，集中主力先打残一个宣战国。"
+    },
+    "missables": ["阴谋任务超时未处理会加速进度条上涨"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站阴谋任务机制讨论 + 3DM 主线任务攻略"
+  },
+  {
+    "node_id": "bl2_ch4_war_defense",
+    "chapter": 4,
+    "objective_ids": ["kingdom_defense_war"],
+    "title": "王国保卫战与战场指挥",
+    "preferred_zone_ids": ["battle_plain"],
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "王国战争期间的野外遭遇战，按敌我兵种构成选择阵型再开打。",
+      "approach": "开战先读战场摘要：敌方骑兵占比高就长枪方阵，弓骑占比高就圆阵背靠边缘；自身血量低于一半退回步兵阵后。",
+      "walkthrough": "1. 部署阶段观察敌方兵种占比与地形。2. 步兵按威胁结方阵或圆阵。3. 弓弩手占高地，骑兵侧翼待命。4. 接战后优先处理敌方精锐与将领。5. 胜利后清点俘虏与战利品再回城。"
+    },
+    "missables": ["战斗中阵亡的贵族同伴无法复活（直面人生模式）"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 图文全教程 + 骑砍中文站多源核验"
+  },
+  {
+    "node_id": "bl2_ch6_siege",
+    "chapter": 6,
+    "objective_ids": ["conquer_calradia"],
+    "title": "大规模攻城战术",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "攻城优先用器械拆防御：砸开城墙与城门再总攻，伤亡会小很多。",
+      "approach": "围城后先造投石机，造好立刻移入预备队，攒 4 台同时摆出齐射；拆光敌方弩炮与城墙后再让部队冲锋。",
+      "walkthrough": "1. 围城并建造攻城营地。2. 投石机造好即点移入预备队（防被逐个击毁）。3. 攒满 4 台同时部署齐射。4. 拆光敌方守城器械与城墙。5. 步兵 F1+F3 总攻，优先占城墙破口。"
+    },
+    "missables": ["守军弩炮会优先打已部署的投石机，单台部署等于白送"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 图文全教程"
+  },
+  {
+    "node_id": "bl2_ch6_unify",
+    "chapter": 6,
+    "objective_ids": ["unify_calradia"],
+    "title": "统一卡拉迪亚收尾",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "后期胜利靠的不是一座城，而是同时能维持多个军团的国力与军饷。",
+      "approach": "后期把领地经济做成正循环：繁荣城镇+工坊+商队供养军团；用连续攻城战打崩敌国财政，再劝降其领主。",
+      "walkthrough": "1. 保持每日收入为正，军饷缺口就裁低阶兵。2. 组建 2~3 个军团分线攻城。3. 每攻下一城立刻派同文化总督维稳。4. 敌国领主失地后逐个劝降。5. 最后一个王国投降即统一。"
+    },
+    "missables": ["后期四处救火会拖垮经济，放弃边缘封地保核心区是常规操作"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 图文全教程"
+  }
+]

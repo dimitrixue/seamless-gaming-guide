@@ -4,7 +4,7 @@
   "engine": "TaleWorlds Engine",
   "adapter_type": "csharp_submodule",
   "transport": "http_push / ws_ingest",
-  "status": "scaffold",
+  "status": "active_dev",
   "coord_system": {
     "up_axis": "z",
     "handedness": "right",
@@ -12,15 +12,19 @@
     "yaw_zero": "north_+y"
   },
   "capabilities": {
-    "position": false,
-    "heading": false,
+    "position": true,
+    "heading": true,
     "camera": false,
-    "vitals": false,
-    "objective": false,
-    "region": false,
-    "economy": false,
-    "entities": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
     "screen_capture": true
   },
-  "notes": "Scaffold for C# SubModule pushing campaign-map or battle-mission telemetry directly to the unified server."
+  "window_capture": {
+    "process_names": ["Bannerlord.exe", "Bannerlord.Native.exe", "TaleWorlds.MountAndBlade.Launcher.exe"],
+    "window_titles": ["Mount & Blade II: Bannerlord"]
+  },
+  "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping."
 }

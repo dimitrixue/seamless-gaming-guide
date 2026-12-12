@@ -1,0 +1,326 @@
+[
+  {
+    "card_id": "card_trade_route",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "跑商路线与差价判断",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["跑商", "贸易", "差价", "物价"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "买东西看绿色价格（低于均价），卖东西看红色价格（高于均价）。",
+      "approach": "留意 extensions.trade_tip 的实时 Top 差价商路：进城后按提示的买入城/卖出城跑，利润随战乱实时变化，别死背静态攻略价。",
+      "walkthrough": "1. 打开城镇交易界面，价格绿色买、红色卖。2. 参考 HUD 上 trade_tip 的实时建议路线。3. 大额买卖前先看周边城镇价格确认。4. 商队与工坊会平抑物价，别在同一路线反复刷。"
+    },
+    "source_ref": "3DM 跑商心得 + Vaagame"
+  },
+  {
+    "card_id": "card_workshop_pick",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "工坊选址与类型",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["工坊", "工厂", "开厂", "赚钱"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "工坊赚不赚钱看三件事：绑定村庄的原料、同类工坊竞争、城镇繁荣度。",
+      "approach": "选周边绑定村庄产对应原料的城镇开厂（产铁村配铁匠铺、产羊毛村配织布坊），避开已有多家同类工坊的城镇。",
+      "walkthrough": "1. 点开城镇，查看其绑定村庄的产出。2. 选择原料匹配的工坊类型。3. 确认该城同类工坊少于 2 家。4. 买下后按月观察收益，亏损就换类型。"
+    },
+    "source_ref": "GamerOfPassion Best Workshops + 3DM 工厂开设方法"
+  },
+  {
+    "card_id": "card_smithing_orders",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "打铁订单与熔炼刷配件",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["打铁", "锻造", "熔炼", "订单"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "铁匠铺里优先熔炼战利品，解锁配件后专打高收益订单。",
+      "approach": "熔炼武器解锁配件，按收益/体力比选订单：标枪与双手剑订单通常最赚；高级材料性价比不如低级材料稳定。",
+      "walkthrough": "1. 熔炼所有缴获武器。2. 观察解锁出的高价值配件。3. 接收益/体力比最高的订单。4. 订单外锻造的武器卖给领主出价更高。"
+    },
+    "source_ref": "9game 锻造打铁赚钱指南 + TheGamer Smithing"
+  },
+  {
+    "card_id": "card_loyalty_crisis",
+    "card_type": "hazard",
+    "chapter": 3,
+    "title": "忠诚度跌破危机急救",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["忠诚度", "叛乱", "领地", "治理"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "任一城镇忠诚低于 35 且下降，就要立即启动急救三步。",
+      "approach": "①换同文化总督 ②清空建筑队列让「节庆与游戏」自动运行 ③清周边藏身处 + 推动加忠诚政策；三项叠加可以止住跌势。",
+      "walkthrough": "1. 换同文化同伴任总督。2. 取消当前建筑队列。3. 亲自清剿周边藏身处。4. 王国界面投票过「宽恕法案」「公民权」。5. 忠诚回到 50 以上再恢复建设。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_governor_match",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "总督文化匹配与岗位",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["总督", "文化", "忠诚", "管理"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "异文化城镇必须派同文化总督，否则忠诚度每天吃 -3 惩罚。",
+      "approach": "为每个文化区准备一名管理系同伴：同文化总督 + 高管理技能，城镇忠诚、繁荣与税收全面受益。",
+      "walkthrough": "1. 在酒馆招募各文化的管理型同伴。2. 占领新城后立即指派同文化总督。3. 优先点管理、魅力类技能。4. 总督面板观察每日忠诚变化。"
+    },
+    "source_ref": "3DM 封地经营指南"
+  },
+  {
+    "card_id": "card_noble_recruits",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "贵族兵征募路线",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["贵族兵", "征募", "巴弓", "具装"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "顶级贵族兵只在城堡绑定的村庄刷新，留意附近征募点的罗盘提示。",
+      "approach": "巴旦尼亚贵族青年→费奥纳冠军、帝国维格拉新兵→精英具装骑兵、库赛特贵族之子→可汗卫士；村庄里刷贵族兵需要与当地要人高关系。",
+      "walkthrough": "1. 打开附近城堡，查看其绑定村庄。2. 前往这些村庄与要人提升关系。3. 每次村庄刷新时优先招贵族兵。4. 按目标兵线规划：巴弓/具装/可汗各取所需。"
+    },
+    "source_ref": "bannerlord XML 贵族兵线 + 3DM 全兵种进阶表"
+  },
+  {
+    "card_id": "card_kingdom_policies",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "王国政策：神级与坑",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["政策", "王国", "影响力", "投票"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "政策投票别乱投：认准加部队上限与加忠诚的神级政策。",
+      "approach": "必过：皇家卫队（部队上限）、贵族随从、宽恕法案、公民权（忠诚）；避开：减忠诚、削弱领主收益或养肥他国的政策。",
+      "walkthrough": "1. 王国界面查看待决政策。2. 用影响力投「皇家卫队」「贵族随从」。3. 领地异文化多时优先「宽恕法案」「公民权」。4. 对自己不利的政策投反对或弃权。"
+    },
+    "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 任务剧情流程"
+  },
+  {
+    "card_id": "card_found_kingdom_prep",
+    "card_type": "quest",
+    "chapter": 4,
+    "title": "自立建国准备清单",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": ["found_own_kingdom"],
+    "tags": ["自立", "建国", "准备"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "自立三大硬条件：家族 4 级、一座定居点、非王国封臣状态。",
+      "approach": "软条件：50 万第纳尔、200+ 精锐、2~3 座忠诚稳定的城镇、若干同文化领主盟友；缺一不可仓促建国。",
+      "walkthrough": "1. 家族等级升到 4 级。2. 攒 50 万第纳尔并囤满粮草。3. 稳定 2~3 座核心城镇。4. 与目标领主刷好关系。5. 脱离王国或直接递交龙旗建国。"
+    },
+    "source_ref": "3DM 任务剧情流程 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_marriage_companions",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "婚姻、同伴与岗位分工",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["结婚", "婚姻", "同伴", "军需官", "医生"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "家族早期就该定下四大岗位：军需官（管理）、医生（医术）、斥候（侦察）、工程师（工程）。",
+      "approach": "酒馆招对应技能流浪者补齐岗位；婚姻对象挑有家族背景与技能加成者，婚后可作为岗位主力。",
+      "walkthrough": "1. 酒馆逐城查看流浪者技能。2. 按四大岗位各配一人。3. 与领主女儿/儿子对话求婚（高魅力易成功）。4. 婚后把配偶编入部队任岗位。"
+    },
+    "source_ref": "3DM 结婚方法介绍 + 开局思路分享"
+  },
+  {
+    "card_id": "card_conspiracy_control",
+    "card_type": "hazard",
+    "chapter": 5,
+    "title": "阴谋值防爆管理",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": ["suppress_conspiracy"],
+    "tags": ["阴谋", "龙旗", "宣战", "主线"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "阴谋值是递交龙旗后的定时炸弹：涨满 2000 就会触发大规模宣战。",
+      "approach": "阴谋任务刷新后立即处理，用清剿任务反复压低进度；同时扩军备战，别让进度条在战争准备完成前见顶。",
+      "walkthrough": "1. 任务面板盯住阴谋进度。2. 阴谋任务一出立即接取并完成。3. 主战军团扩充到 300+。4. 若进度失控，先发制人打击最弱宣战国。"
+    },
+    "source_ref": "骑砍中文站阴谋任务机制讨论"
+  },
+  {
+    "card_id": "card_banner_timing",
+    "card_type": "quest",
+    "chapter": 5,
+    "title": "龙旗递交时机",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": ["assemble_dragon_banner"],
+    "tags": ["龙旗", "主线", "递交", "时机"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "龙旗随时可以递交，但递交即开启阴谋决战倒计时。",
+      "approach": "建议家族 4 级、50 万第纳尔、2~3 座稳固城镇、300+ 精锐后再递交；条件不足时把碎片留在手里拖主线。",
+      "walkthrough": "1. 集齐三片龙旗碎片。2. 评估自身国力是否达标。3. 达标后选择帝国/反帝国阵营递交。4. 递交后立刻转入阴谋值管理阶段。"
+    },
+    "source_ref": "3DM 主线任务攻略 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_siege_engine_micro",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "攻城器械微操：投石机齐射",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["攻城", "投石机", "器械", "微操"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "围城期盯住投石机建造进度，造好立刻移入预备队。",
+      "approach": "单台部署会被守城弩炮逐个点名；攒满 4 台同时摆出齐射，先拆敌方弩炮再拆城墙，破口后再总攻。",
+      "walkthrough": "1. 围城后营地造投石机。2. 每台造好立即移入预备队。3. 攒 4 台后同时部署。4. 齐射拆光敌方弩炮与城墙。5. 破口后步兵总攻。"
+    },
+    "source_ref": "骑砍中文站 1.3 自立求助"
+  },
+  {
+    "card_id": "card_siege_tactics",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "攻城总攻与破口战术",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["攻城", "破口", "城墙", "总攻"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "城墙砸出破口后从破口主攻，梯子与攻城塔只作佯攻。",
+      "approach": "破口战双方会在缺口绞肉：先让重装步兵开进，弓弩手在缺口外射击支援，骑兵进城后直奔城门放友军进城。",
+      "walkthrough": "1. 器械破口后编组重步兵。2. 步兵 F1+F3 冲缺口，弓弩手跟进输出。3. 骑兵进城后占领城门放后续部队。4. 巷战阶段逐步清理，别追逃兵。"
+    },
+    "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 图文全教程"
+  },
+  {
+    "card_id": "card_formation_anti_horse_archer",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "反弓骑阵型：圆阵与背靠边缘",
+    "zone_ids": [],
+    "enemy_kinds": ["库赛特可汗卫士", "库赛特重装骑射手", "响马头领"],
+    "quest_ids": [],
+    "tags": ["阵型", "弓骑", "圆阵", "F3+F4"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "敌方弓骑占比高时，让步兵结圆阵（F3+F4）并背靠地图边缘。",
+      "approach": "圆阵压缩弓骑的绕射空间，背靠边缘防止被绕后；己方弓弩手站圆阵内侧输出，骑兵等对方减速再截停冲锋。",
+      "walkthrough": "1. 选中步兵按 F3+F4 圆阵。2. 全军移动到地图边缘或树林。3. 弓弩手 F1+F4 进圆阵内侧。4. 敌方减速时骑兵 F1+F3 截停。5. 截停后步兵变 F1+F3 掩杀。"
+    },
+    "source_ref": "骑砍中文站 + 多源战术讨论"
+  },
+  {
+    "card_id": "card_formation_anti_heavy_cav",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "反重骑阵型：长枪方阵",
+    "zone_ids": [],
+    "enemy_kinds": ["帝国精英具装骑兵", "瓦兰迪亚方旗骑士", "阿塞莱马穆鲁克重骑兵", "斯特吉亚精锐亲卫骑兵"],
+    "quest_ids": [],
+    "tags": ["阵型", "重骑", "方阵", "长枪"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "敌方重骑多时，长枪步兵结方阵（F3+F2）顶在最前吸收冲锋。",
+      "approach": "方阵 + 弩手射马是第一优先级：重骑失去战马就是重甲步兵；己方骑兵绕后对冲，避免在开阔地背对冲锋线。",
+      "walkthrough": "1. 长枪步兵 F3+F2 方阵，侧翼贴地形。2. 弩手后排集火战马。3. 敌方冲锋陷阵后己方骑兵绕后。4. 落马重骑交给步兵围剿。"
+    },
+    "source_ref": "骑砍中文站 + 多源战术讨论"
+  },
+  {
+    "card_id": "card_food_morale",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "粮草与士气管理",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["粮草", "士气", "食物", "军饷"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "粮草天数低于 3 天必须补粮，断粮会让部队持续逃亡。",
+      "approach": "食物多样性影响士气：谷物为主，肉、酒、奶酪各带一些；胜仗与按时发饷也加士气。",
+      "walkthrough": "1. 每次进城镇检查粮草天数。2. 低于 5 天就买入谷物等补给。3. 保持食物种类 3 种以上。4. 军饷不足时裁掉冗余低阶兵。"
+    },
+    "source_ref": "3DM 图文全教程"
+  },
+  {
+    "card_id": "card_quest_deadline",
+    "card_type": "hazard",
+    "chapter": 1,
+    "title": "任务时限与超时惩罚",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["任务", "时限", "超时", "好感"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "任务日志里剩余天数少于 3 天的任务要优先处理。",
+      "approach": "超时通常扣任务给予者好感与声望：接任务前先看路程，护送/寻人/剿匪类短期任务优先，长线任务量力而行。",
+      "walkthrough": "1. 按 J 打开任务日志排序剩余时间。2. 优先做剩 3 天内的任务。3. 接任务前估算往返路程。4. 没把握的 20+ 天任务直接放弃。"
+    },
+    "source_ref": "3DM 图文全教程 + 开局思路分享"
+  },
+  {
+    "card_id": "card_companion_roles",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "同伴岗位补缺与流浪者定位",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["同伴", "军需官", "医生", "斥候", "工程师"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "队伍四大岗位缺一不可，参考 HUD 同伴雷达找最近的酒馆人才。",
+      "approach": "军需官管后勤（管理）、医生管战后恢复（医术）、斥候管视野移速（侦察）、工程师管围城（工程）；按缺口去最近城镇酒馆招人。",
+      "walkthrough": "1. 打开队伍面板看四岗位技能值。2. 按 HUD 同伴雷达提示前往最近城镇。3. 酒馆招募对应技能流浪者。4. 指派到缺口岗位。"
+    },
+    "source_ref": "开局思路分享 + 3DM 队友选择心得"
+  }
+]
