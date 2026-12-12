@@ -5,6 +5,7 @@ import asyncio
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import sys
 from typing import Any
 
 from aiohttp import WSMsgType, web
@@ -500,6 +501,9 @@ def create_app(
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     repo_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Seamless Gaming Guide unified telemetry server")
     parser.add_argument("--host", default="127.0.0.1")

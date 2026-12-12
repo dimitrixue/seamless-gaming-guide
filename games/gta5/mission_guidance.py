@@ -8,10 +8,16 @@ import re
 import time
 from typing import Any, Literal
 
-from .evasion_copilot import EvasionGuidance, EvasionTracker, MissionEvasionConstraints, normalize_telemetry
+from .evasion_copilot import (
+    EvasionGuidance,
+    EvasionTracker,
+    MissionEvasionConstraints,
+    _clean_protagonist,
+    normalize_telemetry,
+)
 from .rag_retriever import (
     ASSASSINATION_KEYS, ENDING_KEYS, get_tactical_context, mission_brief,
-    normalize_mission_name, resolve_catalog_key, story_knowledge,
+    normalize_mission_name, random_events, resolve_catalog_key, story_knowledge,
 )
 
 
@@ -725,6 +731,7 @@ class MissionCoordinator:
         self.visual_summary_epoch: int = 0
         self.story_chapter = 1
         self.big_score_finished = False
+        self._reminded_events: set[str] = set()
 
     def set_player_correction(self, text: str) -> None:
         cleaned = text.strip()
@@ -815,6 +822,10 @@ class MissionCoordinator:
         clean_steps = kb_ctx.get("clean_steps") or []
         walkthrough = kb_ctx["walkthrough"]
         approach = kb_ctx["approach"]
+        if not telemetry_stale:
+            raw_chapter = telem.get("chapter")
+            if isinstance(raw_chapter, int) and not isinstance(raw_chapter, bool) and 1 <= raw_chapter <= 6:
+                self.story_chapter = max(self.story_chapter, raw_chapter)
         if not telemetry_stale and telem.get("is_mission_active") is True and catalog_key:
             if catalog_key in ENDING_KEYS:
                 self.big_score_finished = True
@@ -951,6 +962,20 @@ class MissionCoordinator:
             if nearby_optional in ASSASSINATION_KEYS - {"assassin_valet"}:
                 reminder = "先别接这项可选暗杀，等《大干一票》结算后再回来。"
                 fields = {**fields, "goal": "保留可选暗杀任务机会", "action": reminder}
+        if (
+            not telemetry_stale
+            and not telem.get("is_mission_active")
+            and not telem.get("is_cutscene_active")
+            and (norm.wanted_level or 0) == 0
+            and reminder is None
+        ):
+            matched_event = _match_random_event_reminder(telem, self.story_chapter, self._reminded_events)
+            if matched_event is not None:
+                ev_id, ev_title, ev_reminder = matched_event
+                self._reminded_events.add(ev_id)
+                reminder = ev_reminder
+                sub_label = ev_title
+                fields = {**fields, "goal": ev_title, "action": ev_reminder}
         if catalog_key in ASSASSINATION_KEYS - {"assassin_valet"} and not self.big_score_finished:
             reminder = "可选暗杀的投资机会可留到《大干一票》结算后。若本次继续，可在详细指引查看该任务的股票时机。"
         sources = walkthrough.get("approaches", {}).get(approach, walkthrough).get("sources", [])
@@ -1107,6 +1132,46 @@ class MissionCoordinator:
             uncertainties=ev_list_merge(un_all),
             reset_reason=reset_reason,
         )
+
+
+def _match_random_event_reminder(
+    telem: dict[str, Any],
+    chapter: int,
+    reminded_ids: set[str],
+) -> tuple[str, str, str] | None:
+    """Match a chapter-gated protagonist + zone random-event reminder."""
+    protagonist = _clean_protagonist(telem.get("protagonist"))
+    if not protagonist:
+        return None
+    loc = telem.get("location") or {}
+    if not isinstance(loc, dict):
+        return None
+    zone_code = str(loc.get("zone_code") or "").strip().upper()
+    zone_name = str(loc.get("zone_name") or "").strip().casefold()
+    if not zone_code and not zone_name:
+        return None
+    for event in random_events():
+        event_id = str(event.get("event_id") or "").strip()
+        if not event_id or event_id in reminded_ids:
+            continue
+        if protagonist not in (event.get("protagonists") or []):
+            continue
+        min_ch = event.get("min_chapter", 1)
+        max_ch = event.get("max_chapter")
+        if isinstance(min_ch, int) and chapter < min_ch:
+            continue
+        if isinstance(max_ch, int) and chapter > max_ch:
+            continue
+        codes = {str(c).strip().upper() for c in (event.get("zone_codes") or []) if c}
+        keywords = [str(kw).strip().casefold() for kw in (event.get("zone_keywords") or []) if kw]
+        code_hit = bool(zone_code and zone_code in codes)
+        name_hit = bool(zone_name and any(kw in zone_name for kw in keywords))
+        if code_hit or name_hit:
+            title = str(event.get("title") or event_id)
+            reminder = str(event.get("reminder") or "").strip()
+            if reminder:
+                return (event_id, title, reminder)
+    return None
 
 
 def ev_list_merge(items: list[str]) -> list[str]:

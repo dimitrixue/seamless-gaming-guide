@@ -157,6 +157,11 @@ def story_knowledge() -> dict:
     return _load_json("story_knowledge.json") or _load_json("story_walkthroughs.json")
 
 
+def random_events() -> list[dict[str, Any]]:
+    events = _load_json("random_events.json").get("events", [])
+    return [item for item in events if isinstance(item, dict)]
+
+
 ENDING_KEYS = frozenset({"something_sensible", "the_time_s_come", "the_third_way"})
 
 

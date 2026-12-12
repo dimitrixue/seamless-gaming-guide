@@ -21,6 +21,6 @@
     "corner_radius_px": 0,
     "border_width_px": 2,
     "scanline_opacity": 0.0,
-    "preferred_anchor": "bottom_left"
+    "preferred_anchor": "top_right"
   }
 }

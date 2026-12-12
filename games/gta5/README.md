@@ -35,6 +35,6 @@ python -m core.coverage --game gta5
 
 `story_graph.json` 保留有实际阶段指引的节点。Mod 监控的 97 个任务脚本都有结构化攻略，具体阶段仍按遥测或玩家描述匹配。`cards.json` 按当前任务和进度检索，包括抢劫筹备和分红取舍。暗杀提示使用已识别的任务或近处明确命名的任务标记。金牌条件和股票时机来自任务知识库。股票价格和团员解锁状态由玩家在游戏里确认。
 
-`pois.json` 包含六类共 240 个原生 RAGE 坐标，来源、固定版本和许可证见 `knowledge/sources.json`。`python games/gta5/tools/import_collectibles.py <coords.h>` 可重新生成。地图点位按已知章节过滤，HUD 以当前位置和朝向计算方位。静态点位的拾取状态取决于遥测是否报告对应 ID。当前任务标记直接进入 `entities.nearby_interactables`。
+`pois.json` 包含六类共 240 个原生 RAGE 坐标，来源、固定版本和许可证见 `knowledge/sources.json`。`python games/gta5/tools/import_collectibles.py <coords.h>` 可重新生成。地图点位按已知章节过滤，HUD 以当前位置和朝向计算方位。静态点位的拾取状态取决于遥测是否报告对应 ID。当前任务标记直接进入 `entities.nearby_interactables`。自由探索期间结合 `protagonist` 与区域位置自动推送三主角切换及隐藏/限时随机事件提醒（如利他教搭便车与劫案团员解锁）。
 
 章节使用本次 Mod 会话观测到的任务和可用进度信号。Mod 重新加载后会重新观测。跨存档和上次会话的进度需以游戏内存档为准。

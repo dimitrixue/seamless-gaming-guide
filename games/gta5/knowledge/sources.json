@@ -13,5 +13,6 @@
     "source": "https://github.com/rootBrz/collectibles-on-map-gta-5/blob/f56097d2230ea67de43dd26ae868c5a9792d7f43/src/collectibles/coords.h",
     "license": "LGPL-2.1-only (collectibles.LICENSE)",
     "changes": "Project six native XYZ tables into the standard POI format, retaining source order and adding Chinese labels and spoiler gates. All 240 positions come from the source tables."
-  }
+  },
+  "random_events_notes": "random_events.json contains original Chinese protagonist-switch and hidden/missable random event reminders gated by chapter and keyed on native RAGE GET_NAME_OF_ZONE zone codes and localized zone names."
 }

@@ -3,9 +3,11 @@ from __future__ import annotations
 import argparse
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 from urllib.request import urlopen
 
@@ -37,13 +39,28 @@ def _stop(process: subprocess.Popen) -> None:
 
 def _start(stack: ExitStack, module: str, log_name: str, *args: str) -> subprocess.Popen:
     log = stack.enter_context((RUNTIME / log_name).open("a", encoding="utf-8"))
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     process = subprocess.Popen(
         [sys.executable, "-u", "-m", module, *args], cwd=ROOT,
-        stdout=log, stderr=subprocess.STDOUT,
+        stdout=log, stderr=subprocess.STDOUT, env=env,
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0,
     )
     stack.callback(_stop, process)
     return process
+
+
+def _has_fresh_legacy_telemetry(max_age_sec: float = 30.0) -> bool:
+    candidates = [Path(tempfile.gettempdir()) / "gtav_ai_telemetry.json"]
+    if os.name == "nt":
+        candidates.append(Path.home() / "AppData" / "Local" / "Temp" / "gtav_ai_telemetry.json")
+    now = time.time()
+    for path in candidates:
+        try:
+            if path.is_file() and (now - path.stat().st_mtime) <= max_age_sec:
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def main() -> int:
@@ -51,6 +68,7 @@ def main() -> int:
     parser.add_argument("--file-bridge", action="store_true", help="启动旧版 Mod 的文件遥测桥接")
     parser.add_argument("--source", type=Path, help="覆盖文件桥接的遥测位置")
     parser.add_argument("--no-hud", action="store_true")
+    parser.add_argument("--auto-hide", action="store_true", help="HUD 提示超时后自动隐藏（默认常驻显示）")
     parser.add_argument("--once", metavar="QUESTION")
     parser.add_argument("--screen-mode", choices=("auto", "always", "never"), default="auto")
     parser.add_argument("--diagnose", action="store_true", help="检查窗口和统一遥测，随后退出")
@@ -78,11 +96,18 @@ def main() -> int:
                         return 1
                     time.sleep(0.15)
 
-            if args.file_bridge or args.source:
+            use_bridge = args.file_bridge or args.source is not None
+            if not use_bridge and _has_fresh_legacy_telemetry():
+                print("[gta5] 检测到旧版文件遥测正在更新，已自动启用文件遥测桥接。", flush=True)
+                use_bridge = True
+            if use_bridge:
                 source = ["--source", str(args.source.resolve())] if args.source else []
                 _start(stack, "games.gta5.adapter", "gta5-bridge.log", "--server", SERVER, *source)
             if not args.no_hud and args.once is None:
-                _start(stack, "core.hud_overlay", "gta5-hud.log", "--server", SERVER, "--game", "gta5")
+                hud_args = ["--server", SERVER, "--game", "gta5"]
+                if not args.auto_hide:
+                    hud_args.append("--pinned")
+                _start(stack, "core.hud_overlay", "gta5-hud.log", *hud_args)
 
             cli = [sys.executable, "-m", "core.guide_cli", "--game", "gta5", "--server", SERVER,
                    "--screen-mode", args.screen_mode, "--push-to-hud"]

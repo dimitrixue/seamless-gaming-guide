@@ -1541,6 +1541,8 @@ class HudAppController(QObject):
         initial_game_id: str | None = None,
         games_dir: Path | None = None,
         hotkeys_path: Path | None = None,
+        *,
+        pinned: bool = False,
     ) -> None:
         super().__init__()
         self.app = app
@@ -1609,9 +1611,37 @@ class HudAppController(QObject):
         if self._active_game_id:
             self._apply_game_theme(self._active_game_id)
 
+        self._pinned = False
         self._setup_tray()
+        if pinned:
+            self._set_pinned(True, show_initial=True)
         print(f"[hud] ready server={self.server_url} game={self._active_game_id}", flush=True)
         print(f"[hud] hotkey_status={self._reg_status}", flush=True)
+
+    def _set_pinned(self, pinned: bool, *, show_initial: bool = False) -> None:
+        self._pinned = bool(pinned)
+        self.hud._pinned = self._pinned
+        if self._pinned:
+            self.hud._ttl_timer.stop()
+            self.hud._show_ttl_bar = False
+            if show_initial and not self.hud.isVisible() and not self._hud_suppressed:
+                self.hud.render_hint(
+                    HudHint(
+                        game_id=self._active_game_id or "default",
+                        hint_level="direction",
+                        title="引路人已就绪",
+                        body=(
+                            f"按 {self._bindings.progressive_guide} 获取指引 · "
+                            f"{self._bindings.toggle_collectibles} 任务/收集 · "
+                            f"{self._bindings.screen_analyze} 识图 · "
+                            f"{self._bindings.quick_ask} 提问 · "
+                            f"{self._bindings.toggle_hud} 显隐"
+                        ),
+                    ),
+                    used_screen=False,
+                )
+        elif self.hud.isVisible():
+            self.hud._ttl_timer.start()
 
     def _setup_tray(self) -> None:
         if not QSystemTrayIcon.isSystemTrayAvailable():
@@ -1634,6 +1664,10 @@ class HudAppController(QObject):
         act_ask.triggered.connect(lambda: self._handle_hotkey_action("quick_ask"))
         act_tog = QAction(f"显示 / 隐藏 HUD ({self._bindings.toggle_hud})", menu)
         act_tog.triggered.connect(lambda: self._handle_hotkey_action("toggle_hud"))
+        act_pin = QAction("常驻显示（不自动隐藏）", menu)
+        act_pin.setCheckable(True)
+        act_pin.setChecked(self._pinned)
+        act_pin.toggled.connect(lambda checked: self._set_pinned(checked))
         act_hk = QAction("热键设置...", menu)
         act_hk.triggered.connect(self._open_hotkey_settings)
 
@@ -1653,6 +1687,7 @@ class HudAppController(QObject):
         menu.addAction(act_scr)
         menu.addAction(act_ask)
         menu.addAction(act_tog)
+        menu.addAction(act_pin)
         menu.addSeparator()
         menu.addAction(act_hk)
         menu.addMenu(theme_menu)
@@ -2485,11 +2520,15 @@ def _run_self_test() -> int:
 
 def main() -> int:
     global _INCLUDE_HUD_IN_CAPTURE
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Theme-adaptive transparent click-through HUD overlay")
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
     parser.add_argument("--game", default=None, help="Optional initial game_id")
     parser.add_argument("--self-test", action="store_true", help="Run headless HUD theme/layout self-test")
     parser.add_argument("--include-in-capture", action="store_true", help="Include the HUD when recording a demo")
+    parser.add_argument("--pinned", action="store_true", help="Keep HUD visible without auto-fading after TTL")
     args = parser.parse_args()
     _INCLUDE_HUD_IN_CAPTURE = args.include_in_capture
 
@@ -2506,7 +2545,7 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game)
+    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game, pinned=args.pinned)
     controller.start_background_ws()
 
     def _sigint(_signum: int, _frame: Any) -> None:
