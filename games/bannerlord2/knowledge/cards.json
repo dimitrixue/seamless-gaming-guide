@@ -11,9 +11,9 @@
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
-      "direction": "买东西看绿色价格（低于均价），卖东西看红色价格（高于均价）。",
-      "approach": "留意 extensions.trade_tip 的实时 Top 差价商路：进城后按提示的买入城/卖出城跑，利润随战乱实时变化，别死背静态攻略价。",
-      "walkthrough": "1. 打开城镇交易界面，价格绿色买、红色卖。2. 参考 HUD 上 trade_tip 的实时建议路线。3. 大额买卖前先看周边城镇价格确认。4. 商队与工坊会平抑物价，别在同一路线反复刷。"
+      "direction": "价格颜色看绿色：买入绿色（低于均价）与卖出绿色（高于均价）都划算，红色一律是亏本价。",
+      "approach": "留意 HUD 实时跑商参谋的 Top 差价商路：进城后按提示的买入城/卖出城跑，利润随战乱实时变化，别死背静态攻略价。",
+      "walkthrough": "1. 打开城镇交易界面：买入看绿色、卖出同样看绿色。2. 参考 HUD 上跑商参谋的实时建议路线。3. 大额买卖前先看周边城镇价格确认。4. 商队与工坊会平抑物价，别在同一路线反复刷。"
     },
     "source_ref": "3DM 跑商心得 + Vaagame"
   },
@@ -132,7 +132,7 @@
     "title": "自立建国准备清单",
     "zone_ids": [],
     "enemy_kinds": [],
-    "quest_ids": ["found_own_kingdom"],
+    "quest_ids": [],
     "tags": ["自立", "建国", "准备"],
     "requires_partner": false,
     "difficulty_variants": null,
@@ -168,7 +168,7 @@
     "title": "阴谋值防爆管理",
     "zone_ids": [],
     "enemy_kinds": [],
-    "quest_ids": ["suppress_conspiracy"],
+    "quest_ids": [],
     "tags": ["阴谋", "龙旗", "宣战", "主线"],
     "requires_partner": false,
     "difficulty_variants": null,
@@ -186,7 +186,7 @@
     "title": "龙旗递交时机",
     "zone_ids": [],
     "enemy_kinds": [],
-    "quest_ids": ["assemble_dragon_banner"],
+    "quest_ids": [],
     "tags": ["龙旗", "主线", "递交", "时机"],
     "requires_partner": false,
     "difficulty_variants": null,
@@ -241,13 +241,13 @@
     "zone_ids": [],
     "enemy_kinds": ["库赛特可汗卫士", "库赛特重装骑射手", "响马头领"],
     "quest_ids": [],
-    "tags": ["阵型", "弓骑", "圆阵", "F3+F4"],
+    "tags": ["阵型", "弓骑", "圆阵", "F2+F4"],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
-      "direction": "敌方弓骑占比高时，让步兵结圆阵（F3+F4）并背靠地图边缘。",
+      "direction": "敌方弓骑占比高时，让步兵结圆阵（F2+F4）并背靠地图边缘。",
       "approach": "圆阵压缩弓骑的绕射空间，背靠边缘防止被绕后；己方弓弩手站圆阵内侧输出，骑兵等对方减速再截停冲锋。",
-      "walkthrough": "1. 选中步兵按 F3+F4 圆阵。2. 全军移动到地图边缘或树林。3. 弓弩手 F1+F4 进圆阵内侧。4. 敌方减速时骑兵 F1+F3 截停。5. 截停后步兵变 F1+F3 掩杀。"
+      "walkthrough": "1. 选中步兵按 F2+F4 圆阵。2. 全军移动到地图边缘或树林。3. 弓弩手 F1+F1 移动到圆阵内侧。4. 敌方减速时骑兵 F1+F3 截停。5. 截停后步兵变 F1+F3 掩杀。"
     },
     "source_ref": "骑砍中文站 + 多源战术讨论"
   },
@@ -263,9 +263,9 @@
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
-      "direction": "敌方重骑多时，长枪步兵结方阵（F3+F2）顶在最前吸收冲锋。",
+      "direction": "敌方重骑多时，长枪步兵结方阵（F2+F5）顶在最前吸收冲锋。",
       "approach": "方阵 + 弩手射马是第一优先级：重骑失去战马就是重甲步兵；己方骑兵绕后对冲，避免在开阔地背对冲锋线。",
-      "walkthrough": "1. 长枪步兵 F3+F2 方阵，侧翼贴地形。2. 弩手后排集火战马。3. 敌方冲锋陷阵后己方骑兵绕后。4. 落马重骑交给步兵围剿。"
+      "walkthrough": "1. 长枪步兵 F2+F5 方阵，侧翼贴地形。2. 弩手后排集火战马。3. 敌方冲锋陷阵后己方骑兵绕后。4. 落马重骑交给步兵围剿。"
     },
     "source_ref": "骑砍中文站 + 多源战术讨论"
   },

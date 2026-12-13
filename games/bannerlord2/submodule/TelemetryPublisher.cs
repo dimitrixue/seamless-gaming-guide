@@ -13,10 +13,17 @@ namespace BannerlordGuideTelemetry
     ///  - 独立后台线程消费队列：优先 POST 到统一服务 127.0.0.1:17890/api/v1/telemetry，
     ///    失败静默退避 10 秒（不刷日志、不重试风暴）；
     ///  - 可选节流落盘 telemetry_state.json 供 adapter.py 离线联调。
+    ///
+    /// 生命周期：队列/令牌源是可变字段，每次 Start() 都重建。
+    /// 读档 / 退回主菜单后 OnGameEnd 调用 Stop() 只是结束当前一轮消费；
+    /// 下一次 OnGameStart -> Start() 会重新拉起全新队列与后台线程，
+    /// 不会出现 BlockingCollection.CompleteAdding() 永久封口导致的遥测失灵。
     /// </summary>
     public static class TelemetryPublisher
     {
-        private static readonly BlockingCollection<string> Queue = new BlockingCollection<string>(8);
+        private static readonly object LifecycleLock = new object();
+        private static BlockingCollection<string> _queue;
+        private static CancellationTokenSource _cts;
         private static Thread _worker;
         private static volatile bool _running;
         private static HttpClient _client;
@@ -25,60 +32,97 @@ namespace BannerlordGuideTelemetry
 
         public static void Start()
         {
-            if (_running)
+            lock (LifecycleLock)
             {
-                return;
-            }
-            _running = true;
-            _endpoint = (TelemetryConfig.Instance.ServerUrl ?? "http://127.0.0.1:17890").TrimEnd('/') + "/api/v1/telemetry";
-            try
-            {
-                _client = new HttpClient
+                if (_running)
                 {
-                    Timeout = TimeSpan.FromMilliseconds(800),
+                    return;
+                }
+                _running = true;
+                _endpoint = (TelemetryConfig.Instance.ServerUrl ?? "http://127.0.0.1:17890").TrimEnd('/') + "/api/v1/telemetry";
+                // 每次启动重建队列与取消令牌：彻底规避 CompleteAdding 后无法再次入队的死局
+                _queue = new BlockingCollection<string>(8);
+                _cts = new CancellationTokenSource();
+                try
+                {
+                    _client = new HttpClient
+                    {
+                        Timeout = TimeSpan.FromMilliseconds(800),
+                    };
+                }
+                catch (Exception)
+                {
+                    _client = null;
+                }
+                _worker = new Thread(WorkerLoop)
+                {
+                    IsBackground = true,
+                    Name = "BannerlordGuideTelemetry.Publisher",
                 };
+                _worker.Start();
             }
-            catch (Exception)
-            {
-                _client = null;
-            }
-            _worker = new Thread(WorkerLoop)
-            {
-                IsBackground = true,
-                Name = "BannerlordGuideTelemetry.Publisher",
-            };
-            _worker.Start();
         }
 
         public static void Stop()
         {
-            _running = false;
+            Thread workerToJoin = null;
+            BlockingCollection<string> queueToClose = null;
+            CancellationTokenSource ctsToCancel = null;
+            HttpClient clientToDispose = null;
+            lock (LifecycleLock)
+            {
+                if (!_running)
+                {
+                    return;
+                }
+                _running = false;
+                workerToJoin = _worker;
+                queueToClose = _queue;
+                ctsToCancel = _cts;
+                clientToDispose = _client;
+                _worker = null;
+                _queue = null;
+                _cts = null;
+                _client = null;
+            }
             try
             {
-                Queue.CompleteAdding();
+                ctsToCancel?.Cancel();
             }
             catch (Exception)
             {
             }
             try
             {
-                if (_worker != null && _worker.IsAlive && _worker != Thread.CurrentThread)
+                queueToClose?.CompleteAdding();
+            }
+            catch (Exception)
+            {
+            }
+            try
+            {
+                if (workerToJoin != null && workerToJoin.IsAlive && workerToJoin != Thread.CurrentThread)
                 {
-                    _worker.Join(1500);
+                    workerToJoin.Join(1500);
                 }
             }
             catch (Exception)
             {
             }
-            _worker = null;
             try
             {
-                _client?.Dispose();
+                clientToDispose?.Dispose();
             }
             catch (Exception)
             {
             }
-            _client = null;
+            try
+            {
+                ctsToCancel?.Dispose();
+            }
+            catch (Exception)
+            {
+            }
         }
 
         /// <summary>主线程入队（非阻塞）。返回 false 表示队列满（本帧丢弃，正常降级）。</summary>
@@ -88,9 +132,14 @@ namespace BannerlordGuideTelemetry
             {
                 return false;
             }
+            BlockingCollection<string> queue = _queue;
+            if (queue == null || queue.IsAddingCompleted)
+            {
+                return false;
+            }
             try
             {
-                return Queue.TryAdd(frameJson);
+                return queue.TryAdd(frameJson);
             }
             catch (Exception)
             {
@@ -106,10 +155,15 @@ namespace BannerlordGuideTelemetry
                 string frame = null;
                 try
                 {
-                    if (!Queue.TryTake(out frame, 500))
+                    CancellationToken token = _cts != null ? _cts.Token : CancellationToken.None;
+                    if (!_queue.TryTake(out frame, 500, token))
                     {
                         continue;
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
                 }
                 catch (Exception)
                 {
@@ -171,7 +225,16 @@ namespace BannerlordGuideTelemetry
                 Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
                 string tmp = path + ".tmp";
                 File.WriteAllText(tmp, frame, Encoding.UTF8);
-                File.Replace(tmp, path, null);
+                if (File.Exists(path))
+                {
+                    File.Replace(tmp, path, null);
+                }
+                else
+                {
+                    // 首次落盘目标文件尚不存在：File.Replace 必抛 FileNotFoundException，
+                    // 这里直接用 File.Move 避免永远只剩 .tmp 的断链
+                    File.Move(tmp, path);
+                }
             }
             catch (Exception)
             {

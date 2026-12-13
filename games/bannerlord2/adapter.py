@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -50,10 +51,37 @@ STAGE_NAMES_ZH: dict[int, str] = {
 # extensions 扁平化契约中「必须保持浅字典（≤8 个标量、不含 name 键）」的字段
 _FLAT_DICT_FIELDS = ("fief_alert", "siege_state", "battle_summary", "trade_tip", "party_composition")
 # extensions 命名列表字段（元素形如 {"name": "..."}，≤12 项）
-_NAMED_LIST_FIELDS = ("troop_roster", "active_wars", "active_quests", "companion_radar", "nearby_hostile_names")
+_NAMED_LIST_FIELDS = ("troop_roster", "active_wars", "active_quests", "companion_radar")
 
-_BATTLE_MODES = ("battle", "siege")
+_BATTLE_MODES = ("battle",)
 _VALID_MODES = ("campaign_map", "battle", "siege", "settlement", "main_menu")
+
+# 大地图态统一区域 ID：与 pois.json 全图 POI 的 zone_id 严格一致（见 AGENTS.md 与评审整改）
+_MAP_ZONE_ID = "calradia_map"
+# 战场/围城固定合成区域 ID：与 story_graph 中 battle_active / siege_active 节点的
+# preferred_zone_ids 严格一致，保证跨章节也能稳定命中对应节点（0ms L1 永不落空）
+_BATTLE_ZONE_ID = "battle_zone"
+_SIEGE_ZONE_ID = "siege_zone"
+
+# 沙盒/无主线任务时合成的确定性阶段目标 ID（与 story_graph.json objective_ids 严格对齐）
+_STAGE_OBJECTIVE_IDS: dict[int, str] = {
+    1: "stage_1_rebuild",
+    2: "stage_2_economy",
+    3: "stage_3_vassal",
+    4: "stage_4_kingdom",
+    5: "stage_5_banner",
+    6: "stage_6_conquest",
+}
+
+
+def _synthetic_objective(mode: str, stage: int) -> tuple[str, str]:
+    """无真实主线任务 ID 时合成确定性目标 (id, text)，保证 0ms L1 稳定命中 story 节点。"""
+    if mode == "battle":
+        return "battle_active", "野外战场作战中"
+    if mode == "siege":
+        return "siege_active", "围城进行中"
+    sid = _STAGE_OBJECTIVE_IDS.get(stage, "stage_1_rebuild")
+    return sid, STAGE_NAMES_ZH.get(stage) or "当前阶段目标"
 
 
 def _vec3(data: Any) -> Vec3 | None:
@@ -77,28 +105,33 @@ def _as_int(value: Any) -> int | None:
 
 
 def derive_campaign_stage(clan_tier: Any, dragon_banner_delivered: Any, conspiracy_active: Any) -> int:
-    """将家族等级 + 龙旗/阴谋进度映射为整数战役阶段 1~6（region.chapter）。
+    """将家族等级 + 龙旗递交/阴谋进度映射为整数战役阶段 1~6（region.chapter）。
 
     - 1: 0 级家族（开局流民与家族重建）
     - 2: 1~2 级家族（雇佣兵与经济起飞）
     - 3: 3 级家族（效忠封臣与领地运营）
     - 4: 4 级家族（自立建国与外交扩张）
-    - 5: 已递交龙旗 / 阴谋任务激活（龙旗主线与阴谋决战）
-    - 6: 5~6 级家族（攻城略地与统一卡拉迪亚）
+    - 5: 已递交龙旗 / 阴谋任务激活（龙旗主线与阴谋决战，任意家族等级均可）
+    - 6: 6 级家族（攻城略地与统一卡拉迪亚）
+
+    修复点：龙旗/阴谋判定不再被 clan_tier == 4 卡死（2~3 级封臣交旗、5 级仍在阴谋期
+    都稳定落在阶段 5）；dragon_banner_delivered 只允许“已递交”语义。
     """
     tier = _as_int(clan_tier)
     delivered = bool(dragon_banner_delivered)
     conspiracy = bool(conspiracy_active)
-    if tier is None:
+    if tier is None or tier <= 0:
         return 1
-    if tier <= 0:
-        return 1
+    if delivered or conspiracy:
+        return 5
     if tier <= 2:
         return 2
     if tier == 3:
         return 3
     if tier == 4:
-        return 5 if (delivered or conspiracy) else 4
+        return 4
+    if tier == 5:
+        return 5
     return 6
 
 
@@ -146,11 +179,22 @@ def _render_identity(entry: dict[str, Any]) -> str:
     return str(entry.get("name") or "").strip()
 
 
+def _render_war(entry: dict[str, Any]) -> str:
+    """战争条目：结构化快照的 strength_ratio 必须折叠进 name（否则被核心丢弃）。"""
+    name = str(entry.get("name") or "").strip()
+    ratio = entry.get("strength_ratio")
+    if "交战" not in name and isinstance(ratio, (int, float)) and not isinstance(ratio, bool):
+        return f"与{name}交战（战力比 {ratio:g}）"
+    return name
+
+
 class Bannerlord2Adapter(BaseGameAdapter):
     """Mount & Blade II: Bannerlord raw-snapshot -> TelemetryFrame v1.0 mapper.
 
     Way A (recommended): the C# SubModule pushes standard TelemetryFrame JSON directly
-    to POST /api/v1/telemetry; this adapter is not needed then.
+    to POST /api/v1/telemetry; this adapter is not needed then. 若把 Way A 的落盘帧
+    （schema_version == "1.0"）喂给本适配器，transform() 会直接透传校验，
+    绝不按旧原始快照格式误映射（修复全字段清零断链）。
     Way B (debug/file bridge): the SubModule (or any export tool) writes the raw snapshot
     below to telemetry_state.json and this adapter polls + transforms + pushes it.
 
@@ -203,6 +247,10 @@ class Bannerlord2Adapter(BaseGameAdapter):
         return round(max(0.0, time.time() - self.source_path.stat().st_mtime), 3)
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
+        # ---- Way A 标准帧透传：schema_version == "1.0" 时直接校验返回 ----
+        if isinstance(raw, dict) and str(raw.get("schema_version") or "") == "1.0":
+            return validate_telemetry_dict(dict(raw))
+
         campaign = raw.get("campaign") if isinstance(raw.get("campaign"), dict) else {}
         quest_raw = raw.get("quest") if isinstance(raw.get("quest"), dict) else {}
         settlement_raw = raw.get("settlement") if isinstance(raw.get("settlement"), dict) else {}
@@ -216,8 +264,8 @@ class Bannerlord2Adapter(BaseGameAdapter):
 
         mode = raw.get("mode") if raw.get("mode") in _VALID_MODES else "campaign_map"
         pos = _vec3(raw.get("position"))
-        if pos is not None and mode == "campaign_map":
-            # 大地图只有 2D 位置（Position2D），z 固定为 0，不做编造
+        if pos is not None and mode in ("campaign_map", "siege"):
+            # 大地图（含地图级围城）只有 2D 位置（Position2D），z 固定为 0，不做编造
             pos = Vec3(x=pos.x, y=pos.y, z=0.0)
 
         heading = raw.get("heading_yaw_deg")
@@ -245,9 +293,23 @@ class Bannerlord2Adapter(BaseGameAdapter):
                 camp_get("conspiracy_active"),
             )
 
-        zone_id = settlement_raw.get("id") or scene_raw.get("id")
-        zone_name = settlement_raw.get("name") or scene_raw.get("name") or raw.get("settlement_name")
+        # 区域统一：大地图态统一 zone_id = "calradia_map"（与 pois.json 全图 POI 对齐，
+        # 修复 match_pois 精确匹配把 392 个 POI 全滤掉的断链）；
+        # 战场/地图围城使用固定合成区域（battle_zone / siege_zone），保证对应 story 节点跨章节稳定命中；
+        # 最近城镇中文名写入 zone_name 供 HUD 展示
         sub_zone = None
+        if mode == "battle":
+            zone_id = _BATTLE_ZONE_ID
+            zone_name = settlement_raw.get("name") or scene_raw.get("name") or raw.get("settlement_name")
+        elif mode == "siege":
+            zone_id = _SIEGE_ZONE_ID
+            zone_name = settlement_raw.get("name") or scene_raw.get("name") or raw.get("settlement_name")
+        elif mode == "campaign_map":
+            zone_id = _MAP_ZONE_ID
+            zone_name = settlement_raw.get("name") or scene_raw.get("name") or raw.get("settlement_name")
+        else:
+            zone_id = settlement_raw.get("id") or scene_raw.get("id")
+            zone_name = settlement_raw.get("name") or scene_raw.get("name") or raw.get("settlement_name")
         map_id = None
         if scene_raw.get("id"):
             map_id = scene_raw.get("id")
@@ -330,6 +392,14 @@ class Bannerlord2Adapter(BaseGameAdapter):
         current_id = quest_raw.get("current_id") or raw.get("main_story_id")
         current_text = quest_raw.get("current_text") or raw.get("main_story_text")
 
+        # 沙盒/无主线任务：合成确定性阶段目标 ID，确保 L1 永远有稳定 story 节点命中
+        if not current_id or not current_text:
+            synthetic_id, synthetic_text = _synthetic_objective(mode, stage)
+            if not current_id:
+                current_id = synthetic_id
+            if not current_text:
+                current_text = synthetic_text
+
         # extensions：严格执行扁平化契约（标量透传 / ≤8 标量浅字典 / ≤12 项 {"name":...} 列表）
         extensions: dict[str, Any] = {}
         for key in (
@@ -350,7 +420,8 @@ class Bannerlord2Adapter(BaseGameAdapter):
         extensions["campaign_stage"] = stage
 
         for field in _FLAT_DICT_FIELDS:
-            data = raw.get(field)
+            # party_composition 等字段位于 campaign 嵌套下：必须走 camp_get 双通道读取
+            data = camp_get(field)
             if not isinstance(data, dict):
                 continue
             compact = {
@@ -364,7 +435,7 @@ class Bannerlord2Adapter(BaseGameAdapter):
         troop_roster = _norm_named_list(raw.get("troop_roster"), _render_troop)
         if troop_roster:
             extensions["troop_roster"] = troop_roster
-        active_wars = _norm_named_list(raw.get("active_wars"), _render_identity)
+        active_wars = _norm_named_list(raw.get("active_wars"), _render_war)
         if active_wars:
             extensions["active_wars"] = active_wars
         active_quests = _norm_named_list(raw.get("active_quests"), _render_quest)
@@ -396,7 +467,8 @@ class Bannerlord2Adapter(BaseGameAdapter):
             ).model_dump(mode="json"),
             "session": SessionState(
                 mode=mode,
-                in_combat=mode in _BATTLE_MODES or None,
+                # 大地图态（含地图级围城 siege）如实返回 False，绝不返回 None
+                in_combat=mode in _BATTLE_MODES,
                 in_menu=mode == "main_menu" or None,
                 paused=mode == "main_menu" or None,
             ).model_dump(mode="json"),
@@ -445,19 +517,32 @@ async def _push_loop(source: Path, server_url: str, interval: float) -> None:
 
     async with aiohttp.ClientSession() as session:
         last_timestamp: str | None = None
+        last_content_key: str | None = None
         while True:
             try:
                 raw = adapter.read_raw()
                 if raw is not None:
                     ts = raw.get("timestamp")
-                    if ts != last_timestamp:
+                    # 修复：timestamp 缺失时 None == None 导致永不推流；
+                    # 无时间戳快照按内容哈希去重，有时间戳按时间戳去重
+                    if isinstance(ts, str) and ts:
+                        should_push = ts != last_timestamp
+                        new_key = ts
+                    else:
+                        content_key = json.dumps(raw, sort_keys=True, ensure_ascii=False)
+                        should_push = content_key != last_content_key
+                        new_key = content_key
+                    if should_push:
                         frame = adapter.transform(raw)
                         async with session.post(endpoint, json=frame.model_dump(mode="json")) as resp:
                             if resp.status >= 400:
                                 text = await resp.text()
                                 print(f"[bannerlord2_bridge] push failed ({resp.status}): {text}")
                             else:
-                                last_timestamp = ts
+                                if isinstance(new_key, str) and ts:
+                                    last_timestamp = new_key
+                                else:
+                                    last_content_key = new_key
             except (json.JSONDecodeError, OSError):
                 pass
             except Exception as exc:
@@ -471,7 +556,9 @@ def main() -> None:
         "--source",
         type=Path,
         default=None,
-        help="Path to SubModule debug dump telemetry_state.json (default: data/runtime/bannerlord2_telemetry_state.json)",
+        help="Path to SubModule debug dump telemetry_state.json "
+        "(default: LOCALAPPDATA/BannerlordGuideTelemetry/telemetry_state.json, "
+        "same as the C# SubModule dump default)",
     )
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
     parser.add_argument("--interval", type=float, default=0.5, help="Polling interval in seconds")
@@ -480,7 +567,10 @@ def main() -> None:
 
     source = args.source
     if source is None:
-        source = Path(__file__).resolve().parents[3] / "data" / "runtime" / "bannerlord2_telemetry_state.json"
+        # 与 C# SubModule 落盘默认路径（%LOCALAPPDATA%\BannerlordGuideTelemetry\telemetry_state.json）
+        # 以及 launch_live_guide.py 的 --source 默认值保持一致
+        local_app_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
+        source = local_app_data / "BannerlordGuideTelemetry" / "telemetry_state.json"
 
     if args.once:
         adapter = Bannerlord2Adapter(source_path=source)

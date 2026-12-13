@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     一键编译并部署 BannerlordGuideTelemetry 到游戏 Modules 目录。
 
@@ -49,8 +49,8 @@ New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 Copy-Item $dll (Join-Path $binDir "BannerlordGuideTelemetry.dll") -Force
 Copy-Item (Join-Path $RepoSubmoduleDir "SubModule.xml") (Join-Path $TargetDir "SubModule.xml") -Force
 
-# 可选配置模板：仅在不存在时写入（保留玩家已有的自定义配置）
-$settingsTemplate = Join-Path $RepoSubmoduleDir "BannerlordGuideTelemetry.Settings.example.json"
+# 可选配置模板：仅在不存在时写入（保留玩家已有的自定义配置）。
+# 键名必须与 TelemetryConfig 的 [JsonProperty] snake_case 映射严格一致。
 $settingsTarget = Join-Path $TargetDir "BannerlordGuideTelemetry.Settings.json"
 if (-not (Test-Path $settingsTarget)) {
     @"
@@ -60,7 +60,8 @@ if (-not (Test-Path $settingsTarget)) {
   "dump_state": false,
   "dump_path": "",
   "campaign_interval_sec": 1.0,
-  "mission_interval_sec": 0.25
+  "mission_interval_sec": 0.25,
+  "nearby_radius": 12.0
 }
 "@ | Out-File -FilePath $settingsTarget -Encoding utf8
 }

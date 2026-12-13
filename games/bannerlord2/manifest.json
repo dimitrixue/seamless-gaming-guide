@@ -23,7 +23,7 @@
     "screen_capture": true
   },
   "window_capture": {
-    "process_names": ["Bannerlord.exe", "Bannerlord.Native.exe", "TaleWorlds.MountAndBlade.Launcher.exe"],
+    "process_names": ["Bannerlord.exe", "Bannerlord.Native.exe"],
     "window_titles": ["Mount & Blade II: Bannerlord"]
   },
   "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping."

@@ -2,7 +2,12 @@
   {
     "node_id": "bl2_ch1_start",
     "chapter": 1,
-    "objective_ids": ["rebuild_your_clan", "assemble_tutorial"],
+    "objective_ids": [
+      "stage_1_rebuild",
+      "travel_to_village_tutorial_quest",
+      "talk_to_the_headman_tutorial_quest",
+      "purchase_grain_tutorial_quest"
+    ],
     "title": "开局发展：家族重建",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -18,7 +23,7 @@
   {
     "node_id": "bl2_ch1_troops",
     "chapter": 1,
-    "objective_ids": ["recruit_first_army"],
+    "objective_ids": [],
     "title": "招兵与部队基础",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -32,15 +37,47 @@
     "source_ref": "3DM 图文全教程 + 全兵种进阶表"
   },
   {
+    "node_id": "bl2_battle_tactics",
+    "chapter": 1,
+    "objective_ids": ["battle_active"],
+    "title": "战场指挥：阵型与兵种应对",
+    "preferred_zone_ids": ["battle_zone"],
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "开战先看敌我兵种构成与地形：弓骑多结圆阵、重骑多结方阵，远程站高处。",
+      "approach": "骑砍 2 v1.2+ 阵型键为 F2：F2+F1 横阵、F2+F2 盾墙、F2+F3 散阵、F2+F4 圆阵、F2+F5 方阵；移动指令 F1+F1 定点移动、F1+F3 冲锋、F1+F4 接敌推进。",
+      "walkthrough": "1. 部署阶段按敌方兵种选阵：弓骑 F2+F4 圆阵、重骑 F2+F5 方阵。2. 步兵 F2+F2 盾墙接敌，弓弩手 F1+F1 移动到高地。3. 骑兵置于阵型两翼待命，敌方减速后 F1+F3 冲锋截停。4. 击溃后步兵 F1+F3 掩杀，别深追。"
+    },
+    "missables": ["直面人生模式下阵亡的贵族同伴无法复活"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站 + 3DM 图文全教程（多源核验）"
+  },
+  {
+    "node_id": "bl2_siege_active",
+    "chapter": 1,
+    "objective_ids": ["siege_active"],
+    "title": "围城攻坚：器械与破口",
+    "preferred_zone_ids": ["siege_zone"],
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "围城先造投石机砸墙：城墙出破口再总攻，伤亡小得多。",
+      "approach": "投石机造好立刻移入预备队，攒 4 台同时部署齐射，先拆守城弩炮再拆墙；留意 HUD 实时提示的攻城器械与破口状态。",
+      "walkthrough": "1. 围城并建造攻城营地。2. 每台投石机造好即移入预备队。3. 攒 4 台同时部署齐射。4. 拆光敌方弩炮与城墙。5. 破口后步兵 F1+F3 总攻。"
+    },
+    "missables": ["单台部署的投石机会被守城弩炮逐个点名"],
+    "recommended_poi_ids": [],
+    "source_ref": "骑砍中文站 + 3DM 图文全教程"
+  },
+  {
     "node_id": "bl2_ch2_economy",
     "chapter": 2,
-    "objective_ids": ["become_mercenary", "establish_workshop"],
+    "objective_ids": ["stage_2_economy", "become_mercenary"],
     "title": "经济起飞：跑商与工坊",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
     "hints": {
       "direction": "家族 1 级后优先受雇当雇佣兵，用战争收入买下第一批工坊。",
-      "approach": "跑商看价格颜色：买入价绿（低于均价）、卖出价红（高于均价）；工坊选周边绑定村庄产原料的城镇，避免同类工坊扎堆。",
+      "approach": "跑商看价格颜色：绿色永远代表划算——买入看绿（低于均价）、卖出也看绿（高于均价），红色一律是亏本价；工坊选周边绑定村庄产原料的城镇，避免同类工坊扎堆。",
       "walkthrough": "1. 家族 1 级后找国王受雇当雇佣兵。2. 跟随王国军团打仗卖战利品。3. 攒 2 万第纳尔后在大城买工坊。4. 原料村对应工坊类型（如产铁村配铁匠铺）。5. 再存钱买商队滚动生息。"
     },
     "missables": ["战乱期间工坊可能被没收，别把所有钱投在同一敌对王国城镇"],
@@ -50,7 +87,7 @@
   {
     "node_id": "bl2_ch2_smithing",
     "chapter": 2,
-    "objective_ids": ["smithing_unlock"],
+    "objective_ids": [],
     "title": "打铁赚钱与配件解锁",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -66,7 +103,7 @@
   {
     "node_id": "bl2_ch2_arena",
     "chapter": 2,
-    "objective_ids": ["arena_farming"],
+    "objective_ids": [],
     "title": "竞技场比武与装备积累",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -82,14 +119,14 @@
   {
     "node_id": "bl2_ch3_vassal",
     "chapter": 3,
-    "objective_ids": ["join_kingdom_as_vassal"],
+    "objective_ids": ["stage_3_vassal"],
     "title": "效忠王国与领地获取",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
     "hints": {
-      "direction": "家族 3 级后可以宣誓效忠王国，先拿一座城或城堡作为根据地。",
+      "direction": "家族 2 级即可宣誓效忠王国，先拿一座城或城堡作为根据地。",
       "approach": "选王国看两点：离主要战场近（有仗打有战利品）且文化与你部队兵种匹配；效忠后跟随军团刷战功，王国会按功分配封地。",
-      "walkthrough": "1. 家族 3 级后找国王宣誓效忠。2. 加入军团打大仗刷影响力。3. 用影响力在投票中抢封地。4. 优先要繁荣度高的城镇而非城堡。"
+      "walkthrough": "1. 家族 2 级后找国王宣誓效忠。2. 加入军团打大仗刷影响力。3. 用影响力在投票中抢封地。4. 优先要繁荣度高的城镇而非城堡。"
     },
     "missables": ["效忠后敌对王国会没收你的工坊/商队，效忠前先转移资产"],
     "recommended_poi_ids": [],
@@ -98,7 +135,7 @@
   {
     "node_id": "bl2_ch3_loyalty",
     "chapter": 3,
-    "objective_ids": ["govern_first_fief"],
+    "objective_ids": [],
     "title": "领地治理与防叛乱",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -114,7 +151,7 @@
   {
     "node_id": "bl2_ch4_found_kingdom",
     "chapter": 4,
-    "objective_ids": ["found_own_kingdom"],
+    "objective_ids": ["stage_4_kingdom"],
     "title": "自立建国条件与准备",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -130,7 +167,7 @@
   {
     "node_id": "bl2_ch4_lords",
     "chapter": 4,
-    "objective_ids": ["recruit_lords"],
+    "objective_ids": [],
     "title": "招募领主与王国政策",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -144,9 +181,25 @@
     "source_ref": "骑砍中文站 1.3 自立求助 + 3DM 任务剧情流程"
   },
   {
+    "node_id": "bl2_ch4_war_defense",
+    "chapter": 4,
+    "objective_ids": ["kingdom_defense_war"],
+    "title": "王国保卫战与战场指挥",
+    "preferred_zone_ids": null,
+    "allowed_zone_groups": null,
+    "hints": {
+      "direction": "王国战争期间的野外遭遇战，按敌我兵种构成选择阵型再开打。",
+      "approach": "开战先读战场摘要：敌方骑兵占比高就长枪方阵，弓骑占比高就圆阵背靠边缘；自身血量低于一半退回步兵阵后。",
+      "walkthrough": "1. 部署阶段观察敌方兵种占比与地形。2. 步兵按威胁结方阵或圆阵。3. 弓弩手占高地，骑兵侧翼待命。4. 接战后优先处理敌方精锐与将领。5. 胜利后清点俘虏与战利品再回城。"
+    },
+    "missables": ["战斗中阵亡的贵族同伴无法复活（直面人生模式）"],
+    "recommended_poi_ids": [],
+    "source_ref": "3DM 图文全教程 + 骑砍中文站多源核验"
+  },
+  {
     "node_id": "bl2_ch5_dragon_banner",
     "chapter": 5,
-    "objective_ids": ["assemble_dragon_banner"],
+    "objective_ids": ["stage_5_banner"],
     "title": "龙旗主线：碎片与递交",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -162,7 +215,7 @@
   {
     "node_id": "bl2_ch5_conspiracy",
     "chapter": 5,
-    "objective_ids": ["suppress_conspiracy"],
+    "objective_ids": [],
     "title": "阴谋值与决战准备",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -176,25 +229,9 @@
     "source_ref": "骑砍中文站阴谋任务机制讨论 + 3DM 主线任务攻略"
   },
   {
-    "node_id": "bl2_ch4_war_defense",
-    "chapter": 4,
-    "objective_ids": ["kingdom_defense_war"],
-    "title": "王国保卫战与战场指挥",
-    "preferred_zone_ids": ["battle_plain"],
-    "allowed_zone_groups": null,
-    "hints": {
-      "direction": "王国战争期间的野外遭遇战，按敌我兵种构成选择阵型再开打。",
-      "approach": "开战先读战场摘要：敌方骑兵占比高就长枪方阵，弓骑占比高就圆阵背靠边缘；自身血量低于一半退回步兵阵后。",
-      "walkthrough": "1. 部署阶段观察敌方兵种占比与地形。2. 步兵按威胁结方阵或圆阵。3. 弓弩手占高地，骑兵侧翼待命。4. 接战后优先处理敌方精锐与将领。5. 胜利后清点俘虏与战利品再回城。"
-    },
-    "missables": ["战斗中阵亡的贵族同伴无法复活（直面人生模式）"],
-    "recommended_poi_ids": [],
-    "source_ref": "3DM 图文全教程 + 骑砍中文站多源核验"
-  },
-  {
     "node_id": "bl2_ch6_siege",
     "chapter": 6,
-    "objective_ids": ["conquer_calradia"],
+    "objective_ids": ["stage_6_conquest"],
     "title": "大规模攻城战术",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -210,7 +247,7 @@
   {
     "node_id": "bl2_ch6_unify",
     "chapter": 6,
-    "objective_ids": ["unify_calradia"],
+    "objective_ids": [],
     "title": "统一卡拉迪亚收尾",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,

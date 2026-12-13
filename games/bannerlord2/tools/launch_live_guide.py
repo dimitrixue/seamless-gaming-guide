@@ -63,6 +63,15 @@ def _describe_telemetry_source(source: Path) -> str:
         )
     try:
         raw = json.loads(source.read_text(encoding="utf-8"))
+        # 修复：C# 落盘的是标准 TelemetryFrame v1.0（无 mode/position 顶层键），
+        # 必须按标准信封读取，否则会误报 “文件存在但暂无可操控角色”
+        if str(raw.get("schema_version") or "") == "1.0":
+            session = raw.get("session") or {}
+            pose = raw.get("pose") or {}
+            mode = session.get("mode")
+            if pose.get("position"):
+                return f"已就绪 (mode={mode})"
+            return f"文件存在但暂无可操控角色 (mode={mode}, waiting_for_player)"
         mode = raw.get("mode")
         if raw.get("position"):
             return f"已就绪 (mode={mode})"

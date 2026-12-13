@@ -16,12 +16,22 @@ namespace BannerlordGuideTelemetry
         internal const string GameId = "bannerlord2";
         internal const string SchemaVersion = "1.0";
 
-        /// <summary>家族等级 + 龙旗/阴谋进度 → 整数战役阶段 1~6（与 games/bannerlord2/adapter.py 完全一致）。</summary>
-        internal static int ComputeCampaignStage(int clanTier, bool bannerPhase, bool conspiracyActive)
+        /// <summary>
+        /// 家族等级 + 龙旗递交/阴谋进度 → 整数战役阶段 1~6（与 games/bannerlord2/adapter.py 完全一致）。
+        /// 修复点：
+        ///  - 龙旗/阴谋判定不再被 clanTier == 4 卡死：2~3 级封臣递交龙旗、5 级仍在阴谋期都应稳定落在阶段 5；
+        ///  - bannerDelivered 只允许“已递交”语义（实机由阴谋任务激活作为确定性代理信号），
+        ///    刚接到寻旗任务（IsBannerQuest 且 ongoing）绝不视为已递交，杜绝提前剧透跳阶段。
+        /// </summary>
+        internal static int ComputeCampaignStage(int clanTier, bool bannerDelivered, bool conspiracyActive)
         {
             if (clanTier <= 0)
             {
                 return 1;
+            }
+            if (bannerDelivered || conspiracyActive)
+            {
+                return 5;
             }
             if (clanTier <= 2)
             {
@@ -33,7 +43,11 @@ namespace BannerlordGuideTelemetry
             }
             if (clanTier == 4)
             {
-                return (bannerPhase || conspiracyActive) ? 5 : 4;
+                return 4;
+            }
+            if (clanTier == 5)
+            {
+                return 5;
             }
             return 6;
         }
@@ -52,6 +66,46 @@ namespace BannerlordGuideTelemetry
             }
         }
 
+        /// <summary>
+        /// 确定性合成目标 ID（与 story_graph.json 的 objective_ids 严格对齐）。
+        /// 玩家处于沙盒/无主线任务（或主线任务 ID 无法识别）时，由采集侧按“阶段/模式”
+        /// 合成稳定目标 ID，保证 0ms L1 永远有稳定 story 节点命中；真实主线任务 ID 优先级更高。
+        /// </summary>
+        internal static string SyntheticObjectiveId(string mode, int stage)
+        {
+            if (mode == "battle")
+            {
+                return "battle_active";
+            }
+            if (mode == "siege")
+            {
+                return "siege_active";
+            }
+            switch (stage)
+            {
+                case 1: return "stage_1_rebuild";
+                case 2: return "stage_2_economy";
+                case 3: return "stage_3_vassal";
+                case 4: return "stage_4_kingdom";
+                case 5: return "stage_5_banner";
+                case 6: return "stage_6_conquest";
+                default: return "stage_1_rebuild";
+            }
+        }
+
+        internal static string SyntheticObjectiveText(string mode, int stage)
+        {
+            if (mode == "battle")
+            {
+                return "野外战场作战中";
+            }
+            if (mode == "siege")
+            {
+                return "围城进行中";
+            }
+            return StageNameZh(stage);
+        }
+
         internal static JObject Base(string mode)
         {
             var frame = new JObject
@@ -67,14 +121,16 @@ namespace BannerlordGuideTelemetry
                 },
                 ["capabilities"] = new JObject
                 {
-                    ["position"] = true,
-                    ["heading"] = true,
+                    // 诚实能力矩阵：默认全 false，由各 Set* 按“本帧真实拿到数据”逐一置位，
+                    // 杜绝“声明了 entities/region 却根本没有填值”的撒谎帧
+                    ["position"] = false,
+                    ["heading"] = false,
                     ["camera"] = false,
                     ["vitals"] = false,
                     ["objective"] = false,
-                    ["region"] = true,
-                    ["economy"] = true,
-                    ["entities"] = true,
+                    ["region"] = false,
+                    ["economy"] = false,
+                    ["entities"] = false,
                     ["screen_capture"] = true,
                 },
                 ["session"] = new JObject
@@ -233,7 +289,8 @@ namespace BannerlordGuideTelemetry
             var vitals = new JObject
             {
                 ["health"] = Math.Round(health.Value, 1),
-                ["max_health"] = Math.Round(maxHealth ?? 0f, 1),
+                // 拿不到 maxHealth 时保持 null，绝不编造 0.0 伪装真实数据
+                ["max_health"] = maxHealth.HasValue ? (JToken)Math.Round(maxHealth.Value, 1) : JValue.CreateNull(),
                 ["health_ratio"] = maxHealth.HasValue && maxHealth.Value > 0
                     ? Math.Round(health.Value / maxHealth.Value, 4)
                     : JValue.CreateNull(),
@@ -280,15 +337,19 @@ namespace BannerlordGuideTelemetry
             }
         }
 
-        internal static void SetRegion(JObject frame, int stage, string zoneId, string zoneName, string mapId)
+        internal static void SetRegion(JObject frame, int stage, string zoneId, string zoneName, string mapId, string subZone = null)
         {
+            var caps = (JObject)frame["capabilities"];
+            bool hasRegion = !string.IsNullOrEmpty(zoneId) || !string.IsNullOrEmpty(zoneName);
+            caps["region"] = hasRegion;
             var region = new JObject
             {
                 ["chapter"] = stage,
                 ["chapter_name"] = StageNameZh(stage),
-                ["zone_id"] = zoneId,
-                ["zone_name"] = zoneName,
-                ["map_id"] = mapId,
+                ["zone_id"] = string.IsNullOrEmpty(zoneId) ? null : zoneId,
+                ["zone_name"] = string.IsNullOrEmpty(zoneName) ? null : zoneName,
+                ["sub_zone"] = string.IsNullOrEmpty(subZone) ? null : subZone,
+                ["map_id"] = string.IsNullOrEmpty(mapId) ? null : mapId,
             };
             frame["region"] = region;
         }

@@ -34,17 +34,27 @@ powershell -ExecutionPolicy Bypass -File games/bannerlord2/tools/deploy_submodul
   "dump_state": false,
   "dump_path": "",
   "campaign_interval_sec": 1.0,
-  "mission_interval_sec": 0.25
+  "mission_interval_sec": 0.25,
+  "nearby_radius": 12.0
 }
 ```
 
-- `dump_state: true` 时把最近一帧写到 `%LOCALAPPDATA%\BannerlordGuideTelemetry\telemetry_state.json`，
-  可用 `python -m games.bannerlord2.adapter --source <该文件>` 做离线文件桥接联调。
+- 键名必须使用 snake_case（与 `TelemetryConfig` 的 `[JsonProperty]` 映射严格一致），模板见
+  `games/bannerlord2/submodule/BannerlordGuideTelemetry.Settings.example.json`；
+- `dump_state: true` 时把最近一帧（标准 TelemetryFrame v1.0）写到 `%LOCALAPPDATA%\BannerlordGuideTelemetry\telemetry_state.json`，
+  可用 `python -m games.bannerlord2.adapter --source <该文件>` 做离线文件桥接联调（adapter 对 v1.0 帧直接透传校验）。
 
 ## 安全与性能纪律（对齐 AGENTS.md）
 
 - **纯只读**：不修改存档/金钱/属性/任务旗标；所有 TaleWorlds API 访问外层 `try/catch`；
 - **主线程零阻塞**：`OnTick` 只组装轻量 JSON 入队（`TryAdd` 满则丢弃），网络/磁盘全在后台线程；
+- **读档/切主菜单安全**：发布队列与取消令牌是可变字段，`Start()` 每次重建全新队列，
+  `OnGameEnd` 的 `Stop()` 只结束当前一轮消费，读档后遥测自动恢复（不再被 `CompleteAdding()` 永久封口）；
+- **战斗内零重负载**：战役宏观上下文（任务/经济/部队）进入战场任务时只计算一次并缓存，
+  跑商参谋 30s、同伴雷达 60s 节流缓存，不再在游戏主线程高频全量扫表；
 - **防幽灵实体**：`OnGameEnd` 停止发布线程并清空缓存；采集器不缓存任何游戏对象引用；
 - **诚实上报**：拿不到的字段置 `null` 且对应 `capabilities.*=false`；大地图 `z=0`（Position2D），
-  战役阶段映射为整数 `1~6`（`campaign_day` 单独放 `extensions`），与 `games/bannerlord2/adapter.py` 完全一致。
+  战役阶段映射为整数 `1~6`（`campaign_day` 单独放 `extensions`），与 `games/bannerlord2/adapter.py` 完全一致；
+- **区域约定**：大地图 `zone_id=calradia_map`、地图级围城 `siege_zone`、战场 `battle_zone`、
+  城内为定居点 `StringId`；沙盒/无主线任务时按阶段/模式合成确定性目标 ID
+  （`stage_1_rebuild`~`stage_6_conquest` / `battle_active` / `siege_active`）保证 0ms L1 稳定命中。

@@ -49,9 +49,9 @@
   "scene": { "id": null, "name": null, "is_siege": false },
   "troop_roster": [
     { "id": "imperial_legionary", "name": "帝国军团步兵", "count": 22 },
-    { "id": "imperial_palatine_guard", "name": "帝国帕拉丁卫队", "count": 10 },
+    { "id": "imperial_palatine_guard", "name": "帝国禁卫射手", "count": 10 },
     { "id": "imperial_elite_cataphract", "name": "帝国精英具装骑兵", "count": 8 },
-    { "id": "vlandian_sharpshooter", "name": "瓦兰迪亚神射手", "count": 15 },
+    { "id": "vlandian_sharpshooter", "name": "瓦兰迪亚狙击弩手", "count": 15 },
     { "id": "imperial_vigla_recruit", "name": "帝国维格拉新兵", "count": 12 }
   ],
   "nearby_hostiles": [
@@ -106,7 +106,7 @@
     { "name": "与库赛特汗国交战（战力比 0.82）", "strength_ratio": 0.82 }
   ],
   "fief_alert": {
-    "lowest_loyalty_town": "town_EN1",
+    "lowest_loyalty_town": "厄庇克洛忒亚",
     "lowest_loyalty": 48.2,
     "owned_fiefs": 1,
     "culture_mismatch_count": 0,

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
-import tempfile
+import shutil
 from typing import Any
 import unittest
 
@@ -28,14 +29,30 @@ from games.bannerlord2.adapter import (
     derive_campaign_stage,
 )
 from games.bannerlord2.tools.import_skeleton import (
+    MAP_ZONE_ID,
     build_bannerlord_skeleton_input,
     load_cn_dict,
     parse_settlements,
     resolve_name,
 )
+from games.bannerlord2.tools.launch_live_guide import _describe_telemetry_source
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = REPO_ROOT / "games" / "bannerlord2" / "fixtures"
+
+
+def _fresh_dir(suffix: str) -> Path:
+    """临时目录（仓库 data/runtime 下显式路径，规避沙箱环境 mkdtemp 语义差异）。"""
+    d = REPO_ROOT / "data" / "runtime" / f"_test_{suffix}_{os.getpid()}"
+    if d.exists():
+        shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _rm_dir(d: Path) -> None:
+    if d.exists():
+        shutil.rmtree(d, ignore_errors=True)
 
 BANNERLORD_COORD = CoordSystem(up_axis="z", handedness="right", unit="meter", yaw_zero="north_+y")
 
@@ -97,7 +114,8 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         self.assertEqual(frame.session.mode, "campaign_map")
         self.assertEqual(frame.region.chapter, 2)
         self.assertEqual(frame.region.chapter_name, "雇佣兵与经济起飞")
-        self.assertEqual(frame.region.zone_id, "town_EN1")
+        # 大地图态统一区域 ID（评审 B1 修复）
+        self.assertEqual(frame.region.zone_id, "calradia_map")
         self.assertEqual(frame.region.zone_name, "厄庇克洛忒亚")
         self.assertEqual(frame.pose.coord_system.up_axis, "z")
         self.assertEqual(frame.pose.coord_system.handedness, "right")
@@ -107,11 +125,19 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         self.assertFalse(frame.capabilities.vitals)
         self.assertTrue(frame.capabilities.position)
         self.assertTrue(frame.capabilities.entities)
+        # 大地图 in_combat 必须是 False 而不是 None
+        self.assertFalse(frame.session.in_combat)
         self.assertEqual(frame.economy.currencies["denars"], 45680.0)
         self.assertEqual(frame.objective.current_id, "become_mercenary")
         self.assertEqual(len(frame.entities.nearby_hostiles), 1)
         self.assertEqual(frame.entities.nearby_hostiles[0].kind, "looter")
         self.assertEqual(len(frame.entities.nearby_interactables), 3)
+        # campaign 嵌套下的 party_composition 必须被读取（评审 C 修复）
+        self.assertIn("party_composition", frame.extensions)
+        self.assertAlmostEqual(frame.extensions["party_composition"]["infantry"], 0.42)
+        # active_wars 结构化 strength_ratio 必须折叠进 name（评审 C 修复）
+        war_names = [item["name"] for item in frame.extensions["active_wars"]]
+        self.assertTrue(any("战力比" in n for n in war_names))
 
         # extensions 扁平化契约：标量 / ≤8 标量浅字典（无 name 键）/ ≤12 项 {"name":...} 列表
         extensions = frame.extensions
@@ -150,7 +176,7 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         self.assertEqual(frame.session.mode, "battle")
         self.assertTrue(frame.session.in_combat)
         self.assertEqual(frame.region.chapter, 4)
-        self.assertEqual(frame.region.zone_id, "battle_plain")
+        self.assertEqual(frame.region.zone_id, "battle_zone")
         self.assertEqual(frame.region.map_id, "battle_plain")
         self.assertAlmostEqual(frame.vitals.health_ratio, 0.76, places=3)
         self.assertEqual(frame.vitals.extra["mount_hp"], 88.0)
@@ -159,8 +185,10 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         self.assertEqual(frame.entities.nearby_hostiles[0].name, "库赛特可汗卫士")
         self.assertEqual(frame.entities.nearby_hostiles[0].kind, "elite_troop")
         battle_summary = frame.extensions["battle_summary"]
-        self.assertEqual(battle_summary["terrain"], "plains")
+        self.assertEqual(battle_summary["terrain"], "平原")
         self.assertAlmostEqual(battle_summary["enemy_cav_ratio"], 0.45)
+        self.assertIn("ally_downed", battle_summary)
+        self.assertIn("enemy_downed", battle_summary)
         self.assertLessEqual(len(battle_summary), 8)
         self.assertNotIn("name", battle_summary)
 
@@ -172,10 +200,15 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
             ((2, False, False), 2),
             ((3, False, False), 3),
             ((4, False, False), 4),
+            ((5, False, False), 5),
+            ((6, False, False), 6),
+            # 龙旗/阴谋判定不再被 tier==4 卡死（评审 A5b 修复）
+            ((2, True, False), 5),
+            ((3, False, True), 5),
             ((4, True, False), 5),
             ((4, False, True), 5),
-            ((5, False, False), 6),
-            ((6, False, False), 6),
+            ((5, False, True), 5),
+            ((6, True, True), 5),
         ]
         for (tier, delivered, conspiracy), expected in cases:
             self.assertEqual(derive_campaign_stage(tier, delivered, conspiracy), expected)
@@ -281,27 +314,130 @@ class TestBannerlord2KnowledgePack(unittest.TestCase):
         frame = Bannerlord2Adapter().transform(raw)
         ctx = self.engine.build_context(frame, query="", hint_level="direction", card_limit=10)
         self.assertEqual(ctx["chapter"], 2)
-        self.assertEqual(ctx["zone_id"], "town_EN1")
+        self.assertEqual(ctx["zone_id"], "calradia_map")
         self.assertEqual(ctx["zone_display_name"], "厄庇克洛忒亚")
 
-        # 第 1 阶段 + 家族重建目标 → 命中 ch1 起始节点
+        # 第 1 阶段 + 合成阶段目标 → 命中 ch1 起始节点
         raw_ch1 = _load_fixture("sample_campaign.json")
         raw_ch1["campaign"]["clan_tier"] = 0
         raw_ch1["campaign"]["campaign_stage"] = 1
-        raw_ch1["quest"]["current_id"] = "rebuild_your_clan"
-        raw_ch1["quest"]["current_text"] = "家族重建"
+        raw_ch1["quest"]["current_id"] = None
+        raw_ch1["quest"]["current_text"] = None
+        raw_ch1["main_story_id"] = None
+        raw_ch1["main_story_text"] = None
         frame_ch1 = Bannerlord2Adapter().transform(raw_ch1)
+        self.assertEqual(frame_ch1.objective.current_id, "stage_1_rebuild")
         ctx_ch1 = self.engine.build_context(frame_ch1, query="", hint_level="direction", card_limit=10)
         self.assertIsNotNone(ctx_ch1["active_story_node"])
         self.assertEqual(ctx_ch1["active_story_node"]["node_id"], "bl2_ch1_start")
         self.assertEqual(ctx_ch1["active_story_node"]["chapter"], 1)
 
+    def test_synthetic_objective_ids_per_mode(self) -> None:
+        # 沙盒/无主线任务时，adapter 按模式合成确定性目标 ID（评审 B3 修复）
+        base = _load_fixture("sample_campaign.json")
+        base["quest"] = {"current_id": None, "current_text": None, "sub_objectives": []}
+        base["main_story_id"] = None
+        base["main_story_text"] = None
+        frame = Bannerlord2Adapter().transform(base)
+        self.assertEqual(frame.objective.current_id, "stage_2_economy")
+
+        raw_battle = _load_fixture("sample_battle.json")
+        raw_battle["quest"] = {"current_id": None, "current_text": None, "sub_objectives": []}
+        raw_battle["main_story_id"] = None
+        raw_battle["main_story_text"] = None
+        frame_battle = Bannerlord2Adapter().transform(raw_battle)
+        self.assertEqual(frame_battle.objective.current_id, "battle_active")
+
+        raw_siege = _load_fixture("sample_campaign.json")
+        raw_siege["mode"] = "siege"
+        raw_siege["quest"] = {"current_id": None, "current_text": None, "sub_objectives": []}
+        raw_siege["main_story_id"] = None
+        raw_siege["main_story_text"] = None
+        frame_siege = Bannerlord2Adapter().transform(raw_siege)
+        self.assertEqual(frame_siege.objective.current_id, "siege_active")
+        # 大地图围城不是战斗：in_combat=False、z 强制 0
+        self.assertFalse(frame_siege.session.in_combat)
+        self.assertEqual(frame_siege.pose.position.z, 0.0)
+
+    def test_synthetic_ids_hit_story_nodes(self) -> None:
+        # 合成 ID 必须在 story_graph 中有稳定节点命中（0ms L1 永不落空）
+        cases = [
+            ("stage_2_economy", "bl2_ch2_economy", "sample_campaign.json", "campaign_map"),
+            ("battle_active", "bl2_battle_tactics", "sample_battle.json", "battle"),
+            ("siege_active", "bl2_siege_active", "sample_campaign.json", "siege"),
+        ]
+        for objective_id, expected_node, fixture_name, mode in cases:
+            raw = _load_fixture(fixture_name)
+            raw["quest"] = {"current_id": objective_id, "current_text": "测试", "sub_objectives": []}
+            raw["main_story_id"] = None
+            raw["main_story_text"] = None
+            raw["mode"] = mode
+            frame = Bannerlord2Adapter().transform(raw)
+            ctx = self.engine.build_context(frame, query="", hint_level="direction", card_limit=10)
+            self.assertIsNotNone(ctx["active_story_node"], f"{objective_id} 未命中 story 节点")
+            self.assertEqual(ctx["active_story_node"]["node_id"], expected_node)
+
+    def test_standard_frame_passthrough(self) -> None:
+        # Way A 直推帧（schema_version 1.0）喂给 adapter 时透传校验，绝不按旧快照误映射（评审 A3 修复）
+        raw = _load_fixture("sample_campaign.json")
+        frame = Bannerlord2Adapter().transform(raw)
+        frame_dict = frame.model_dump(mode="json")
+        passthrough = Bannerlord2Adapter().transform(frame_dict)
+        self.assertEqual(passthrough.schema_version, "1.0")
+        self.assertEqual(passthrough.region.zone_id, "calradia_map")
+        self.assertEqual(passthrough.objective.current_id, "become_mercenary")
+        self.assertEqual(passthrough.economy.currencies["denars"], 45680.0)
+        self.assertEqual(len(passthrough.entities.nearby_interactables), 3)
+
+    def test_map_pois_no_longer_filtered_out(self) -> None:
+        # 全图 POI 统一 zone_id=calradia_map 后，大地图帧不再只剩脚下 0m 的主城（评审 B1 修复）
+        raw = _load_fixture("sample_campaign.json")
+        frame = Bannerlord2Adapter().transform(raw)
+        ctx = self.engine.build_context(frame, query="", hint_level="direction", card_limit=10)
+        poi_match = ctx["poi_match"]
+        self.assertEqual(poi_match["zone_id"], "calradia_map")
+        self.assertGreaterEqual(len(poi_match["nearby_pois"]), 2)
+
+    def test_poi_categories_contract(self) -> None:
+        categories: dict[str, int] = {}
+        for poi in self.pack.pois:
+            categories[poi.category] = categories.get(poi.category, 0) + 1
+            self.assertEqual(poi.zone_id, "calradia_map", f"{poi.poi_id} 未挂统一地图区域")
+        self.assertGreaterEqual(categories.get("recruit_village", 0), 100)
+        self.assertGreaterEqual(categories.get("castle", 0), 60)
+        self.assertGreaterEqual(categories.get("hideout", 0), 50)
+        self.assertNotIn("castle_village", {p.zone_id for p in self.pack.pois})
+
+    def test_describe_telemetry_source_v1_frame(self) -> None:
+        # launch_live_guide 对 C# 标准 v1.0 落盘帧应正确识别（评审 A3 修复）
+        tmp_dir = _fresh_dir("describe_v1")
+        try:
+            source = tmp_dir / "telemetry_state.json"
+            source.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "game_id": "bannerlord2",
+                        "timestamp": "2026-12-12T06:00:00Z",
+                        "session": {"mode": "campaign_map"},
+                        "pose": {"position": {"x": 1.0, "y": 2.0, "z": 0.0}},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            text = _describe_telemetry_source(source)
+            self.assertIn("已就绪", text)
+            self.assertIn("campaign_map", text)
+        finally:
+            _rm_dir(tmp_dir)
+
 
 class TestBannerlord2SkeletonImport(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls._tmp = tempfile.TemporaryDirectory()
-        root = Path(cls._tmp.name)
+        cls._tmp_dir = _fresh_dir("skeleton")
+        root = cls._tmp_dir
         sandbox = root / "Modules" / "SandBox" / "ModuleData"
         sandbox_core = root / "Modules" / "SandBoxCore" / "ModuleData"
         native = root / "Modules" / "Native" / "ModuleData"
@@ -322,6 +458,9 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
   <Settlement id="castle_T1" name="{=Settlements.Settlement.name.castle_T1}Testfort" posX="99" posY="199" culture="Culture.sturgia">
     <Components><Town id="castle_comp_T1" is_castle="true" /></Components>
   </Settlement>
+  <Settlement id="castle_village_T1_1" name="{=Settlements.Settlement.name.castle_village_T1_1}TestNobleVillage" posX="98" posY="200" culture="Culture.empire">
+    <Components><Village id="cv_comp_T1_1" village_type="VillageType.wheat_farm" bound="Settlement.castle_T1" /></Components>
+  </Settlement>
 </Settlements>
 """,
             encoding="utf-8",
@@ -332,6 +471,7 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
 <string id="Settlements.Settlement.name.town_T1" text="测试城"/>
 <string id="Settlements.Settlement.name.village_T1_1" text="测试村"/>
 <string id="Settlements.Settlement.name.castle_T1" text="测试堡"/>
+<string id="Settlements.Settlement.name.castle_village_T1_1" text="测试贵族村"/>
 </strings></base>
 """,
             encoding="utf-8",
@@ -410,7 +550,7 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
-        cls._tmp.cleanup()
+        _rm_dir(cls._tmp_dir)
 
     def test_parse_settlements_and_cn(self) -> None:
         cn = load_cn_dict([self.fake_game_dir / "Modules" / "Native" / "ModuleData" / "Languages" / "CNs" / "std_common_strings_xml-zho-CN.xml"])
@@ -418,12 +558,15 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
             self.fake_game_dir / "Modules" / "SandBox" / "ModuleData" / "settlements.xml",
             cn,
         )
-        self.assertEqual(len(settlements), 3)
+        self.assertEqual(len(settlements), 4)
         by_id = {s["id"]: s for s in settlements}
         self.assertEqual(by_id["town_T1"]["name"], "测试城")
         self.assertEqual(by_id["town_T1"]["kind"], "town")
         self.assertEqual(by_id["castle_T1"]["kind"], "castle")
         self.assertEqual(by_id["village_T1_1"]["bound_town"], "town_T1")
+        # 城堡绑定村必须归为贵族兵征募村（评审 B2 修复）
+        self.assertEqual(by_id["castle_village_T1_1"]["kind"], "recruit_village")
+        self.assertEqual(by_id["castle_village_T1_1"]["bound_town"], "castle_T1")
         self.assertEqual(by_id["town_T1"]["pos_x"], 100.5)
         self.assertEqual(resolve_name("{=missing_tag}Fallback Name", cn), "Fallback Name")
         self.assertEqual(resolve_name("{=!}Plain Name", cn), "Plain Name")
@@ -431,8 +574,8 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
     def test_build_skeleton_input_end_to_end(self) -> None:
         skel = build_bannerlord_skeleton_input(self.fake_game_dir)
         self.assertEqual(skel.game_id, "bannerlord2")
-        self.assertEqual(len(skel.zones), 3)
-        self.assertEqual(len(skel.pois), 3)
+        self.assertEqual(len(skel.zones), 4)
+        self.assertEqual(len(skel.pois), 4)
         zone_names = {z.zone_id: z.display_name for z in skel.zones}
         self.assertEqual(zone_names["town_T1"], "测试城")
         enemy_ids = {str(e.kind_id) for e in skel.enemies}
@@ -445,19 +588,28 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
         poi = next(p for p in skel.pois if p.poi_id == "settlement_town_T1")
         self.assertEqual(poi.position.z, 0.0)
         self.assertEqual(poi.category, "town")
+        self.assertEqual(poi.zone_id, MAP_ZONE_ID)
+        noble = next(p for p in skel.pois if p.poi_id == "settlement_castle_village_T1_1")
+        self.assertEqual(noble.category, "recruit_village")
+        self.assertIn("小麦农场", noble.summary or "")
+        self.assertIn("测试堡", noble.summary or "")
+        self.assertNotIn("castle_T1", noble.summary or "")
 
     def test_skeleton_outputs_and_apply_safe(self) -> None:
         skel = build_bannerlord_skeleton_input(self.fake_game_dir)
         result = build_knowledge_skeleton(skel, existing_pack=None)
-        with tempfile.TemporaryDirectory() as out_dir:
-            paths = write_skeleton_outputs(result, Path(out_dir))
+        out_dir = _fresh_dir("skel_out")
+        try:
+            paths = write_skeleton_outputs(result, out_dir)
             self.assertTrue(paths["story_nodes_skeleton"].is_file())
             self.assertTrue(paths["catalog_index"].is_file())
             self.assertGreater(len(result["new_zone_names"]), 0)
             self.assertGreater(len(result["new_pois"]), 0)
+        finally:
+            _rm_dir(out_dir)
         # apply-safe 只写 zone_names 与 pois，绝不写 story_graph
-        with tempfile.TemporaryDirectory() as kb_dir:
-            kb = Path(kb_dir)
+        kb = _fresh_dir("skel_kb")
+        try:
             (kb / "config.json").write_text(
                 json.dumps({"game_id": "bannerlord2", "zone_names": {}}, ensure_ascii=False),
                 encoding="utf-8",
@@ -468,6 +620,8 @@ class TestBannerlord2SkeletonImport(unittest.TestCase):
             self.assertEqual(applied["added_zone_names"], len(result["new_zone_names"]))
             self.assertEqual(applied["added_pois"], len(result["new_pois"]))
             self.assertEqual((kb / "story_graph.json").read_text(encoding="utf-8"), "[]")
+        finally:
+            _rm_dir(kb)
 
 
 class TestBannerlord2ServerEndToEnd(AioHTTPTestCase):

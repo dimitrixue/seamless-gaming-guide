@@ -45,9 +45,9 @@
   "scene": { "id": "battle_plain", "name": "东部平原战场", "is_siege": false },
   "troop_roster": [
     { "id": "imperial_legionary", "name": "帝国军团步兵", "count": 34 },
-    { "id": "imperial_palatine_guard", "name": "帝国帕拉丁卫队", "count": 18 },
+    { "id": "imperial_palatine_guard", "name": "帝国禁卫射手", "count": 18 },
     { "id": "imperial_elite_cataphract", "name": "帝国精英具装骑兵", "count": 22 },
-    { "id": "imperial_sergeant_crossbowman", "name": "帝国弩手军士", "count": 20 }
+    { "id": "imperial_sergeant_crossbowman", "name": "帝国军士弩手", "count": 20 }
   ],
   "nearby_hostiles": [
     {
@@ -62,7 +62,7 @@
     },
     {
       "id": "khuzait_heavy_horse_archer",
-      "name": "库赛特重装弓骑兵",
+      "name": "库赛特重装骑射手",
       "kind": "troop",
       "position": { "x": 521.5, "y": 396.7, "z": 12.2 },
       "distance": 12.1,
@@ -100,9 +100,10 @@
   "battle_summary": {
     "ally_alive": 128,
     "enemy_alive": 96,
-    "ally_killed": 14,
-    "enemy_killed": 58,
-    "terrain": "plains",
+    "ally_downed": 0,
+    "enemy_downed": 34,
+    "enemy_killed": 14,
+    "terrain": "平原",
     "enemy_cav_ratio": 0.45,
     "enemy_horse_archer_ratio": 0.21
   },

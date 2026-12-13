@@ -120,9 +120,21 @@ namespace BannerlordGuideTelemetry
 
         private static ItemObject[] _tradeItems;
 
+        // 跑商参谋与同伴雷达的节流缓存：低频数据不做 1Hz 全量重算
+        private static string _cachedTradeTownId;
+        private static JObject _cachedTradeTip;
+        private static DateTime _lastTradeTipUtc = DateTime.MinValue;
+        private static JArray _cachedCompanionRadar;
+        private static DateTime _lastCompanionRadarUtc = DateTime.MinValue;
+
         public static void ClearCaches()
         {
             _tradeItems = null;
+            _cachedTradeTownId = null;
+            _cachedTradeTip = null;
+            _lastTradeTipUtc = DateTime.MinValue;
+            _cachedCompanionRadar = null;
+            _lastCompanionRadarUtc = DateTime.MinValue;
         }
 
         private static IEnumerable<ItemObject> TradeItems()
@@ -175,6 +187,8 @@ namespace BannerlordGuideTelemetry
 
         /// <summary>
         /// 填充与场景无关的战役上下文：region.chapter（1~6）、economy、任务、部队标量等 extensions。
+        /// 注意：本方法在战斗中只调用一次（由 BattleTelemetryMissionLogic 缓存），
+        /// 大地图上 1Hz 调用时不含重负载子模块（跑商/同伴雷达另走节流缓存）。
         /// </summary>
         public static void FillCampaignContext(JObject frame)
         {
@@ -188,7 +202,7 @@ namespace BannerlordGuideTelemetry
             // ---- 任务：主线 + 活跃任务（含剩余天数）+ 龙旗/阴谋阶段判定 ----
             string mainQuestId = null;
             string mainQuestText = null;
-            bool bannerPhase = false;
+            bool bannerQuestOngoing = false;
             bool conspiracyActive = false;
             float? conspiracyStrength = null;
             var subObjectives = new JArray();
@@ -205,7 +219,8 @@ namespace BannerlordGuideTelemetry
                         {
                             continue;
                         }
-                        bool ongoing = quest.IsOngoing;
+                        bool ongoing = false;
+                        try { ongoing = quest.IsOngoing; } catch (Exception) { }
                         string title = null;
                         try { title = quest.Title?.ToString(); } catch (Exception) { }
                         string id = null;
@@ -226,9 +241,11 @@ namespace BannerlordGuideTelemetry
                             {
                             }
                         }
-                        if (TelemetryJson.IsBannerQuest(quest))
+                        // 寻旗/龙旗任务进行中只说明“在做主线”，绝不视为“已递交龙旗”：
+                        // 递交的确定性代理信号是阴谋任务激活（consiracyActive）
+                        if (TelemetryJson.IsBannerQuest(quest) && ongoing)
                         {
-                            bannerPhase = true;
+                            bannerQuestOngoing = true;
                         }
 
                         if (TelemetryJson.IsMainStoryQuest(quest) && ongoing)
@@ -257,10 +274,13 @@ namespace BannerlordGuideTelemetry
                                 ["text"] = title,
                                 ["days_left"] = daysLeft.HasValue ? (JToken)daysLeft.Value : JValue.CreateNull(),
                             });
+                            // 直推格式与 adapter.py 命名列表契约一致：把 days_left 折叠进 name，
+                            // 保证 core._summarize_extensions() 只提取 name 字段时信息不丢
+                            string questName = string.IsNullOrEmpty(title) ? id : title;
                             activeQuestNames.Add(new JObject
                             {
-                                ["name"] = string.IsNullOrEmpty(title) ? id : title,
-                                ["days_left"] = daysLeft.HasValue ? (JToken)daysLeft.Value : JValue.CreateNull(),
+                                ["id"] = id,
+                                ["name"] = daysLeft.HasValue ? $"{questName}(剩{daysLeft.Value:0.#}天)" : questName,
                             });
                             listed++;
                         }
@@ -273,7 +293,9 @@ namespace BannerlordGuideTelemetry
 
             int tier = 0;
             try { tier = clan?.Tier ?? 0; } catch (Exception) { }
-            int stage = TelemetryJson.ComputeCampaignStage(tier, bannerPhase, conspiracyActive);
+            // dragon_banner_delivered 只允许“已递交”语义：阴谋任务激活为确定性代理信号
+            bool bannerDelivered = conspiracyActive;
+            int stage = TelemetryJson.ComputeCampaignStage(tier, bannerDelivered, conspiracyActive);
 
             // ---- 时间 ----
             int campaignDay = 0;
@@ -323,7 +345,7 @@ namespace BannerlordGuideTelemetry
                         var elements = roster.GetTroopRoster();
                         if (elements != null)
                         {
-                            var entries = new List<Tuple<int, string, int>>();
+                            var entries = new List<Tuple<int, string, string, int>>();
                             int inf = 0, rng = 0, cav = 0, ha = 0, healthyTotal = 0;
                             foreach (TroopRosterElement element in elements)
                             {
@@ -349,15 +371,16 @@ namespace BannerlordGuideTelemetry
                                 try { name = element.Character.Name?.ToString(); } catch (Exception) { }
                                 string id = null;
                                 try { id = element.Character.StringId; } catch (Exception) { }
-                                entries.Add(Tuple.Create(battleTier, string.IsNullOrEmpty(name) ? id : name, healthy));
+                                entries.Add(Tuple.Create(battleTier, string.IsNullOrEmpty(id) ? "" : id, string.IsNullOrEmpty(name) ? id : name, healthy));
                             }
-                            foreach (var entry in entries.OrderByDescending(e => e.Item1).ThenByDescending(e => e.Item3).Take(12))
+                            foreach (var entry in entries.OrderByDescending(e => e.Item1).ThenByDescending(e => e.Item4).Take(12))
                             {
                                 troopRoster.Add(new JObject
                                 {
+                                    // id 必须是引擎 StringId（供 enemies.json / kind_names 精确匹配），
+                                    // 中文名与人数折叠进 name（与 adapter.py 的 _render_troop 契约一致）
                                     ["id"] = entry.Item2,
-                                    ["name"] = entry.Item2,
-                                    ["count"] = entry.Item3,
+                                    ["name"] = $"{entry.Item3} x{entry.Item4}",
                                 });
                             }
                             if (healthyTotal > 0)
@@ -398,7 +421,7 @@ namespace BannerlordGuideTelemetry
                 dailyGoldChange = totalWage.HasValue ? (float?)(-totalWage.Value) : null;
             }
 
-            // ---- 组装 region / objective / extensions 公共部分 ----
+            // ---- 组装 objective / extensions 公共部分 ----
             TelemetryJson.SetObjective(frame, mainQuestId, mainQuestText, subObjectives);
 
             var extensions = (JObject)frame["extensions"];
@@ -413,8 +436,9 @@ namespace BannerlordGuideTelemetry
             if (dailyGoldChange.HasValue) extensions["daily_gold_change"] = dailyGoldChange.Value;
             if (woundedRatio.HasValue) extensions["party_wounded_ratio"] = woundedRatio.Value;
             extensions["conspiracy_strength"] = conspiracyStrength.HasValue ? (JToken)conspiracyStrength.Value : JValue.CreateNull();
-            extensions["dragon_banner_delivered"] = bannerPhase;
+            extensions["dragon_banner_delivered"] = bannerDelivered;
             extensions["conspiracy_active"] = conspiracyActive;
+            extensions["banner_quest_ongoing"] = bannerQuestOngoing;
             if (partyComposition.Count > 0) extensions["party_composition"] = partyComposition;
             if (troopRoster.Count > 0) extensions["troop_roster"] = troopRoster;
             if (activeQuestNames.Count > 0) extensions["active_quests"] = activeQuestNames;
@@ -454,15 +478,18 @@ namespace BannerlordGuideTelemetry
             }
             TelemetryJson.SetPosition(frame, px, py, 0f, yaw);
 
-            // ---- 当前/最近定居点与区域 ----
-            string zoneId = null;
+            // ---- 区域：大地图态统一共用区域 ID（与 pois.json 全图 POI 严格一致）----
+            // campaign_map → calradia_map；地图级围城 → siege_zone（story 节点 preferred_zone_ids 对齐）
             string zoneName = null;
             try
             {
                 Settlement nearest = FindNearestTown(px, py, 25f);
+                if (nearest == null)
+                {
+                    nearest = FindNearestSettlement(px, py, 25f);
+                }
                 if (nearest != null)
                 {
-                    zoneId = nearest.StringId;
                     zoneName = nearest.Name?.ToString();
                 }
             }
@@ -472,12 +499,31 @@ namespace BannerlordGuideTelemetry
 
             var extensions = (JObject)frame["extensions"];
             int stage = extensions.Value<int>("campaign_stage");
-            TelemetryJson.SetRegion(frame, stage, zoneId, zoneName, null);
+            string mapZoneId = mode == "siege" ? "siege_zone" : "calradia_map";
+            TelemetryJson.SetRegion(frame, stage, mapZoneId, zoneName, null);
+
+            // ---- 沙盒/无主线任务时合成确定性阶段目标 ID（0ms L1 稳定命中）----
+            try
+            {
+                var obj = (JObject)frame["objective"];
+                string currentId = (string)obj["current_id"];
+                if (string.IsNullOrEmpty(currentId))
+                {
+                    TelemetryJson.SetObjective(
+                        frame,
+                        TelemetryJson.SyntheticObjectiveId(mode, stage),
+                        TelemetryJson.SyntheticObjectiveText(mode, stage),
+                        (JArray)obj["sub_objectives"]);
+                }
+            }
+            catch (Exception)
+            {
+            }
 
             // ---- 附近敌意部队 / 友军 / 交互点 ----
             var hostiles = new JArray();
             var allies = new JArray();
-            var interactables = new JArray();
+            var interactableList = new List<Tuple<float, JObject>>();
             float radius = (float)TelemetryConfig.Instance.NearbyRadius;
             try
             {
@@ -507,14 +553,17 @@ namespace BannerlordGuideTelemetry
                         }
                         bool visible = false;
                         try { visible = other.IsVisible; } catch (Exception) { }
+                        bool insideSettlement = false;
+                        try { insideSettlement = other.CurrentSettlement != null; } catch (Exception) { }
 
                         bool hostile = false;
                         try
                         {
-                            hostile = other.MapFaction.IsBanditFaction || other.IsBandit;
-                            if (!hostile && kingdom != null)
+                            hostile = other.IsBandit;
+                            if (!hostile)
                             {
-                                hostile = kingdom.FactionsAtWarWith.Any(f => ReferenceEquals(f, other.MapFaction));
+                                // 统一用 FactionManager：未加入王国时也能正确判定与玩家家族开战的独立家族
+                                hostile = FactionManager.IsAtWarAgainstFaction(Clan.PlayerClan, other.MapFaction);
                             }
                         }
                         catch (Exception)
@@ -549,14 +598,24 @@ namespace BannerlordGuideTelemetry
                         };
                         if (hostile)
                         {
-                            if (hostiles.Count < 6)
+                            // 战争迷雾外的敌军与城内驻军/民兵不算“附近威胁”
+                            if (visible && !insideSettlement && hostiles.Count < 6)
                             {
                                 hostiles.Add(entry);
                             }
                         }
-                        else if (visible && kingdom != null && other.MapFaction == kingdom)
+                        else if (visible && !insideSettlement && kingdom != null)
                         {
-                            if (allies.Count < 3)
+                            bool isAlly = false;
+                            try
+                            {
+                                isAlly = other.MapFaction == kingdom ||
+                                         kingdom.AlliedKingdoms.Any(f => ReferenceEquals(f, other.MapFaction));
+                            }
+                            catch (Exception)
+                            {
+                            }
+                            if (isAlly && allies.Count < 3)
                             {
                                 allies.Add(entry);
                             }
@@ -597,25 +656,39 @@ namespace BannerlordGuideTelemetry
                         string kind = "settlement";
                         if (settlement.IsTown) kind = "town";
                         else if (settlement.IsCastle) kind = "castle";
-                        else if (settlement.IsVillage) kind = "village";
                         else if (settlement.IsHideout) kind = "hideout";
-                        interactables.Add(new JObject
+                        else if (settlement.IsVillage)
+                        {
+                            bool castleBound = false;
+                            try
+                            {
+                                castleBound = settlement.Village?.Bound != null && settlement.Village.Bound.IsCastle;
+                            }
+                            catch (Exception)
+                            {
+                            }
+                            // 城堡绑定村是贵族兵征募点：kind 必须与 config.collectible_kinds 对齐（Alt+H 罗盘）
+                            kind = castleBound ? "recruit_village" : "village";
+                        }
+                        interactableList.Add(Tuple.Create(dist, new JObject
                         {
                             ["id"] = settlement.StringId,
                             ["name"] = settlement.Name?.ToString(),
                             ["kind"] = kind,
                             ["position"] = TelemetryJson.Vec2Obj(sx, sy, 0f),
                             ["distance"] = Math.Round(dist, 1),
-                        });
-                        if (interactables.Count >= 8)
-                        {
-                            break;
-                        }
+                        }));
                     }
                 }
             }
             catch (Exception)
             {
+            }
+
+            var interactables = new JArray();
+            foreach (var item in interactableList.OrderBy(t => t.Item1).Take(8))
+            {
+                interactables.Add(item.Item2);
             }
 
             TelemetryJson.SetEntities(frame, hostiles, allies, interactables);
@@ -659,7 +732,8 @@ namespace BannerlordGuideTelemetry
                         if (loyalty < lowestLoyalty)
                         {
                             lowestLoyalty = loyalty;
-                            lowestTown = town.StringId;
+                            // 玩家面向字段必须是中文城名，而不是引擎内部 StringId
+                            lowestTown = town.Name?.ToString() ?? town.StringId;
                             lowestSecurity = security;
                             lowestFood = foodStocks;
                         }
@@ -777,18 +851,31 @@ namespace BannerlordGuideTelemetry
             {
             }
 
-            // ---- 实时跑商参谋（动态差价 Top 商路）----
+            // ---- 实时跑商参谋（30s 节流缓存；isSelling 语义与库存校验修复）----
             try
             {
                 if (px.HasValue)
                 {
                     Settlement here = FindNearestTown(px.Value, py.Value, 8f);
-                    if (here?.Town != null)
+                    string hereId = here?.StringId;
+                    DateTime nowUtc = DateTime.UtcNow;
+                    if (!string.IsNullOrEmpty(hereId))
                     {
-                        var tip = ComputeBestTradeRoute(here, px.Value, py.Value);
-                        if (tip != null)
+                        if (_cachedTradeTownId == hereId && _cachedTradeTip != null &&
+                            (nowUtc - _lastTradeTipUtc).TotalSeconds < 30.0)
                         {
-                            extensions["trade_tip"] = tip;
+                            extensions["trade_tip"] = _cachedTradeTip;
+                        }
+                        else
+                        {
+                            var tip = ComputeTradeTips(here, px.Value, py.Value);
+                            _cachedTradeTownId = hereId;
+                            _cachedTradeTip = tip;
+                            _lastTradeTipUtc = nowUtc;
+                            if (tip != null)
+                            {
+                                extensions["trade_tip"] = tip;
+                            }
                         }
                     }
                 }
@@ -797,13 +884,19 @@ namespace BannerlordGuideTelemetry
             {
             }
 
-            // ---- 同伴岗位雷达（最近的高技能流浪者）----
+            // ---- 同伴岗位雷达（60s 节流缓存：不再每秒全扫千余名英雄）----
             try
             {
-                var radar = BuildCompanionRadar(px, py);
-                if (radar != null && radar.Count > 0)
+                DateTime nowUtc = DateTime.UtcNow;
+                if (_cachedCompanionRadar == null ||
+                    (nowUtc - _lastCompanionRadarUtc).TotalSeconds >= 60.0)
                 {
-                    extensions["companion_radar"] = radar;
+                    _cachedCompanionRadar = BuildCompanionRadar(px, py);
+                    _lastCompanionRadarUtc = nowUtc;
+                }
+                if (_cachedCompanionRadar != null && _cachedCompanionRadar.Count > 0)
+                {
+                    extensions["companion_radar"] = _cachedCompanionRadar;
                 }
             }
             catch (Exception)
@@ -848,10 +941,54 @@ namespace BannerlordGuideTelemetry
             return best;
         }
 
-        private static JObject ComputeBestTradeRoute(Settlement here, float px, float py)
+        private static Settlement FindNearestSettlement(float? px, float? py, float maxDist)
+        {
+            if (!px.HasValue)
+            {
+                return null;
+            }
+            Settlement best = null;
+            float bestDist = maxDist;
+            foreach (Settlement settlement in Settlement.All)
+            {
+                if (settlement == null)
+                {
+                    continue;
+                }
+                float sx, sy;
+                try
+                {
+                    var pos = settlement.GetPosition2D;
+                    sx = pos.x;
+                    sy = pos.y;
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+                float dist = TelemetryJson.MapDistance(px.Value, py.Value, sx, sy);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = settlement;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Top 3 动态商路：买城按买入价（isSelling=false）、卖城按卖出价（isSelling=true），
+        /// 且买城必须有现货（ItemRoster.GetItemNumber &gt; 0），不再推荐“没货”或“实际亏钱”的商路。
+        /// 附近城镇先按距离排序再取前 4，保证推荐的是路程最近的销路。
+        /// </summary>
+        private static JObject ComputeTradeTips(Settlement here, float px, float py)
         {
             Town hereTown = here.Town;
-            var nearTowns = new List<Settlement>();
+            if (hereTown == null)
+            {
+                return null;
+            }
+            var nearTowns = new List<Tuple<float, Settlement>>();
             foreach (Settlement settlement in Settlement.All)
             {
                 if (settlement == null || !settlement.IsTown || settlement == here)
@@ -872,71 +1009,76 @@ namespace BannerlordGuideTelemetry
                 float dist = TelemetryJson.MapDistance(px, py, sx, sy);
                 if (dist < 60f)
                 {
-                    nearTowns.Add(settlement);
-                }
-                if (nearTowns.Count >= 4)
-                {
-                    break;
+                    nearTowns.Add(Tuple.Create(dist, settlement));
                 }
             }
-            if (nearTowns.Count == 0)
+            var targetTowns = nearTowns.OrderBy(t => t.Item1).Take(4).Select(t => t.Item2).ToList();
+            if (targetTowns.Count == 0)
             {
                 return null;
             }
 
-            string bestItemName = null;
-            string bestSellTown = null;
-            int bestBuyPrice = 0;
-            int bestSellPrice = 0;
-            int bestProfit = 0;
-
+            var routes = new List<Tuple<int, string>>();
             foreach (ItemObject item in TradeItems())
             {
+                if (item == null)
+                {
+                    continue;
+                }
+                int stock = 0;
+                try { stock = here.ItemRoster.GetItemNumber(item); } catch (Exception) { }
+                if (stock <= 0)
+                {
+                    continue;
+                }
                 int buyPrice;
                 try
                 {
+                    // 玩家从本城买入 → 按买入价（isSelling=false）
                     buyPrice = hereTown.MarketData.GetPrice(item, null, false, null);
                 }
                 catch (Exception)
                 {
                     continue;
                 }
-                foreach (Settlement other in nearTowns)
+                string itemName = null;
+                try { itemName = item.Name?.ToString(); } catch (Exception) { }
+                foreach (Settlement other in targetTowns)
                 {
                     int sellPrice;
                     try
                     {
-                        sellPrice = other.Town.MarketData.GetPrice(item, null, false, null);
+                        // 玩家向目标城卖出 → 按卖出价（isSelling=true），修复买卖价差被忽略的 Bug
+                        sellPrice = other.Town.MarketData.GetPrice(item, null, true, null);
                     }
                     catch (Exception)
                     {
                         continue;
                     }
                     int profit = sellPrice - buyPrice;
-                    if (profit > bestProfit)
+                    if (profit <= 0)
                     {
-                        bestProfit = profit;
-                        bestItemName = item.Name?.ToString();
-                        bestSellTown = other.Name?.ToString();
-                        bestBuyPrice = buyPrice;
-                        bestSellPrice = sellPrice;
+                        continue;
                     }
+                    string sellTownName = null;
+                    try { sellTownName = other.Name?.ToString(); } catch (Exception) { }
+                    routes.Add(Tuple.Create(profit,
+                        $"{itemName}：{here.Name?.ToString()} {buyPrice} → {sellTownName} {sellPrice}（净赚 {profit}/件 · 本城现货 {stock}）"));
                 }
             }
 
-            if (bestProfit <= 0 || string.IsNullOrEmpty(bestItemName))
+            if (routes.Count == 0)
             {
                 return null;
             }
-            return new JObject
+            var tips = new JObject();
+            int rank = 0;
+            foreach (var route in routes.OrderByDescending(r => r.Item1).Take(3))
             {
-                ["item"] = bestItemName,
-                ["buy_town"] = here.Name?.ToString(),
-                ["buy_price"] = bestBuyPrice,
-                ["sell_town"] = bestSellTown,
-                ["sell_price"] = bestSellPrice,
-                ["est_profit"] = bestProfit,
-            };
+                rank++;
+                tips[$"top{rank}"] = route.Item2;
+            }
+            return tips;
         }
 
         private static JArray BuildCompanionRadar(float? px, float? py)

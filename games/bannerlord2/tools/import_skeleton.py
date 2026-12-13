@@ -26,34 +26,72 @@ from core.skeleton import (
 GAME_ID = "bannerlord2"
 
 # ---------------------------------------------------------------------------
-# 战役阶段（region.chapter 1~6）对应的核心主线/阶段目标（社区已知 StringId，
-# 实机以 core.discovery / core.coverage 校验命中；未核验内容只进 catalog_index，
-# 绝不写入 story_graph.json）
+# 战役阶段（region.chapter 1~6）对应的目标 ID 目录：
+#  - synthetic_stage_id：与 C# / adapter.py 合成的确定性阶段目标 ID 严格一致，
+#    只进 catalog_index，story_graph.json 中对应节点由人工维护；
+#  - verified_by_discovery：已通过实机 data/runtime/discovery/bannerlord2.json 校验的真实任务 ID。
 # ---------------------------------------------------------------------------
-STAGE_OBJECTIVES: dict[int, list[tuple[str, str]]] = {
+STAGE_OBJECTIVES: dict[int, list[tuple[str, str, str]]] = {
     1: [
-        ("rebuild_your_clan", "家族重建"),
-        ("assemble_tutorial", "新手引导：招兵与剿匪"),
+        ("stage_1_rebuild", "阶段目标：家族重建（合成）", "synthetic_stage_id"),
+        ("travel_to_village_tutorial_quest", "前往村庄（教程）", "verified_by_discovery"),
+        ("talk_to_the_headman_tutorial_quest", "与头人交谈（教程）", "verified_by_discovery"),
+        ("purchase_grain_tutorial_quest", "购买谷物（教程）", "verified_by_discovery"),
     ],
     2: [
-        ("become_mercenary", "受雇成为雇佣兵"),
-        ("establish_workshop", "开设工坊与跑商"),
+        ("stage_2_economy", "阶段目标：雇佣兵与经济起飞（合成）", "synthetic_stage_id"),
+        ("become_mercenary", "受雇成为雇佣兵", "verified_by_discovery"),
     ],
     3: [
-        ("join_kingdom_as_vassal", "宣誓效忠成为封臣"),
-        ("govern_first_fief", "领地治理与防叛乱"),
+        ("stage_3_vassal", "阶段目标：效忠封臣与领地运营（合成）", "synthetic_stage_id"),
     ],
     4: [
-        ("found_own_kingdom", "自立建国"),
-        ("recruit_lords", "招募领主与王国政策"),
+        ("stage_4_kingdom", "阶段目标：自立建国与外交扩张（合成）", "synthetic_stage_id"),
+        ("kingdom_defense_war", "王国保卫战", "verified_by_discovery"),
     ],
     5: [
-        ("assemble_dragon_banner", "组装卡拉狄乌斯龙旗"),
-        ("suppress_conspiracy", "抑制阴谋值决战"),
+        ("stage_5_banner", "阶段目标：龙旗主线与阴谋决战（合成）", "synthetic_stage_id"),
     ],
     6: [
-        ("conquer_calradia", "大规模攻城与统一卡拉迪亚"),
+        ("stage_6_conquest", "阶段目标：攻城略地与统一卡拉迪亚（合成）", "synthetic_stage_id"),
     ],
+}
+
+# 村庄产出类型（village_type）官方简中标签，写入 POI summary 供跑商/工坊参谋使用
+VILLAGE_TYPE_LABELS: dict[str, str] = {
+    "wheat_farm": "小麦农场",
+    "cattle_farm": "牧场",
+    "clay_mine": "粘土矿",
+    "date_farm": "椰枣园",
+    "fisherman": "渔村",
+    "flax_plant": "亚麻园",
+    "iron_mine": "铁矿",
+    "lumberjack": "伐木场",
+    "olive_trees": "橄榄园",
+    "salt_mine": "盐矿",
+    "sheep_farm": "羊场",
+    "silk_plant": "桑蚕园",
+    "silver_mine": "银矿",
+    "swine_farm": "猪场",
+    "trapper": "猎人小屋",
+    "vineyard": "葡萄园",
+    "battanian_horse_ranch": "马场",
+    "desert_horse_ranch": "马场",
+    "europe_horse_ranch": "马场",
+    "steppe_horse_ranch": "马场",
+    "sturgian_horse_ranch": "马场",
+    "vlandian_horse_ranch": "马场",
+}
+
+# 全图 POI 统一挂载的大地图区域 ID（与 C# / adapter.py 的 region.zone_id 严格一致）
+MAP_ZONE_ID = "calradia_map"
+
+_KIND_LABELS: dict[str, str] = {
+    "town": "城镇",
+    "castle": "城堡",
+    "village": "村庄",
+    "recruit_village": "贵族兵征募村",
+    "hideout": "藏身处",
 }
 
 _NAME_TAG_RE = re.compile(r"\{=([^}]*)\}(.*)$", re.DOTALL)
@@ -113,7 +151,7 @@ def resolve_name(raw_name: str, cn: dict[str, str]) -> str:
 # ---------------------------------------------------------------------------
 
 def parse_settlements(path: Path, cn: dict[str, str]) -> list[dict[str, Any]]:
-    """提取全部城镇/城堡/村庄：ID、官方中文名、文化、坐标、类型、绑定城镇。"""
+    """提取全部城镇/城堡/村庄/藏身处：ID、官方中文名、文化、坐标、类型、绑定定居点。"""
     root = parse_xml(path)
     settlements: list[dict[str, Any]] = []
     for node in root.iter("Settlement"):
@@ -123,8 +161,19 @@ def parse_settlements(path: Path, cn: dict[str, str]) -> list[dict[str, Any]]:
         pos_x = float(node.get("posX") or 0.0)
         pos_y = float(node.get("posY") or 0.0)
         culture = (node.get("culture") or "").replace("Culture.", "")
-        kind = "town" if sid.startswith("town_") else ("castle" if sid.startswith("castle_") else "village")
-        if not sid.startswith(("town_", "castle_", "village_")):
+        # 修复：castle_village_* 是城堡绑定村（刷新顶级贵族兵的征募点），
+        # 不得归类为 "castle"（会与 config.collectible_kinds 失配，Alt+H 永远为 0）
+        if sid.startswith("castle_village_"):
+            kind = "recruit_village"
+        elif sid.startswith("town_"):
+            kind = "town"
+        elif sid.startswith("castle_"):
+            kind = "castle"
+        elif sid.startswith("village_"):
+            kind = "village"
+        elif sid.startswith("hideout_"):
+            kind = "hideout"
+        else:
             continue
         name = resolve_name(node.get("name") or "", cn)
         bound_town = None
@@ -268,6 +317,7 @@ def build_bannerlord_skeleton_input(bannerlord_dir: Path) -> SkeletonInput:
     items = parse_items(item_paths, cn)
 
     culture_names = {cid: info["name"] for cid, info in cultures.items()}
+    name_by_id = {s["id"]: s["name"] for s in settlements}
 
     zones: list[SkeletonZone] = []
     pois: list[SkeletonPoi] = []
@@ -281,22 +331,33 @@ def build_bannerlord_skeleton_input(bannerlord_dir: Path) -> SkeletonInput:
                 aliases=[culture_names.get(settlement["culture"], settlement["culture"])],
             )
         )
-        kind_label = {"town": "城镇", "castle": "城堡", "village": "村庄"}[settlement["kind"]]
+        kind = settlement["kind"]
+        kind_label = _KIND_LABELS.get(kind, "定居点")
         culture_label = culture_names.get(settlement["culture"], settlement["culture"])
         summary = f"{culture_label}{kind_label}"
+        if settlement["village_type"]:
+            vtype_label = VILLAGE_TYPE_LABELS.get(settlement["village_type"], settlement["village_type"])
+            summary += f" · {vtype_label}"
         if settlement["bound_town"]:
-            summary += f"（隶属 {settlement['bound_town']}）"
+            # 隶属关系必须写官方中文名，严禁泄露引擎内部英文 ID
+            bound_name = name_by_id.get(settlement["bound_town"], settlement["bound_town"])
+            summary += f"（隶属 {bound_name}）"
+        tags = [culture_label] if culture_label else []
+        if settlement["village_type"]:
+            tags.append(VILLAGE_TYPE_LABELS.get(settlement["village_type"], settlement["village_type"]))
         pois.append(
             SkeletonPoi(
                 poi_id=f"settlement_{sid}",
                 name=settlement["name"],
-                category=settlement["kind"],
+                category=kind,
                 chapter=None,
-                zone_id=sid,
+                # 全图 POI 统一挂 calradia_map：大地图帧 zone_id 同为 calradia_map，
+                # 修复 match_pois 精确字符串匹配把周边 392 个定居点全滤掉的断链
+                zone_id=MAP_ZONE_ID,
                 position=Vec3(x=settlement["pos_x"], y=settlement["pos_y"], z=0.0),
                 trigger_radius=6.0,
                 summary=summary,
-                tags=[culture_label] if culture_label else [],
+                tags=tags,
             )
         )
 
@@ -338,14 +399,14 @@ def build_bannerlord_skeleton_input(bannerlord_dir: Path) -> SkeletonInput:
 
     objectives: list[SkeletonObjective] = []
     for chapter in sorted(STAGE_OBJECTIVES):
-        for objective_id, title in STAGE_OBJECTIVES[chapter]:
+        for objective_id, title, source_ref in STAGE_OBJECTIVES[chapter]:
             objectives.append(
                 SkeletonObjective(
                     objective_id=objective_id,
                     chapter=chapter,
                     title=title,
                     preferred_zone_ids=[],
-                    source_ref="community_known_id_verify_with_discovery",
+                    source_ref=source_ref,
                 )
             )
 

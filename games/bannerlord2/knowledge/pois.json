@@ -3,7 +3,7 @@
     "poi_id": "settlement_castle_EN1",
     "name": "瓦拉戈斯堡",
     "category": "castle",
-    "zone_id": "castle_EN1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 493.56,
       "y": 403.18,
@@ -19,8 +19,8 @@
   {
     "poi_id": "settlement_castle_village_EN1_1",
     "name": "瓦拉戈斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 498.164,
       "y": 377.53,
@@ -28,16 +28,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN1）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 瓦拉戈斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_EN2",
     "name": "罗卡那堡",
     "category": "castle",
-    "zone_id": "castle_EN2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 601.88,
       "y": 503.195,
@@ -53,8 +54,8 @@
   {
     "poi_id": "settlement_castle_village_EN2_1",
     "name": "罗卡那",
-    "category": "castle",
-    "zone_id": "castle_village_EN2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 622.796,
       "y": 515.75,
@@ -62,16 +63,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN2）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 罗卡那堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_EN3",
     "name": "雷索斯堡",
     "category": "castle",
-    "zone_id": "castle_EN3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 445.834,
       "y": 439.847,
@@ -87,8 +89,8 @@
   {
     "poi_id": "settlement_castle_village_EN3_1",
     "name": "雷索斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 463.498,
       "y": 432.922,
@@ -96,16 +98,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN3）",
+    "summary": "帝国贵族兵征募村 · 牧场（隶属 雷索斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_EN4",
     "name": "伽俄斯堡",
     "category": "castle",
-    "zone_id": "castle_EN4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 560.547,
       "y": 405.221,
@@ -121,8 +124,8 @@
   {
     "poi_id": "settlement_castle_village_EN4_1",
     "name": "伽俄斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 575.501,
       "y": 384.151,
@@ -130,16 +133,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN4）",
+    "summary": "帝国贵族兵征募村 · 牧场（隶属 伽俄斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_EN5",
     "name": "阿特里翁堡",
     "category": "castle",
-    "zone_id": "castle_EN5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 526.21,
       "y": 464.23,
@@ -155,8 +159,8 @@
   {
     "poi_id": "settlement_castle_village_EN5_1",
     "name": "阿特里翁",
-    "category": "castle",
-    "zone_id": "castle_village_EN5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 539.847,
       "y": 445.969,
@@ -164,16 +168,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN5）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 阿特里翁堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_EN6",
     "name": "阿塔科尼亚堡",
     "category": "castle",
-    "zone_id": "castle_EN6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 428.712,
       "y": 406.186,
@@ -189,8 +194,8 @@
   {
     "poi_id": "settlement_castle_village_EN6_1",
     "name": "阿塔科尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_EN6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 449.761,
       "y": 395.081,
@@ -198,16 +203,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN6）",
+    "summary": "帝国贵族兵征募村 · 盐矿（隶属 阿塔科尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_castle_EN7",
     "name": "厄毗诺萨堡",
     "category": "castle",
-    "zone_id": "castle_EN7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 652.684,
       "y": 512.049,
@@ -223,8 +229,8 @@
   {
     "poi_id": "settlement_castle_village_EN7_1",
     "name": "厄毗诺萨",
-    "category": "castle",
-    "zone_id": "castle_village_EN7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 663.217,
       "y": 496.621,
@@ -232,16 +238,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN7）",
+    "summary": "帝国贵族兵征募村 · 牧场（隶属 厄毗诺萨堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN7_2",
     "name": "庞斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 644.343,
       "y": 511.862,
@@ -249,16 +256,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN7）",
+    "summary": "帝国贵族兵征募村 · 盐矿（隶属 厄毗诺萨堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_castle_EN8",
     "name": "叙拉托斯堡",
     "category": "castle",
-    "zone_id": "castle_EN8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 663.562,
       "y": 477.951,
@@ -274,8 +282,8 @@
   {
     "poi_id": "settlement_castle_village_EN8_1",
     "name": "叙拉托斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 653.055,
       "y": 472.717,
@@ -283,16 +291,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN8）",
+    "summary": "帝国贵族兵征募村 · 亚麻园（隶属 叙拉托斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN8_2",
     "name": "特美摩斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 647.501,
       "y": 463.876,
@@ -300,16 +309,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN8）",
+    "summary": "帝国贵族兵征募村 · 伐木场（隶属 叙拉托斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_EN9",
     "name": "墨卡罗维亚堡",
     "category": "castle",
-    "zone_id": "castle_EN9",
+    "zone_id": "calradia_map",
     "position": {
       "x": 424.494,
       "y": 481.205,
@@ -325,8 +335,8 @@
   {
     "poi_id": "settlement_castle_village_EN9_1",
     "name": "墨卡罗维亚",
-    "category": "castle",
-    "zone_id": "castle_village_EN9_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 417.965,
       "y": 471.167,
@@ -334,16 +344,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN9）",
+    "summary": "帝国贵族兵征募村 · 铁矿（隶属 墨卡罗维亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN9_2",
     "name": "阿加尔蒙",
-    "category": "castle",
-    "zone_id": "castle_village_EN9_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 415.34,
       "y": 493.736,
@@ -351,16 +362,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN9）",
+    "summary": "帝国贵族兵征募村 · 伐木场（隶属 墨卡罗维亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_town_EN1",
     "name": "厄庇克洛忒亚",
     "category": "town",
-    "zone_id": "town_EN1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 407.645,
       "y": 474.297,
@@ -377,7 +389,7 @@
     "poi_id": "settlement_village_EN1_1",
     "name": "马拉忒亚",
     "category": "village",
-    "zone_id": "village_EN1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 385.025,
       "y": 461.536,
@@ -385,16 +397,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN1）",
+    "summary": "帝国村庄 · 铁矿（隶属 厄庇克洛忒亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_village_EN1_2",
     "name": "斯塔堤摩斯",
     "category": "village",
-    "zone_id": "village_EN1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 407.717,
       "y": 451.722,
@@ -402,16 +415,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN1）",
+    "summary": "帝国村庄 · 小麦农场（隶属 厄庇克洛忒亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_EN1_3",
     "name": "居摩斯",
     "category": "village",
-    "zone_id": "village_EN1_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 429.111,
       "y": 460.234,
@@ -419,16 +433,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN1）",
+    "summary": "帝国村庄 · 渔村（隶属 厄庇克洛忒亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN3_2",
     "name": "底俄帕利斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 430.568,
       "y": 440.203,
@@ -436,16 +451,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN3）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 雷索斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_EN2",
     "name": "狄亚特马",
     "category": "town",
-    "zone_id": "town_EN2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 465.971,
       "y": 475.17,
@@ -462,7 +478,7 @@
     "poi_id": "settlement_village_EN2_1",
     "name": "阿罗塞亚",
     "category": "village",
-    "zone_id": "village_EN2_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 453.148,
       "y": 473.214,
@@ -470,16 +486,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN2）",
+    "summary": "帝国村庄 · 渔村（隶属 狄亚特马）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_EN2_2",
     "name": "耶拉科斯",
     "category": "village",
-    "zone_id": "village_EN2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 489.935,
       "y": 459.728,
@@ -487,16 +504,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN2）",
+    "summary": "帝国村庄 · 银矿（隶属 狄亚特马）",
     "tags": [
-      "帝国"
+      "帝国",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN5_2",
     "name": "马珊加拉",
-    "category": "castle",
-    "zone_id": "castle_village_EN5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 517.449,
       "y": 451.464,
@@ -504,16 +522,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN5）",
+    "summary": "帝国贵族兵征募村 · 牧场（隶属 阿特里翁堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_town_EN3",
     "name": "萨涅俄帕",
     "category": "town",
-    "zone_id": "town_EN3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 513.339,
       "y": 419.099,
@@ -530,7 +549,7 @@
     "poi_id": "settlement_village_EN3_1",
     "name": "厄诺伊萨",
     "category": "village",
-    "zone_id": "village_EN3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 520.423,
       "y": 398.929,
@@ -538,16 +557,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN3）",
+    "summary": "帝国村庄 · 小麦农场（隶属 萨涅俄帕）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN1_2",
     "name": "艾俄里亚",
-    "category": "castle",
-    "zone_id": "castle_village_EN1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 503.741,
       "y": 407.223,
@@ -555,16 +575,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN1）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 瓦拉戈斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_EN3_3",
     "name": "克里俄斯",
     "category": "village",
-    "zone_id": "village_EN3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 485.823,
       "y": 420.131,
@@ -572,16 +593,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN3）",
+    "summary": "帝国村庄 · 马场（隶属 萨涅俄帕）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_EN4",
     "name": "阿耳戈隆",
     "category": "town",
-    "zone_id": "town_EN4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 534.622,
       "y": 495.804,
@@ -597,8 +619,8 @@
   {
     "poi_id": "settlement_castle_village_EN6_2",
     "name": "珀塔米斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 434.334,
       "y": 421.463,
@@ -606,16 +628,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN6）",
+    "summary": "帝国贵族兵征募村 · 牧场（隶属 阿塔科尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_village_EN4_2",
     "name": "阿拉堤斯",
     "category": "village",
-    "zone_id": "village_EN4_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 523.468,
       "y": 506.288,
@@ -623,16 +646,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN4）",
+    "summary": "帝国村庄 · 渔村（隶属 阿耳戈隆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN2_2",
     "name": "诺耳塔尼萨",
-    "category": "castle",
-    "zone_id": "castle_village_EN2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 573.953,
       "y": 503.563,
@@ -640,16 +664,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN2）",
+    "summary": "帝国贵族兵征募村 · 渔村（隶属 罗卡那堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_EN4_4",
     "name": "赫塔尼亚",
     "category": "village",
-    "zone_id": "village_EN4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 561.817,
       "y": 487.846,
@@ -657,16 +682,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN4）",
+    "summary": "帝国村庄 · 伐木场（隶属 阿耳戈隆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_town_EN5",
     "name": "密泽亚",
     "category": "town",
-    "zone_id": "town_EN5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 604.173,
       "y": 426.101,
@@ -683,7 +709,7 @@
     "poi_id": "settlement_village_EN5_1",
     "name": "威亚罗斯",
     "category": "village",
-    "zone_id": "village_EN5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 574.82,
       "y": 453.289,
@@ -691,16 +717,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN5）",
+    "summary": "帝国村庄 · 马场（隶属 密泽亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_EN5_2",
     "name": "俄耳特拉",
     "category": "village",
-    "zone_id": "village_EN5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 570.369,
       "y": 420.634,
@@ -708,16 +735,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN5）",
+    "summary": "帝国村庄 · 马场（隶属 密泽亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EN4_2",
     "name": "忒密斯",
-    "category": "castle",
-    "zone_id": "castle_village_EN4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 581.338,
       "y": 405.011,
@@ -725,16 +753,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EN4）",
+    "summary": "帝国贵族兵征募村 · 羊场（隶属 伽俄斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_EN5_4",
     "name": "萨马塔",
     "category": "village",
-    "zone_id": "village_EN5_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 621.611,
       "y": 432.645,
@@ -742,16 +771,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN5）",
+    "summary": "帝国村庄 · 桑蚕园（隶属 密泽亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_town_EN6",
     "name": "安普雷拉",
     "category": "town",
-    "zone_id": "town_EN6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 620.342,
       "y": 483.919,
@@ -768,7 +798,7 @@
     "poi_id": "settlement_village_EN6_1",
     "name": "阿瓦辛顿",
     "category": "village",
-    "zone_id": "village_EN6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 647.195,
       "y": 488.268,
@@ -776,16 +806,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN6）",
+    "summary": "帝国村庄 · 桑蚕园（隶属 安普雷拉）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_village_EN6_2",
     "name": "玻瑞阿戈拉",
     "category": "village",
-    "zone_id": "village_EN6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 632.44,
       "y": 498.726,
@@ -793,16 +824,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EN6）",
+    "summary": "帝国村庄 · 亚麻园（隶属 安普雷拉）",
     "tags": [
-      "帝国"
+      "帝国",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_EW1",
     "name": "加隆托堡",
     "category": "castle",
-    "zone_id": "castle_EW1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 273.429,
       "y": 324.02,
@@ -818,8 +850,8 @@
   {
     "poi_id": "settlement_castle_village_EW1_1",
     "name": "加隆托",
-    "category": "castle",
-    "zone_id": "castle_village_EW1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 277.153,
       "y": 338.961,
@@ -827,16 +859,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW1）",
+    "summary": "帝国贵族兵征募村 · 马场（隶属 加隆托堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_EW2",
     "name": "托里俄斯堡",
     "category": "castle",
-    "zone_id": "castle_EW2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 467.803,
       "y": 359.124,
@@ -852,8 +885,8 @@
   {
     "poi_id": "settlement_castle_village_EW2_1",
     "name": "托里俄斯",
-    "category": "castle",
-    "zone_id": "castle_village_EW2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 466.117,
       "y": 382.977,
@@ -861,16 +894,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW2）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 托里俄斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW2_2",
     "name": "柏耳贡",
-    "category": "castle",
-    "zone_id": "castle_village_EW2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 478.986,
       "y": 381.931,
@@ -878,16 +912,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW2）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 托里俄斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_EW3",
     "name": "俄尼卡堡",
     "category": "castle",
-    "zone_id": "castle_EW3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 445.931,
       "y": 272.569,
@@ -903,8 +938,8 @@
   {
     "poi_id": "settlement_castle_village_EW3_1",
     "name": "俄尼卡",
-    "category": "castle",
-    "zone_id": "castle_village_EW3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 458.472,
       "y": 269.147,
@@ -912,16 +947,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW3）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 俄尼卡堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_EW4",
     "name": "色雷刻托堡",
     "category": "castle",
-    "zone_id": "castle_EW4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 258.912,
       "y": 375.931,
@@ -937,8 +973,8 @@
   {
     "poi_id": "settlement_castle_village_EW4_1",
     "name": "色雷刻托",
-    "category": "castle",
-    "zone_id": "castle_village_EW4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 257.234,
       "y": 346.824,
@@ -946,16 +982,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW4）",
+    "summary": "帝国贵族兵征募村 · 椰枣园（隶属 色雷刻托堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_EW5",
     "name": "维戎堡",
     "category": "castle",
-    "zone_id": "castle_EW5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 264.634,
       "y": 407.65,
@@ -971,8 +1008,8 @@
   {
     "poi_id": "settlement_castle_village_EW5_1",
     "name": "维戎",
-    "category": "castle",
-    "zone_id": "castle_village_EW5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 286.102,
       "y": 417.727,
@@ -980,16 +1017,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW5）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 维戎堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW5_2",
     "name": "戈勒林",
-    "category": "castle",
-    "zone_id": "castle_village_EW5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 256.898,
       "y": 393.747,
@@ -997,16 +1035,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW5）",
+    "summary": "帝国贵族兵征募村 · 羊场（隶属 维戎堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_EW6",
     "name": "赫托该亚堡",
     "category": "castle",
-    "zone_id": "castle_EW6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 347.983,
       "y": 391.892,
@@ -1022,8 +1061,8 @@
   {
     "poi_id": "settlement_castle_village_EW6_1",
     "name": "赫托该亚",
-    "category": "castle",
-    "zone_id": "castle_village_EW6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 340.503,
       "y": 403.2,
@@ -1031,16 +1070,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW6）",
+    "summary": "帝国贵族兵征募村 · 橄榄园（隶属 赫托该亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_EW7",
     "name": "俄里斯托科律斯堡",
     "category": "castle",
-    "zone_id": "castle_EW7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 351.791,
       "y": 278.093,
@@ -1056,8 +1096,8 @@
   {
     "poi_id": "settlement_castle_village_EW7_1",
     "name": "俄里斯托科律斯",
-    "category": "castle",
-    "zone_id": "castle_village_EW7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 354.026,
       "y": 309.139,
@@ -1065,16 +1105,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW7）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 俄里斯托科律斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW7_2",
     "name": "厄尔凡尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_EW7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 359.023,
       "y": 290.995,
@@ -1082,16 +1123,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW7）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 俄里斯托科律斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_EW8",
     "name": "革耳塞戈斯堡",
     "category": "castle",
-    "zone_id": "castle_EW8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 375.321,
       "y": 445.862,
@@ -1107,8 +1149,8 @@
   {
     "poi_id": "settlement_castle_village_EW8_1",
     "name": "革耳塞戈斯",
-    "category": "castle",
-    "zone_id": "castle_village_EW8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 363.718,
       "y": 466.552,
@@ -1116,16 +1158,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW8）",
+    "summary": "帝国贵族兵征募村 · 银矿（隶属 革耳塞戈斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_town_EW1",
     "name": "拉革塔",
     "category": "town",
-    "zone_id": "town_EW1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 315.287,
       "y": 397.114,
@@ -1142,7 +1185,7 @@
     "poi_id": "settlement_village_EW1_1",
     "name": "普里墨索斯",
     "category": "village",
-    "zone_id": "village_EW1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 297.847,
       "y": 386.762,
@@ -1150,16 +1193,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW1）",
+    "summary": "帝国村庄 · 猪场（隶属 拉革塔）",
     "tags": [
-      "帝国"
+      "帝国",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_village_EW1_2",
     "name": "蒙托斯",
     "category": "village",
-    "zone_id": "village_EW1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 310.348,
       "y": 416.18,
@@ -1167,16 +1211,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW1）",
+    "summary": "帝国村庄 · 伐木场（隶属 拉革塔）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW6_2",
     "name": "尼得翁",
-    "category": "castle",
-    "zone_id": "castle_village_EW6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 331.089,
       "y": 380.283,
@@ -1184,16 +1229,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW6）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 赫托该亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_town_EW2",
     "name": "泽翁尼卡",
     "category": "town",
-    "zone_id": "town_EW2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 412.41,
       "y": 287.631,
@@ -1209,8 +1255,8 @@
   {
     "poi_id": "settlement_castle_village_EW3_2",
     "name": "塔耳库提斯",
-    "category": "castle",
-    "zone_id": "castle_village_EW3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 434.189,
       "y": 287.614,
@@ -1218,16 +1264,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW3）",
+    "summary": "帝国贵族兵征募村 · 葡萄园（隶属 俄尼卡堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_village_EW2_2",
     "name": "涅俄科律斯",
     "category": "village",
-    "zone_id": "village_EW2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 393.507,
       "y": 322.389,
@@ -1235,16 +1282,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW2）",
+    "summary": "帝国村庄 · 马场（隶属 泽翁尼卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_EW2_3",
     "name": "阿尔萨索斯",
     "category": "village",
-    "zone_id": "village_EW2_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 385.096,
       "y": 302.324,
@@ -1252,16 +1300,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW2）",
+    "summary": "帝国村庄 · 小麦农场（隶属 泽翁尼卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_EW2_4",
     "name": "泽俄科律斯",
     "category": "village",
-    "zone_id": "village_EW2_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 416.539,
       "y": 309.282,
@@ -1269,16 +1318,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW2）",
+    "summary": "帝国村庄 · 小麦农场（隶属 泽翁尼卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_EW3",
     "name": "贾尔马律斯",
     "category": "town",
-    "zone_id": "town_EW3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 376.986,
       "y": 341.692,
@@ -1294,8 +1344,8 @@
   {
     "poi_id": "settlement_castle_village_EW4_2",
     "name": "伽玛耳丹",
-    "category": "castle",
-    "zone_id": "castle_village_EW4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 245.466,
       "y": 356.213,
@@ -1303,16 +1353,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW4）",
+    "summary": "帝国贵族兵征募村 · 渔村（隶属 色雷刻托堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_EW3_2",
     "name": "埃戈斯卡",
     "category": "village",
-    "zone_id": "village_EW3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 395.889,
       "y": 343.083,
@@ -1320,16 +1371,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW3）",
+    "summary": "帝国村庄 · 马场（隶属 贾尔马律斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_EW3_3",
     "name": "得拉狄俄斯",
     "category": "village",
-    "zone_id": "village_EW3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 372.489,
       "y": 371.154,
@@ -1337,16 +1389,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW3）",
+    "summary": "帝国村庄 · 小麦农场（隶属 贾尔马律斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_EW4",
     "name": "俄耳堤西亚",
     "category": "town",
-    "zone_id": "town_EW4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 303.859,
       "y": 331.889,
@@ -1363,7 +1416,7 @@
     "poi_id": "settlement_village_EW4_1",
     "name": "阿耳波提斯",
     "category": "village",
-    "zone_id": "village_EW4_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 343.006,
       "y": 351.064,
@@ -1371,16 +1424,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW4）",
+    "summary": "帝国村庄 · 小麦农场（隶属 俄耳堤西亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW1_2",
     "name": "吕西亚",
-    "category": "castle",
-    "zone_id": "castle_village_EW1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 287.921,
       "y": 325.283,
@@ -1388,16 +1442,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW1）",
+    "summary": "帝国贵族兵征募村 · 盐矿（隶属 加隆托堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_EW4_3",
     "name": "维尼拉",
     "category": "village",
-    "zone_id": "village_EW4_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 340.289,
       "y": 324.207,
@@ -1405,16 +1460,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW4）",
+    "summary": "帝国村庄 · 渔村（隶属 俄耳堤西亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_EW4_4",
     "name": "伽伦戈利亚",
     "category": "village",
-    "zone_id": "village_EW4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 306.242,
       "y": 349.695,
@@ -1422,16 +1478,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW4）",
+    "summary": "帝国村庄 · 银矿（隶属 俄耳堤西亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_town_EW5",
     "name": "阿弥塔堤斯",
     "category": "town",
-    "zone_id": "town_EW5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 441.84,
       "y": 352.923,
@@ -1448,7 +1505,7 @@
     "poi_id": "settlement_village_EW5_1",
     "name": "厄利帕",
     "category": "village",
-    "zone_id": "village_EW5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 433.736,
       "y": 373.599,
@@ -1456,16 +1513,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW5）",
+    "summary": "帝国村庄 · 小麦农场（隶属 阿弥塔堤斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_EW5_2",
     "name": "法索斯",
     "category": "village",
-    "zone_id": "village_EW5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 410.858,
       "y": 367.999,
@@ -1473,16 +1531,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW5）",
+    "summary": "帝国村庄 · 马场（隶属 阿弥塔堤斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_EW6",
     "name": "洛泰",
     "category": "town",
-    "zone_id": "town_EW6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 390.118,
       "y": 393.159,
@@ -1499,7 +1558,7 @@
     "poi_id": "settlement_village_EW6_1",
     "name": "卡耳斐尼翁",
     "category": "village",
-    "zone_id": "village_EW6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 395.566,
       "y": 411.891,
@@ -1507,16 +1566,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW6）",
+    "summary": "帝国村庄 · 牧场（隶属 洛泰）",
     "tags": [
-      "帝国"
+      "帝国",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_EW8_2",
     "name": "瓦忒亚",
-    "category": "castle",
-    "zone_id": "castle_village_EW8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 382.933,
       "y": 438.412,
@@ -1524,16 +1584,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_EW8）",
+    "summary": "帝国贵族兵征募村 · 铁矿（隶属 革耳塞戈斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_village_EW6_3",
     "name": "忒耳塞尼翁",
     "category": "village",
-    "zone_id": "village_EW6_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 378.968,
       "y": 383.119,
@@ -1541,16 +1602,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW6）",
+    "summary": "帝国村庄 · 小麦农场（隶属 洛泰）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_EW6_4",
     "name": "勒布伦尼翁",
     "category": "village",
-    "zone_id": "village_EW6_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 355.292,
       "y": 377.415,
@@ -1558,16 +1620,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_EW6）",
+    "summary": "帝国村庄 · 小麦农场（隶属 洛泰）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_ES1",
     "name": "俄德律萨堡",
     "category": "castle",
-    "zone_id": "castle_ES1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 693.202,
       "y": 306.624,
@@ -1583,8 +1646,8 @@
   {
     "poi_id": "settlement_castle_village_ES1_1",
     "name": "俄德律萨",
-    "category": "castle",
-    "zone_id": "castle_village_ES1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 682.056,
       "y": 323.76,
@@ -1592,16 +1655,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES1）",
+    "summary": "帝国贵族兵征募村 · 伐木场（隶属 俄德律萨堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_ES2",
     "name": "科雷尼亚堡",
     "category": "castle",
-    "zone_id": "castle_ES2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 661.582,
       "y": 363.757,
@@ -1617,8 +1681,8 @@
   {
     "poi_id": "settlement_castle_village_ES2_1",
     "name": "科雷尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 684.084,
       "y": 358.238,
@@ -1626,16 +1690,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES2）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 科雷尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES2_2",
     "name": "墨塔基亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 670.454,
       "y": 343.708,
@@ -1643,16 +1708,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES2）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 科雷尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_ES3",
     "name": "墨利翁堡",
     "category": "castle",
-    "zone_id": "castle_ES3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 616.042,
       "y": 383.801,
@@ -1668,8 +1734,8 @@
   {
     "poi_id": "settlement_castle_village_ES3_1",
     "name": "墨利翁",
-    "category": "castle",
-    "zone_id": "castle_village_ES3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 616.414,
       "y": 404.007,
@@ -1677,16 +1743,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES3）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 墨利翁堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES3_2",
     "name": "萨戈利那",
-    "category": "castle",
-    "zone_id": "castle_village_ES3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 623.915,
       "y": 359.987,
@@ -1694,16 +1761,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES3）",
+    "summary": "帝国贵族兵征募村 · 银矿（隶属 墨利翁堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_castle_ES4",
     "name": "拉文尼亚堡",
     "category": "castle",
-    "zone_id": "castle_ES4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 620.957,
       "y": 254.729,
@@ -1719,8 +1787,8 @@
   {
     "poi_id": "settlement_castle_village_ES4_1",
     "name": "拉文尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 600.638,
       "y": 242.03,
@@ -1728,16 +1796,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES4）",
+    "summary": "帝国贵族兵征募村 · 渔村（隶属 拉文尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES4_2",
     "name": "厄忒弥萨",
-    "category": "castle",
-    "zone_id": "castle_village_ES4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 622.736,
       "y": 273.428,
@@ -1745,16 +1814,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES4）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 拉文尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_ES5",
     "name": "摩雷尼亚堡",
     "category": "castle",
-    "zone_id": "castle_ES5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 557.31,
       "y": 279.075,
@@ -1770,8 +1840,8 @@
   {
     "poi_id": "settlement_castle_village_ES5_1",
     "name": "摩雷尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 550.921,
       "y": 301.539,
@@ -1779,16 +1849,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES5）",
+    "summary": "帝国贵族兵征募村 · 粘土矿（隶属 摩雷尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_ES6",
     "name": "塞斯塔代姆堡",
     "category": "castle",
-    "zone_id": "castle_ES6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 493.22,
       "y": 346.296,
@@ -1804,8 +1875,8 @@
   {
     "poi_id": "settlement_castle_village_ES6_1",
     "name": "塞斯塔代姆",
-    "category": "castle",
-    "zone_id": "castle_village_ES6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 503.654,
       "y": 349.408,
@@ -1813,16 +1884,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES6）",
+    "summary": "帝国贵族兵征募村 · 盐矿（隶属 塞斯塔代姆堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_castle_ES7",
     "name": "约格律斯堡",
     "category": "castle",
-    "zone_id": "castle_ES7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 654.547,
       "y": 434.009,
@@ -1838,8 +1910,8 @@
   {
     "poi_id": "settlement_castle_village_ES7_1",
     "name": "约格律斯",
-    "category": "castle",
-    "zone_id": "castle_village_ES7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 640.457,
       "y": 415.094,
@@ -1847,16 +1919,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES7）",
+    "summary": "帝国贵族兵征募村 · 桑蚕园（隶属 约格律斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "桑蚕园"
     ]
   },
   {
     "poi_id": "settlement_castle_ES8",
     "name": "卡诺普西斯堡",
     "category": "castle",
-    "zone_id": "castle_ES8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 538.99,
       "y": 378.31,
@@ -1872,8 +1945,8 @@
   {
     "poi_id": "settlement_castle_village_ES8_1",
     "name": "卡诺普西斯",
-    "category": "castle",
-    "zone_id": "castle_village_ES8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 570.062,
       "y": 366.622,
@@ -1881,16 +1954,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES8）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 卡诺普西斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_ES1",
     "name": "达努斯提卡",
     "category": "town",
-    "zone_id": "town_ES1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 661.191,
       "y": 276.466,
@@ -1906,8 +1980,8 @@
   {
     "poi_id": "settlement_castle_village_ES1_2",
     "name": "恺拉",
-    "category": "castle",
-    "zone_id": "castle_village_ES1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 687.202,
       "y": 276.935,
@@ -1915,16 +1989,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES1）",
+    "summary": "帝国贵族兵征募村 · 小麦农场（隶属 俄德律萨堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_ES1_2",
     "name": "波利西亚",
     "category": "village",
-    "zone_id": "village_ES1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 673.13,
       "y": 260.585,
@@ -1932,16 +2007,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES1）",
+    "summary": "帝国村庄 · 盐矿（隶属 达努斯提卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_ES1_3",
     "name": "泰格瑞索斯",
     "category": "village",
-    "zone_id": "village_ES1_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 661.634,
       "y": 293.11,
@@ -1949,16 +2025,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES1）",
+    "summary": "帝国村庄 · 羊场（隶属 达努斯提卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_ES1_4",
     "name": "厄瑞玻洛斯",
     "category": "village",
-    "zone_id": "village_ES1_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 631.47,
       "y": 263.573,
@@ -1966,16 +2043,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES1）",
+    "summary": "帝国村庄 · 粘土矿（隶属 达努斯提卡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_town_ES2",
     "name": "沃斯特鲁姆",
     "category": "town",
-    "zone_id": "town_ES2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 568.779,
       "y": 239.989,
@@ -1991,8 +2069,8 @@
   {
     "poi_id": "settlement_castle_village_ES5_2",
     "name": "阿特费尼亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 531.959,
       "y": 264.372,
@@ -2000,16 +2078,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES5）",
+    "summary": "帝国贵族兵征募村 · 盐矿（隶属 摩雷尼亚堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_ES2_2",
     "name": "戈耳科律斯",
     "category": "village",
-    "zone_id": "village_ES2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 555.635,
       "y": 263.71,
@@ -2017,16 +2096,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES2）",
+    "summary": "帝国村庄 · 小麦农场（隶属 沃斯特鲁姆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_ES2_3",
     "name": "阿瓦吕普斯",
     "category": "village",
-    "zone_id": "village_ES2_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 585.845,
       "y": 276.135,
@@ -2034,16 +2114,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES2）",
+    "summary": "帝国村庄 · 小麦农场（隶属 沃斯特鲁姆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_ES2_4",
     "name": "阿利西翁",
     "category": "village",
-    "zone_id": "village_ES2_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 548.257,
       "y": 246.249,
@@ -2051,16 +2132,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES2）",
+    "summary": "帝国村庄 · 盐矿（隶属 沃斯特鲁姆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_town_ES3",
     "name": "波罗斯",
     "category": "town",
-    "zone_id": "town_ES3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 471.018,
       "y": 269.821,
@@ -2077,7 +2159,7 @@
     "poi_id": "settlement_village_ES3_1",
     "name": "卡诺洛斯",
     "category": "village",
-    "zone_id": "village_ES3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 498.015,
       "y": 281.822,
@@ -2085,16 +2167,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES3）",
+    "summary": "帝国村庄 · 马场（隶属 波罗斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_ES3_2",
     "name": "特维亚",
     "category": "village",
-    "zone_id": "village_ES3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 490.177,
       "y": 299.374,
@@ -2102,16 +2185,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES3）",
+    "summary": "帝国村庄 · 亚麻园（隶属 波罗斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_village_ES3_3",
     "name": "泽斯特亚",
     "category": "village",
-    "zone_id": "village_ES3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 467.529,
       "y": 300.703,
@@ -2119,16 +2203,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES3）",
+    "summary": "帝国村庄 · 猪场（隶属 波罗斯）",
     "tags": [
-      "帝国"
+      "帝国",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_town_ES4",
     "name": "吕卡隆",
     "category": "town",
-    "zone_id": "town_ES4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 515.33,
       "y": 333.562,
@@ -2145,7 +2230,7 @@
     "poi_id": "settlement_village_ES4_1",
     "name": "萨戈拉",
     "category": "village",
-    "zone_id": "village_ES4_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 516.327,
       "y": 304.76,
@@ -2153,16 +2238,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES4）",
+    "summary": "帝国村庄 · 羊场（隶属 吕卡隆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES8_2",
     "name": "波普西亚",
-    "category": "castle",
-    "zone_id": "castle_village_ES8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 513.001,
       "y": 367.531,
@@ -2170,16 +2256,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES8）",
+    "summary": "帝国贵族兵征募村 · 伐木场（隶属 卡诺普西斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_village_ES4_3",
     "name": "坎忒里翁",
     "category": "village",
-    "zone_id": "village_ES4_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 535.418,
       "y": 313.408,
@@ -2187,16 +2274,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES4）",
+    "summary": "帝国村庄 · 马场（隶属 吕卡隆）",
     "tags": [
-      "帝国"
+      "帝国",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_ES5",
     "name": "俄尼拉",
     "category": "town",
-    "zone_id": "town_ES5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 645.315,
       "y": 325.385,
@@ -2213,7 +2301,7 @@
     "poi_id": "settlement_village_ES5_1",
     "name": "兰塔斯",
     "category": "village",
-    "zone_id": "village_ES5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 620.77,
       "y": 330.599,
@@ -2221,16 +2309,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES5）",
+    "summary": "帝国村庄 · 羊场（隶属 俄尼拉）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_ES5_2",
     "name": "拉耳图绪斯",
     "category": "village",
-    "zone_id": "village_ES5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 638.381,
       "y": 351.877,
@@ -2238,16 +2327,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES5）",
+    "summary": "帝国村庄 · 盐矿（隶属 俄尼拉）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_ES5_3",
     "name": "帕拉森诺斯",
     "category": "village",
-    "zone_id": "village_ES5_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 645.093,
       "y": 305.478,
@@ -2255,16 +2345,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES5）",
+    "summary": "帝国村庄 · 盐矿（隶属 俄尼拉）",
     "tags": [
-      "帝国"
+      "帝国",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_town_ES6",
     "name": "费卡翁",
     "category": "town",
-    "zone_id": "town_ES6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 566.24,
       "y": 347.43,
@@ -2281,7 +2372,7 @@
     "poi_id": "settlement_village_ES6_1",
     "name": "萨尔丹尼斯",
     "category": "village",
-    "zone_id": "village_ES6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 565.911,
       "y": 326.602,
@@ -2289,16 +2380,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES6）",
+    "summary": "帝国村庄 · 粘土矿（隶属 费卡翁）",
     "tags": [
-      "帝国"
+      "帝国",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_ES6_2",
     "name": "斯珀提亚",
     "category": "village",
-    "zone_id": "village_ES6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 554.385,
       "y": 337.425,
@@ -2306,16 +2398,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES6）",
+    "summary": "帝国村庄 · 小麦农场（隶属 费卡翁）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES6_2",
     "name": "阿密孔",
-    "category": "castle",
-    "zone_id": "castle_village_ES6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 480.809,
       "y": 352.006,
@@ -2323,16 +2416,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES6）",
+    "summary": "帝国贵族兵征募村 · 羊场（隶属 塞斯塔代姆堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_town_ES7",
     "name": "席隆尼亚",
     "category": "town",
-    "zone_id": "town_ES7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 651.026,
       "y": 387.791,
@@ -2349,7 +2443,7 @@
     "poi_id": "settlement_village_ES7_1",
     "name": "索泰",
     "category": "village",
-    "zone_id": "village_ES7_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 644.79,
       "y": 365.767,
@@ -2357,16 +2451,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES7）",
+    "summary": "帝国村庄 · 小麦农场（隶属 席隆尼亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_ES7_2",
     "name": "瓦耳戈尼斯",
     "category": "village",
-    "zone_id": "village_ES7_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 659.76,
       "y": 401.479,
@@ -2374,16 +2469,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国村庄（隶属 town_ES7）",
+    "summary": "帝国村庄 · 渔村（隶属 席隆尼亚）",
     "tags": [
-      "帝国"
+      "帝国",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_village_ES7_2",
     "name": "优纳利卡",
-    "category": "castle",
-    "zone_id": "castle_village_ES7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 659.415,
       "y": 419.419,
@@ -2391,16 +2487,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "帝国城堡（隶属 castle_ES7）",
+    "summary": "帝国贵族兵征募村 · 亚麻园（隶属 约格律斯堡）",
     "tags": [
-      "帝国"
+      "帝国",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_S1",
     "name": "乌斯托科堡",
     "category": "castle",
-    "zone_id": "castle_S1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 272.135,
       "y": 593.449,
@@ -2416,8 +2513,8 @@
   {
     "poi_id": "settlement_castle_village_S1_1",
     "name": "乌斯托科",
-    "category": "castle",
-    "zone_id": "castle_village_S1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 239.455,
       "y": 594.328,
@@ -2425,16 +2522,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S1）",
+    "summary": "斯特吉亚贵族兵征募村 · 牧场（隶属 乌斯托科堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_S2",
     "name": "马扎丹堡",
     "category": "castle",
-    "zone_id": "castle_S2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 395.312,
       "y": 509.257,
@@ -2450,8 +2548,8 @@
   {
     "poi_id": "settlement_castle_village_S2_1",
     "name": "马扎丹",
-    "category": "castle",
-    "zone_id": "castle_village_S2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 397.957,
       "y": 518.307,
@@ -2459,16 +2557,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S2）",
+    "summary": "斯特吉亚贵族兵征募村 · 亚麻园（隶属 马扎丹堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_S3",
     "name": "涅维扬斯克堡",
     "category": "castle",
-    "zone_id": "castle_S3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 268.468,
       "y": 549.737,
@@ -2484,8 +2583,8 @@
   {
     "poi_id": "settlement_castle_village_S3_1",
     "name": "涅夫扬斯克",
-    "category": "castle",
-    "zone_id": "castle_village_S3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 284.425,
       "y": 530.874,
@@ -2493,16 +2592,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S3）",
+    "summary": "斯特吉亚贵族兵征募村 · 小麦农场（隶属 涅维扬斯克堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S3_2",
     "name": "德宁",
-    "category": "castle",
-    "zone_id": "castle_village_S3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 293.03,
       "y": 551.614,
@@ -2510,16 +2610,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S3）",
+    "summary": "斯特吉亚贵族兵征募村 · 马场（隶属 涅维扬斯克堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_S4",
     "name": "克拉尼罗格堡",
     "category": "castle",
-    "zone_id": "castle_S4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 367.984,
       "y": 519.925,
@@ -2535,8 +2636,8 @@
   {
     "poi_id": "settlement_castle_village_S4_1",
     "name": "克拉尼罗格",
-    "category": "castle",
-    "zone_id": "castle_village_S4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 381.142,
       "y": 532.472,
@@ -2544,16 +2645,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S4）",
+    "summary": "斯特吉亚贵族兵征募村 · 猎人小屋（隶属 克拉尼罗格堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S4_2",
     "name": "伊斯米尔科格",
-    "category": "castle",
-    "zone_id": "castle_village_S4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 380.524,
       "y": 498.991,
@@ -2561,16 +2663,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S4）",
+    "summary": "斯特吉亚贵族兵征募村 · 牧场（隶属 克拉尼罗格堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_S5",
     "name": "奥夫堡",
     "category": "castle",
-    "zone_id": "castle_S5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 452.961,
       "y": 543.248,
@@ -2586,8 +2689,8 @@
   {
     "poi_id": "settlement_castle_village_S5_1",
     "name": "奥夫",
-    "category": "castle",
-    "zone_id": "castle_village_S5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 434.253,
       "y": 542.324,
@@ -2595,16 +2698,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S5）",
+    "summary": "斯特吉亚贵族兵征募村 · 亚麻园（隶属 奥夫堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S5_2",
     "name": "费赫",
-    "category": "castle",
-    "zone_id": "castle_village_S5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 441.454,
       "y": 555.856,
@@ -2612,16 +2716,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S5）",
+    "summary": "斯特吉亚贵族兵征募村 · 猎人小屋（隶属 奥夫堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_castle_S6",
     "name": "塔科尔堡",
     "category": "castle",
-    "zone_id": "castle_S6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 493.389,
       "y": 551.866,
@@ -2637,8 +2742,8 @@
   {
     "poi_id": "settlement_castle_village_S6_1",
     "name": "塔科尔",
-    "category": "castle",
-    "zone_id": "castle_village_S6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 492.859,
       "y": 567.844,
@@ -2646,16 +2751,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S6）",
+    "summary": "斯特吉亚贵族兵征募村 · 牧场（隶属 塔科尔堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_S7",
     "name": "乌里克斯卡拉堡",
     "category": "castle",
-    "zone_id": "castle_S7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 666.54,
       "y": 553.695,
@@ -2671,8 +2777,8 @@
   {
     "poi_id": "settlement_castle_village_S7_1",
     "name": "乌里克斯卡拉",
-    "category": "castle",
-    "zone_id": "castle_village_S7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 670.142,
       "y": 525.26,
@@ -2680,16 +2786,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S7）",
+    "summary": "斯特吉亚贵族兵征募村 · 渔村（隶属 乌里克斯卡拉堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_S8",
     "name": "弗拉基夫堡",
     "category": "castle",
-    "zone_id": "castle_S8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 612.399,
       "y": 573.747,
@@ -2705,8 +2812,8 @@
   {
     "poi_id": "settlement_castle_village_S8_1",
     "name": "弗拉基夫",
-    "category": "castle",
-    "zone_id": "castle_village_S8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 618.28,
       "y": 590.097,
@@ -2714,16 +2821,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S8）",
+    "summary": "斯特吉亚贵族兵征募村 · 牧场（隶属 弗拉基夫堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_town_S1",
     "name": "瓦尔切格",
     "category": "town",
-    "zone_id": "town_S1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 361.256,
       "y": 554.313,
@@ -2740,7 +2848,7 @@
     "poi_id": "settlement_village_S1_1",
     "name": "罗多巴斯",
     "category": "village",
-    "zone_id": "village_S1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 389.676,
       "y": 547.789,
@@ -2748,16 +2856,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S1）",
+    "summary": "斯特吉亚村庄 · 猎人小屋（隶属 瓦尔切格）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S2_2",
     "name": "福林",
-    "category": "castle",
-    "zone_id": "castle_village_S2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 406.734,
       "y": 507.526,
@@ -2765,16 +2874,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S2）",
+    "summary": "斯特吉亚贵族兵征募村 · 马场（隶属 马扎丹堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_S1_3",
     "name": "卡格雷夫",
     "category": "village",
-    "zone_id": "village_S1_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 344.755,
       "y": 541.842,
@@ -2782,16 +2892,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S1）",
+    "summary": "斯特吉亚村庄 · 渔村（隶属 瓦尔切格）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_town_S2",
     "name": "巴尔加德",
     "category": "town",
-    "zone_id": "town_S2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 467.86,
       "y": 570.509,
@@ -2808,7 +2919,7 @@
     "poi_id": "settlement_village_S2_1",
     "name": "萨夫纳",
     "category": "village",
-    "zone_id": "village_S2_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 472.342,
       "y": 557.606,
@@ -2816,16 +2927,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S2）",
+    "summary": "斯特吉亚村庄 · 小麦农场（隶属 巴尔加德）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_S2_2",
     "name": "马拉布罗特",
     "category": "village",
-    "zone_id": "village_S2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 453.523,
       "y": 592.937,
@@ -2833,16 +2945,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S2）",
+    "summary": "斯特吉亚村庄 · 铁矿（隶属 巴尔加德）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S6_2",
     "name": "德沃鲁斯塔",
-    "category": "castle",
-    "zone_id": "castle_village_S6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 475.506,
       "y": 547.402,
@@ -2850,16 +2963,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S6）",
+    "summary": "斯特吉亚贵族兵征募村 · 渔村（隶属 塔科尔堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_town_S3",
     "name": "奥莫尔",
     "category": "town",
-    "zone_id": "town_S3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 451.107,
       "y": 515.464,
@@ -2876,7 +2990,7 @@
     "poi_id": "settlement_village_S3_1",
     "name": "乔诺巴斯",
     "category": "village",
-    "zone_id": "village_S3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 431.554,
       "y": 495.919,
@@ -2884,16 +2998,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S3）",
+    "summary": "斯特吉亚村庄 · 小麦农场（隶属 奥莫尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_S3_2",
     "name": "斯科林",
     "category": "village",
-    "zone_id": "village_S3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 455.437,
       "y": 497.693,
@@ -2901,16 +3016,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S3）",
+    "summary": "斯特吉亚村庄 · 渔村（隶属 奥莫尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_town_S4",
     "name": "瓦尔诺瓦波尔",
     "category": "town",
-    "zone_id": "town_S4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 540.416,
       "y": 548.273,
@@ -2927,7 +3043,7 @@
     "poi_id": "settlement_village_S4_1",
     "name": "博乔瓦戈卡",
     "category": "village",
-    "zone_id": "village_S4_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 574.539,
       "y": 551.736,
@@ -2935,16 +3051,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "summary": "斯特吉亚村庄 · 渔村（隶属 瓦尔诺瓦波尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S8_2",
     "name": "格拉夫斯特伦",
-    "category": "castle",
-    "zone_id": "castle_village_S8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 620.077,
       "y": 559.744,
@@ -2952,16 +3069,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S8）",
+    "summary": "斯特吉亚贵族兵征募村 · 猎人小屋（隶属 弗拉基夫堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_village_S4_3",
     "name": "奥姆卡尼",
     "category": "village",
-    "zone_id": "village_S4_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 534.628,
       "y": 557.699,
@@ -2969,16 +3087,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "summary": "斯特吉亚村庄 · 猪场（隶属 瓦尔诺瓦波尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_village_S4_4",
     "name": "扬古图姆",
     "category": "village",
-    "zone_id": "village_S4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 515.753,
       "y": 551.25,
@@ -2986,16 +3105,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S4）",
+    "summary": "斯特吉亚村庄 · 伐木场（隶属 瓦尔诺瓦波尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_town_S5",
     "name": "蒂亚尔",
     "category": "town",
-    "zone_id": "town_S5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 647.079,
       "y": 569.108,
@@ -3012,7 +3132,7 @@
     "poi_id": "settlement_village_S5_1",
     "name": "维西布罗特",
     "category": "village",
-    "zone_id": "village_S5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 656.364,
       "y": 550.811,
@@ -3020,16 +3140,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S5）",
+    "summary": "斯特吉亚村庄 · 羊场（隶属 蒂亚尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_S5_2",
     "name": "布基茨",
     "category": "village",
-    "zone_id": "village_S5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 674.436,
       "y": 568.448,
@@ -3037,16 +3158,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S5）",
+    "summary": "斯特吉亚村庄 · 牧场（隶属 蒂亚尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S7_2",
     "name": "阿洛夫",
-    "category": "castle",
-    "zone_id": "castle_village_S7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 654.264,
       "y": 540.041,
@@ -3054,16 +3176,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S7）",
+    "summary": "斯特吉亚贵族兵征募村 · 小麦农场（隶属 乌里克斯卡拉堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_S6",
     "name": "西比尔",
     "category": "town",
-    "zone_id": "town_S6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 549.771,
       "y": 586.259,
@@ -3080,7 +3203,7 @@
     "poi_id": "settlement_village_S6_1",
     "name": "克沃尔",
     "category": "village",
-    "zone_id": "village_S6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 573.026,
       "y": 585.666,
@@ -3088,16 +3211,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "summary": "斯特吉亚村庄 · 牧场（隶属 西比尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_village_S6_2",
     "name": "拉达克梅德",
     "category": "village",
-    "zone_id": "village_S6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 551.725,
       "y": 572.339,
@@ -3105,16 +3229,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "summary": "斯特吉亚村庄 · 猎人小屋（隶属 西比尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_village_S6_3",
     "name": "阿莱巴特",
     "category": "village",
-    "zone_id": "village_S6_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 529.844,
       "y": 581.841,
@@ -3122,16 +3247,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S6）",
+    "summary": "斯特吉亚村庄 · 伐木场（隶属 西比尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_town_S7",
     "name": "雷维尔",
     "category": "town",
-    "zone_id": "town_S7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 296.82,
       "y": 580.832,
@@ -3148,7 +3274,7 @@
     "poi_id": "settlement_village_S7_1",
     "name": "科尔夏斯",
     "category": "village",
-    "zone_id": "village_S7_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 287.861,
       "y": 568.57,
@@ -3156,16 +3282,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S7）",
+    "summary": "斯特吉亚村庄 · 渔村（隶属 雷维尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_S7_2",
     "name": "卡布尔",
     "category": "village",
-    "zone_id": "village_S7_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 315.057,
       "y": 585.752,
@@ -3173,16 +3300,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚村庄（隶属 town_S7）",
+    "summary": "斯特吉亚村庄 · 小麦农场（隶属 雷维尔）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_S1_2",
     "name": "哲米扬",
-    "category": "castle",
-    "zone_id": "castle_village_S1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 264.659,
       "y": 603.249,
@@ -3190,16 +3318,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "斯特吉亚城堡（隶属 castle_S1）",
+    "summary": "斯特吉亚贵族兵征募村 · 马场（隶属 乌斯托科堡）",
     "tags": [
-      "斯特吉亚"
+      "斯特吉亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_A1",
     "name": "突比力斯堡",
     "category": "castle",
-    "zone_id": "castle_A1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 274.181,
       "y": 272.167,
@@ -3215,8 +3344,8 @@
   {
     "poi_id": "settlement_castle_village_A1_1",
     "name": "突比力斯",
-    "category": "castle",
-    "zone_id": "castle_village_A1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 251.632,
       "y": 263.255,
@@ -3224,16 +3353,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A1）",
+    "summary": "阿塞莱贵族兵征募村 · 渔村（隶属 突比力斯堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_A2",
     "name": "萨赫勒堡",
     "category": "castle",
-    "zone_id": "castle_A2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 617.677,
       "y": 127.096,
@@ -3249,8 +3379,8 @@
   {
     "poi_id": "settlement_castle_village_A2_1",
     "name": "萨赫勒",
-    "category": "castle",
-    "zone_id": "castle_village_A2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 639.009,
       "y": 117.223,
@@ -3258,16 +3388,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A2）",
+    "summary": "阿塞莱贵族兵征募村 · 小麦农场（隶属 萨赫勒堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A2_2",
     "name": "阿斯麦特",
-    "category": "castle",
-    "zone_id": "castle_village_A2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 622.677,
       "y": 107.025,
@@ -3275,16 +3406,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A2）",
+    "summary": "阿塞莱贵族兵征募村 · 椰枣园（隶属 萨赫勒堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_A3",
     "name": "艾因·巴力克堡",
     "category": "castle",
-    "zone_id": "castle_A3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 323.167,
       "y": 186.28,
@@ -3300,8 +3432,8 @@
   {
     "poi_id": "settlement_castle_village_A3_1",
     "name": "艾因·巴力克",
-    "category": "castle",
-    "zone_id": "castle_village_A3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 283.666,
       "y": 187.29,
@@ -3309,16 +3441,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A3）",
+    "summary": "阿塞莱贵族兵征募村 · 马场（隶属 艾因·巴力克堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A3_2",
     "name": "代尔·哈瓦",
-    "category": "castle",
-    "zone_id": "castle_village_A3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 344.876,
       "y": 192.836,
@@ -3326,16 +3459,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A3）",
+    "summary": "阿塞莱贵族兵征募村 · 银矿（隶属 艾因·巴力克堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_castle_A4",
     "name": "迈代尼堡",
     "category": "castle",
-    "zone_id": "castle_A4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 444.093,
       "y": 150.416,
@@ -3351,8 +3485,8 @@
   {
     "poi_id": "settlement_castle_village_A4_1",
     "name": "迈代尼",
-    "category": "castle",
-    "zone_id": "castle_village_A4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 436.693,
       "y": 178.229,
@@ -3360,16 +3494,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A4）",
+    "summary": "阿塞莱贵族兵征募村 · 椰枣园（隶属 迈代尼堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A4_2",
     "name": "吉德纳尔",
-    "category": "castle",
-    "zone_id": "castle_village_A4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 423.748,
       "y": 135.275,
@@ -3377,16 +3512,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A4）",
+    "summary": "阿塞莱贵族兵征募村 · 椰枣园（隶属 迈代尼堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_A5",
     "name": "贾迈耶堡",
     "category": "castle",
-    "zone_id": "castle_A5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 516.555,
       "y": 130.572,
@@ -3402,8 +3538,8 @@
   {
     "poi_id": "settlement_castle_village_A5_1",
     "name": "贾迈耶",
-    "category": "castle",
-    "zone_id": "castle_village_A5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 530.507,
       "y": 139.644,
@@ -3411,16 +3547,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A5）",
+    "summary": "阿塞莱贵族兵征募村 · 橄榄园（隶属 贾迈耶堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_A6",
     "name": "希巴勒·祖姆尔堡",
     "category": "castle",
-    "zone_id": "castle_A6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 666.93,
       "y": 245.247,
@@ -3436,8 +3573,8 @@
   {
     "poi_id": "settlement_castle_village_A6_1",
     "name": "希巴勒·祖姆尔",
-    "category": "castle",
-    "zone_id": "castle_village_A6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 679.928,
       "y": 245.814,
@@ -3445,16 +3582,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A6）",
+    "summary": "阿塞莱贵族兵征募村 · 小麦农场（隶属 希巴勒·祖姆尔堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_A7",
     "name": "乌格巴堡",
     "category": "castle",
-    "zone_id": "castle_A7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 357.485,
       "y": 216.349,
@@ -3470,8 +3608,8 @@
   {
     "poi_id": "settlement_castle_village_A7_1",
     "name": "乌格巴",
-    "category": "castle",
-    "zone_id": "castle_village_A7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 378.735,
       "y": 220.777,
@@ -3479,16 +3617,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A7）",
+    "summary": "阿塞莱贵族兵征募村 · 椰枣园（隶属 乌格巴堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A7_2",
     "name": "本盖兹",
-    "category": "castle",
-    "zone_id": "castle_village_A7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 322.492,
       "y": 210.122,
@@ -3496,16 +3635,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A7）",
+    "summary": "阿塞莱贵族兵征募村 · 橄榄园（隶属 乌格巴堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_A8",
     "name": "坦姆努堡",
     "category": "castle",
-    "zone_id": "castle_A8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 650.405,
       "y": 210.393,
@@ -3521,8 +3661,8 @@
   {
     "poi_id": "settlement_castle_village_A8_1",
     "name": "坦姆努",
-    "category": "castle",
-    "zone_id": "castle_village_A8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 641.98,
       "y": 241.732,
@@ -3530,16 +3670,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A8）",
+    "summary": "阿塞莱贵族兵征募村 · 粘土矿（隶属 坦姆努堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_A9",
     "name": "巴里哈勒堡",
     "category": "castle",
-    "zone_id": "castle_A9",
+    "zone_id": "calradia_map",
     "position": {
       "x": 339.854,
       "y": 156.395,
@@ -3555,8 +3696,8 @@
   {
     "poi_id": "settlement_castle_village_A9_1",
     "name": "巴里哈勒",
-    "category": "castle",
-    "zone_id": "castle_village_A9_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 357.184,
       "y": 162.152,
@@ -3564,16 +3705,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A9）",
+    "summary": "阿塞莱贵族兵征募村 · 马场（隶属 巴里哈勒堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_A1",
     "name": "古亚兹",
     "category": "town",
-    "zone_id": "town_A1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 299.553,
       "y": 264.853,
@@ -3590,7 +3732,7 @@
     "poi_id": "settlement_village_A1_1",
     "name": "塔舍巴",
     "category": "village",
-    "zone_id": "village_A1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 314.183,
       "y": 256.015,
@@ -3598,16 +3740,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "summary": "阿塞莱村庄 · 渔村（隶属 古亚兹）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_A1_2",
     "name": "巴格",
     "category": "village",
-    "zone_id": "village_A1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 296.806,
       "y": 241.59,
@@ -3615,16 +3758,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "summary": "阿塞莱村庄 · 橄榄园（隶属 古亚兹）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A1_2",
     "name": "法纳卜",
-    "category": "castle",
-    "zone_id": "castle_village_A1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 272.077,
       "y": 253.368,
@@ -3632,16 +3776,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A1）",
+    "summary": "阿塞莱贵族兵征募村 · 橄榄园（隶属 突比力斯堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_village_A1_4",
     "name": "希卜莱特",
     "category": "village",
-    "zone_id": "village_A1_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 279.042,
       "y": 231.398,
@@ -3649,16 +3794,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A1）",
+    "summary": "阿塞莱村庄 · 椰枣园（隶属 古亚兹）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_town_A2",
     "name": "侯森·富勒格",
     "category": "town",
-    "zone_id": "town_A2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 686.263,
       "y": 234.344,
@@ -3674,8 +3820,8 @@
   {
     "poi_id": "settlement_castle_village_A6_2",
     "name": "拉迈萨",
-    "category": "castle",
-    "zone_id": "castle_village_A6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 659.674,
       "y": 230.062,
@@ -3683,16 +3829,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A6）",
+    "summary": "阿塞莱贵族兵征募村 · 马场（隶属 希巴勒·祖姆尔堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A2_2",
     "name": "艾布·希",
     "category": "village",
-    "zone_id": "village_A2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 706.23,
       "y": 202.192,
@@ -3700,16 +3847,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A2）",
+    "summary": "阿塞莱村庄 · 椰枣园（隶属 侯森·富勒格）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_village_A2_3",
     "name": "胡加",
     "category": "village",
-    "zone_id": "village_A2_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 725.889,
       "y": 249.251,
@@ -3717,16 +3865,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A2）",
+    "summary": "阿塞莱村庄 · 马场（隶属 侯森·富勒格）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_A3",
     "name": "以亚基斯",
     "category": "town",
-    "zone_id": "town_A3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 493.537,
       "y": 111.743,
@@ -3743,7 +3892,7 @@
     "poi_id": "settlement_village_A3_1",
     "name": "阿卜巴",
     "category": "village",
-    "zone_id": "village_A3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 474.865,
       "y": 101.265,
@@ -3751,16 +3900,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A3）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 以亚基斯）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A5_2",
     "name": "侯纳卜",
-    "category": "castle",
-    "zone_id": "castle_village_A5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 493.275,
       "y": 130.275,
@@ -3768,16 +3918,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A5）",
+    "summary": "阿塞莱贵族兵征募村 · 马场（隶属 贾迈耶堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A3_3",
     "name": "比尔·赛义夫",
     "category": "village",
-    "zone_id": "village_A3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 522.539,
       "y": 111.056,
@@ -3785,16 +3936,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A3）",
+    "summary": "阿塞莱村庄 · 粘土矿（隶属 以亚基斯）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_town_A4",
     "name": "拉齐赫",
     "category": "town",
-    "zone_id": "town_A4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 615.08,
       "y": 180.537,
@@ -3811,7 +3963,7 @@
     "poi_id": "settlement_village_A4_1",
     "name": "加卜拉卜",
     "category": "village",
-    "zone_id": "village_A4_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 591.506,
       "y": 153.62,
@@ -3819,16 +3971,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "summary": "阿塞莱村庄 · 盐矿（隶属 拉齐赫）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_A4_2",
     "name": "穆苏姆",
     "category": "village",
-    "zone_id": "village_A4_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 630.013,
       "y": 167.928,
@@ -3836,16 +3989,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "summary": "阿塞莱村庄 · 椰枣园（隶属 拉齐赫）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_A8_2",
     "name": "库加",
-    "category": "castle",
-    "zone_id": "castle_village_A8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 652.93,
       "y": 189.194,
@@ -3853,16 +4007,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A8）",
+    "summary": "阿塞莱贵族兵征募村 · 椰枣园（隶属 坦姆努堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "椰枣园"
     ]
   },
   {
     "poi_id": "settlement_village_A4_4",
     "name": "多加",
     "category": "village",
-    "zone_id": "village_A4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 630.642,
       "y": 182.594,
@@ -3870,16 +4025,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A4）",
+    "summary": "阿塞莱村庄 · 渔村（隶属 拉齐赫）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_town_A5",
     "name": "胡比亚",
     "category": "town",
-    "zone_id": "town_A5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 560.451,
       "y": 107.058,
@@ -3896,7 +4052,7 @@
     "poi_id": "settlement_village_A5_1",
     "name": "马赫卢勒",
     "category": "village",
-    "zone_id": "village_A5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 590.001,
       "y": 117.982,
@@ -3904,16 +4060,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "summary": "阿塞莱村庄 · 马场（隶属 胡比亚）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A5_2",
     "name": "利瓦斯",
     "category": "village",
-    "zone_id": "village_A5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 537.583,
       "y": 111.158,
@@ -3921,16 +4078,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "summary": "阿塞莱村庄 · 马场（隶属 胡比亚）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A5_3",
     "name": "瓦勒塔斯",
     "category": "village",
-    "zone_id": "village_A5_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 545.949,
       "y": 129.287,
@@ -3938,16 +4096,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A5）",
+    "summary": "阿塞莱村庄 · 亚麻园（隶属 胡比亚）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_town_A6",
     "name": "撒纳拉",
     "category": "town",
-    "zone_id": "town_A6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 401.068,
       "y": 207.927,
@@ -3964,7 +4123,7 @@
     "poi_id": "settlement_village_A6_1",
     "name": "米贾伊特",
     "category": "village",
-    "zone_id": "village_A6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 410.054,
       "y": 178.898,
@@ -3972,16 +4131,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 撒纳拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_A6_2",
     "name": "哈穆沙瓦",
     "category": "village",
-    "zone_id": "village_A6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 394.921,
       "y": 177.046,
@@ -3989,16 +4149,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 撒纳拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_A6_3",
     "name": "贾哈西姆",
     "category": "village",
-    "zone_id": "village_A6_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 390.38,
       "y": 216.602,
@@ -4006,16 +4167,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "summary": "阿塞莱村庄 · 渔村（隶属 撒纳拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_A6_4",
     "name": "纳赫兰",
     "category": "village",
-    "zone_id": "village_A6_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 404.877,
       "y": 160.318,
@@ -4023,16 +4185,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A6）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 撒纳拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_A7",
     "name": "阿斯凯尔",
     "category": "town",
-    "zone_id": "town_A7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 379.425,
       "y": 118.472,
@@ -4048,8 +4211,8 @@
   {
     "poi_id": "settlement_castle_village_A9_2",
     "name": "瓦达尔",
-    "category": "castle",
-    "zone_id": "castle_village_A9_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 355.391,
       "y": 140.124,
@@ -4057,16 +4220,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱城堡（隶属 castle_A9）",
+    "summary": "阿塞莱贵族兵征募村 · 马场（隶属 巴里哈勒堡）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A7_2",
     "name": "拜特·哈提夫",
     "category": "village",
-    "zone_id": "village_A7_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 421.323,
       "y": 106.433,
@@ -4074,16 +4238,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "summary": "阿塞莱村庄 · 马场（隶属 阿斯凯尔）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_A7_3",
     "name": "马卜瓦兹",
     "category": "village",
-    "zone_id": "village_A7_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 413.587,
       "y": 124.973,
@@ -4091,16 +4256,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 阿斯凯尔）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_A7_4",
     "name": "扎勒姆",
     "category": "village",
-    "zone_id": "village_A7_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 390.254,
       "y": 97.643,
@@ -4108,16 +4274,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A7）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 阿斯凯尔）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_A8",
     "name": "加西拉",
     "category": "town",
-    "zone_id": "town_A8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 490.694,
       "y": 163.097,
@@ -4134,7 +4301,7 @@
     "poi_id": "settlement_village_A8_1",
     "name": "艾兹贝特·纳胡勒",
     "category": "village",
-    "zone_id": "village_A8_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 509.571,
       "y": 147.601,
@@ -4142,16 +4309,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A8）",
+    "summary": "阿塞莱村庄 · 小麦农场（隶属 加西拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_A8_2",
     "name": "阿卜甘",
     "category": "village",
-    "zone_id": "village_A8_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 465.728,
       "y": 168.624,
@@ -4159,16 +4327,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "阿塞莱村庄（隶属 town_A8）",
+    "summary": "阿塞莱村庄 · 渔村（隶属 加西拉）",
     "tags": [
-      "阿塞莱"
+      "阿塞莱",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_V1",
     "name": "于桑克堡",
     "category": "castle",
-    "zone_id": "castle_V1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 223.555,
       "y": 357.026,
@@ -4184,8 +4353,8 @@
   {
     "poi_id": "settlement_castle_village_V1_1",
     "name": "于桑克",
-    "category": "castle",
-    "zone_id": "castle_village_V1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 226.946,
       "y": 340.034,
@@ -4193,16 +4362,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V1）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 橄榄园（隶属 于桑克堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_V2",
     "name": "翁加尔堡",
     "category": "castle",
-    "zone_id": "castle_V2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 133.91,
       "y": 416.794,
@@ -4218,8 +4388,8 @@
   {
     "poi_id": "settlement_castle_village_V2_1",
     "name": "翁加尔",
-    "category": "castle",
-    "zone_id": "castle_village_V2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 130.07,
       "y": 445.606,
@@ -4227,16 +4397,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V2）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 小麦农场（隶属 翁加尔堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_V2_2",
     "name": "费顿",
-    "category": "castle",
-    "zone_id": "castle_village_V2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 132.827,
       "y": 425.805,
@@ -4244,16 +4415,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V2）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 橄榄园（隶属 翁加尔堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_V3",
     "name": "德拉庞堡",
     "category": "castle",
-    "zone_id": "castle_V3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 109.383,
       "y": 514.606,
@@ -4269,8 +4441,8 @@
   {
     "poi_id": "settlement_castle_village_V3_1",
     "name": "德拉庞",
-    "category": "castle",
-    "zone_id": "castle_village_V3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 97.509,
       "y": 489.095,
@@ -4278,16 +4450,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V3）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 渔村（隶属 德拉庞堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_castle_V4",
     "name": "奥曼法德堡",
     "category": "castle",
-    "zone_id": "castle_V4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 199.557,
       "y": 521.81,
@@ -4303,8 +4476,8 @@
   {
     "poi_id": "settlement_castle_village_V4_1",
     "name": "奥曼法德",
-    "category": "castle",
-    "zone_id": "castle_village_V4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 180.271,
       "y": 519.097,
@@ -4312,16 +4485,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V4）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 葡萄园（隶属 奥曼法德堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_V5",
     "name": "蒂尔比堡",
     "category": "castle",
-    "zone_id": "castle_V5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 165.989,
       "y": 564.639,
@@ -4337,8 +4511,8 @@
   {
     "poi_id": "settlement_castle_village_V5_1",
     "name": "蒂尔比",
-    "category": "castle",
-    "zone_id": "castle_village_V5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 161.077,
       "y": 586.582,
@@ -4346,16 +4520,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V5）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 亚麻园（隶属 蒂尔比堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_V5_2",
     "name": "西岚达克",
-    "category": "castle",
-    "zone_id": "castle_village_V5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 152.416,
       "y": 567.49,
@@ -4363,16 +4538,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V5）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 粘土矿（隶属 蒂尔比堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_V6",
     "name": "卡琉斯堡",
     "category": "castle",
-    "zone_id": "castle_V6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 230.536,
       "y": 552.587,
@@ -4388,8 +4564,8 @@
   {
     "poi_id": "settlement_castle_village_V6_1",
     "name": "卡琉斯",
-    "category": "castle",
-    "zone_id": "castle_village_V6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 243.165,
       "y": 540.646,
@@ -4397,16 +4573,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V6）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 亚麻园（隶属 卡琉斯堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_V6_2",
     "name": "德里亚特",
-    "category": "castle",
-    "zone_id": "castle_village_V6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 206.0,
       "y": 555.33,
@@ -4414,16 +4591,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V6）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 猎人小屋（隶属 卡琉斯堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_castle_V7",
     "name": "塔利维尔堡",
     "category": "castle",
-    "zone_id": "castle_V7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 201.425,
       "y": 415.486,
@@ -4439,8 +4617,8 @@
   {
     "poi_id": "settlement_castle_village_V7_1",
     "name": "塔利维尔",
-    "category": "castle",
-    "zone_id": "castle_village_V7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 181.223,
       "y": 413.651,
@@ -4448,16 +4626,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V7）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 橄榄园（隶属 塔利维尔堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_castle_V8",
     "name": "韦雷克桑堡",
     "category": "castle",
-    "zone_id": "castle_V8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 190.12,
       "y": 466.865,
@@ -4473,8 +4652,8 @@
   {
     "poi_id": "settlement_castle_village_V8_1",
     "name": "韦雷克桑",
-    "category": "castle",
-    "zone_id": "castle_village_V8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 174.652,
       "y": 472.815,
@@ -4482,16 +4661,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V8）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 小麦农场（隶属 韦雷克桑堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_V1",
     "name": "萨哥特",
     "category": "town",
-    "zone_id": "town_V1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 210.378,
       "y": 383.893,
@@ -4508,7 +4688,7 @@
     "poi_id": "settlement_village_V1_1",
     "name": "卡利奥克",
     "category": "village",
-    "zone_id": "village_V1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 186.614,
       "y": 391.233,
@@ -4516,16 +4696,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V1）",
+    "summary": "瓦兰迪亚村庄 · 亚麻园（隶属 萨哥特）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_village_V1_2",
     "name": "埃蒂尔菲德",
     "category": "village",
-    "zone_id": "village_V1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 217.421,
       "y": 406.133,
@@ -4533,16 +4714,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V1）",
+    "summary": "瓦兰迪亚村庄 · 小麦农场（隶属 萨哥特）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_V7_2",
     "name": "罗德唐",
-    "category": "castle",
-    "zone_id": "castle_village_V7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 199.02,
       "y": 438.892,
@@ -4550,16 +4732,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V7）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 铁矿（隶属 塔利维尔堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_town_V2",
     "name": "奥克斯·霍尔",
     "category": "town",
-    "zone_id": "town_V2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 181.785,
       "y": 495.348,
@@ -4576,7 +4759,7 @@
     "poi_id": "settlement_village_V2_1",
     "name": "马雷汶",
     "category": "village",
-    "zone_id": "village_V2_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 189.148,
       "y": 486.143,
@@ -4584,16 +4767,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "summary": "瓦兰迪亚村庄 · 伐木场（隶属 奥克斯·霍尔）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_village_V2_2",
     "name": "奥里唐",
     "category": "village",
-    "zone_id": "village_V2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 185.962,
       "y": 510.727,
@@ -4601,16 +4785,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "summary": "瓦兰迪亚村庄 · 粘土矿（隶属 奥克斯·霍尔）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_V2_3",
     "name": "弗雷吉昂",
     "category": "village",
-    "zone_id": "village_V2_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 148.609,
       "y": 494.408,
@@ -4618,16 +4803,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V2）",
+    "summary": "瓦兰迪亚村庄 · 亚麻园（隶属 奥克斯·霍尔）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_V8_2",
     "name": "马林",
-    "category": "castle",
-    "zone_id": "castle_village_V8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 166.471,
       "y": 465.155,
@@ -4635,16 +4821,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V8）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 葡萄园（隶属 韦雷克桑堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_town_V3",
     "name": "帕拉汶德",
     "category": "town",
-    "zone_id": "town_V3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 139.205,
       "y": 475.542,
@@ -4660,8 +4847,8 @@
   {
     "poi_id": "settlement_castle_village_V3_2",
     "name": "瓦朗比",
-    "category": "castle",
-    "zone_id": "castle_village_V3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 117.556,
       "y": 500.746,
@@ -4669,16 +4856,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚城堡（隶属 castle_V3）",
+    "summary": "瓦兰迪亚贵族兵征募村 · 马场（隶属 德拉庞堡）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_V3_2",
     "name": "鲁兰德",
     "category": "village",
-    "zone_id": "village_V3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 135.887,
       "y": 452.216,
@@ -4686,16 +4874,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "summary": "瓦兰迪亚村庄 · 猪场（隶属 帕拉汶德）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_village_V3_3",
     "name": "拉尔纳克",
     "category": "village",
-    "zone_id": "village_V3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 124.399,
       "y": 488.833,
@@ -4703,16 +4892,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "summary": "瓦兰迪亚村庄 · 小麦农场（隶属 帕拉汶德）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_V3_4",
     "name": "帕利松",
     "category": "village",
-    "zone_id": "village_V3_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 156.43,
       "y": 455.027,
@@ -4720,16 +4910,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V3）",
+    "summary": "瓦兰迪亚村庄 · 葡萄园（隶属 帕拉汶德）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_town_V5",
     "name": "加伦",
     "category": "town",
-    "zone_id": "town_V5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 107.5,
       "y": 411.689,
@@ -4746,7 +4937,7 @@
     "poi_id": "settlement_village_V5_1",
     "name": "菲尔贝克",
     "category": "village",
-    "zone_id": "village_V5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 121.298,
       "y": 398.974,
@@ -4754,16 +4945,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "summary": "瓦兰迪亚村庄 · 葡萄园（隶属 加伦）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_village_V5_2",
     "name": "梅罗克",
     "category": "village",
-    "zone_id": "village_V5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 114.641,
       "y": 388.872,
@@ -4771,16 +4963,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "summary": "瓦兰迪亚村庄 · 渔村（隶属 加伦）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_village_V5_3",
     "name": "诺格伦",
     "category": "village",
-    "zone_id": "village_V5_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 100.203,
       "y": 423.756,
@@ -4788,16 +4981,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V5）",
+    "summary": "瓦兰迪亚村庄 · 羊场（隶属 加伦）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_town_V6",
     "name": "杰屈朗",
     "category": "town",
-    "zone_id": "town_V6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 149.91,
       "y": 392.826,
@@ -4814,7 +5008,7 @@
     "poi_id": "settlement_village_V6_1",
     "name": "阿罗曼克",
     "category": "village",
-    "zone_id": "village_V6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 170.209,
       "y": 374.64,
@@ -4822,16 +5016,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "summary": "瓦兰迪亚村庄 · 橄榄园（隶属 杰屈朗）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_village_V6_2",
     "name": "莫特",
     "category": "village",
-    "zone_id": "village_V6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 185.107,
       "y": 375.822,
@@ -4839,16 +5034,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "summary": "瓦兰迪亚村庄 · 橄榄园（隶属 杰屈朗）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_village_V6_3",
     "name": "阿洛斯唐",
     "category": "village",
-    "zone_id": "village_V6_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 137.567,
       "y": 394.109,
@@ -4856,16 +5052,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "summary": "瓦兰迪亚村庄 · 橄榄园（隶属 杰屈朗）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_village_V6_4",
     "name": "绍尔纳",
     "category": "village",
-    "zone_id": "village_V6_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 152.551,
       "y": 407.482,
@@ -4873,16 +5070,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V6）",
+    "summary": "瓦兰迪亚村庄 · 猪场（隶属 杰屈朗）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_town_V7",
     "name": "沙拉斯",
     "category": "town",
-    "zone_id": "town_V7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 174.271,
       "y": 336.303,
@@ -4899,7 +5097,7 @@
     "poi_id": "settlement_village_V7_1",
     "name": "萨万特",
     "category": "village",
-    "zone_id": "village_V7_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 195.25,
       "y": 350.788,
@@ -4907,16 +5105,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V7）",
+    "summary": "瓦兰迪亚村庄 · 马场（隶属 沙拉斯）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_V7_2",
     "name": "韦桑",
     "category": "village",
-    "zone_id": "village_V7_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 165.586,
       "y": 345.659,
@@ -4924,16 +5123,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V7）",
+    "summary": "瓦兰迪亚村庄 · 橄榄园（隶属 沙拉斯）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "橄榄园"
     ]
   },
   {
     "poi_id": "settlement_town_V8",
     "name": "奥斯蒂港",
     "category": "town",
-    "zone_id": "town_V8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 135.09,
       "y": 547.52,
@@ -4950,7 +5150,7 @@
     "poi_id": "settlement_village_V8_1",
     "name": "奥尔斯热",
     "category": "village",
-    "zone_id": "village_V8_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 151.509,
       "y": 540.844,
@@ -4958,16 +5158,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "summary": "瓦兰迪亚村庄 · 马场（隶属 奥斯蒂港）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_V8_2",
     "name": "卡南克",
     "category": "village",
-    "zone_id": "village_V8_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 148.495,
       "y": 578.875,
@@ -4975,16 +5176,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "summary": "瓦兰迪亚村庄 · 猪场（隶属 奥斯蒂港）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_village_V8_3",
     "name": "勒芒塔尔",
     "category": "village",
-    "zone_id": "village_V8_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 146.752,
       "y": 561.079,
@@ -4992,16 +5194,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V8）",
+    "summary": "瓦兰迪亚村庄 · 猎人小屋（隶属 奥斯蒂港）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_town_V9",
     "name": "罗瓦尔",
     "category": "town",
-    "zone_id": "town_V9",
+    "zone_id": "calradia_map",
     "position": {
       "x": 179.501,
       "y": 548.785,
@@ -5018,7 +5221,7 @@
     "poi_id": "settlement_village_V9_1",
     "name": "阿兰塔斯",
     "category": "village",
-    "zone_id": "village_V9_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 162.475,
       "y": 554.636,
@@ -5026,16 +5229,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V9）",
+    "summary": "瓦兰迪亚村庄 · 铁矿（隶属 罗瓦尔）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_village_V9_2",
     "name": "阿利斯维斯特",
     "category": "village",
-    "zone_id": "village_V9_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 180.584,
       "y": 532.908,
@@ -5043,16 +5247,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "瓦兰迪亚村庄（隶属 town_V9）",
+    "summary": "瓦兰迪亚村庄 · 小麦农场（隶属 罗瓦尔）",
     "tags": [
-      "瓦兰迪亚"
+      "瓦兰迪亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_B1",
     "name": "阿布·科梅尔堡",
     "category": "castle",
-    "zone_id": "castle_B1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 223.762,
       "y": 431.444,
@@ -5068,8 +5273,8 @@
   {
     "poi_id": "settlement_castle_village_B1_1",
     "name": "阿布·科梅尔",
-    "category": "castle",
-    "zone_id": "castle_village_B1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 236.468,
       "y": 435.447,
@@ -5077,16 +5282,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B1）",
+    "summary": "巴旦尼亚贵族兵征募村 · 葡萄园（隶属 阿布·科梅尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_B2",
     "name": "拉诺克·亨堡",
     "category": "castle",
-    "zone_id": "castle_B2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 249.177,
       "y": 434.045,
@@ -5102,8 +5308,8 @@
   {
     "poi_id": "settlement_castle_village_B2_1",
     "name": "拉诺克·亨",
-    "category": "castle",
-    "zone_id": "castle_village_B2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 252.977,
       "y": 449.402,
@@ -5111,16 +5317,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B2）",
+    "summary": "巴旦尼亚贵族兵征募村 · 猪场（隶属 拉诺克·亨堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B2_2",
     "name": "坎特雷克",
-    "category": "castle",
-    "zone_id": "castle_village_B2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 262.262,
       "y": 425.217,
@@ -5128,16 +5335,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B2）",
+    "summary": "巴旦尼亚贵族兵征募村 · 猪场（隶属 拉诺克·亨堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_castle_B3",
     "name": "德鲁伊莫尔堡",
     "category": "castle",
-    "zone_id": "castle_B3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 231.204,
       "y": 520.237,
@@ -5153,8 +5361,8 @@
   {
     "poi_id": "settlement_castle_village_B3_1",
     "name": "德鲁伊莫尔",
-    "category": "castle",
-    "zone_id": "castle_village_B3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 220.084,
       "y": 524.894,
@@ -5162,16 +5370,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B3）",
+    "summary": "巴旦尼亚贵族兵征募村 · 银矿（隶属 德鲁伊莫尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_castle_B4",
     "name": "潘德拉克堡",
     "category": "castle",
-    "zone_id": "castle_B4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 274.145,
       "y": 519.959,
@@ -5187,8 +5396,8 @@
   {
     "poi_id": "settlement_castle_village_B4_1",
     "name": "潘德拉克",
-    "category": "castle",
-    "zone_id": "castle_village_B4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 267.041,
       "y": 533.38,
@@ -5196,16 +5405,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B4）",
+    "summary": "巴旦尼亚贵族兵征募村 · 猪场（隶属 潘德拉克堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "猪场"
     ]
   },
   {
     "poi_id": "settlement_castle_B5",
     "name": "雷姆托伊尔堡",
     "category": "castle",
-    "zone_id": "castle_B5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 315.343,
       "y": 446.698,
@@ -5221,8 +5431,8 @@
   {
     "poi_id": "settlement_castle_village_B5_1",
     "name": "雷姆托伊尔",
-    "category": "castle",
-    "zone_id": "castle_village_B5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 337.844,
       "y": 427.693,
@@ -5230,16 +5440,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B5）",
+    "summary": "巴旦尼亚贵族兵征募村 · 小麦农场（隶属 雷姆托伊尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B5_2",
     "name": "克莱格·班",
-    "category": "castle",
-    "zone_id": "castle_village_B5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 338.171,
       "y": 443.755,
@@ -5247,16 +5458,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B5）",
+    "summary": "巴旦尼亚贵族兵征募村 · 粘土矿（隶属 雷姆托伊尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_B6",
     "name": "弗林托格堡",
     "category": "castle",
-    "zone_id": "castle_B6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 324.518,
       "y": 525.065,
@@ -5272,8 +5484,8 @@
   {
     "poi_id": "settlement_castle_village_B6_1",
     "name": "弗林托格",
-    "category": "castle",
-    "zone_id": "castle_village_B6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 328.057,
       "y": 503.697,
@@ -5281,16 +5493,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B6）",
+    "summary": "巴旦尼亚贵族兵征募村 · 伐木场（隶属 弗林托格堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B6_2",
     "name": "格林托尔",
-    "category": "castle",
-    "zone_id": "castle_village_B6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 289.421,
       "y": 520.739,
@@ -5298,16 +5511,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B6）",
+    "summary": "巴旦尼亚贵族兵征募村 · 马场（隶属 弗林托格堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_B7",
     "name": "阿斯特堡",
     "category": "castle",
-    "zone_id": "castle_B7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 235.129,
       "y": 478.09,
@@ -5323,8 +5537,8 @@
   {
     "poi_id": "settlement_castle_village_B7_1",
     "name": "阿斯特",
-    "category": "castle",
-    "zone_id": "castle_village_B7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 257.248,
       "y": 488.724,
@@ -5332,16 +5546,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B7）",
+    "summary": "巴旦尼亚贵族兵征募村 · 葡萄园（隶属 阿斯特堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_B8",
     "name": "乌瑟莱姆堡",
     "category": "castle",
-    "zone_id": "castle_B8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 352.646,
       "y": 497.737,
@@ -5357,8 +5572,8 @@
   {
     "poi_id": "settlement_castle_village_B8_1",
     "name": "乌瑟莱姆",
-    "category": "castle",
-    "zone_id": "castle_village_B8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 360.071,
       "y": 487.902,
@@ -5366,16 +5581,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B8）",
+    "summary": "巴旦尼亚贵族兵征募村 · 伐木场（隶属 乌瑟莱姆堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_town_B1",
     "name": "马鲁纳斯",
     "category": "town",
-    "zone_id": "town_B1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 291.2,
       "y": 442.757,
@@ -5392,7 +5608,7 @@
     "poi_id": "settlement_village_B1_1",
     "name": "达尔门格斯",
     "category": "village",
-    "zone_id": "village_B1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 304.124,
       "y": 461.07,
@@ -5400,16 +5616,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "summary": "巴旦尼亚村庄 · 小麦农场（隶属 马鲁纳斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_B1_2",
     "name": "埃贝雷斯",
     "category": "village",
-    "zone_id": "village_B1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 277.938,
       "y": 456.109,
@@ -5417,16 +5634,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "summary": "巴旦尼亚村庄 · 葡萄园（隶属 马鲁纳斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_village_B1_3",
     "name": "贝格洛米艾",
     "category": "village",
-    "zone_id": "village_B1_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 301.07,
       "y": 435.872,
@@ -5434,16 +5652,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "summary": "巴旦尼亚村庄 · 铁矿（隶属 马鲁纳斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_village_B1_4",
     "name": "阿斯·卡瓦尔",
     "category": "village",
-    "zone_id": "village_B1_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 271.734,
       "y": 436.186,
@@ -5451,16 +5670,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B1）",
+    "summary": "巴旦尼亚村庄 · 粘土矿（隶属 马鲁纳斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_town_B2",
     "name": "邓格拉尼斯",
     "category": "town",
-    "zone_id": "town_B2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 266.398,
       "y": 483.399,
@@ -5477,7 +5697,7 @@
     "poi_id": "settlement_village_B2_1",
     "name": "迪安托格麦尔",
     "category": "village",
-    "zone_id": "village_B2_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 274.679,
       "y": 465.324,
@@ -5485,16 +5705,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "summary": "巴旦尼亚村庄 · 粘土矿（隶属 邓格拉尼斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_B2_2",
     "name": "格伦利斯里格",
     "category": "village",
-    "zone_id": "village_B2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 251.317,
       "y": 498.091,
@@ -5502,16 +5723,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "summary": "巴旦尼亚村庄 · 伐木场（隶属 邓格拉尼斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_village_B2_3",
     "name": "莫里希格",
     "category": "village",
-    "zone_id": "village_B2_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 252.428,
       "y": 468.245,
@@ -5519,16 +5741,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B2）",
+    "summary": "巴旦尼亚村庄 · 小麦农场（隶属 邓格拉尼斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B7_2",
     "name": "伊姆拉赫",
-    "category": "castle",
-    "zone_id": "castle_village_B7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 260.896,
       "y": 463.179,
@@ -5536,16 +5759,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B7）",
+    "summary": "巴旦尼亚贵族兵征募村 · 葡萄园（隶属 阿斯特堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B4_2",
     "name": "林杜恩",
-    "category": "castle",
-    "zone_id": "castle_village_B4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 273.162,
       "y": 499.461,
@@ -5553,16 +5777,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B4）",
+    "summary": "巴旦尼亚贵族兵征募村 · 小麦农场（隶属 潘德拉克堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_B3",
     "name": "卡·班塞斯",
     "category": "town",
-    "zone_id": "town_B3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 255.387,
       "y": 515.614,
@@ -5579,7 +5804,7 @@
     "poi_id": "settlement_village_B3_1",
     "name": "博格·贝斯",
     "category": "village",
-    "zone_id": "village_B3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 221.658,
       "y": 492.377,
@@ -5587,16 +5812,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "summary": "巴旦尼亚村庄 · 猎人小屋（隶属 卡·班塞斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_village_B3_2",
     "name": "格纳特·纳尔",
     "category": "village",
-    "zone_id": "village_B3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 262.282,
       "y": 505.221,
@@ -5604,16 +5830,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "summary": "巴旦尼亚村庄 · 猎人小屋（隶属 卡·班塞斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "猎人小屋"
     ]
   },
   {
     "poi_id": "settlement_village_B3_3",
     "name": "托·莱阿德",
     "category": "village",
-    "zone_id": "village_B3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 240.285,
       "y": 498.038,
@@ -5621,16 +5848,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B3）",
+    "summary": "巴旦尼亚村庄 · 伐木场（隶属 卡·班塞斯）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B3_2",
     "name": "托·梅利纳",
-    "category": "castle",
-    "zone_id": "castle_village_B3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 214.681,
       "y": 506.304,
@@ -5638,16 +5866,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B3）",
+    "summary": "巴旦尼亚贵族兵征募村 · 粘土矿（隶属 德鲁伊莫尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_town_B4",
     "name": "肖农",
     "category": "town",
-    "zone_id": "town_B4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 329.92,
       "y": 474.32,
@@ -5664,7 +5893,7 @@
     "poi_id": "settlement_village_B4_1",
     "name": "布林·格拉斯",
     "category": "village",
-    "zone_id": "village_B4_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 330.669,
       "y": 464.535,
@@ -5672,16 +5901,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "summary": "巴旦尼亚村庄 · 葡萄园（隶属 肖农）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "葡萄园"
     ]
   },
   {
     "poi_id": "settlement_village_B4_2",
     "name": "安杜恩",
     "category": "village",
-    "zone_id": "village_B4_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 322.65,
       "y": 490.099,
@@ -5689,16 +5919,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "summary": "巴旦尼亚村庄 · 伐木场（隶属 肖农）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_village_B4_3",
     "name": "马格·阿尔巴",
     "category": "village",
-    "zone_id": "village_B4_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 317.477,
       "y": 463.681,
@@ -5706,16 +5937,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "summary": "巴旦尼亚村庄 · 亚麻园（隶属 肖农）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_village_B4_4",
     "name": "斯温林",
     "category": "village",
-    "zone_id": "village_B4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 310.743,
       "y": 502.263,
@@ -5723,16 +5955,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B4）",
+    "summary": "巴旦尼亚村庄 · 马场（隶属 肖农）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B8_2",
     "name": "肖尔达斯",
-    "category": "castle",
-    "zone_id": "castle_village_B8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 366.386,
       "y": 502.728,
@@ -5740,16 +5973,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B8）",
+    "summary": "巴旦尼亚贵族兵征募村 · 小麦农场（隶属 乌瑟莱姆堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_B5",
     "name": "彭·坎诺克",
     "category": "town",
-    "zone_id": "town_B5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 231.631,
       "y": 451.187,
@@ -5766,7 +6000,7 @@
     "poi_id": "settlement_village_B5_1",
     "name": "杜恩",
     "category": "village",
-    "zone_id": "village_B5_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 217.348,
       "y": 436.774,
@@ -5774,16 +6008,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "summary": "巴旦尼亚村庄 · 粘土矿（隶属 彭·坎诺克）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_B5_2",
     "name": "盖恩塞斯",
     "category": "village",
-    "zone_id": "village_B5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 222.656,
       "y": 476.266,
@@ -5791,16 +6026,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "summary": "巴旦尼亚村庄 · 粘土矿（隶属 彭·坎诺克）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_B5_3",
     "name": "韦农·埃蒂尔",
     "category": "village",
-    "zone_id": "village_B5_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 232.425,
       "y": 415.342,
@@ -5808,16 +6044,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚村庄（隶属 town_B5）",
+    "summary": "巴旦尼亚村庄 · 铁矿（隶属 彭·坎诺克）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_B1_2",
     "name": "因韦斯",
-    "category": "castle",
-    "zone_id": "castle_village_B1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 217.671,
       "y": 418.186,
@@ -5825,16 +6062,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "巴旦尼亚城堡（隶属 castle_B1）",
+    "summary": "巴旦尼亚贵族兵征募村 · 小麦农场（隶属 阿布·科梅尔堡）",
     "tags": [
-      "巴旦尼亚"
+      "巴旦尼亚",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_castle_K1",
     "name": "乌赛克堡",
     "category": "castle",
-    "zone_id": "castle_K1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 704.358,
       "y": 451.659,
@@ -5850,8 +6088,8 @@
   {
     "poi_id": "settlement_castle_village_K1_1",
     "name": "乌赛克",
-    "category": "castle",
-    "zone_id": "castle_village_K1_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 690.542,
       "y": 441.721,
@@ -5859,16 +6097,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K1）",
+    "summary": "库赛特贵族兵征募村 · 羊场（隶属 乌赛克堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K1_2",
     "name": "埃斯梅",
-    "category": "castle",
-    "zone_id": "castle_village_K1_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 717.091,
       "y": 465.939,
@@ -5876,16 +6115,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K1）",
+    "summary": "库赛特贵族兵征募村 · 马场（隶属 乌赛克堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_castle_K2",
     "name": "阿契赛尔堡",
     "category": "castle",
-    "zone_id": "castle_K2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 709.885,
       "y": 371.244,
@@ -5901,8 +6141,8 @@
   {
     "poi_id": "settlement_castle_village_K2_1",
     "name": "阿契赛尔",
-    "category": "castle",
-    "zone_id": "castle_village_K2_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 713.851,
       "y": 397.271,
@@ -5910,16 +6150,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K2）",
+    "summary": "库赛特贵族兵征募村 · 铁矿（隶属 阿契赛尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_castle_K3",
     "name": "哈坤堡",
     "category": "castle",
-    "zone_id": "castle_K3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 721.218,
       "y": 410.942,
@@ -5935,8 +6176,8 @@
   {
     "poi_id": "settlement_castle_village_K3_1",
     "name": "哈坤",
-    "category": "castle",
-    "zone_id": "castle_village_K3_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 708.536,
       "y": 417.264,
@@ -5944,16 +6185,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K3）",
+    "summary": "库赛特贵族兵征募村 · 银矿（隶属 哈坤堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "银矿"
     ]
   },
   {
     "poi_id": "settlement_castle_K4",
     "name": "泰佩斯堡",
     "category": "castle",
-    "zone_id": "castle_K4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 710.073,
       "y": 498.92,
@@ -5969,8 +6211,8 @@
   {
     "poi_id": "settlement_castle_village_K4_1",
     "name": "泰佩斯",
-    "category": "castle",
-    "zone_id": "castle_village_K4_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 698.84,
       "y": 500.487,
@@ -5978,16 +6220,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K4）",
+    "summary": "库赛特贵族兵征募村 · 伐木场（隶属 泰佩斯堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_castle_K5",
     "name": "希木利堡",
     "category": "castle",
-    "zone_id": "castle_K5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 746.521,
       "y": 472.011,
@@ -6003,8 +6246,8 @@
   {
     "poi_id": "settlement_castle_village_K5_1",
     "name": "希木利",
-    "category": "castle",
-    "zone_id": "castle_village_K5_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 740.446,
       "y": 484.562,
@@ -6012,16 +6255,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K5）",
+    "summary": "库赛特贵族兵征募村 · 粘土矿（隶属 希木利堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_K6",
     "name": "迪纳尔堡",
     "category": "castle",
-    "zone_id": "castle_K6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 695.454,
       "y": 573.924,
@@ -6037,8 +6281,8 @@
   {
     "poi_id": "settlement_castle_village_K6_1",
     "name": "迪纳尔",
-    "category": "castle",
-    "zone_id": "castle_village_K6_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 719.816,
       "y": 580.276,
@@ -6046,16 +6290,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K6）",
+    "summary": "库赛特贵族兵征募村 · 羊场（隶属 迪纳尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K6_2",
     "name": "喀拉哈力",
-    "category": "castle",
-    "zone_id": "castle_village_K6_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 692.123,
       "y": 588.924,
@@ -6063,16 +6308,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K6）",
+    "summary": "库赛特贵族兵征募村 · 羊场（隶属 迪纳尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_K7",
     "name": "西米拉堡",
     "category": "castle",
-    "zone_id": "castle_K7",
+    "zone_id": "calradia_map",
     "position": {
       "x": 773.039,
       "y": 379.774,
@@ -6088,8 +6334,8 @@
   {
     "poi_id": "settlement_castle_village_K7_1",
     "name": "西米拉",
-    "category": "castle",
-    "zone_id": "castle_village_K7_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 780.221,
       "y": 400.774,
@@ -6097,16 +6343,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K7）",
+    "summary": "库赛特贵族兵征募村 · 牧场（隶属 西米拉堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_K8",
     "name": "埃泽努尔堡",
     "category": "castle",
-    "zone_id": "castle_K8",
+    "zone_id": "calradia_map",
     "position": {
       "x": 712.864,
       "y": 333.277,
@@ -6122,8 +6369,8 @@
   {
     "poi_id": "settlement_castle_village_K8_1",
     "name": "埃泽努尔",
-    "category": "castle",
-    "zone_id": "castle_village_K8_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 719.985,
       "y": 262.71,
@@ -6131,16 +6378,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K8）",
+    "summary": "库赛特贵族兵征募村 · 铁矿（隶属 埃泽努尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_castle_K9",
     "name": "开撒尔堡",
     "category": "castle",
-    "zone_id": "castle_K9",
+    "zone_id": "calradia_map",
     "position": {
       "x": 707.939,
       "y": 547.437,
@@ -6156,8 +6404,8 @@
   {
     "poi_id": "settlement_castle_village_K9_1",
     "name": "开撒尔",
-    "category": "castle",
-    "zone_id": "castle_village_K9_1",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 726.58,
       "y": 549.436,
@@ -6165,16 +6413,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K9）",
+    "summary": "库赛特贵族兵征募村 · 牧场（隶属 开撒尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K9_2",
     "name": "帕亚木",
-    "category": "castle",
-    "zone_id": "castle_village_K9_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 715.06,
       "y": 563.231,
@@ -6182,16 +6431,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K9）",
+    "summary": "库赛特贵族兵征募村 · 小麦农场（隶属 开撒尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_K1",
     "name": "巴尔塔罕",
     "category": "town",
-    "zone_id": "town_K1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 732.504,
       "y": 536.542,
@@ -6208,7 +6458,7 @@
     "poi_id": "settlement_village_K1_1",
     "name": "菲斯纳尔",
     "category": "village",
-    "zone_id": "village_K1_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 708.931,
       "y": 531.474,
@@ -6216,16 +6466,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K1）",
+    "summary": "库赛特村庄 · 羊场（隶属 巴尔塔罕）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_K1_2",
     "name": "乌兰",
     "category": "village",
-    "zone_id": "village_K1_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 727.05,
       "y": 567.562,
@@ -6233,16 +6484,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K1）",
+    "summary": "库赛特村庄 · 亚麻园（隶属 巴尔塔罕）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "亚麻园"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K4_2",
     "name": "库鲁卢克",
-    "category": "castle",
-    "zone_id": "castle_village_K4_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 713.453,
       "y": 517.762,
@@ -6250,16 +6502,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K4）",
+    "summary": "库赛特贵族兵征募村 · 马场（隶属 泰佩斯堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_K1_4",
     "name": "阿萨利格",
     "category": "village",
-    "zone_id": "village_K1_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 735.834,
       "y": 514.359,
@@ -6267,16 +6520,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K1）",
+    "summary": "库赛特村庄 · 马场（隶属 巴尔塔罕）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_town_K2",
     "name": "阿克卡拉特",
     "category": "town",
-    "zone_id": "town_K2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 726.701,
       "y": 372.704,
@@ -6293,7 +6547,7 @@
     "poi_id": "settlement_village_K2_1",
     "name": "喀拉卡拉特",
     "category": "village",
-    "zone_id": "village_K2_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 755.17,
       "y": 395.284,
@@ -6301,16 +6555,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K2）",
+    "summary": "库赛特村庄 · 马场（隶属 阿克卡拉特）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_K2_2",
     "name": "帖斯密勒",
     "category": "village",
-    "zone_id": "village_K2_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 718.979,
       "y": 355.624,
@@ -6318,16 +6573,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K2）",
+    "summary": "库赛特村庄 · 羊场（隶属 阿克卡拉特）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K8_2",
     "name": "格烈登",
-    "category": "castle",
-    "zone_id": "castle_village_K8_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 703.672,
       "y": 321.564,
@@ -6335,16 +6591,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K8）",
+    "summary": "库赛特贵族兵征募村 · 粘土矿（隶属 埃泽努尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K3_2",
     "name": "基拉兹",
-    "category": "castle",
-    "zone_id": "castle_village_K3_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 738.013,
       "y": 406.449,
@@ -6352,16 +6609,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K3）",
+    "summary": "库赛特贵族兵征募村 · 羊场（隶属 哈坤堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_town_K3",
     "name": "马凯布",
     "category": "town",
-    "zone_id": "town_K3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 685.692,
       "y": 480.056,
@@ -6378,7 +6636,7 @@
     "poi_id": "settlement_village_K3_1",
     "name": "沙佩什特",
     "category": "village",
-    "zone_id": "village_K3_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 685.203,
       "y": 495.721,
@@ -6386,16 +6644,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K3）",
+    "summary": "库赛特村庄 · 盐矿（隶属 马凯布）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_village_K3_2",
     "name": "哈内希",
     "category": "village",
-    "zone_id": "village_K3_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 713.596,
       "y": 491.358,
@@ -6403,16 +6662,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K3）",
+    "summary": "库赛特村庄 · 铁矿（隶属 马凯布）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "铁矿"
     ]
   },
   {
     "poi_id": "settlement_village_K3_3",
     "name": "马津",
     "category": "village",
-    "zone_id": "village_K3_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 679.939,
       "y": 466.064,
@@ -6420,16 +6680,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K3）",
+    "summary": "库赛特村庄 · 渔村（隶属 马凯布）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "渔村"
     ]
   },
   {
     "poi_id": "settlement_town_K4",
     "name": "奥通加德",
     "category": "town",
-    "zone_id": "town_K4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 745.826,
       "y": 448.187,
@@ -6445,8 +6706,8 @@
   {
     "poi_id": "settlement_castle_village_K5_2",
     "name": "鄂木罗托克",
-    "category": "castle",
-    "zone_id": "castle_village_K5_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 764.184,
       "y": 455.996,
@@ -6454,16 +6715,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K5）",
+    "summary": "库赛特贵族兵征募村 · 伐木场（隶属 希木利堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "伐木场"
     ]
   },
   {
     "poi_id": "settlement_village_K4_2",
     "name": "兰萨木",
     "category": "village",
-    "zone_id": "village_K4_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 765.346,
       "y": 421.777,
@@ -6471,16 +6733,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K4）",
+    "summary": "库赛特村庄 · 马场（隶属 奥通加德）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_K4_3",
     "name": "米万占",
     "category": "village",
-    "zone_id": "village_K4_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 778.934,
       "y": 435.546,
@@ -6488,16 +6751,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K4）",
+    "summary": "库赛特村庄 · 羊场（隶属 奥通加德）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_K4_4",
     "name": "乌伦占",
     "category": "village",
-    "zone_id": "village_K4_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 729.983,
       "y": 428.774,
@@ -6505,16 +6769,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K4）",
+    "summary": "库赛特村庄 · 牧场（隶属 奥通加德）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "牧场"
     ]
   },
   {
     "poi_id": "settlement_town_K5",
     "name": "柴坎",
     "category": "town",
-    "zone_id": "town_K5",
+    "zone_id": "calradia_map",
     "position": {
       "x": 684.811,
       "y": 421.592,
@@ -6530,8 +6795,8 @@
   {
     "poi_id": "settlement_castle_village_K2_2",
     "name": "喀木沙",
-    "category": "castle",
-    "zone_id": "castle_village_K2_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 677.361,
       "y": 384.64,
@@ -6539,16 +6804,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K2）",
+    "summary": "库赛特贵族兵征募村 · 粘土矿（隶属 阿契赛尔堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "粘土矿"
     ]
   },
   {
     "poi_id": "settlement_village_K5_2",
     "name": "奥胡坦",
     "category": "village",
-    "zone_id": "village_K5_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 689.435,
       "y": 406.915,
@@ -6556,16 +6822,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K5）",
+    "summary": "库赛特村庄 · 小麦农场（隶属 柴坎）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_village_K5_3",
     "name": "依斯潘塔尔",
     "category": "village",
-    "zone_id": "village_K5_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 692.479,
       "y": 396.231,
@@ -6573,16 +6840,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K5）",
+    "summary": "库赛特村庄 · 羊场（隶属 柴坎）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_K5_4",
     "name": "帕巴斯坦",
     "category": "village",
-    "zone_id": "village_K5_4",
+    "zone_id": "calradia_map",
     "position": {
       "x": 677.576,
       "y": 439.742,
@@ -6590,16 +6858,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K5）",
+    "summary": "库赛特村庄 · 小麦农场（隶属 柴坎）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "小麦农场"
     ]
   },
   {
     "poi_id": "settlement_town_K6",
     "name": "奥多赫",
     "category": "town",
-    "zone_id": "town_K6",
+    "zone_id": "calradia_map",
     "position": {
       "x": 752.864,
       "y": 336.823,
@@ -6616,7 +6885,7 @@
     "poi_id": "settlement_village_K6_1",
     "name": "喀拉罕",
     "category": "village",
-    "zone_id": "village_K6_1",
+    "zone_id": "calradia_map",
     "position": {
       "x": 760.082,
       "y": 309.814,
@@ -6624,16 +6893,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K6）",
+    "summary": "库赛特村庄 · 马场（隶属 奥多赫）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
     ]
   },
   {
     "poi_id": "settlement_village_K6_2",
     "name": "努丘克",
     "category": "village",
-    "zone_id": "village_K6_2",
+    "zone_id": "calradia_map",
     "position": {
       "x": 772.258,
       "y": 313.308,
@@ -6641,16 +6911,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K6）",
+    "summary": "库赛特村庄 · 羊场（隶属 奥多赫）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "羊场"
     ]
   },
   {
     "poi_id": "settlement_village_K6_3",
     "name": "达纳拉",
     "category": "village",
-    "zone_id": "village_K6_3",
+    "zone_id": "calradia_map",
     "position": {
       "x": 752.231,
       "y": 354.592,
@@ -6658,16 +6929,17 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特村庄（隶属 town_K6）",
+    "summary": "库赛特村庄 · 盐矿（隶属 奥多赫）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "盐矿"
     ]
   },
   {
     "poi_id": "settlement_castle_village_K7_2",
     "name": "柯希·阿吉克",
-    "category": "castle",
-    "zone_id": "castle_village_K7_2",
+    "category": "recruit_village",
+    "zone_id": "calradia_map",
     "position": {
       "x": 775.679,
       "y": 358.509,
@@ -6675,9 +6947,1693 @@
     },
     "trigger_radius": 6.0,
     "priority": 0,
-    "summary": "库赛特城堡（隶属 castle_K7）",
+    "summary": "库赛特贵族兵征募村 · 马场（隶属 西米拉堡）",
     "tags": [
-      "库赛特"
+      "库赛特",
+      "马场"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_1",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 108.402,
+      "y": 473.336,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_2",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 184.235,
+      "y": 457.45,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_3",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 293.032,
+      "y": 394.175,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_4",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 223.087,
+      "y": 418.691,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_5",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 279.403,
+      "y": 445.3,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_6",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 352.494,
+      "y": 479.395,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_7",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 226.351,
+      "y": 369.353,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_8",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 124.146,
+      "y": 414.629,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_9",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 428.862,
+      "y": 429.779,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_10",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 423.514,
+      "y": 518.672,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_11",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 516.705,
+      "y": 291.281,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_12",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 527.042,
+      "y": 361.786,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_13",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 571.169,
+      "y": 473.383,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_14",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 596.407,
+      "y": 329.583,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_15",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 629.996,
+      "y": 282.011,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_16",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 621.124,
+      "y": 602.496,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_17",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 334.133,
+      "y": 583.473,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_18",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 232.77,
+      "y": 490.767,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_forest_19",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 407.011,
+      "y": 413.637,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "绿林强盗藏身处",
+    "tags": [
+      "绿林强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_1",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 614.067,
+      "y": 552.248,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_2",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 534.593,
+      "y": 510.002,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_3",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 486.944,
+      "y": 474.928,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_4",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 530.143,
+      "y": 548.086,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_5",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 457.611,
+      "y": 601.017,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_6",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 406.49,
+      "y": 563.587,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_7",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 351.851,
+      "y": 583.98,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_8",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 168.076,
+      "y": 594.821,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_9",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 135.125,
+      "y": 560.642,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_10",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 88.64,
+      "y": 493.211,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_11",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 76.517,
+      "y": 444.097,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_12",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 134.344,
+      "y": 358.804,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_13",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 97.569,
+      "y": 459.903,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_14",
+    "name": "海滨藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 250.631,
+      "y": 610.56,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_15",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 437.188,
+      "y": 562.006,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_16",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 146.713,
+      "y": 600.55,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_17",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 609.053,
+      "y": 513.029,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_18",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 140.944,
+      "y": 508.345,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_19",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 314.367,
+      "y": 578.319,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_seaside_20",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 530.909,
+      "y": 600.547,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "海寇藏身处",
+    "tags": [
+      "海寇"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_1",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 84.386,
+      "y": 443.612,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_2",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 366.682,
+      "y": 390.826,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_3",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 366.167,
+      "y": 435.373,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_4",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 494.313,
+      "y": 317.845,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_5",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 211.852,
+      "y": 431.598,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_6",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 300.554,
+      "y": 418.204,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_7",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 389.32,
+      "y": 496.813,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_8",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 140.432,
+      "y": 570.851,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_9",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 141.346,
+      "y": 403.553,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_10",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 177.329,
+      "y": 368.759,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_11",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 375.568,
+      "y": 309.261,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_12",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 482.222,
+      "y": 412.831,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_13",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 500.603,
+      "y": 451.703,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_14",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 543.159,
+      "y": 306.59,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_15",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 615.21,
+      "y": 457.487,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_16",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 593.191,
+      "y": 316.852,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_17",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 626.94,
+      "y": 300.134,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_18",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 445.633,
+      "y": 291.691,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_19",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 392.234,
+      "y": 538.926,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_mountain_20",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 300.788,
+      "y": 358.485,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "山贼藏身处",
+    "tags": [
+      "山贼"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_1",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 255.912,
+      "y": 209.816,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_2",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 269.642,
+      "y": 184.297,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_3",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 347.056,
+      "y": 129.24,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_4",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 336.468,
+      "y": 107.548,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_5",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 376.954,
+      "y": 163.965,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_6",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 431.986,
+      "y": 144.789,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_7",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 604.471,
+      "y": 106.999,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_8",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 463.47,
+      "y": 62.205,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_9",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 449.111,
+      "y": 116.429,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_10",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 503.17,
+      "y": 148.64,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_11",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 483.342,
+      "y": 92.914,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_12",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 560.545,
+      "y": 85.535,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_13",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 601.874,
+      "y": 131.923,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_14",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 586.283,
+      "y": 86.338,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_15",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 415.877,
+      "y": 95.572,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_16",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 323.825,
+      "y": 145.596,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_17",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 509.221,
+      "y": 81.224,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_18",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 519.672,
+      "y": 97.472,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_19",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 313.039,
+      "y": 147.791,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_desert_20",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 427.317,
+      "y": 72.497,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "沙漠强盗藏身处",
+    "tags": [
+      "沙漠强盗"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_1",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 740.035,
+      "y": 415.456,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_2",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 766.276,
+      "y": 359.616,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_3",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 681.213,
+      "y": 578.786,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_4",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 772.667,
+      "y": 439.476,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_5",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 728.737,
+      "y": 274.518,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_6",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 715.351,
+      "y": 424.309,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_7",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 695.768,
+      "y": 430.423,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_8",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 707.449,
+      "y": 283.696,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_9",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 754.052,
+      "y": 460.73,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_10",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 768.746,
+      "y": 402.739,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_11",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 680.429,
+      "y": 508.224,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_12",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 740.796,
+      "y": 503.267,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_13",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 722.755,
+      "y": 522.901,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_14",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 782.63,
+      "y": 373.865,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_15",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 712.914,
+      "y": 477.246,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_16",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 743.392,
+      "y": 565.318,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_17",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 742.281,
+      "y": 384.199,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_18",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 711.63,
+      "y": 235.058,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_19",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 733.888,
+      "y": 607.623,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
+    ]
+  },
+  {
+    "poi_id": "settlement_hideout_steppe_20",
+    "name": "藏身处",
+    "category": "hideout",
+    "zone_id": "calradia_map",
+    "position": {
+      "x": 763.14,
+      "y": 601.441,
+      "z": 0.0
+    },
+    "trigger_radius": 6.0,
+    "priority": 0,
+    "summary": "响马藏身处",
+    "tags": [
+      "响马"
     ]
   }
 ]

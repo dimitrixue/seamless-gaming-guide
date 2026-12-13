@@ -11,17 +11,18 @@ cd /d "%~dp0"
 set MODE=%~1
 if "%MODE%"=="" set MODE=direct
 
-where python >nul 2>nul
-if errorlevel 1 (
-  echo [ERROR] python not found. Install Python 3.10+ and add it to PATH.
-  pause
-  exit /b 1
-)
-
+REM 优先使用仓库 .venv；只有全局 python 可用时才回退（修复只有 .venv 时误退出的问题）
 if exist ".venv\Scripts\python.exe" (
   set PY=.venv\Scripts\python.exe
 ) else (
   set PY=python
+)
+
+where %PY% >nul 2>nul
+if errorlevel 1 (
+  echo [ERROR] Python not found. Install Python 3.10+, or create .venv in this directory.
+  pause
+  exit /b 1
 )
 
 if /i "%MODE%"=="bridge" (
