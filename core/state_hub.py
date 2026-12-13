@@ -172,6 +172,9 @@ class StateHub:
     async def publish_hud_hint(self, hint_payload: dict[str, Any]) -> None:
         await self._broadcast({"type": "hud_hint", "payload": hint_payload})
 
+    async def publish_guide_log(self, log_payload: dict[str, Any]) -> None:
+        await self._broadcast({"type": "guide_log", "payload": log_payload})
+
     def get_events(self, game_id: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
         items = list(self._events)
         if game_id:

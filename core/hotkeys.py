@@ -1,0 +1,315 @@
+from __future__ import annotations
+
+import ctypes
+import json
+from pathlib import Path
+import sys
+import time
+from typing import Any, Callable
+
+from pydantic import BaseModel, ConfigDict
+
+from core.interfaces import HintLevel
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_HOTKEYS_PATH = REPO_ROOT / "data" / "runtime" / "hotkeys.json"
+
+MOD_ALT = 0x0001
+MOD_CONTROL = 0x0002
+MOD_SHIFT = 0x0004
+MOD_WIN = 0x0008
+MOD_NOREPEAT = 0x4000
+WM_HOTKEY = 0x0312
+
+_MODIFIER_ALIASES: dict[str, int] = {
+    "alt": MOD_ALT,
+    "ctrl": MOD_CONTROL,
+    "control": MOD_CONTROL,
+    "shift": MOD_SHIFT,
+    "win": MOD_WIN,
+    "meta": MOD_WIN,
+    "super": MOD_WIN,
+}
+
+_SPECIAL_VK_MAP: dict[str, int] = {
+    "space": 0x20,
+    "tab": 0x09,
+    "enter": 0x0D,
+    "return": 0x0D,
+    "esc": 0x1B,
+    "escape": 0x1B,
+    "backspace": 0x08,
+    "insert": 0x2D,
+    "ins": 0x2D,
+    "delete": 0x2E,
+    "del": 0x2E,
+    "home": 0x24,
+    "end": 0x23,
+    "pageup": 0x21,
+    "pgup": 0x21,
+    "pagedown": 0x22,
+    "pgdown": 0x22,
+    "up": 0x26,
+    "down": 0x28,
+    "left": 0x25,
+    "right": 0x27,
+    "`": 0xC0,
+    "~": 0xC0,
+    "grave": 0xC0,
+    "-": 0xBD,
+    "=": 0xBB,
+    "[": 0xDB,
+    "]": 0xDD,
+    "\\": 0xDC,
+    ";": 0xBA,
+    "'": 0xDE,
+    ",": 0xBC,
+    ".": 0xBE,
+    "/": 0xBF,
+    "pause": 0x13,
+    "capslock": 0x14,
+}
+
+
+class HotkeyBindings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    progressive_guide: str = "Alt+G"
+    toggle_collectibles: str = "Alt+H"
+    screen_analyze: str = "F8"
+    quick_ask: str = "F9"
+    toggle_hud: str = "F10"
+
+
+def load_hotkey_bindings(path: Path | None = None) -> HotkeyBindings:
+    target = path or DEFAULT_HOTKEYS_PATH
+    if not target.is_file():
+        return HotkeyBindings()
+    try:
+        raw = json.loads(target.read_text(encoding="utf-8"))
+        return HotkeyBindings.model_validate(raw)
+    except Exception:
+        return HotkeyBindings()
+
+
+def save_hotkey_bindings(bindings: HotkeyBindings, path: Path | None = None) -> Path:
+    target = path or DEFAULT_HOTKEYS_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        json.dumps(bindings.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return target
+
+
+def parse_hotkey(spec: str) -> tuple[int, int]:
+    """Parse hotkey spec like 'Alt+G' or 'Ctrl+Shift+F8' into (win32_mods, vk)."""
+    cleaned = spec.strip()
+    if not cleaned:
+        raise ValueError("Hotkey specification cannot be empty")
+
+    tokens = [tok.strip() for tok in cleaned.split("+") if tok.strip()]
+    if not tokens:
+        raise ValueError(f"Invalid hotkey specification: {spec!r}")
+
+    mods = 0
+    key_token: str | None = None
+    for tok in tokens:
+        low = tok.lower()
+        if low in _MODIFIER_ALIASES:
+            mods |= _MODIFIER_ALIASES[low]
+        else:
+            if key_token is not None:
+                raise ValueError(f"Multiple primary keys in hotkey specification: {spec!r}")
+            key_token = tok
+
+    if key_token is None:
+        raise ValueError(f"Missing primary key in hotkey specification: {spec!r}")
+
+    low_key = key_token.lower()
+    vk: int | None = None
+    if len(key_token) == 1 and ("a" <= low_key <= "z" or "0" <= low_key <= "9"):
+        vk = ord(low_key.upper())
+    elif low_key.startswith("f") and low_key[1:].isdigit():
+        f_num = int(low_key[1:])
+        if 1 <= f_num <= 24:
+            vk = 0x70 + (f_num - 1)
+    elif low_key in _SPECIAL_VK_MAP:
+        vk = _SPECIAL_VK_MAP[low_key]
+
+    if vk is None:
+        raise ValueError(f"Unsupported key token {key_token!r} in {spec!r}")
+    return mods, vk
+
+
+class ProgressiveTriggerState:
+    """Cycles L1 -> L2 -> L3 -> L1 within same context & timeout window."""
+
+    LEVELS: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
+
+    def __init__(self, reset_timeout_sec: float = 45.0) -> None:
+        self.reset_timeout_sec = reset_timeout_sec
+        self._last_level: HintLevel | None = None
+        self._last_context_key: tuple[Any, ...] | None = None
+        self._last_trigger_mono: float = 0.0
+
+    def reset(self) -> None:
+        self._last_level = None
+        self._last_context_key = None
+        self._last_trigger_mono = 0.0
+
+    def next_level(
+        self,
+        context_key: tuple[Any, ...],
+        now_mono: float | None = None,
+    ) -> HintLevel:
+        now = time.monotonic() if now_mono is None else now_mono
+        timed_out = self._last_level is not None and (now - self._last_trigger_mono) > self.reset_timeout_sec
+        context_changed = self._last_context_key is not None and context_key != self._last_context_key
+
+        if self._last_level is None or timed_out or context_changed or self._last_level == "walkthrough":
+            chosen: HintLevel = "direction"
+        elif self._last_level == "direction":
+            chosen = "approach"
+        else:
+            chosen = "walkthrough"
+
+        self._last_level = chosen
+        self._last_context_key = context_key
+        self._last_trigger_mono = now
+        return chosen
+
+
+VK_SHIFT = 0x10
+VK_CONTROL = 0x11
+VK_MENU = 0x12
+VK_LWIN = 0x5B
+VK_RWIN = 0x5C
+
+
+def _is_combo_down_win32(mods: int, vk: int) -> bool:
+    if sys.platform != "win32":
+        return False
+    user32 = ctypes.windll.user32
+    if (user32.GetAsyncKeyState(vk) & 0x8000) == 0:
+        return False
+    alt_down = (user32.GetAsyncKeyState(VK_MENU) & 0x8000) != 0
+    ctrl_down = (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
+    shift_down = (user32.GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0
+    win_down = ((user32.GetAsyncKeyState(VK_LWIN) & 0x8000) != 0) or (
+        (user32.GetAsyncKeyState(VK_RWIN) & 0x8000) != 0
+    )
+    return (
+        alt_down == bool(mods & MOD_ALT)
+        and ctrl_down == bool(mods & MOD_CONTROL)
+        and shift_down == bool(mods & MOD_SHIFT)
+        and win_down == bool(mods & MOD_WIN)
+    )
+
+
+try:
+    from PyQt6.QtCore import QAbstractNativeEventFilter as _QtNativeFilterBase
+except ImportError:  # pragma: no cover - fallback when PyQt6 is absent
+    class _QtNativeFilterBase:  # type: ignore[no-redef]
+        pass
+
+
+class Win32HotkeyManager(_QtNativeFilterBase):
+    """Registers global Win32 hotkeys with GetAsyncKeyState fallback on conflict."""
+
+    ACTION_IDS: dict[str, int] = {
+        "progressive_guide": 0x4101,
+        "screen_analyze": 0x4102,
+        "quick_ask": 0x4103,
+        "toggle_hud": 0x4104,
+        "toggle_collectibles": 0x4105,
+    }
+
+    def __init__(self, on_action: Callable[[str], None]) -> None:
+        super().__init__()
+        self._on_action = on_action
+        self._registered_ids: dict[int, str] = {}
+        self._fallback_bindings: dict[str, tuple[int, int]] = {}
+        self._fallback_pressed: dict[str, bool] = {}
+        self.bindings = HotkeyBindings()
+
+    @property
+    def has_fallback_bindings(self) -> bool:
+        return bool(self._fallback_bindings)
+
+    def reload(self, bindings: HotkeyBindings) -> dict[str, str | None]:
+        self.unregister_all()
+        self.bindings = bindings
+        results: dict[str, str | None] = {}
+        if sys.platform != "win32":
+            for action in self.ACTION_IDS:
+                results[action] = "non_windows_platform"
+            return results
+
+        user32 = ctypes.windll.user32
+        for action, hk_id in self.ACTION_IDS.items():
+            spec = str(getattr(bindings, action))
+            try:
+                mods, vk = parse_hotkey(spec)
+            except ValueError as exc:
+                results[action] = str(exc)
+                continue
+            ok = bool(user32.RegisterHotKey(None, hk_id, mods | MOD_NOREPEAT, vk))
+            if ok:
+                self._registered_ids[hk_id] = action
+                results[action] = None
+            else:
+                err = ctypes.GetLastError()
+                self._fallback_bindings[action] = (mods, vk)
+                self._fallback_pressed[action] = False
+                results[action] = f"fallback_polling (RegisterHotKey winerr={err})"
+        return results
+
+    def unregister_all(self) -> None:
+        if sys.platform == "win32" and self._registered_ids:
+            user32 = ctypes.windll.user32
+            for hk_id in list(self._registered_ids):
+                try:
+                    user32.UnregisterHotKey(None, hk_id)
+                except Exception:
+                    pass
+        self._registered_ids.clear()
+        self._fallback_bindings.clear()
+        self._fallback_pressed.clear()
+
+    def poll_fallback_hotkeys(
+        self,
+        state_probe: Callable[[int, int], bool] | None = None,
+    ) -> list[str]:
+        if not self._fallback_bindings:
+            return []
+        probe = state_probe or _is_combo_down_win32
+        triggered: list[str] = []
+        for action, (mods, vk) in list(self._fallback_bindings.items()):
+            is_down = bool(probe(mods, vk))
+            was_down = self._fallback_pressed.get(action, False)
+            self._fallback_pressed[action] = is_down
+            if is_down and not was_down:
+                triggered.append(action)
+                self._on_action(action)
+        return triggered
+
+    def nativeEventFilter(self, event_type: Any, message: Any) -> tuple[bool, int]:
+        if sys.platform != "win32" or message is None:
+            return False, 0
+        try:
+            ev_name = bytes(event_type)
+            if ev_name != b"windows_generic_MSG":
+                return False, 0
+            import ctypes.wintypes as wt
+
+            msg = wt.MSG.from_address(int(message))
+            if msg.message == WM_HOTKEY:
+                action = self._registered_ids.get(int(msg.wParam))
+                if action is not None:
+                    self._on_action(action)
+                    return True, 0
+        except Exception:
+            pass
+        return False, 0

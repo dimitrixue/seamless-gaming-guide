@@ -7,6 +7,7 @@ from core.models import HudHint, TelemetryFrame
 
 
 HintLevel = Literal["direction", "approach", "walkthrough"]
+ScreenMode = Literal["auto", "always", "never"]
 
 
 @dataclass
@@ -15,7 +16,12 @@ class GuideRequest:
     question: str
     hint_level: HintLevel = "direction"
     player_correction: str | None = None
-    include_screen: bool = False
+    include_screen: bool | None = None
+    screen_mode: ScreenMode = "auto"
+    image_path: str | None = None
+    image_base64: str | None = None
+    session_id: str | None = None
+    push_to_hud: bool = False
 
 
 class ScreenPerceptionProtocol(Protocol):

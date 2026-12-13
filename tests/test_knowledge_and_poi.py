@@ -9,9 +9,16 @@ from aiohttp.test_utils import AioHTTPTestCase
 
 from core.knowledge import FileKnowledgeEngine
 from core.models import TelemetryFrame
-from core.poi_matcher import PoiEntry, bearing_to_direction_label, match_pois, zones_match
+from core.poi_matcher import (
+    PoiEntry,
+    bearing_to_direction_label,
+    build_supply_navigation,
+    match_pois,
+    vertical_delta_to_label,
+    zones_match,
+)
 from core.server import create_app
-from games.re4_remake.adapter import Re4RemakeAdapter
+from games.re4_remake.adapter import Re4RemakeAdapter, _classify_re4_item_kind
 from games.re4_remake.tools.record_poi import record_poi, save_snapshot
 
 
@@ -96,9 +103,20 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
 
     def test_direction_labels_and_camera_normalization(self) -> None:
         self.assertEqual(bearing_to_direction_label(0.0), "正前方")
-        self.assertEqual(bearing_to_direction_label(35.2), "右前方 35°")
-        self.assertEqual(bearing_to_direction_label(-90.0), "左侧 90°")
+        self.assertEqual(bearing_to_direction_label(35.2), "右前方")
+        self.assertEqual(bearing_to_direction_label(-90.0), "左侧")
+        self.assertEqual(bearing_to_direction_label(135.0), "右后方")
+        self.assertEqual(bearing_to_direction_label(-140.0), "左后方")
         self.assertEqual(bearing_to_direction_label(175.0), "正后方")
+        for deg in (-179, -135, -90, -45, 0, 45, 90, 135, 179):
+            self.assertNotIn("°", bearing_to_direction_label(float(deg)))
+
+        from core.models import CoordSystem, Vec3
+
+        y_up = CoordSystem(up_axis="y", handedness="right", unit="meter", yaw_zero="north_+z")
+        self.assertEqual(vertical_delta_to_label(Vec3(x=0, y=1.0, z=0), Vec3(x=0, y=4.0, z=0), y_up), "上方")
+        self.assertEqual(vertical_delta_to_label(Vec3(x=0, y=4.0, z=0), Vec3(x=0, y=1.0, z=0), y_up), "下方")
+        self.assertIsNone(vertical_delta_to_label(Vec3(x=0, y=1.0, z=0), Vec3(x=0, y=1.5, z=0), y_up))
 
         # Raw camera yaw -56.15 (-Z forward) -> +123.85 world yaw (+Z forward)
         self.assertAlmostEqual(self.frame.pose.camera.yaw_deg, 123.85, places=2)
@@ -135,7 +153,7 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         # Querying Chapter 2 content while in Chapter 1 MUST NOT return Chapter 2 cards
         ctx_dir = self.engine.build_context(self.frame, query="废弃工厂", hint_level="direction")
         card_ids = [c["card_id"] for c in ctx_dir["matched_cards"]]
-        self.assertNotIn("re4_ch2_factory_spoiler_guard", card_ids)
+        self.assertNotIn("re4_remake_ch2_factory_stealth_knife", card_ids)
 
         # Progressive levels: direction must not expose walkthrough
         node_hints = ctx_dir["active_story_node"]["hints"]
@@ -145,15 +163,15 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         self.assertIsNone(ctx_dir["active_story_node"]["source_ref"])
 
         ctx_walk = self.engine.build_context(self.frame, query="霰弹枪在哪", hint_level="walkthrough")
-        self.assertEqual(ctx_walk["matched_cards"][0]["card_id"], "re4_ch1_w870_shotgun")
+        self.assertEqual(ctx_walk["matched_cards"][0]["card_id"], "re4_remake_ch1_w870_shotgun_village")
         self.assertIn("walkthrough", ctx_walk["matched_cards"][0]["hints"])
         self.assertIsNotNone(ctx_walk["matched_cards"][0]["source_ref"])
-        self.assertEqual(ctx_walk["suggested_hud_hint"]["title"], "免费获取 W-870 霰弹枪与破片手榴弹")
+        self.assertEqual(ctx_walk["suggested_hud_hint"]["title"], "W-870霰弹枪")
         self.assertIsNotNone(ctx_walk["suggested_hud_hint"]["direction_deg"])
 
     def test_necklace_query_and_recorder_tool(self) -> None:
         ctx = self.engine.build_context(self.frame, query="项链怎么拿", hint_level="approach")
-        self.assertEqual(ctx["matched_cards"][0]["card_id"], "re4_ch1_ornate_necklace_well")
+        self.assertEqual(ctx["matched_cards"][0]["card_id"], "re4_remake_ch1_village_east_necklace")
         self.assertIn("approach", ctx["matched_cards"][0]["hints"])
         self.assertNotIn("walkthrough", ctx["matched_cards"][0]["hints"])
 
@@ -173,6 +191,62 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
             snap = save_snapshot(self.frame.model_dump(mode="json"), "ch1_test", tmp)
             self.assertTrue(snap.is_file())
 
+    def test_melee_knife_and_launcher_supply_priority_order(self) -> None:
+        self.assertEqual(_classify_re4_item_kind(276438656), "melee_weapon")  # 菜刀
+        self.assertEqual(_classify_re4_item_kind(276440256), "melee_weapon")  # 靴刀
+        self.assertEqual(_classify_re4_item_kind(276435456), "melee_weapon")  # 格斗匕首
+        self.assertEqual(_classify_re4_item_kind(276437056), "melee_weapon")  # 战斗匕首
+        self.assertEqual(_classify_re4_item_kind(276275456), "weapon")        # 火箭发射器
+
+        raw = _village_square_raw()
+        raw["world_items"] = {
+            "nearby_items": [
+                {
+                    "item_id": 112800000,
+                    "name": "手枪弹药",
+                    "stage_id": 40200,
+                    "distance": 1.0,
+                    "position": {"x": -29.0, "y": 0.0, "z": 8.0},
+                },
+                {
+                    "item_id": 120830400,
+                    "name": "红宝石",
+                    "stage_id": 40200,
+                    "distance": 2.0,
+                    "position": {"x": -28.0, "y": 0.0, "z": 8.0},
+                },
+                {
+                    "item_id": 276438656,
+                    "name": "菜刀",
+                    "stage_id": 40200,
+                    "distance": 9.0,
+                    "position": {"x": -22.0, "y": 0.0, "z": 12.0},
+                },
+                {
+                    "item_id": 274995456,
+                    "name": "W-870",
+                    "stage_id": 40200,
+                    "distance": 14.0,
+                    "position": {"x": -18.0, "y": 0.0, "z": 16.0},
+                },
+            ],
+        }
+        frame = Re4RemakeAdapter().transform(raw)
+        cfg = self.engine.load_pack("re4_remake").config
+        nav = build_supply_navigation(
+            frame,
+            supply_kinds=cfg.supply_kinds,
+            kind_labels=cfg.collectible_kind_labels,
+            zone_names=cfg.zone_names,
+            zone_group_divisor=cfg.zone_group_divisor,
+            valuable_kinds=cfg.valuable_kinds,
+            priority_kinds=cfg.priority_supply_kinds,
+        )
+        ordered_names = [it.name for it in nav.items]
+        self.assertEqual(ordered_names[:3], ["W-870", "菜刀", "红宝石"])
+        self.assertEqual(nav.items[1].kind, "melee_weapon")
+        self.assertEqual(nav.items[1].kind_label, "近战")
+
 
 class TestKnowledgeServerEndpoints(AioHTTPTestCase):
     async def get_application(self):
@@ -187,7 +261,7 @@ class TestKnowledgeServerEndpoints(AioHTTPTestCase):
         self.assertEqual(ctx_resp.status, 200)
         ctx_body = await ctx_resp.json()
         self.assertEqual(ctx_body["zone_display_name"], "村庄广场")
-        self.assertEqual(ctx_body["active_story_node"]["node_id"], "re4_ch1_1103")
+        self.assertEqual(ctx_body["active_story_node"]["node_id"], "re4_remake_ch1_1103_village_square")
 
         async with self.client.ws_connect("/ws/stream") as ws:
             initial = await ws.receive_json()
@@ -204,7 +278,7 @@ class TestKnowledgeServerEndpoints(AioHTTPTestCase):
             )
             self.assertEqual(query_resp.status, 200)
             query_body = await query_resp.json()
-            self.assertEqual(query_body["matched_cards"][0]["card_id"], "re4_ch1_w870_shotgun")
+            self.assertEqual(query_body["matched_cards"][0]["card_id"], "re4_remake_ch1_w870_shotgun_village")
 
             ws_msg = await ws.receive_json()
             self.assertEqual(ws_msg["type"], "hud_hint")
