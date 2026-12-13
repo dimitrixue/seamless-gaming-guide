@@ -9,7 +9,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.interfaces import LocalAdvisory
-from core.models import Capabilities, CoordSystem, TelemetryFrame
+from core.models import Capabilities, CoordSystem, HudHint, TelemetryFrame
 
 
 GAMES_DIR = Path(__file__).resolve().parent.parent / "games"
@@ -73,6 +73,10 @@ class BaseGameAdapter(ABC):
 
     def read_raw(self) -> dict[str, Any] | None:
         """Optional pull hook for file-bridge or polling adapters."""
+        return None
+
+    def answer_question(self, question: str, frame: TelemetryFrame | None) -> HudHint | None:
+        """Answer an explicit knowledge query without a screenshot or model call."""
         return None
 
     def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:

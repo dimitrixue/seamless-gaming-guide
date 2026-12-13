@@ -12,6 +12,12 @@ HintLevel = Literal["direction", "approach", "walkthrough"]
 ScreenMode = Literal["auto", "always", "never"]
 
 
+def guide_scope(frame: TelemetryFrame | None) -> str | None:
+    """Opaque adapter-defined boundary for dialogue, corrections and in-flight hints."""
+    scope = (frame.extensions or {}).get("guide_scope") if frame else None
+    return scope if isinstance(scope, str) and scope else None
+
+
 class LocalAdvisory(BaseModel):
     """Current, game-specific advice that can be displayed without a model call."""
 

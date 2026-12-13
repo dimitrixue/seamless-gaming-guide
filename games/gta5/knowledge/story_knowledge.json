@@ -1,4 +1,11 @@
 {
+  "stock_market": {
+    "overview": "饭店是主线必做，另外四次建议留到《大干一票》分红到账后。接任务前另存一档，三位主角各自买卖。\n饭店 BET → BIL；多重 DEB → RWC；罪恶 FRT → FAC；巴士只在任务后买 VAP；工地只在任务前买 GCD。\n问「多重暗杀怎么买」可查具体步骤。",
+    "offline": "BAWSAQ 依赖网络和 Rockstar 服务。打不开或价格不刷新时，先保留任务前存档。LCN 仍可做多重 DEB → RWC、工地 GCD 和饭店后的 BIL。跳过 BET、FRT、FAC、VAP，不要在 LCN 找替代股。",
+    "trade": "接任务前另存一档。手机 → 网络 → 金融与服务 → 交易所，按代码买入。三位主角的资金与持仓独立，切换每个可用角色分别买卖。卖出时打开「我的投资组合」选中持股。保留原档，别让睡觉存档覆盖它。",
+    "peak": "看「我的投资组合」里的回报率。每隔几小时游戏时间复查，仍在上升就继续观察，涨幅停滞或开始回落时逐人卖出。别死等固定收益率。开启自动识图后按 F9 输入「盯盘」，只识别画面上的报价。关闭行情页后不再读取实时报价，无法保证卖在最高点。",
+    "missed": "错过任务前买入就别在上涨后追买。想补第一波，读取接任务前的独立存档；没有旧档就看任务后是否还有反弹机会。重玩任务不能把股票收益带回当前剧情存档。"
+  },
   "missions": {
     "prologue1": {
       "id": "m_prologue",
@@ -2834,7 +2841,7 @@
             "怎么买",
             "买哪个"
           ],
-          "fix": "饭店暗杀为主线必做，建议在接此任务**前**全力买入 BAWSAQ 的「贝塔制药 (Betta Pharmaceuticals / BET)」，任务后约几小时游戏内时间峰顶卖出，随后低吸「比尔金顿 (Bilkington / BIL)」等待反弹。"
+          "fix": "主线必做。先确认 BAWSAQ 能刷新，接任务前买 Betta Pharmaceuticals（BET）。BET 涨势停下就卖。再看 LCN 的 Bilkinton（BIL），跌深企稳才买，反弹趋平时卖。"
         }
       ],
       "sources": [
@@ -2843,14 +2850,15 @@
       "prereq": [
         "m_fame_or_shame"
       ],
+      "stock_keywords": ["BET", "BIL", "Betta", "Bilkinton", "酒店", "饭店", "贝塔", "比尔金顿", "Bilkington"],
       "stock_guide": [
         {
           "timing": "任务前",
-          "action": "如 BAWSAQ 可用，买入 Betta Pharmaceuticals（BET）。"
+          "action": "主线必做。先确认 BAWSAQ 能刷新，接任务前买 Betta Pharmaceuticals（BET）。"
         },
         {
           "timing": "任务后",
-          "action": "观察 BET 涨幅卖出；LCN 的 Bilkinton（BIL）跌后可跟踪反弹。"
+          "action": "BET 涨势停下就卖。再看 LCN 的 Bilkinton（BIL），跌深企稳才买，反弹趋平时卖。"
         }
       ],
       "stock_sources": [
@@ -3081,14 +3089,15 @@
         "m_hotel_assassination",
         "heist_merryweather"
       ],
+      "stock_keywords": ["DEB", "RWC", "Debonaire", "Redwood", "多重", "多目标", "多靶", "红木"],
       "stock_guide": [
         {
           "timing": "任务前",
-          "action": "从 LCN 买入 Debonaire（DEB）。"
+          "action": "接任务前在 LCN 买 Debonaire（DEB）。"
         },
         {
           "timing": "任务后",
-          "action": "DEB 上涨后卖出，观察 Redwood（RWC）下跌和回升。"
+          "action": "DEB 止涨时卖出。再看 LCN 的 Redwood（RWC），低位企稳后买，回升可能要数个游戏日，反弹趋平时卖。"
         }
       ],
       "stock_sources": [
@@ -3144,14 +3153,15 @@
         "m_multi_target_assassination",
         "m_i_fought_the_law"
       ],
+      "stock_keywords": ["FRT", "FAC", "Fruit", "Facade", "罪恶", "凶残", "副总裁", "水果", "门面"],
       "stock_guide": [
         {
           "timing": "任务前",
-          "action": "如 BAWSAQ 可用，买入 Fruit（FRT）。"
+          "action": "先确认 BAWSAQ 可用，接任务前买 Fruit（FRT）。"
         },
         {
           "timing": "任务后",
-          "action": "FRT 上涨后卖出，观察 Facade（FAC）下跌和回升。"
+          "action": "FRT 止涨时卖出。再看同在 BAWSAQ 的 Facade（FAC），跌后企稳才买，反弹趋平时卖。"
         }
       ],
       "stock_sources": [
@@ -3206,14 +3216,15 @@
       "prereq": [
         "m_vice_assassination"
       ],
+      "stock_keywords": ["VAP", "Vapid", "巴士", "公交", "公共汽车", "威皮"],
       "stock_guide": [
         {
           "timing": "任务前",
-          "action": "先留现金，避免抢在任务前买入 Vapid。"
+          "action": "留现金，不要提前买 Vapid（VAP）。先确认 BAWSAQ 能刷新。"
         },
         {
           "timing": "任务后",
-          "action": "如 BAWSAQ 可用，等待 Vapid（VAP）下跌后买入，回升后按游戏报价卖出。"
+          "action": "完成任务后才看 BAWSAQ 的 Vapid（VAP），等下跌企稳再买，回升趋平时卖。若已经涨回去，不追高。"
         }
       ],
       "stock_sources": [
@@ -3280,14 +3291,15 @@
       "prereq": [
         "m_bus_assassination"
       ],
+      "stock_keywords": ["GCD", "工地", "建筑", "黄金海岸", "GoldCoast"],
       "stock_guide": [
         {
           "timing": "任务前",
-          "action": "从 LCN 买入 GoldCoast（GCD）。"
+          "action": "接任务前在 LCN 买 GoldCoast（GCD）。"
         },
         {
           "timing": "任务后",
-          "action": "GCD 涨后分批查看，按存档实际报价决定卖出时机。"
+          "action": "GCD 涨势趋平就卖。本任务没有固定的第二只反弹股，不必再买。"
         }
       ],
       "stock_sources": [

@@ -394,6 +394,34 @@ def _concise_action(text: str) -> str:
     return first[:44] + "…"
 
 
+def _objective_cue(raw: dict, objectives: list[dict], correction: str, visual: str, steps: list[dict]) -> str:
+    for cue in (correction, raw.get("objective_text"), visual):
+        if isinstance(cue, str) and cue.strip():
+            return cue.strip()
+    # A blip named after a character or a street does not identify a step.
+    # Accept a unique full objective on a valid mission marker only.
+    if not objectives:
+        return ""
+    labels = {normalize_mission_name(step["objective"]) for step in steps if step.get("objective")}
+    location = raw.get("location") or {}
+    player = [location.get(axis) for axis in "xyz"]
+    matches = set()
+    for obj in objectives:
+        if not isinstance(obj, dict) or not isinstance(obj.get("name"), str):
+            continue
+        if obj.get("role") not in ("Destination_Route", "Vehicle_Or_Item_Target", "Ally_Target", "Enemy_Target"):
+            continue
+        coords = [obj.get(axis) for axis in "xyz"]
+        if not all(type(x) in (int, float) and math.isfinite(x) for x in coords + player):
+            continue
+        if not any(coords) or math.dist(coords, player) > 250:
+            continue
+        label = normalize_mission_name(obj["name"])
+        if label in labels:
+            matches.add(label)
+    return next(iter(matches)) if len(matches) == 1 else ""
+
+
 def _structured_stage(
     catalog_key: str,
     walkthrough: dict,
@@ -402,6 +430,7 @@ def _structured_stage(
     cue: str,
     *,
     approach: str | None,
+    allow_keywords: bool = False,
 ) -> dict | None:
     strategies = [] if walkthrough.get("approaches") else walkthrough.get("stages", [])
     query = normalize_mission_name(cue)
@@ -410,21 +439,19 @@ def _structured_stage(
         normalized = normalize_mission_name(text)
         return len(normalized) >= 2 and normalized in query
 
-    # Matching an actual on-screen goal takes precedence over a common phase such as driving.
-    explicit = [step for step in clean_steps if step.get("objective") and matches(step["objective"])]
-    hints = [stage for stage in strategies if any(matches(word) for word in stage["keywords"])]
-    phase_steps = [step for step in clean_steps if step.get("phase") == phase]
-    phase_strategies = [stage for stage in strategies if stage["phase"] == phase]
-    # Resolve the explicit goal before considering broad signals like being in a vehicle.
+    # Match explicit goals before shorter keywords. Never select by phase alone.
+    explicit = [step for step in clean_steps if step.get("objective") and (
+        matches(step["objective"]) if allow_keywords else normalize_mission_name(step["objective"]) == query
+    )]
+    hints = [stage for stage in strategies if allow_keywords and any(matches(word) for word in stage["keywords"])]
     step = explicit[0] if len(explicit) == 1 else None
     stage = hints[0] if len(hints) == 1 else None
     if step:
         stage = next((s for s in strategies if step["id"] == f"{catalog_key}:{s['stage_id']}"), None)
-    elif not hints and not explicit:
-        step = phase_steps[0] if len(phase_steps) == 1 else None
-        stage = phase_strategies[0] if len(phase_strategies) == 1 else None
+    elif len(explicit) > 1 or len(hints) > 1:
+        return None
     card = next((card for card in mission_cards(catalog_key, approach)
-                 if card["card_type"] == "mechanic"
+                 if allow_keywords and card["card_type"] == "mechanic"
                  and any(matches(tag) for tag in card["tags"])), None)
     if not (step or stage):
         if not card:
@@ -438,7 +465,6 @@ def _structured_stage(
             "done": "任务字幕更新。",
             "avoid": [item["issue"] for item in walkthrough.get("fails", [])],
             "reassess": ["任务字幕、目标标记或可用角色改变时重新判断"],
-            "confirmed": True,
             "phase": "interaction_or_special",
         }
     if step and not re.search(r"[\u3400-\u9fff]", step["direction"]) and stage:
@@ -464,7 +490,6 @@ def _structured_stage(
         "done": (step or {}).get("completion") or "完成此目标并出现新任务指示。",
         "avoid": warnings,
         "reassess": ["任务字幕、目标标记或可用角色改变时重新判断"],
-        "confirmed": len(explicit) == 1 or len(hints) == 1,
         "phase": (step or {}).get("phase") or (stage or {}).get("phase") or phase,
     }
 
@@ -486,7 +511,7 @@ def _infer_stage_from_telemetry(
     has_ally = any(isinstance(o, dict) and o.get("role") == "Ally_Target" for o in objectives)
     has_veh_item = any(isinstance(o, dict) and o.get("role") == "Vehicle_Or_Item_Target" for o in objectives)
 
-    if not is_mission or not catalog_key:
+    if not is_mission:
         if (norm.wanted_level or 0) > 0:
             return (
                 "lose_wanted",
@@ -673,14 +698,13 @@ def _infer_stage_from_telemetry(
         )
 
     # Insufficient objective signals -> explicitly pending_confirmation (never auto-advance by timer!)
-    gap_note = "（该任务资料缺口或含未清洗残句，建议按 Num 1 / F8 识别当前画面或按 F9 补充）" if knowledge_gap else ""
     return (
         "mission_prep",
         "pending_confirmation",
         f"{title} · 阶段待确认",
         {
             "goal": "确认当前任务目标并避免误判阶段",
-            "action": f"当前任务脚本已激活但缺少目标标记，请先查看屏幕底部字幕，或按 Num 1 / F8 识图确认。{gap_note}",
+            "action": "请核对屏幕底部的任务目标，按 F9 补充原文或按 F8 识图。",
             "why": "系统不凭经过时间猜测任务进度；缺少目标 Blip 或画面信息时必须保持保守。",
             "op": "按 Num 1 / F8 触发单帧游戏窗口分析，或按 F9 直接告诉引路人当前字幕。",
             "done": "确认当前子目标或遥测出现新的任务标记。",
@@ -690,7 +714,7 @@ def _infer_stage_from_telemetry(
     )
 
 
-def _infer_generic_stage(
+def _infer_current_stage(
     catalog_key: str | None,
     mission_rec: dict[str, Any],
     norm: Any,
@@ -705,17 +729,34 @@ def _infer_generic_stage(
     )
     if not catalog_key or not raw_telemetry.get("is_mission_active"):
         return baseline
-    primary = _pick_primary_objective(objectives) or {}
-    cue = player_correction or visual_hint or raw_telemetry.get("objective_text") or primary.get("name") or ""
+    cue = _objective_cue(raw_telemetry, objectives, player_correction, visual_hint, kb_context["clean_steps"])
     structured = _structured_stage(
         catalog_key, kb_context["walkthrough"], kb_context["clean_steps"], baseline[0],
-        cue, approach=kb_context["approach"],
+        cue, approach=kb_context["approach"], allow_keywords=bool(player_correction),
+    ) if cue else None
+    # Keep detailed hand-written guidance for an explicitly described prologue
+    # subtask. A broad phase alone must never supply the corresponding story ID.
+    specific = _infer_mission_specific_details(
+        catalog_key, mission_rec, norm, objectives, player_correction, visual_hint,
     )
+    if specific and catalog_key == "prologue1" and player_correction and specific[1] == "confirmed":
+        return specific
     if not structured:
+        if cue and not player_correction and not norm.wanted_level:
+            # Preserve an unrecognised live goal without binding an unrelated guide step.
+            title = mission_rec.get("title_zh") or catalog_key
+            goal = " ".join(cue.split())[:80]
+            return baseline[0], "pending_confirmation", f"{title} · 阶段待确认", {
+                "goal": goal, "action": f"当前目标：{goal}",
+                "why": "已收到目标文字，暂时无法唯一匹配攻略步骤。",
+                "op": "按 F8 核对画面，或用 F9 补充当前遇到的问题。",
+                "done": "画面出现新的任务目标。",
+                "avoid": [], "reassess": ["目标文字变化"],
+            }
+        if specific and (catalog_key == "prologue1" or catalog_key == "armenian2"
+                         or (catalog_key == "armenian1" and norm.wanted_level)):
+            return specific
         return baseline
-    if not structured["confirmed"]:
-        # Retain a retrieval candidate without turning a generic phase into a specific instruction.
-        return baseline[0], "pending_confirmation", baseline[2], {**baseline[3], "stage_id": structured["stage_id"]}
     title = mission_rec.get("title_zh") or catalog_key
     return structured["phase"], "confirmed", f"{title} · {structured['goal']}", structured
 
@@ -773,7 +814,9 @@ class MissionCoordinator:
 
         if is_dead_flag and not self._last_was_dead:
             reason = "player_died"
-        elif self._last_was_dead and not is_dead_flag and norm.health_ratio is not None and norm.health_ratio >= 0.8:
+        elif self._last_was_dead and not is_dead_flag and (
+            status.get("is_dead") is False or (norm.health_ratio is not None and norm.health_ratio > 0)
+        ):
             reason = "respawn_or_retry"
         elif self._last_script is not None and script != self._last_script:
             reason = f"mission_switched:{self._last_script}->{script}"
@@ -881,7 +924,7 @@ class MissionCoordinator:
             )
             self.evasion_tracker.reset()
             evasion_g = self.evasion_tracker.update({"player_status": {"wanted_level": 0}}, now_ms=now_ms, hint_level=hint_level)
-            return self._assemble_coordinated(stage_guidance, evasion_g, reset_reason or "player_died")
+            return self._assemble_coordinated(stage_guidance, evasion_g, reset_reason)
 
         if telemetry_stale or not telem:
             stage_guidance = StageGuidance(
@@ -920,34 +963,18 @@ class MissionCoordinator:
 
         # Normal fresh telemetry path
         vis = self.visual_summary if self.visual_summary_epoch == self.context_epoch else ""
-        specific = (
-            _infer_mission_specific_details(catalog_key, mission_rec, norm, objectives, self.player_correction, vis)
-            if catalog_key and telem.get("is_mission_active")
-            else None
+        m_phase, m_conf, sub_label, fields = _infer_current_stage(
+            catalog_key, mission_rec, norm, telem, objectives, self.player_correction, vis, kb_ctx,
         )
-        if specific is not None:
-            m_phase, m_conf, sub_label, fields = specific
-        else:
-            m_phase, m_conf, sub_label, fields = _infer_generic_stage(
-                catalog_key,
-                mission_rec,
-                norm,
-                telem,
-                objectives,
-                self.player_correction,
-                vis,
-                kb_ctx,
-            )
 
-        # Resolve hand-written phases against the same route-scoped steps as generic missions.
-        stage_id = fields.get("stage_id")
-        if not stage_id and clean_steps and telem.get("is_mission_active"):
-            matches = [step for step in clean_steps if step["phase"] == m_phase]
-            if len(matches) == 1:
-                stage_id = matches[0]["id"]
-            elif m_conf == "pending_confirmation":
-                # Use the selected route's entry for retrieval, without claiming a confirmed goal.
-                stage_id = clean_steps[0]["id"]
+        # Only publish an objective ID supported by evidence from this frame.
+        stage_id = fields.get("stage_id") if m_conf == "confirmed" else None
+        if telem.get("is_mission_active") and not stage_id and not self.player_correction:
+            m_conf = "pending_confirmation"
+            if not catalog_key:
+                sub_label = "任务进行中 · 任务名待确认"
+            elif "待确认" not in sub_label:
+                sub_label += "（阶段待确认）"
         stage = (m_phase, stage_id)
         if self._last_stage is not None and stage != self._last_stage:
             self.context_epoch += 1
@@ -960,7 +987,7 @@ class MissionCoordinator:
             fields["detail"] = "\n".join(detail)
         nearby_optional = resolve_catalog_key(str(telem.get("available_mission_script") or ""))
         reminder = None
-        if not telemetry_stale and not telem.get("is_mission_active") and not self.big_score_finished:
+        if not telemetry_stale and not telem.get("is_mission_active"):
             if nearby_optional is None:
                 for objective in objectives:
                     if not isinstance(objective, dict) or not isinstance(objective.get("distance_m"), (int, float)):
@@ -979,9 +1006,12 @@ class MissionCoordinator:
                         ), None)
                         if nearby_optional:
                             break
-            if nearby_optional in ASSASSINATION_KEYS - {"assassin_valet"}:
-                reminder = "先别接这项可选暗杀，等《大干一票》结算后再回来。"
-                fields = {**fields, "goal": "保留可选暗杀任务机会", "action": reminder}
+        if not telemetry_stale and not telem.get("is_mission_active") and nearby_optional in ASSASSINATION_KEYS:
+            upcoming = story_knowledge()["missions"][nearby_optional]
+            reminder = upcoming["stock_guide"][0]["action"]
+            if nearby_optional != "assassin_valet" and not self.big_score_finished:
+                reminder = "先别接这项可选暗杀，等《大干一票》结算后再回来。" + reminder
+            fields = {**fields, "goal": upcoming["title_zh"], "action": reminder}
         if (
             not telemetry_stale
             and not telem.get("is_mission_active")

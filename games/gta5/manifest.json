@@ -5,6 +5,7 @@
   "adapter_type": "scripthookv_bridge",
   "transport": "http_push",
   "raw_push_adapter": "Gta5Adapter",
+  "auto_analysis": true,
   "status": "active_integration",
   "coord_system": {
     "up_axis": "z",
@@ -48,7 +49,7 @@
   "hud": {
     "hotkey_defaults": {"toggle_collectibles": "Num 2"},
     "hotkey_aliases": {"screen_analyze": "Num 1"},
-    "context_extensions": ["mission_stage_label", "evasion_phase"],
+    "context_extensions": ["guide_scope", "protagonist", "mission_stage_label", "evasion_phase"],
     "static_collectible_radius": 1800,
     "waypoint_picker": true,
     "collection_status_extension": "collection_status",

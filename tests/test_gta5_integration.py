@@ -6,7 +6,7 @@ import re
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from aiohttp.test_utils import AioHTTPTestCase
 
@@ -72,6 +72,25 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertEqual(adapter.transform(raw).region.chapter, 5)
         self.assertIsNone(adapter.transform(dict(raw, source_session="new")).region.chapter)
 
+    def test_scope_changes_once_per_death_and_again_on_low_health_retry(self):
+        adapter = Gta5Adapter()
+        raw = dict(route_frame(), source_session="save")
+        def scope(**status):
+            return adapter.transform(dict(raw, player_status=status)).extensions["guide_scope"]
+        before = scope(hp=90, max_hp=100)
+        dead = scope(is_dead=True, hp=0, max_hp=100)
+        self.assertNotEqual(before, dead)
+        self.assertEqual(dead, scope(is_dead=True, hp=0, max_hp=100))
+        self.assertNotEqual(dead, scope(is_dead=False, hp=45, max_hp=100))
+
+    def test_legacy_bridge_restarts_and_flat_missions_have_distinct_scopes(self):
+        adapter = Gta5Adapter()
+        for raw in (route_frame(), {"mission_name": "难兄难弟"}):
+            scope = adapter.transform(raw).extensions["guide_scope"]
+            self.assertEqual(scope, adapter.transform(raw).extensions["guide_scope"])
+            self.assertNotEqual(scope, Gta5Adapter().transform(raw).extensions["guide_scope"])
+        self.assertNotEqual(scope, adapter.transform({"mission_name": "序幕"}).extensions["guide_scope"])
+
     def test_collectibles_obey_chapter_gate_with_native_zone_codes(self):
         engine = FileKnowledgeEngine()
         poi = next(p for p in engine.load_pack("gta5").pois if p.category == "nuclear_waste")
@@ -122,7 +141,7 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertEqual(adapter.transform(dict(raw, story_completed=True)).region.chapter, 6)
         self.assertEqual(adapter.transform(route_frame("prologue1")).region.chapter, 1)
 
-    def test_story_retrieval_and_route_cards_for_generic_question(self):
+    def test_route_cards_remain_available_without_assuming_a_story_step(self):
         engine = FileKnowledgeEngine()
         adapter = Gta5Adapter()
         for script in ("prologue1", "armenian1", "armenian3", "family1", "agency_heist3b",
@@ -131,7 +150,9 @@ class Gta5AdapterTests(unittest.TestCase):
                 raw = dict(route_frame(script), active_objectives=[], player_status={"wanted_level": 0})
                 frame = adapter.transform(raw)
                 ctx = engine.build_context(frame, "怎么过？")
-                self.assertIsNotNone(ctx["active_story_node"])
+                self.assertIsNone(ctx["active_story_node"])
+                self.assertIsNone(frame.objective.current_id)
+                self.assertTrue(frame.extensions["guide_objective_pending"])
                 cards = {c["card_id"] for c in ctx["matched_cards"]}
                 self.assertEqual("sticky_pc" in cards, script == "docks_heista")
                 if script == "armenian3":
@@ -140,6 +161,45 @@ class Gta5AdapterTests(unittest.TestCase):
                 if script == "agency_heist3b":
                     self.assertIn("roof_parachute", cards)
                     self.assertNotIn("bureau_mop", cards)
+
+    def test_stage_requires_current_unambiguous_evidence(self):
+        engine = FileKnowledgeEngine()
+        adapter = Gta5Adapter()
+        raw = dict(route_frame(), player_status={"wanted_level": 0}, active_objectives=[])
+        target = dict(role="Destination_Route", name="在电脑上破解", x=101, y=100, z=30)
+        for source in (dict(objective_text=target["name"]), dict(active_objectives=[target])):
+            frame = adapter.transform({**raw, **source})
+            self.assertEqual(frame.objective.current_id, "the_bureau_raid_roof_zh_2")
+            self.assertFalse(frame.extensions["guide_objective_pending"])
+            self.assertEqual(frame.extensions["stage_confidence"], "confirmed")
+            self.assertEqual(engine.build_context(frame)["active_story_node"]["node_id"],
+                             "gta5_the_bureau_raid_roof_zh_2")
+        for source in ({}, dict(objective_text="已经完成在电脑上破解"),
+                       dict(active_objectives=[dict(target, x=0, y=0, z=0)]),
+                       dict(active_objectives=[dict(target, x=900)]),
+                       dict(active_objectives=[target, dict(target, name="跳伞进入屋顶")]),
+                       dict(active_mission_script="agency_heist3a", objective_text=target["name"])):
+            frame = adapter.transform({**raw, **source})
+            self.assertIsNone(frame.objective.current_id)
+            self.assertTrue(frame.extensions["guide_objective_pending"])
+            self.assertIsNone(engine.build_context(frame)["active_story_node"])
+
+    def test_unidentified_mission_does_not_become_free_roam(self):
+        adapter = Gta5Adapter()
+        frame = adapter.transform(dict(route_frame("unknown"), active_objectives=[], player_status={}))
+        self.assertEqual(frame.session.mode, "mission")
+        self.assertFalse(frame.capabilities.objective)
+        self.assertTrue(frame.extensions["guide_objective_pending"])
+        advisory = adapter.build_local_advisory(frame)
+        self.assertNotIn("自由探索", advisory.title)
+        self.assertIn("任务名待确认", advisory.title)
+
+    def test_uncatalogued_goal_is_preserved_without_guessing_a_step(self):
+        raw = dict(route_frame("prologue1"), active_objectives=[], player_status={}, objective_text="去找警卫")
+        frame = Gta5Adapter().transform(raw)
+        self.assertIsNone(frame.objective.current_id)
+        self.assertIn("去找警卫", frame.extensions["guidance_direction"])
+        self.assertTrue(frame.extensions["guide_objective_pending"])
 
     def test_local_point_answer_does_not_hijack_other_questions(self):
         engine = FileKnowledgeEngine()
@@ -175,6 +235,19 @@ class Gta5AdapterTests(unittest.TestCase):
         )["knowledge_gap"]]
         self.assertEqual(missing, [])
 
+        # All route-scoped labels must still resolve, including steps with no
+        # standalone story node. This tests retrieval, not live OCR accuracy.
+        for script in scripts:
+            adapter = Gta5Adapter()
+            raw = dict(route_frame(script), active_objectives=[], player_status={"wanted_level": 0})
+            for step in get_tactical_context(raw, include_pois=False)["clean_steps"]:
+                with self.subTest(script=script, step=step["id"]):
+                    frame = adapter.transform(dict(raw, objective_text=step["objective"]))
+                    self.assertEqual(frame.objective.current_id, step["id"])
+                    self.assertEqual(frame.extensions["stage_confidence"], "confirmed")
+                    advice = adapter.build_local_advisory(frame)
+                    self.assertTrue(advice.direction and advice.approach and advice.walkthrough)
+
     def test_redacted_schema_frames_and_native_collectibles(self):
         samples = [validate_telemetry_dict(json.loads(p.read_text(encoding="utf-8")))
                    for p in sorted((GAME_DIR / "fixtures").glob("*.json"))]
@@ -204,7 +277,8 @@ class Gta5AdapterTests(unittest.TestCase):
     def test_localized_frame_filters_ghost_and_remote_objectives(self):
         frame = Gta5Adapter().transform(route_frame())
         self.assertEqual(frame.region.chapter, 5)
-        self.assertTrue(frame.objective.current_id.startswith("the_bureau_raid_roof_"))
+        self.assertIsNone(frame.objective.current_id)
+        self.assertIn({"kind": "quest", "id": "the_bureau_raid:roof"}, frame.objective.sub_objectives)
         self.assertEqual(frame.objective.current_text, "突袭FIB")
         self.assertTrue(frame.capabilities.entities)
         self.assertEqual(len(frame.entities.nearby_interactables), 1)
@@ -229,6 +303,26 @@ class Gta5AdapterTests(unittest.TestCase):
         earlier = adapter.transform(route_frame("prologue1"))
         self.assertEqual(earlier.region.chapter, 1)
         self.assertNotIn("ending_choice", {item["card_id"] for item in engine.build_context(earlier, "结局预警")["matched_cards"]})
+
+    def test_stock_reminder_only_once_and_no_cross_save(self):
+        adapter = Gta5Adapter()
+        self.assertIsNone(adapter.answer_question("酒店的信件碎片在哪", None))
+        for script, ticker in (("assassin_bus", "VAP"), ("assassin_hooker", "FAC"), ("assassin_valet", "BIL"),
+                               ("assassin_multi", "RWC"), ("assassin_rankup", "GCD")):
+            adapter.transform(dict(route_frame(script), player_status={"wanted_level": 0}))
+            free = dict(route_frame("freeroam"), is_mission_active=False, player_status={"wanted_level": 0})
+            reply = adapter.transform(free)
+            self.assertIn(ticker, reply.extensions["guidance_reminder"])
+            self.assertIsNone(adapter.transform(free).extensions["guidance_reminder"])
+        adapter.transform(route_frame("assassin_bus"))
+        wanted = adapter.transform(dict(route_frame("freeroam"), is_mission_active=False))
+        self.assertIsNone(wanted.extensions["guidance_reminder"])
+        self.assertIn("VAP", adapter.answer_question("现在买吗", wanted).body)
+        with patch("games.gta5.adapter.time.monotonic", return_value=time.monotonic() + 121):
+            self.assertIsNone(adapter.answer_question("现在买吗", wanted))
+        new_save = adapter.transform(dict(free, source_session="new_save"))
+        self.assertIsNone(new_save.extensions["guidance_reminder"])
+        self.assertIsNone(adapter.answer_question("现在买吗", new_save))
 
     def test_cutscene_and_redacted_legacy_frame(self):
         adapter = Gta5Adapter()
@@ -381,6 +475,23 @@ class Gta5AdapterTests(unittest.TestCase):
 
 
 class GuideLauncherTests(unittest.TestCase):
+    def test_capture_defaults_to_visible_with_opt_out(self):
+        from games.gta5.tools import launch_live_guide as launcher
+
+        for args in ([], ["--auto-hide"], ["--exclude-from-capture"], ["--no-hud"],
+                     ["--no-auto-analysis"], ["--screen-mode", "never"]):
+            with self.subTest(args=args), patch("sys.argv", ["guide", *args]), \
+                    patch.object(launcher, "_health", return_value={}), \
+                    patch.object(launcher, "_has_fresh_legacy_telemetry", return_value=False), \
+                    patch.object(launcher, "_run_guide", return_value=0) as run:
+                self.assertEqual(launcher.main(), 0)
+                hud_args = run.call_args.args[2]
+                if "--no-hud" in args:
+                    self.assertIsNone(hud_args)
+                else:
+                    self.assertEqual("--include-in-capture" in hud_args, "--exclude-from-capture" not in args)
+                    self.assertEqual("--auto-analysis" in hud_args, not {"--no-auto-analysis", "never"}.intersection(args))
+
     def test_watchdog_respects_clean_exit_and_limits_crash_retries(self):
         from contextlib import ExitStack
         from unittest.mock import Mock
@@ -398,9 +509,190 @@ class GuideLauncherTests(unittest.TestCase):
                 self.assertEqual(start.call_count, len(codes))
 
 
+class ProgressGuideTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        from core.guide_agent import LlmGuideAgent
+        from core.screen_capture import CapturedFrame
+
+        self.adapter = Gta5Adapter()
+        self.capture = Mock()
+        self.capture.capture.return_value = CapturedFrame(ok=True, source="game_window", image_base64="test")
+        client = Mock(is_configured=True, chat=AsyncMock(side_effect=RuntimeError("offline test")))
+        self.engine = FileKnowledgeEngine()
+        self.agent = LlmGuideAgent(self.engine, client, self.capture, adapters={"gta5": self.adapter})
+        self.agent._log_correction = Mock()
+
+    def frame(self, script, **kwargs):
+        raw = dict(route_frame(script), player_status={"wanted_level": 0}, active_objectives=[])
+        frame = self.adapter.transform({**raw, **kwargs})
+        advisory = self.adapter.build_local_advisory(frame)
+        if advisory:
+            frame.extensions["local_advisory"] = advisory.model_dump(exclude_none=True)
+        return frame
+
+    async def test_no_blips_for_every_monitored_script_uses_one_auto_capture(self):
+        from core.interfaces import GuideRequest
+
+        mod = (GAME_DIR / "mod" / "GTAVTelemetryServer.cs").read_text(encoding="utf-8")
+        table = mod.split("string[] KnownMissionScripts", 1)[1].split("};", 1)[0]
+        scripts = re.findall(r'"([A-Za-z0-9_]+)"', table)
+        self.assertGreaterEqual(len(scripts), 97)
+        for script in scripts:
+            with self.subTest(script=script):
+                frame = self.frame(script)
+                self.assertIsNone(frame.objective.current_id)
+                self.assertIsNone(self.engine.build_context(frame)["active_story_node"])
+                self.capture.capture.reset_mock()
+                bundle = await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), frame)
+                self.capture.capture.assert_called_once()
+                self.assertFalse(self.capture.capture.call_args.kwargs["save"])
+                self.assertEqual(bundle.screen_trigger_reason, "objective_pending")
+                self.assertTrue(bundle.fallback_used)
+                self.assertIn("待确认", bundle.tiers["direction"].hud_hint.title)
+
+    async def test_confirmed_or_disabled_does_not_force_a_capture(self):
+        from core.interfaces import GuideRequest
+
+        frame = self.frame("agency_heist3b", objective_text="在电脑上破解")
+        result = await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), frame)
+        self.assertIn("等待下载", result.tiers["direction"].hud_hint.body)
+        pending = self.frame("agency_heist3b")
+        await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步", screen_mode="never"), pending)
+        self.agent.llm_client.is_configured = False
+        await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), pending)
+        self.capture.capture.assert_not_called()
+
+    async def test_correction_survives_same_attempt_only(self):
+        from core.interfaces import GuideRequest
+
+        self.agent.llm_client.is_configured = False
+        req = GuideRequest("gta5", "下一步", session_id="test", screen_mode="never")
+        correction = GuideRequest("gta5", "下一步", player_correction="我在屋顶", session_id="test", screen_mode="never")
+        for script, session in (("agency_heist3b", "a"), ("agency_heist3a", "a"), ("agency_heist3a", "b")):
+            frame = self.frame(script, source_session=session)
+            self.assertFalse((await self.agent.ask(req, frame)).correction_applied)
+            await self.agent.ask(correction, frame)
+            self.assertTrue((await self.agent.ask_progressive_bundle(req, frame)).correction_applied)
+        self.frame(script, source_session=session, player_status={"is_dead": True, "hp": 0, "max_hp": 100})
+        retry = self.frame(script, source_session=session, player_status={"hp": 100, "max_hp": 100})
+        self.assertFalse((await self.agent.ask_progressive_bundle(req, retry)).correction_applied)
+
+    async def test_failed_capture_does_not_infer_a_goal_from_route_cards(self):
+        from core.interfaces import GuideRequest
+        from core.screen_capture import CapturedFrame
+
+        self.capture.capture.return_value = CapturedFrame(ok=False, source="unavailable")
+        frame = self.frame("agency_heist3a")
+        result = await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), frame)
+        self.assertEqual(result.fallback_reason, "objective_pending")
+        self.assertIn("待确认", result.tiers["direction"].hud_hint.title)
+        self.agent.llm_client.chat.assert_not_awaited()
+
+    async def test_correction_expiry_and_replacement_remove_old_history(self):
+        from core.interfaces import GuideRequest
+        from core.llm_client import LlmResponse
+
+        frame = self.frame("agency_heist3b", source_session="a")
+        chat = self.agent.llm_client.chat = AsyncMock(return_value=LlmResponse(
+            content='{"title":"提示","body":"请继续"}', model="test", latency_ms=1,
+        ))
+        async def ask(question, correction=None):
+            return await self.agent.ask(GuideRequest("gta5", question, player_correction=correction,
+                                                     screen_mode="never"), frame)
+
+        await ask("旧问题甲", "纠偏甲")
+        self.assertTrue((await ask("继续")).correction_applied)
+        self.assertIn("旧问题甲", str(chat.call_args.args[0]))
+        await ask("新问题乙", "纠偏乙")
+        self.assertNotIn("旧问题甲", str(chat.call_args.args[0]))
+        self.assertIn("纠偏乙", str(chat.call_args.args[0]))
+        with patch("core.guide_agent.time.monotonic", return_value=time.monotonic() + 301):
+            self.assertFalse((await ask("之后呢")).correction_applied)
+        self.assertNotIn("新问题乙", str(chat.call_args.args[0]))
+        self.assertNotIn("纠偏乙", str(chat.call_args.args[0]))
+
+    async def test_no_live_frame_quarantines_corrections_in_both_directions(self):
+        from core.interfaces import GuideRequest
+
+        self.agent.llm_client.is_configured = False
+        frame = self.frame("agency_heist3b", source_session="a")
+        question = GuideRequest("gta5", "下一步", screen_mode="never")
+        correction = GuideRequest("gta5", "请纠偏", player_correction="我在屋顶", screen_mode="never")
+        await self.agent.ask(correction, frame)
+        self.assertFalse((await self.agent.ask(question, None)).correction_applied)
+        await self.agent.ask(correction, None)
+        self.assertFalse((await self.agent.ask_progressive_bundle(question, frame)).correction_applied)
+
+    async def test_returning_to_same_scope_does_not_revive_any_client_or_bundle_cache(self):
+        from core.interfaces import GuideRequest
+        from core.llm_client import LlmResponse
+
+        a = self.frame("agency_heist3b", source_session="first", objective_text="在电脑上破解")
+        b = self.frame("agency_heist3b", source_session="second", objective_text="在电脑上破解")
+        chat = self.agent.llm_client.chat = AsyncMock(return_value=LlmResponse(
+            content='{"direction":{"title":"提示","body":"请继续"}}', model="test", latency_ms=1,
+        ))
+        for client in ("cli", "hud"):
+            req = GuideRequest("gta5", "问旧进度", player_correction="旧纠偏", session_id=client, screen_mode="never")
+            await self.agent.ask_progressive_bundle(req, a)
+            await self.agent.ask_progressive_bundle(req, a)
+        self.assertEqual(chat.await_count, 2)
+        self.agent.observe_frame(b)
+        self.agent.observe_frame(a)
+        self.assertFalse(self.agent._bundle_cache)
+        for client in ("cli", "hud"):
+            req = GuideRequest("gta5", "新问题", session_id=client, screen_mode="never")
+            self.assertFalse((await self.agent.ask_progressive_bundle(req, a)).correction_applied)
+            self.assertNotIn("问旧进度", str(chat.call_args.args[0]))
+
+
 class Gta5ServerTests(AioHTTPTestCase):
     async def get_application(self):
         return create_app()
+
+    async def test_late_correction_and_delayed_answer_cannot_cross_save_boundary(self):
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+        from core.llm_client import LlmResponse
+
+        agent = self.app[GUIDE_AGENT_KEY]
+        agent._log_correction = Mock()
+        hub = self.app[HUB_KEY]
+        publish = hub.publish_hud_hint = AsyncMock()
+
+        async def load(save):
+            raw = dict(route_frame("agency_heist3b"), source_session=save, objective_text="在电脑上破解")
+            async with self.client.post("/api/v1/telemetry", json={"adapter_game_id":"gta5", "raw":raw}) as reply:
+                self.assertEqual(reply.status, 200)
+            return hub.latest_frames["gta5"].extensions["guide_scope"]
+
+        for path in ("ask", "progressive"):
+            entered, release = asyncio.Event(), asyncio.Event()
+            async def delayed(*args, **kwargs):
+                entered.set()
+                await release.wait()
+                return LlmResponse(content='{"title":"旧回答","body":"旧内容"}', model="test", latency_ms=1)
+
+            agent.llm_client = Mock(is_configured=True, chat=AsyncMock(side_effect=delayed))
+            original = await load("a")
+            payload = dict(game_id="gta5", question="旧问题", player_correction="旧纠偏", guide_scope=original,
+                           screen_mode="never", push_to_hud=True)
+            endpoint = "/api/v1/guide/" + path
+            pending = asyncio.ensure_future(self.client.post(endpoint, json=payload))
+            try:
+                await asyncio.wait_for(entered.wait(), timeout=3)
+                await load("b")
+                publish.reset_mock()
+                async with self.client.post(endpoint, json=payload) as rejected:
+                    self.assertEqual(rejected.status, 409)
+                self.assertEqual(agent.llm_client.chat.await_count, 1)
+            finally:
+                release.set()
+            async with await pending as obsolete:
+                self.assertEqual(obsolete.status, 409)
+                self.assertEqual((await obsolete.json())["code"], "guide_context_changed")
+            publish.assert_not_awaited()
+            self.assertFalse(agent._bundle_cache)
+            self.assertNotIn("gta5", agent._sessions)
 
     async def test_adapter_to_shared_server(self):
         frame = Gta5Adapter().transform(route_frame())
@@ -469,6 +761,37 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.assertIn("拱洞", (await ask(points[12], "我到了，怎么找不到？"))["body"])
             self.assertIn("上方", (await ask(points[13], "14号碎片在哪", 35))["title"])
             self.assertIn("碎石沟", (await ask(points[33], "在桥上还是桥下？"))["body"])
+
+    async def test_stock_questions_without_capture(self):
+        async def ask(question):
+            payload = dict(game_id="gta5", question=question, screen_mode="always", source="hud_quick_ask")
+            async with self.client.post("/api/v1/guide/ask", json=payload) as reply:
+                self.assertEqual(reply.status, 200)
+                answer = await reply.json()
+            self.assertFalse(answer["used_screen"])
+            self.assertEqual(answer["context_summary"]["source"], "local_knowledge")
+            return answer["hud_hint"]["body"]
+
+        with patch("core.screen_capture.ScreenCaptureService.capture", side_effect=AssertionError("screenshot")):
+            for query, terms in [
+                ("怎么炒股", ["大干一票", "分红", "另存"]),
+                ("酒店暗杀买什么股", ["BET", "BIL", "BAWSAQ", "LCN"]),
+                ("RWC", ["DEB", "RWC", "LCN"]),
+                ("罪恶暗杀怎么投资", ["FRT", "FAC", "BAWSAQ"]),
+                ("巴士暗杀怎么买", ["不要提前买", "VAP"]),
+                ("工地暗杀股票", ["GCD", "LCN"]),
+                ("股票卖点怎么看", ["回报率", "实时报价"]),
+                ("BAWSAQ 打不开", ["LCN", "RWC"]),
+                ("如何用手机买股票", ["投资组合", "主角"]),
+            ]:
+                body = await ask(query)
+                for term in terms:
+                    self.assertIn(term, body)
+            for active in (True, False, False):
+                raw = dict(route_frame("assassin_bus"), is_mission_active=active, player_status={"wanted_level": 0})
+                async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as reply:
+                    self.assertEqual(reply.status, 200)
+                self.assertIn("VAP", await ask("现在买吗？" if active else "错过了还能补吗？"))
 
     async def test_native_briefing_once_after_cutscene(self):
         async with self.client.ws_connect("/ws/stream?game_id=gta5") as stream:

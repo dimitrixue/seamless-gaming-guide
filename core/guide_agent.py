@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -11,8 +12,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.adapter_base import discover_manifests
-from core.interfaces import GuideRequest, HintLevel, LocalAdvisory
+from core.adapter_base import BaseGameAdapter, discover_manifests
+from core.interfaces import GuideRequest, HintLevel, LocalAdvisory, guide_scope
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint, TelemetryFrame
@@ -486,7 +487,7 @@ def _summarize_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
         return {}
     summary: dict[str, Any] = {}
     for key, val in extensions.items():
-        if val is None or key == "local_advisory" or key.startswith("guidance_"):
+        if val is None or key in ("local_advisory", "guide_scope") or key.startswith("guidance_"):
             continue
         if isinstance(val, (str, int, float, bool)):
             summary[key] = val
@@ -586,6 +587,24 @@ def _is_telemetry_insufficient(frame: TelemetryFrame | None) -> bool:
     return not caps.position and not caps.region and not caps.objective
 
 
+class GuideContextChanged(RuntimeError):
+    """The original game context ended before a guide result was ready."""
+
+
+@dataclass(eq=False)
+class _GuideSession:
+    session_id: str
+    game_id: str
+    scope: str | None
+    history: deque[dict[str, str]]
+    correction: str | None = None
+    expires_at: float | None = None
+
+    def record(self, question: str, answer: str) -> None:
+        self.history.append({"role": "user", "content": question})
+        self.history.append({"role": "assistant", "content": answer})
+
+
 class LlmGuideAgent:
     """Game-agnostic anti-spoiler LLM + on-demand single-frame VLM guide agent."""
 
@@ -596,27 +615,65 @@ class LlmGuideAgent:
         screen_capture: ScreenCaptureService,
         corrections_log_path: Path | None = None,
         max_history_turns: int = 6,
+        adapters: dict[str, BaseGameAdapter] | None = None,
     ) -> None:
         self.knowledge_engine = knowledge_engine
         self.llm_client = llm_client
         self.screen_capture = screen_capture
         self.corrections_log_path = corrections_log_path or DEFAULT_CORRECTIONS_LOG
         self.max_history_turns = max_history_turns
-        self._sessions: dict[str, deque[dict[str, str]]] = {}
-        self._active_corrections: dict[str, str] = {}
+        self.adapters = adapters or {}
+        self._sessions: dict[str, _GuideSession] = {}
         self._bundle_cache: dict[tuple[Any, ...], tuple[float, ProgressiveBundle]] = {}
         self._bundle_cache_ttl_sec: float = 30.0
 
     def reset_session(self, session_id: str) -> None:
         self._sessions.pop(session_id, None)
-        self._active_corrections.pop(session_id, None)
         stale_keys = [
             key
             for key in self._bundle_cache
-            if len(key) >= 2 and (key[1] == session_id or key[0] == session_id)
+            if key[1] == session_id
         ]
         for key in stale_keys:
             self._bundle_cache.pop(key, None)
+
+    def observe_frame(self, frame: TelemetryFrame) -> None:
+        """Retire all affected clients on a boundary, even if nobody asks during it."""
+        scope = guide_scope(frame)
+        now = time.monotonic()
+        for session in list(self._sessions.values()):
+            if session.game_id == frame.game_id and (
+                session.scope != scope or (session.expires_at is not None and now >= session.expires_at)
+            ):
+                self.reset_session(session.session_id)
+
+    def _check_current(self, session: _GuideSession) -> None:
+        if self._sessions.get(session.session_id) is not session:
+            raise GuideContextChanged()
+        if session.expires_at is not None and time.monotonic() >= session.expires_at:
+            self.reset_session(session.session_id)
+            raise GuideContextChanged()
+
+    def _begin_request(self, request: GuideRequest, frame: TelemetryFrame | None) -> _GuideSession:
+        session_id = request.session_id or request.game_id
+        scope = guide_scope(frame)
+        session = self._sessions.get(session_id)
+        correction = (request.player_correction or "").strip()
+        now = time.monotonic()
+        if session and (session.game_id != request.game_id or session.scope != scope
+                        or (session.expires_at is not None and now >= session.expires_at)
+                        or (scope and correction and correction != session.correction)):
+            self.reset_session(session_id)
+            session = None
+        if session is None:
+            session = _GuideSession(session_id, request.game_id, scope, deque(maxlen=max(2, self.max_history_turns * 2)))
+            self._sessions[session_id] = session
+        if correction:
+            session.correction = correction
+            if scope:
+                session.expires_at = now + 300
+            self._log_correction(request, session_id, frame)
+        return session
 
     def _build_bundle_cache_key(
         self,
@@ -673,6 +730,7 @@ class LlmGuideAgent:
         return (
             request.game_id,
             session_id,
+            guide_scope(frame),
             region.chapter if region is not None else None,
             region.zone_id if region is not None else None,
             objective.current_id if objective is not None else None,
@@ -731,6 +789,10 @@ class LlmGuideAgent:
             return "pre_capture", "visual_cue"
         if _is_telemetry_insufficient(frame):
             return "pre_capture", "telemetry_missing"
+        if frame and (frame.extensions or {}).get("guide_objective_pending") is True:
+            if not self.llm_client.is_configured:
+                return "never", None
+            return "pre_capture", "objective_pending"
         return "auto_defer", None
 
     def _build_user_prompt(
@@ -778,6 +840,14 @@ class LlmGuideAgent:
             + json.dumps(telemetry_summary, ensure_ascii=False, indent=2)
         )
         advisory = LocalAdvisory.from_frame(frame)
+        if frame and (frame.extensions or {}).get("guide_objective_pending") is True:
+            sections.append(
+                "[CURRENT OBJECTIVE UNCONFIRMED]\n"
+                "Use the player's correction first, then the current objective displayed in the game. "
+                "Distinguish it from tutorials and overlays. Mission titles, cards, previous answers and "
+                "the order of guide steps do not establish progress. If unclear, ask for the exact "
+                "objective text instead of assuming a step."
+            )
         if advisory is not None and not active_correction:
             sections.append("[CURRENT LOCAL ADVICE]\n" + _sanitize_spatial_text(
                 advisory.hint(request.game_id, request.hint_level).body
@@ -813,12 +883,12 @@ class LlmGuideAgent:
 
     def _build_messages(
         self,
-        session_id: str,
+        session: _GuideSession,
         user_prompt: str,
         captured: CapturedFrame | None = None,
     ) -> list[dict[str, Any]]:
         messages: list[dict[str, Any]] = [{"role": "system", "content": _SYSTEM_PROMPT}]
-        history = self._sessions.get(session_id)
+        history = session.history
         if history:
             messages.extend(list(history))
 
@@ -836,13 +906,6 @@ class LlmGuideAgent:
             user_content = user_prompt
         messages.append({"role": "user", "content": user_content})
         return messages
-
-    def _record_turn(self, session_id: str, question: str, assistant_summary: str) -> None:
-        history = self._sessions.setdefault(
-            session_id, deque(maxlen=max(2, self.max_history_turns * 2))
-        )
-        history.append({"role": "user", "content": question})
-        history.append({"role": "assistant", "content": assistant_summary})
 
     def _build_fallback_answer(
         self,
@@ -1134,12 +1197,13 @@ class LlmGuideAgent:
         return answer, parsed
 
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
-        session_id = request.session_id or request.game_id
-        correction_text = (request.player_correction or "").strip()
-        if correction_text:
-            self._active_corrections[session_id] = correction_text
-            self._log_correction(request, session_id, frame)
-        active_correction = self._active_corrections.get(session_id)
+        session = self._begin_request(request, frame)
+        answer = await self._ask(request, frame, session)
+        self._check_current(session)
+        return answer
+
+    async def _ask(self, request: GuideRequest, frame: TelemetryFrame | None, session: _GuideSession) -> GuideAnswer:
+        session_id, active_correction = session.session_id, session.correction
         correction_applied = bool(active_correction)
 
         retrieval_query = (
@@ -1171,15 +1235,23 @@ class LlmGuideAgent:
                 "suggested_hud_hint": None,
             }
 
+        hint = None
         location_id = context.get("location_target_id")
-        if (location_id and not correction_applied and not request.image_path and not request.image_base64
+        if (not correction_applied and not request.image_path and not request.image_base64
                 and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)):
-            hint = HudHint.model_validate(context["suggested_hud_hint"])
-            self._record_turn(session_id, request.question, f"{hint.title} {hint.body}")
+            adapter = self.adapters.get(request.game_id)
+            hint = adapter.answer_question(request.question, frame) if adapter else None
+            if hint:
+                hint = hint.model_copy(update={"hint_level": request.hint_level})
+                location_id = None
+            elif location_id:
+                hint = HudHint.model_validate(context["suggested_hud_hint"])
+        if hint:
+            session.record(request.question, f"{hint.title} {hint.body}")
             return GuideAnswer(
                 game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
                 hud_hint=hint, target_poi_id=location_id,
-                context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi"},
+                context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi" if location_id else "local_knowledge"},
             )
 
         policy, trigger_reason = self._resolve_screen_policy(request, frame)
@@ -1193,8 +1265,9 @@ class LlmGuideAgent:
                 request.game_id,
                 image_path=request.image_path,
                 image_base64=request.image_base64,
-                save=True,
+                save=trigger_reason != "objective_pending",
             )
+            self._check_current(session)
             capture_info = captured.metadata_dict()
             if not captured.ok:
                 extra_screen_note = f"Screen capture was attempted ({trigger_reason}) but unavailable: {captured.error}"
@@ -1247,7 +1320,7 @@ class LlmGuideAgent:
 
         try:
             messages = self._build_messages(
-                session_id,
+                session,
                 user_prompt,
                 captured=captured if (captured and captured.ok) else None,
             )
@@ -1262,11 +1335,13 @@ class LlmGuideAgent:
                 context,
                 correction_applied=correction_applied,
                 fallback_reason=f"llm_error: {exc}",
+                advisory=LocalAdvisory.from_frame(frame),
                 capture_info=capture_info,
                 used_screen=bool(captured and captured.ok),
                 screen_trigger_reason=trigger_reason if (captured and captured.ok) else None,
             )
 
+        self._check_current(session)
         metrics: dict[str, Any] = {
             "model": resp1.model,
             "passes": 1,
@@ -1302,6 +1377,7 @@ class LlmGuideAgent:
                 context,
                 correction_applied=correction_applied,
                 fallback_reason=f"llm_parse_error: {exc}",
+                advisory=LocalAdvisory.from_frame(frame),
                 capture_info=capture_info,
                 used_screen=used_screen,
                 screen_trigger_reason=final_trigger_reason,
@@ -1318,6 +1394,7 @@ class LlmGuideAgent:
                 image_base64=request.image_base64,
                 save=True,
             )
+            self._check_current(session)
             capture_info = captured2.metadata_dict()
             if captured2.ok and captured2.image_base64:
                 user_prompt2 = self._build_user_prompt(
@@ -1333,7 +1410,7 @@ class LlmGuideAgent:
                     ),
                 )
                 try:
-                    messages2 = self._build_messages(session_id, user_prompt2, captured=captured2)
+                    messages2 = self._build_messages(session, user_prompt2, captured=captured2)
                     resp2 = await self.llm_client.chat(
                         messages2,
                         response_format={"type": "json_object"},
@@ -1360,8 +1437,7 @@ class LlmGuideAgent:
                         correction_applied=correction_applied,
                         llm_metrics=metrics2,
                     )
-                    self._record_turn(
-                        session_id,
+                    session.record(
                         request.question,
                         f"[{answer2.hud_hint.title}] {answer2.hud_hint.body}",
                     )
@@ -1373,8 +1449,7 @@ class LlmGuideAgent:
             answer1.need_screen_requested = True
             answer1.capture_info = capture_info
 
-        self._record_turn(
-            session_id,
+        session.record(
             request.question,
             f"[{answer1.hud_hint.title}] {answer1.hud_hint.body}",
         )
@@ -1458,12 +1533,15 @@ class LlmGuideAgent:
         request: GuideRequest,
         frame: TelemetryFrame | None,
     ) -> ProgressiveBundle:
-        session_id = request.session_id or request.game_id
-        correction_text = (request.player_correction or "").strip()
-        if correction_text:
-            self._active_corrections[session_id] = correction_text
-            self._log_correction(request, session_id, frame)
-        active_correction = self._active_corrections.get(session_id)
+        session = self._begin_request(request, frame)
+        bundle = await self._ask_bundle(request, frame, session)
+        self._check_current(session)
+        return bundle
+
+    async def _ask_bundle(
+        self, request: GuideRequest, frame: TelemetryFrame | None, session: _GuideSession,
+    ) -> ProgressiveBundle:
+        session_id, active_correction = session.session_id, session.correction
         correction_applied = bool(active_correction)
 
         retrieval_query = (
@@ -1526,7 +1604,7 @@ class LlmGuideAgent:
                     cached_at, cached_bundle = cached_entry
                     if (time.monotonic() - cached_at) <= self._bundle_cache_ttl_sec:
                         l1_cached = cached_bundle.tiers["direction"].hud_hint
-                        self._record_turn(session_id, request.question, f"[{l1_cached.title}] {l1_cached.body}")
+                        session.record(request.question, f"[{l1_cached.title}] {l1_cached.body}")
                         return cached_bundle.model_copy(
                             update={
                                 "llm_metrics": {
@@ -1547,8 +1625,9 @@ class LlmGuideAgent:
                 request.game_id,
                 image_path=request.image_path,
                 image_base64=request.image_base64,
-                save=True,
+                save=trigger_reason != "objective_pending",
             )
+            self._check_current(session)
             capture_info = captured.metadata_dict()
             if not captured.ok:
                 extra_screen_note = f"Screen capture attempted ({trigger_reason}) but unavailable: {captured.error}"
@@ -1556,14 +1635,18 @@ class LlmGuideAgent:
         used_screen = bool(captured and captured.ok)
         final_trigger_reason = trigger_reason if used_screen else None
 
-        if not self.llm_client.is_configured:
+        pending_without_evidence = (
+            frame is not None and (frame.extensions or {}).get("guide_objective_pending") is True
+            and not used_screen and not active_correction
+        )
+        if not self.llm_client.is_configured or pending_without_evidence:
             return self._build_fallback_bundle(
                 request,
                 session_id,
                 frame,
                 retrieval_query,
                 correction_applied=correction_applied,
-                fallback_reason="llm_not_configured",
+                fallback_reason="llm_not_configured" if not self.llm_client.is_configured else "objective_pending",
                 capture_info=capture_info,
                 used_screen=used_screen,
                 screen_trigger_reason=final_trigger_reason,
@@ -1593,7 +1676,7 @@ class LlmGuideAgent:
         )
 
         messages: list[dict[str, Any]] = [{"role": "system", "content": _BUNDLE_SYSTEM_PROMPT}]
-        history = self._sessions.get(session_id)
+        history = session.history
         if history:
             messages.extend(list(history)[-2:])
         if used_screen and captured is not None and captured.image_base64:
@@ -1724,7 +1807,8 @@ class LlmGuideAgent:
         spatial_anchors = _select_referenced_anchors(all_anchors, non_l1_templates, target_poi_id)
 
         l1_hint = tiers["direction"].hud_hint
-        self._record_turn(session_id, request.question, f"[{l1_hint.title}] {l1_hint.body}")
+        self._check_current(session)
+        session.record(request.question, f"[{l1_hint.title}] {l1_hint.body}")
         result = ProgressiveBundle(
             game_id=request.game_id,
             session_id=session_id,

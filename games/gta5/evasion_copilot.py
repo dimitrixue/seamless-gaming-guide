@@ -648,7 +648,7 @@ def to_unified_telemetry_frame(
             "extra": {"armor": armor} if armor is not None else None,
         },
         "objective": (
-            {"current_id": objective_id or mission_key, "current_text": objective_text}
+            {"current_id": objective_id, "current_text": objective_text}
             if known_objective
             else None
         ),

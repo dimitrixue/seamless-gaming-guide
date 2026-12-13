@@ -56,7 +56,7 @@ from core.hotkeys import (
     parse_hotkey,
     save_hotkey_bindings,
 )
-from core.interfaces import HintLevel, LocalAdvisory
+from core.interfaces import HintLevel, LocalAdvisory, guide_scope
 from core.knowledge import FileKnowledgeEngine
 from core.models import HudHint, TelemetryFrame
 from core.poi_matcher import (
@@ -72,6 +72,7 @@ from core.poi_matcher import (
     resolve_zone_display_name,
 )
 from core.screen_capture import find_game_window_rect
+from core.voice_input import VoiceInput
 
 
 _INCLUDE_HUD_IN_CAPTURE = False
@@ -867,6 +868,7 @@ class HudOverlayWindow(QWidget):
         self,
         hint: HudHint,
         *,
+        show: bool = True,
         used_screen: bool = False,
         missables: list[str] | None = None,
         zone_label: str | None = None,
@@ -951,6 +953,8 @@ class HudOverlayWindow(QWidget):
         self._ttl_end_mono = time.monotonic() + ttl_sec
         self._ttl_ratio = 1.0
         self._show_ttl_bar = not self._pinned
+        if not show:
+            return
         if not self._pinned:
             self._ttl_timer.start()
         self._show_animated()
@@ -1518,6 +1522,9 @@ class QuickAskPopup(QWidget):
         super().__init__(None)
         self._theme = ThemeSpec()
         self._game_id: str | None = None
+        self._voice = VoiceInput(self)
+        self._draft_generation = 0
+        self._voice_target: QLineEdit | None = None
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -1561,7 +1568,17 @@ class QuickAskPopup(QWidget):
         self._correction_input.returnPressed.connect(self._on_submit)
         layout.addWidget(self._correction_input)
 
+        self._voice_status = QLabel()
+        self._voice_status.setWordWrap(True)
+        self._voice.progress.connect(self._show_voice_progress)
+        self._voice.finished.connect(self._finish_voice)
+        layout.addWidget(self._voice_status)
+
         btn_row = QHBoxLayout()
+        self._voice_btn = QPushButton()
+        self._voice_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._voice_btn.clicked.connect(self._toggle_voice)
+        btn_row.addWidget(self._voice_btn)
         btn_row.addStretch(1)
         self._cancel_btn = QPushButton("取消")
         self._cancel_btn.clicked.connect(self.close_and_return_focus)
@@ -1570,6 +1587,7 @@ class QuickAskPopup(QWidget):
         btn_row.addWidget(self._cancel_btn)
         btn_row.addWidget(self._send_btn)
         layout.addLayout(btn_row)
+        self._reset_voice()
 
     def set_theme(self, game_id: str | None, theme: ThemeSpec) -> None:
         self._game_id = game_id
@@ -1596,6 +1614,55 @@ class QuickAskPopup(QWidget):
         self._cancel_btn.setStyleSheet(
             f"background: rgba(255,255,255,25); color: {t.text_primary.name()}; padding: 5px 12px; border-radius: 3px;"
         )
+        self._voice_status.setStyleSheet(f"color: {t.text_muted.name()};")
+        self._voice_btn.setStyleSheet(
+            f"QPushButton {{ color: {t.accent.name()}; border: 1px solid {t.accent.name()}; "
+            f"padding: 4px 10px; border-radius: 3px; }} "
+            f"QPushButton:disabled {{ color: {t.text_muted.name()}; border-color: {t.border.name()}; }}"
+        )
+
+    def _toggle_voice(self) -> None:
+        if self._voice_target is not None:
+            if self._voice.recording:
+                self._voice.stop()
+            return
+        correction = self._correction_input.hasFocus()
+        self._voice_target = self._correction_input if correction else self._question_input
+        self._voice_btn.setText("停止录音 (F2)")
+        self._send_btn.setEnabled(False)
+        self._voice_target.setReadOnly(True)
+        self._voice.start()
+
+    def _show_voice_progress(self, message: str) -> None:
+        field = "纠偏" if self._voice_target is self._correction_input else "问题"
+        self._voice_status.setText(f"{field} · {message}")
+        if not self._voice.recording:
+            self._voice_btn.setEnabled(False)
+            self._voice_btn.setText("识别中…")
+
+    def _reset_voice(self) -> None:
+        if self._voice_target is not None:
+            self._voice_target.setReadOnly(False)
+            self._voice_target = None
+        self._send_btn.setEnabled(True)
+        self._voice_btn.setEnabled(True)
+        self._voice_btn.setText("中文语音 (F2)")
+        self._voice_status.setText("选中问题或纠偏框，按 F2 开始录音，再按一次停止。")
+
+    def _finish_voice(self, text: str, error: str) -> None:
+        target = self._voice_target
+        if target is None:
+            return
+        self._reset_voice()
+        target.setFocus()
+        if text:
+            target.insert(text)
+        self._voice_status.setText(error or "已转为文字，可修改后按 Enter 发送。")
+
+    def hideEvent(self, event: Any) -> None:
+        self._voice.cancel()
+        self._reset_voice()
+        super().hideEvent(event)
 
     def paintEvent(self, _event: Any) -> None:
         painter = QPainter(self)
@@ -1619,6 +1686,10 @@ class QuickAskPopup(QWidget):
         painter.end()
 
     def keyPressEvent(self, event: Any) -> None:
+        if event.key() == Qt.Key.Key_F2 and not event.modifiers():
+            if not event.isAutoRepeat():
+                self._toggle_voice()
+            return
         if event.key() == Qt.Key.Key_Escape:
             self.close_and_return_focus()
             return
@@ -1651,7 +1722,16 @@ class QuickAskPopup(QWidget):
         self.hide()
         _restore_game_focus(self._game_id)
 
+    def reset_context(self) -> None:
+        self._draft_generation += 1
+        if self.isVisible():
+            self.close_and_return_focus()
+        self._question_input.clear()
+        self._correction_input.clear()
+
     def _on_submit(self) -> None:
+        if self._voice_target is not None:
+            return
         q = self._question_input.text().strip()
         corr = self._correction_input.text().strip()
         if not q and not corr:
@@ -1669,7 +1749,13 @@ class QuickAskPopup(QWidget):
         include_screen = self._screen_chk.isChecked()
         # Give the game a chance to regain foreground focus before capture.
         if include_screen:
-            QTimer.singleShot(80, lambda: self.submitted.emit(q, level, corr, True))
+            generation = self._draft_generation
+
+            def submit_if_current() -> None:
+                if generation == self._draft_generation:
+                    self.submitted.emit(q, level, corr, True)
+
+            QTimer.singleShot(80, submit_if_current)
         else:
             self.submitted.emit(q, level, corr, False)
 
@@ -1754,9 +1840,7 @@ class HudAppController(QObject):
     telemetry_received = pyqtSignal(dict)
     event_received = pyqtSignal(dict)
     hud_hint_received = pyqtSignal(dict)
-    ask_finished = pyqtSignal(dict)
-    bundle_finished = pyqtSignal(dict)
-    ask_failed = pyqtSignal(str)
+    guide_response = pyqtSignal(int, str, dict)
     hotkey_action_signal = pyqtSignal(str)
 
     def __init__(
@@ -1768,6 +1852,8 @@ class HudAppController(QObject):
         hotkeys_path: Path | None = None,
         *,
         pinned: bool = False,
+        auto_analysis: bool = False,
+        guide_screen_mode: str = "auto",
     ) -> None:
         super().__init__()
         self.app = app
@@ -1776,16 +1862,28 @@ class HudAppController(QObject):
         self._shared_hotkeys = hotkeys_path or DEFAULT_HOTKEYS_PATH
         self._games_catalog: dict[str, dict[str, Any]] = discover_manifests(games_dir)
         self._active_game_id: str | None = initial_game_id
+        self._guide_screen_mode = guide_screen_mode
+        self._auto = None
+        self._initial_auto_game = initial_game_id
+        entry = self._games_catalog.get(initial_game_id, {})
+        if auto_analysis and entry.get("manifest", {}).get("auto_analysis"):
+            from importlib import import_module
+            module = import_module(f"games.{entry['directory']}.auto_analysis")
+            self._auto = module.AutoAnalyzer()
+        self._auto_hidden = False
         self._last_zone_label: str | None = None
         self._hud_suppressed = False
         self._resume_hud = False
         self._resume_collectibles = False
         self._suppression_generation = 0
         self._request_scope: tuple | None = None
+        self._guide_scope: str | None = None
+        self._guide_generation = 0
         self._last_context_key: tuple[Any, ...] = (initial_game_id, None, None, None)
         self._request_in_flight = False
         self._progressive = ProgressiveTriggerState(reset_timeout_sec=45.0)
         self._cached_bundle: dict[str, Any] | None = None
+        self._bundle_received_at = 0.0
         self._cached_tier_idx: int = -1
         self._preview_bundle: dict[str, Any] | None = None
         self._desired_tier_idx: int = 0
@@ -1827,9 +1925,7 @@ class HudAppController(QObject):
         self.telemetry_received.connect(self._on_telemetry)
         self.event_received.connect(self._on_event)
         self.hud_hint_received.connect(self._on_ws_hud_hint)
-        self.ask_finished.connect(self._on_ask_finished)
-        self.bundle_finished.connect(self._on_bundle_finished)
-        self.ask_failed.connect(self._on_ask_failed)
+        self.guide_response.connect(self._deliver_guide)
 
         if self._active_game_id:
             self._apply_game_theme(self._active_game_id)
@@ -1912,6 +2008,14 @@ class HudAppController(QObject):
         menu.addAction(act_ask)
         menu.addAction(act_tog)
         menu.addAction(act_pin)
+        if self._auto:
+            action = menu.addAction("自动识图（发送前台游戏画面）")
+            action.setCheckable(True)
+            action.setChecked(self._auto.enabled)
+            self._auto_action = action
+            action.toggled.connect(self._auto.set_enabled)
+            scan = menu.addAction("立即分析下一帧游戏画面")
+            scan.triggered.connect(self._auto.request_scan)
         menu.addSeparator()
         menu.addAction(act_hk)
         menu.addMenu(theme_menu)
@@ -2254,12 +2358,14 @@ class HudAppController(QObject):
         if self._hud_suppressed:
             if action == "toggle_hud":
                 self._resume_hud = not self._resume_hud
+                self._auto_hidden = not self._resume_hud
             return
         if self._waypoint_picker is not None:
             if action == "toggle_collectibles":
                 self._waypoint_picker.reject()
             return
         if action == "toggle_hud":
+            self._auto_hidden = self.hud.isVisible()
             self.hud.toggle_visibility()
             return
         if action == "toggle_collectibles":
@@ -2312,7 +2418,11 @@ class HudAppController(QObject):
 
         if action == "progressive_guide":
             tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
-            if self.hud.isVisible() and self._cached_bundle is not None:
+            # A pinned HUD can outlive the goal visible in its last screenshot.
+            ext = (self._latest_frame.extensions or {}) if self._latest_frame else {}
+            stale = (ext.get("guide_objective_pending") is True
+                     and time.monotonic() - self._bundle_received_at >= 15)
+            if self.hud.isVisible() and self._cached_bundle is not None and not stale:
                 next_idx = (self._cached_tier_idx + 1) % 3
                 lvl = tiers_order[next_idx]
                 self._render_bundle_tier(self._cached_bundle, lvl, next_idx, cached=True)
@@ -2345,6 +2455,12 @@ class HudAppController(QObject):
         gid = self._active_game_id
         if not gid or self._request_in_flight:
             return
+        if self._auto and gid == self._initial_auto_game:
+            response = self._auto.command(question)
+            if response:
+                self._auto_hidden = False
+                self.hud.render_hint(response)
+                return
         self._dispatch_ask(
             game_id=gid,
             question=question,
@@ -2379,10 +2495,10 @@ class HudAppController(QObject):
         payload = {
             "game_id": game_id,
             "question": "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。",
-            "screen_mode": "auto",
+            "screen_mode": self._guide_screen_mode,
             "source": "hud_hotkey",
         }
-        asyncio.run_coroutine_threadsafe(self._post_guide_progressive(payload), self._loop)
+        self._send_guide("progressive", payload)
 
     def _dispatch_ask(
         self,
@@ -2416,33 +2532,34 @@ class HudAppController(QObject):
             "push_to_hud": False,
             "source": source,
         }
-        asyncio.run_coroutine_threadsafe(self._post_guide_ask(payload), self._loop)
+        self._send_guide("ask", payload)
 
-    async def _post_guide_progressive(self, payload: dict[str, Any]) -> None:
+    def _send_guide(self, operation: str, payload: dict[str, Any]) -> None:
+        payload["guide_scope"] = guide_scope(self._latest_frame)
+        self._guide_generation += 1
+        asyncio.run_coroutine_threadsafe(self._post_guide(self._guide_generation, operation, payload), self._loop)
+
+    async def _post_guide(self, generation: int, operation: str, payload: dict[str, Any]) -> None:
         try:
             timeout = aiohttp.ClientTimeout(total=45.0)
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.post(f"{self.server_url}/api/v1/guide/progressive", json=payload) as resp:
+                async with session.post(f"{self.server_url}/api/v1/guide/{operation}", json=payload) as resp:
                     data = await resp.json()
                     if resp.status >= 400:
-                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
-                    else:
-                        self.bundle_finished.emit(data)
+                        data = {"error": str(data.get("error") or f"HTTP {resp.status}")}
+                    self.guide_response.emit(generation, operation, data)
         except Exception as exc:
-            self.ask_failed.emit(str(exc))
+            self.guide_response.emit(generation, operation, {"error": str(exc)})
 
-    async def _post_guide_ask(self, payload: dict[str, Any]) -> None:
-        try:
-            timeout = aiohttp.ClientTimeout(total=45.0)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.post(f"{self.server_url}/api/v1/guide/ask", json=payload) as resp:
-                    data = await resp.json()
-                    if resp.status >= 400:
-                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
-                    else:
-                        self.ask_finished.emit(data)
-        except Exception as exc:
-            self.ask_failed.emit(str(exc))
+    def _deliver_guide(self, generation: int, operation: str, data: dict[str, Any]) -> None:
+        if generation != self._guide_generation:
+            return
+        if "error" in data:
+            self._on_ask_failed(data["error"])
+        elif operation == "progressive":
+            self._on_bundle_finished(data)
+        else:
+            self._on_ask_finished(data)
 
     async def _post_guide_log(self, payload: dict[str, Any]) -> None:
         try:
@@ -2527,6 +2644,7 @@ class HudAppController(QObject):
             return
         self._preview_bundle = None
         self._cached_bundle = data
+        self._bundle_received_at = time.monotonic()
         tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
         idx = self._desired_tier_idx if 0 <= self._desired_tier_idx < 3 else 0
         if was_previewing and self.hud.isVisible() and idx == 0:
@@ -2636,6 +2754,10 @@ class HudAppController(QObject):
     def _expire_frame(self) -> None:
         print(f"[hud] {time.strftime('%H:%M:%S')} telemetry_timeout suppressed={self._hud_suppressed}", flush=True)
         self._latest_frame = None
+        if self._guide_scope is not None:
+            self._discard_guide()
+        if self._auto:
+            self._auto.cancel()
         # A stale cinematic flag must never lock out the player's shortcuts.
         if self._hud_suppressed:
             self._set_hud_suppressed(False)
@@ -2653,6 +2775,20 @@ class HudAppController(QObject):
         self.hud.hide()
         if not was_visible:
             self._on_hud_hidden()
+
+    def _discard_guide(self) -> None:
+        self._guide_generation += 1
+        self._request_in_flight = False
+        self._request_scope = None
+        self._cached_bundle = self._preview_bundle = None
+        self._cached_tier_idx = -1
+        self._desired_tier_idx = 0
+        self._progressive.reset()
+        self.hud.render_hint(
+            HudHint(game_id=self._active_game_id or "guide", title="引路人",
+                    body=f"按 {self._bindings.progressive_guide} 获取当前指引，按 {self._bindings.quick_ask} 提问。"),
+            show=self.hud.isVisible(),
+        )
 
     def _on_telemetry(self, frame: dict[str, Any]) -> None:
         gid = frame.get("game_id")
@@ -2704,10 +2840,20 @@ class HudAppController(QObject):
         except Exception:
             resolved_zname = raw_zname or (str(raw_zid) if raw_zid is not None else None)
         self._last_zone_label = resolved_zname
+        was_offline = self._latest_frame is None
         try:
             self._latest_frame = TelemetryFrame.model_validate(frame)
         except Exception:
-            pass
+            return
+        scope = guide_scope(self._latest_frame)
+        if scope != self._guide_scope:
+            self.quick_ask.reset_context()
+            if self._guide_scope is not None or self._guide_generation or self._cached_bundle:
+                self._discard_guide()
+            self._guide_scope = scope
+        elif scope and was_offline:
+            # A question answered while disconnected belongs to the offline session.
+            self._discard_guide()
         if self._resume_collectibles and not suppressed and self._latest_frame is not None:
             self._resume_collectibles = False
             self.collectibles_hud.show_nav()
@@ -2734,6 +2880,20 @@ class HudAppController(QObject):
             self._preview_bundle = None
             self._desired_tier_idx = 0
 
+        if self._auto and self._loop:
+            busy = (self._hud_suppressed or self._auto_hidden or self._request_in_flight
+                    or self.quick_ask.isVisible() or self._waypoint_picker is not None)
+            try:
+                hint = self._auto.tick(frame, self._loop, busy=busy,
+                                       reading=self.hud.isVisible() and time.monotonic() < self.hud._ttl_end_mono)
+                if hint:
+                    self._on_ws_hud_hint(hint.model_dump(), used_screen=True)
+            except Exception as exc:
+                self._auto.set_enabled(False)
+                if hasattr(self, "_auto_action"):
+                    self._auto_action.setChecked(False)
+                print(f"[auto] paused after {type(exc).__name__}", flush=True)
+
     def _on_event(self, event: dict[str, Any]) -> None:
         if event.get("type") in ("REGION_CHANGED", "OBJECTIVE_CHANGED", "GAME_CONNECTED"):
             self._progressive.reset()
@@ -2742,7 +2902,7 @@ class HudAppController(QObject):
             self._preview_bundle = None
             self._desired_tier_idx = 0
 
-    def _on_ws_hud_hint(self, payload: dict[str, Any]) -> None:
+    def _on_ws_hud_hint(self, payload: dict[str, Any], *, used_screen: bool = False) -> None:
         if self._hud_suppressed:
             return
         self._cached_bundle = None
@@ -2756,6 +2916,7 @@ class HudAppController(QObject):
             self._apply_game_theme(hint.game_id)
         self.hud.render_hint(
             hint,
+            used_screen=used_screen,
             zone_label=self._last_zone_label,
             live_frame=self._latest_frame,
             supplies_nav=self._compute_supplies_snapshot(),
@@ -2831,6 +2992,7 @@ class HudAppController(QObject):
         if self._native_windows:
             self.app.removeNativeEventFilter(self.hotkey_mgr)
         self.hotkey_mgr.unregister_all()
+        self.quick_ask.hide()
         self.collectibles_hud.hide()
         self.hud.hide()
         loop, task = self._loop, self._ws_task
@@ -2885,6 +3047,9 @@ def main() -> int:
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
     parser.add_argument("--game", default=None, help="Optional initial game_id")
     parser.add_argument("--self-test", action="store_true", help="Run headless HUD theme/layout self-test")
+    parser.add_argument("--auto-analysis", action="store_true", help="Enable game-specific foreground analysis")
+    parser.add_argument("--guide-screen-mode", choices=("auto", "always", "never"), default="auto",
+                        help="Screen capture policy for progressive guide requests")
     parser.add_argument("--include-in-capture", action="store_true", help="Include the HUD when recording a demo")
     parser.add_argument("--pinned", action="store_true", help="Keep HUD visible without auto-fading after TTL")
     args = parser.parse_args()
@@ -2903,7 +3068,8 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game, pinned=args.pinned)
+    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game, pinned=args.pinned,
+                                  auto_analysis=args.auto_analysis, guide_screen_mode=args.guide_screen_mode)
     controller.start_background_ws()
 
     def _sigint(_signum: int, _frame: Any) -> None:

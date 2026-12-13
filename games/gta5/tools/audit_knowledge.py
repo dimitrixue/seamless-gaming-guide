@@ -13,6 +13,7 @@ if not __package__:
 
 from core.guide_ingestor import validate_progressive_diversity
 from core.knowledge import FileKnowledgeEngine
+from games.gta5.rag_retriever import ASSASSINATION_KEYS
 
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
@@ -44,6 +45,21 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
                 for objective in item["objective_ids"]:
                     bindings[(item["chapter"], str(objective))].append(item)
 
+    story = json.loads((folder / "story_knowledge.json").read_text(encoding="utf-8"))
+    tickers = set()
+    for key in ASSASSINATION_KEYS:
+        mission = story["missions"][key]
+        guide = mission.get("stock_guide", [])
+        codes = {word for word in mission.get("stock_keywords", []) if word.isupper()}
+        actions = " ".join(row["action"] for row in guide)
+        if ([row["timing"] for row in guide] != ["任务前", "任务后"] or not codes
+                or tickers & codes or not all(code in actions for code in codes)
+                or not mission.get("stock_sources")):
+            issues[key] = ["invalid_stock_guide"]
+        tickers.update(codes)
+    if len(tickers) != 8:
+        conflicts.append("Expected eight stock tickers")
+
     scraps = [item for item in files["pois"] if item["category"] == "letter_scrap"]
     for point in scraps:
         note = point.get("summary", "")
@@ -65,7 +81,7 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
 
     return {
         "story_nodes": len(files["story_graph"]), "cards": len(files["cards"]),
-        "letter_scrap_locations": len(scraps),
+        "stock_tickers": sorted(tickers), "letter_scrap_locations": len(scraps),
         "pois": len(files["pois"]), "enemies": len(files["enemies"]),
         "hint_issues": issues, "conflicting_bindings": conflicts,
     }

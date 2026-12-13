@@ -100,10 +100,15 @@ def _has_fresh_legacy_telemetry(max_age_sec: float = 30.0) -> bool:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="启动 GTA V 故事模式的统一服务、HUD 和终端攻略")
     parser.add_argument("--file-bridge", action="store_true", help="启动旧版 Mod 的文件遥测桥接")
     parser.add_argument("--source", type=Path, help="覆盖文件桥接的遥测位置")
     parser.add_argument("--no-hud", action="store_true")
+    parser.add_argument("--no-auto-analysis", action="store_true", help="关闭后台自动识图和行情识别")
+    parser.add_argument("--exclude-from-capture", action="store_true", help="从系统截图和录屏中隐藏主浮窗和收集面板")
     parser.add_argument("--auto-hide", action="store_true", help="HUD 提示超时后自动隐藏（默认常驻显示）")
     parser.add_argument("--once", metavar="QUESTION")
     parser.add_argument("--screen-mode", choices=("auto", "always", "never"), default="auto")
@@ -141,7 +146,12 @@ def main() -> int:
                 _start(stack, "games.gta5.adapter", "gta5-bridge.log", "--server", SERVER, *source)
             hud_args = None
             if not args.no_hud and args.once is None:
-                hud_args = ["--server", SERVER, "--game", "gta5"]
+                hud_args = ["--server", SERVER, "--game", "gta5", "--guide-screen-mode", args.screen_mode]
+                if not args.no_auto_analysis and args.screen_mode != "never":
+                    hud_args.append("--auto-analysis")
+                    print("[gta5] 自动识图开启，前台游戏画面会发送到配置的视觉模型。托盘可暂停。", flush=True)
+                if not args.exclude_from_capture:
+                    hud_args.append("--include-in-capture")
                 if not args.auto_hide:
                     hud_args.append("--pinned")
 

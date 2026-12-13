@@ -14,7 +14,7 @@ import aiohttp
 
 from core.adapter_base import BaseGameAdapter, discover_manifests
 from core.guide_agent import LlmGuideAgent
-from core.interfaces import GuideRequest, HintLevel, ScreenMode
+from core.interfaces import GuideRequest, HintLevel, ScreenMode, guide_scope
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import TelemetryFrame, validate_telemetry_dict
@@ -231,6 +231,7 @@ async def _run_cli(args: argparse.Namespace) -> None:
                 "session_id": session_id,
                 "push_to_hud": args.push_to_hud,
                 "source": "cli",
+                "guide_scope": guide_scope(frame),
             }
             async with aiohttp.ClientSession() as session:
                 url = args.server.rstrip("/") + "/api/v1/guide/ask"

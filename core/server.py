@@ -14,8 +14,8 @@ from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
 from core.discovery import DiscoveryRecorder
-from core.guide_agent import LlmGuideAgent
-from core.interfaces import GuideRequest, LocalAdvisory
+from core.guide_agent import GuideContextChanged, LlmGuideAgent
+from core.interfaces import GuideRequest, LocalAdvisory, guide_scope
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import HudHint, TelemetryFrame, load_telemetry_schema, validate_telemetry_dict
@@ -53,6 +53,7 @@ def create_app(
             knowledge_engine=knowledge_engine,
             llm_client=llm_client,
             screen_capture=screen_service,
+            adapters=push_adapters,
         )
     else:
         screen_service = screen_capture
@@ -114,6 +115,7 @@ def create_app(
         return validate_telemetry_dict(frame.model_dump(mode="json"))
 
     async def _ingest(frame: TelemetryFrame) -> list[dict[str, Any]]:
+        agent.observe_frame(frame)
         current = LocalAdvisory.from_frame(frame)
         previous = LocalAdvisory.from_frame(state_hub.latest_frames.get(frame.game_id))
         events = await state_hub.ingest(frame)
@@ -127,6 +129,20 @@ def create_app(
         if game_id in push_adapters and not state_hub.frame_is_recent(game_id):
             return None
         return state_hub.latest_frames.get(game_id)
+
+    async def _run_guide(payload, guide_req, frame, operation):
+        # Check both sides of the await. A queued client request can already
+        # belong to a previous save, even before the model starts.
+        scope = guide_scope(frame)
+        if "guide_scope" in payload and payload["guide_scope"] != scope:
+            raise GuideContextChanged()
+        result = await operation(guide_req, frame)
+        if scope != guide_scope(_live_guide_frame(guide_req.game_id)):
+            raise GuideContextChanged()
+        return result
+
+    def _context_changed() -> web.Response:
+        return web.json_response({"error": "游戏进度已变化，请重新提问。", "code": "guide_context_changed"}, status=409)
 
     async def handle_post_telemetry(request: web.Request) -> web.Response:
         try:
@@ -274,7 +290,10 @@ def create_app(
             session_id=payload.get("session_id"),
             push_to_hud=bool(payload.get("push_to_hud")),
         )
-        answer = await agent.ask(guide_req, frame)
+        try:
+            answer = await _run_guide(payload, guide_req, frame, agent.ask)
+        except GuideContextChanged:
+            return _context_changed()
         if guide_req.push_to_hud:
             await state_hub.publish_hud_hint(answer.hud_hint.model_dump(mode="json"))
 
@@ -342,7 +361,10 @@ def create_app(
             session_id=payload.get("session_id"),
             push_to_hud=False,
         )
-        bundle = await agent.ask_progressive_bundle(guide_req, frame)
+        try:
+            bundle = await _run_guide(payload, guide_req, frame, agent.ask_progressive_bundle)
+        except GuideContextChanged:
+            return _context_changed()
         l1 = bundle.tiers["direction"]
         log_entry = {
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

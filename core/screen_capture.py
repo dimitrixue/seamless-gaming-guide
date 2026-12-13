@@ -409,6 +409,26 @@ class ScreenCaptureService:
             window_title=window_title,
         )
 
+    def capture_foreground(self, game_id: str) -> CapturedFrame:
+        """Automatic samples must stay inside a verified foreground game client."""
+        unavailable = CapturedFrame(ok=False, source="unavailable", error="foreground_unavailable")
+        if sys.platform != "win32":
+            return unavailable
+        from ctypes import wintypes as wt
+
+        _ensure_dpi_awareness()
+        procs, titles = self._window_hints(game_id)
+        window = _find_matching_window_win32(procs, titles, require_process=True)
+        foreground = ctypes.windll.user32.GetForegroundWindow
+        foreground.restype = wt.HWND
+        if not window or foreground() != window.hwnd:
+            return unavailable
+        image = ImageGrab.grab(bbox=window.client_rect, all_screens=True, include_layered_windows=False)
+        if (foreground() != window.hwnd or _current_window_match(window.hwnd, window.title) != window
+                or _is_all_black(image)):
+            return unavailable
+        return self._encode_and_optionally_save(image, game_id, "game_window", save=False)
+
     def capture(
         self,
         game_id: str,

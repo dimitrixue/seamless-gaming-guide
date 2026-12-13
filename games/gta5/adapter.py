@@ -5,10 +5,12 @@ import asyncio
 from datetime import datetime, timezone
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import time
 from typing import Any
+from uuid import uuid4
 
 import aiohttp
 
@@ -18,6 +20,7 @@ from core.models import (
     Capabilities,
     CoordSystem,
     EconomyState,
+    HudHint,
     ObjectiveState,
     Pose,
     RegionState,
@@ -32,7 +35,7 @@ from core.models import (
 
 from .evasion_copilot import _parse_optional_bool, _parse_optional_float, to_unified_telemetry_frame
 from .mission_guidance import MissionCoordinator
-from .rag_retriever import SCRIPT_TO_APPROACH, resolve_catalog_key, story_knowledge
+from .rag_retriever import ASSASSINATION_KEYS, SCRIPT_TO_APPROACH, resolve_catalog_key, story_knowledge
 
 
 GTA5_COORD_SYSTEM = CoordSystem(
@@ -86,7 +89,7 @@ def _build_hud_status_and_accent(frame: dict[str, Any], coord: Any) -> tuple[str
         accent_key = "wanted"
     elif protagonist_zh:
         accent_key = protagonist_en.lower()
-    elif (frame.get("objective") or {}).get("current_id"):
+    elif frame.get("objective"):
         accent_key = "mission_gold"
     else:
         accent_key = "franklin"
@@ -112,6 +115,58 @@ class Gta5Adapter(BaseGameAdapter):
         self.coordinator = MissionCoordinator()
         self._last_briefing: tuple[str, str | None] | None = None
         self._source_session: str | None = None
+        self._legacy_session = uuid4().hex
+        self._attempt = 0
+        self._stock_task: str | None = None
+        self._recent_stock: tuple[str, float] | None = None
+
+    def answer_question(self, question: str, frame: TelemetryFrame | None) -> HudHint | None:
+        q = question.casefold()
+        data = story_knowledge()
+        market = data["stock_market"]
+        missions = data["missions"]
+        active = (frame.extensions or {}).get("mission_key") if frame else None
+        if not active and self._recent_stock and time.monotonic() < self._recent_stock[1]:
+            active = self._recent_stock[0]
+        words = set(re.findall("[a-z]+", q))
+        matches = set()
+        ticker = False
+        for candidate in ASSASSINATION_KEYS:
+            mission = missions[candidate]
+            for word in (*mission["stock_keywords"], *mission["aliases"], mission["name"]):
+                if word.isascii() and word.isupper() and word.lower() in words:
+                    ticker = True
+                    matches.add(candidate)
+                elif not word.isupper() and word.casefold() in q:
+                    matches.add(candidate)
+        if not (ticker or re.search(r"炒股|股票|股市|股价|买.*股|投资组合|反弹股|bawsaq|lcn|21亿", q)
+                or ((matches or active in ASSASSINATION_KEYS or "暗杀" in q or "莱斯特" in q)
+                    and re.search(r"买|卖|抄底|止盈|涨|跌|反弹|收益|回报|峰值|赚钱|投资|错过|重玩", q))):
+            return None
+        key = next(iter(matches)) if len(matches) == 1 else None
+        if not matches and active in ASSASSINATION_KEYS and not re.search("全部|顺序|五个|五次", q):
+            key = active
+        title = "莱斯特 · 炒股顺序"
+        body = market["overview"]
+        if re.search(r"离线|断网|打不开|进不去|连不上|不可用|维护|不刷新|没网|单机版", q):
+            title, body = "交易所不可用", market["offline"]
+        elif key:
+            mission = missions[key]
+            title = mission["title_zh"] + " · 股票"
+            body = "\n".join(row["timing"] + " " + row["action"] for row in mission["stock_guide"])
+            if re.search(r"错过|忘了|没买|重玩", q):
+                body += "\n" + market["missed"]
+            elif re.search(r"卖|多久|几天|峰|收益|涨幅|回报|现在", q):
+                body += "\n" + market["peak"]
+            else:
+                body += "\n三位主角分开操作，按各自投资组合的实际涨幅判断。"
+        elif re.search(r"错过|忘了|没买|重玩", q):
+            title, body = "错过买点", market["missed"]
+        elif re.search(r"卖|多久|几天|峰|收益|回报|涨幅", q):
+            title, body = "怎么判断卖点", market["peak"]
+        elif re.search(r"手机|怎么操作|账户|持仓|在哪买|怎么买|三人|三位|角色", q):
+            title, body = "手机交易与角色切换", market["trade"]
+        return HudHint(game_id=self.game_id, title=title, body=body, ttl_sec=18)
 
     def read_raw(self) -> dict[str, Any] | None:
         try:
@@ -123,6 +178,14 @@ class Gta5Adapter(BaseGameAdapter):
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
         native = "location" in raw or "active_mission_script" in raw
         frame = self._transform_shvdn(raw) if native else self._transform_flat(raw)
+        if not native:
+            source = raw.get("source_session")
+            frame.extensions["guide_scope"] = json.dumps([
+                source if isinstance(source, str) and source else self._legacy_session,
+                "flat", raw.get("mission_name") or None,
+            ], separators=(",", ":"))
+        if native and isinstance(raw.get("source_session"), str):
+            frame.extensions["source_session"] = raw["source_session"]
         collected = raw.get("collected_item_ids")
         if isinstance(collected, list):
             frame.extensions["collected_item_ids"] = [item for item in collected if isinstance(item, str) and item]
@@ -146,10 +209,15 @@ class Gta5Adapter(BaseGameAdapter):
             if raw.get(field) is not None and not isinstance(raw[field], dict):
                 raise ValueError(f"SHVDN {field} must be an object")
         source_session = raw.get("source_session")
-        if isinstance(source_session, str) and source_session and source_session != self._source_session:
+        if not isinstance(source_session, str) or not source_session:
+            source_session = self._legacy_session
+        if source_session != self._source_session:
             self.coordinator = MissionCoordinator()
             self._last_briefing = None
             self._source_session = source_session
+            self._attempt = 0
+            self._recent_stock = None
+            self._stock_task = None
         script = str(raw.get("active_mission_script") or "")
         active = raw.get("is_mission_active") is True
         key = resolve_catalog_key(script) if active else None
@@ -161,7 +229,7 @@ class Gta5Adapter(BaseGameAdapter):
         coord = self.coordinator.evaluate(raw) if not paused else None
         mission = coord.mission if coord else None
         goal = mission.current_goal if mission and mission.stage_confidence == "confirmed" and mission.stage_id else None
-        objective_id = mission.stage_id if mission and key else None
+        objective_id = mission.stage_id if goal and key else None
         title = entry.get("title_zh")
         frame = to_unified_telemetry_frame(
             raw, chapter=entry.get("chapter") or self.coordinator.story_chapter, mission_key=key,
@@ -174,14 +242,29 @@ class Gta5Adapter(BaseGameAdapter):
             quest_ids = [key] + ([f"{key}:{route}"] if route else [])
             frame["objective"]["sub_objectives"] = [{"id": item, "kind": "quest"} for item in quest_ids]
         if coord:
+            if coord.reset_reason:
+                self._attempt += 1
+            pending = active and not objective_id and mission.phase != "failure_or_retry"
             reminder = mission.reminder if not coord.evasion.active else None
             reminder_title = None
             if not active:
                 self._last_briefing = None
+                if self._stock_task and not self._recent_stock:
+                    self._recent_stock = (self._stock_task, time.monotonic() + 120)
+                if self._recent_stock and time.monotonic() >= self._recent_stock[1]:
+                    self._stock_task = self._recent_stock = None
+                if self._stock_task and not coord.evasion.active and not reminder:
+                    previous = story_knowledge()["missions"][self._stock_task]
+                    reminder_title = previous["title_zh"] + " · 股票"
+                    reminder = "若任务已完成，请检查投资组合。\n" + previous["stock_guide"][1]["action"]
+                    self._stock_task = None
             elif key and mission.briefing and self._last_briefing != (key, route):
                 self._last_briefing = (key, route)
                 reminder_title = "任务红线与金牌"
                 reminder = "\n".join(filter(None, (reminder, mission.briefing)))
+            if active:
+                self._recent_stock = None
+                self._stock_task = key if key in ASSASSINATION_KEYS else None
             frame["extensions"].update(
                 mission_approach=route,
                 mission_briefing=mission.briefing or None,
@@ -195,12 +278,16 @@ class Gta5Adapter(BaseGameAdapter):
                 guidance_walkthrough=coord.l3_text,
                 guidance_bearing=coord.evasion.relative_bearing_deg if coord.primary_source != "mission" else None,
                 guidance_source=mission.source_ref,
-                guidance_has_evidence=not mission.knowledge_gap or coord.evasion.wanted_level > 0 or bool(reminder),
+                guidance_has_evidence=active or not mission.knowledge_gap or coord.evasion.wanted_level > 0 or bool(reminder),
                 guidance_reminder=reminder,
                 guidance_reminder_title=reminder_title,
                 stage_confidence=mission.stage_confidence,
                 objective_stage=goal,
+                guide_objective_pending=pending,
             )
+        frame["extensions"]["guide_scope"] = json.dumps(
+            [self._source_session, self._attempt, script if active else None], separators=(",", ":"),
+        )
         status_line, accent_key = _build_hud_status_and_accent(frame, coord)
         frame["extensions"]["hud_status_line"] = status_line
         frame["extensions"]["hud_accent_key"] = accent_key
@@ -322,10 +409,8 @@ async def run_bridge(adapter: Gta5Adapter, server_url: str, interval: float) -> 
                     last_timestamp = raw["timestamp"]
                     stale_sent = False
                 elif not _fresh_frame(raw) and not stale_sent:
-                    stale = adapter.transform({
-                        "active_mission_script": "freeroam", "is_mission_active": False,
-                        "is_cutscene_active": False,
-                    }).model_copy(update={"extensions": {"telemetry_stale": True}})
+                    # A gap retires the dialogue, but is not a mission completion.
+                    stale = adapter._transform_flat({}).model_copy(update={"extensions": {"telemetry_stale": True}})
                     async with client.post(f"{base}/api/v1/telemetry", json=stale.model_dump(mode="json")) as response:
                         response.raise_for_status()
                     stale_sent = True
