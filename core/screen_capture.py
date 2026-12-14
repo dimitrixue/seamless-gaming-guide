@@ -335,7 +335,11 @@ class ScreenCaptureService:
         image_path: str | Path | None = None,
         image_base64: str | None = None,
         save: bool = True,
+        game_only: bool = False,
     ) -> CapturedFrame:
+        if game_only:
+            image_path = image_base64 = None
+            save = False
         if image_base64:
             try:
                 raw_b64 = image_base64.strip()
@@ -377,21 +381,24 @@ class ScreenCaptureService:
         if sys.platform == "win32":
             _ensure_dpi_awareness()
             procs, titles = self._window_hints(game_id)
-            win = _find_matching_window_win32(procs, titles)
+            win = _find_matching_window_win32(procs, [] if game_only else titles)
+            if game_only and win and ctypes.windll.user32.GetForegroundWindow() != win.hwnd:
+                win = None
             if win is not None:
-                try:
-                    grabbed = ImageGrab.grab(bbox=win.client_rect, all_screens=True)
-                    if not _is_all_black(grabbed):
-                        return self._encode_and_optionally_save(
-                            grabbed,
-                            game_id,
-                            "game_window",
-                            window_title=win.title,
-                            save=save,
-                        )
-                    last_err = "window_grab_black_frame"
-                except Exception as exc:
-                    last_err = str(exc)
+                if not game_only:
+                    try:
+                        grabbed = ImageGrab.grab(bbox=win.client_rect, all_screens=True)
+                        if not _is_all_black(grabbed):
+                            return self._encode_and_optionally_save(
+                                grabbed,
+                                game_id,
+                                "game_window",
+                                window_title=win.title,
+                                save=save,
+                            )
+                        last_err = "window_grab_black_frame"
+                    except Exception as exc:
+                        last_err = str(exc)
 
                 try:
                     pw_img = _capture_hwnd_printwindow_win32(win.hwnd, win.window_rect)
@@ -416,6 +423,9 @@ class ScreenCaptureService:
                         )
                 except Exception as exc:
                     last_err = str(exc)
+
+        if game_only:
+            return CapturedFrame(ok=False, source="unavailable", error="game_window_unavailable")
 
         try:
             screen_img = ImageGrab.grab()

@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
-from aiohttp.test_utils import AioHTTPTestCase
-
+from core.interfaces import DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION
 from core.knowledge import FileKnowledgeEngine
 from core.models import TelemetryFrame
 from core.poi_matcher import (
@@ -20,6 +19,7 @@ from core.poi_matcher import (
 from core.server import create_app
 from games.re4_remake.adapter import Re4RemakeAdapter, _classify_re4_item_kind
 from games.re4_remake.tools.record_poi import record_poi, save_snapshot
+from tests.http_case import HttpTestCase
 
 
 def _village_square_raw() -> dict:
@@ -100,6 +100,18 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
     def setUp(self) -> None:
         self.engine = FileKnowledgeEngine()
         self.frame: TelemetryFrame = Re4RemakeAdapter().transform(_village_square_raw())
+
+    def test_generic_objective_prompt_does_not_select_unrelated_quest(self) -> None:
+        frame = Re4RemakeAdapter().transform({
+            "campaign": {"chapter_number": 6}, "stage_id": "47410",
+            "objective": {"purpose_id": 2304, "purpose_text": "逃离屠宰场"},
+            "quest_progress": {"orders": [{"quest_id": 10002, "phase_name": "InProgress"}]},
+        })
+        for query in ("", "当前目标是什么？", DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION):
+            ctx = self.engine.build_context(frame, query=query)
+            self.assertEqual(ctx["suggested_hud_hint"]["title"], "屠宰场脱出")
+        specific = self.engine.build_context(frame, query="渔场蝰蛇补刷点")
+        self.assertEqual(specific["suggested_hud_hint"]["title"], "渔场蝰蛇补刷点")
 
     def test_direction_labels_and_camera_normalization(self) -> None:
         self.assertEqual(bearing_to_direction_label(0.0), "正前方")
@@ -248,7 +260,7 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         self.assertEqual(nav.items[1].kind_label, "近战")
 
 
-class TestKnowledgeServerEndpoints(AioHTTPTestCase):
+class TestKnowledgeServerEndpoints(HttpTestCase):
     async def get_application(self):
         return create_app()
 

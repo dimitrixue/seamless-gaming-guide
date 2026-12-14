@@ -14,12 +14,13 @@ from pydantic import ValidationError as PydanticValidationError
 from core.adapter_base import GAMES_DIR, discover_manifests
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
-from core.interfaces import GuideRequest
+from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
+from core.voice import voice_socket
 
 
 HUB_KEY = web.AppKey("hub", StateHub)
@@ -56,6 +57,12 @@ def create_app(
         screen_service = screen_capture
         agent = guide_agent
 
+    async def close_clients(_app):
+        clients = (getattr(agent, "llm_client", None), getattr(screen_service, "llm_client", None))
+        for client in {c for c in clients if isinstance(c, OpenAICompatibleLlmClient)}:
+            await client.aclose()
+
+    app.on_cleanup.append(close_clients)
     app[HUB_KEY] = state_hub
     app[GAMES_DIR_KEY] = resolved_games_dir
     app[KNOWLEDGE_KEY] = knowledge_engine
@@ -182,6 +189,8 @@ def create_app(
             payload = await request.json()
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        if not isinstance(payload, dict):
+            return web.json_response({"error": "payload_must_be_object"}, status=400)
         game_id = payload.get("game_id") or state_hub.active_game_id
         if not game_id:
             return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
@@ -197,7 +206,10 @@ def create_app(
             await state_hub.publish_hud_hint(result["suggested_hud_hint"])
         return web.json_response(result)
 
-    async def handle_guide_ask(request: web.Request) -> web.Response:
+    async def handle_voice(request: web.Request):
+        return await voice_socket(request, state_hub, agent)
+
+    async def handle_guide(request: web.Request, *, progressive: bool = False) -> web.Response:
         try:
             payload = await request.json()
         except Exception as exc:
@@ -208,133 +220,63 @@ def create_app(
         game_id = payload.get("game_id") or state_hub.active_game_id
         if not game_id:
             return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
-
         question = str(payload.get("question") or "").strip()
+        if progressive and not question:
+            question = DEFAULT_PROGRESSIVE_QUESTION
         if not question:
             return web.json_response({"error": "missing_question"}, status=400)
-
-        hint_level = payload.get("hint_level") or "direction"
-        if hint_level not in ("direction", "approach", "walkthrough"):
-            return web.json_response({"error": f"invalid_hint_level: {hint_level}"}, status=400)
-
+        level = "direction" if progressive else payload.get("hint_level") or "direction"
+        if level not in ("direction", "approach", "walkthrough"):
+            return web.json_response({"error": f"invalid_hint_level: {level}"}, status=400)
         screen_mode = payload.get("screen_mode") or "auto"
         if screen_mode not in ("auto", "always", "never"):
             return web.json_response({"error": f"invalid_screen_mode: {screen_mode}"}, status=400)
 
-        include_screen_raw = payload.get("include_screen")
-        include_screen: bool | None = (
-            bool(include_screen_raw) if include_screen_raw is not None else None
-        )
-
-        frame = state_hub.latest_frames.get(str(game_id))
+        include = payload.get("include_screen")
         guide_req = GuideRequest(
-            game_id=str(game_id),
-            question=question,
-            hint_level=hint_level,
+            game_id=str(game_id), question=question, hint_level=level,
             player_correction=payload.get("player_correction"),
-            include_screen=include_screen,
-            screen_mode=screen_mode,
-            image_path=payload.get("image_path"),
-            image_base64=payload.get("image_base64"),
-            session_id=payload.get("session_id"),
-            push_to_hud=bool(payload.get("push_to_hud")),
+            include_screen=bool(include) if include is not None else None,
+            screen_mode=screen_mode, image_path=payload.get("image_path"),
+            image_base64=payload.get("image_base64"), session_id=payload.get("session_id"),
+            push_to_hud=not progressive and bool(payload.get("push_to_hud")),
         )
-        answer = await agent.ask(guide_req, frame)
-        if guide_req.push_to_hud:
-            await state_hub.publish_hud_hint(answer.hud_hint.model_dump(mode="json"))
+        frame = state_hub.latest_frames.get(guide_req.game_id)
+        if progressive:
+            result = await agent.ask_progressive_bundle(guide_req, frame)
+            tier = result.tiers["direction"]
+        else:
+            result = tier = await agent.ask(guide_req, frame)
+            if guide_req.push_to_hud:
+                await state_hub.publish_hud_hint(tier.hud_hint.model_dump(mode="json"))
 
+        hint = tier.hud_hint
+        source = str(payload.get("source") or ("hud_hotkey" if progressive else "api"))
         log_entry = {
             "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": str(payload.get("source") or "api"),
-            "game_id": answer.game_id,
-            "hint_level": answer.hint_level,
-            "title": answer.hud_hint.title,
-            "body": answer.hud_hint.body,
-            "direction_deg": answer.hud_hint.direction_deg,
-            "used_screen": answer.used_screen,
-            "screen_trigger_reason": answer.screen_trigger_reason,
-            "capture_path": (answer.capture_info or {}).get("saved_path"),
-            "latency_ms": (answer.llm_metrics or {}).get("latency_ms"),
-            "total_tokens": (answer.llm_metrics or {}).get("total_tokens"),
-            "zone_display_name": (answer.context_summary or {}).get("zone_display_name"),
-            "enemy_tactics": [e.model_dump(mode="json") for e in answer.enemy_tactics],
-            "cached": False,
+            "source": source, "game_id": result.game_id, "hint_level": hint.hint_level,
+            "title": hint.title, "body": hint.body, "direction_deg": hint.direction_deg,
+            "used_screen": result.used_screen, "screen_trigger_reason": result.screen_trigger_reason,
+            "capture_path": (result.capture_info or {}).get("saved_path"),
+            "latency_ms": result.llm_metrics.get("latency_ms"),
+            "total_tokens": result.llm_metrics.get("total_tokens"),
+            "zone_display_name": result.context_summary.get("zone_display_name"),
+            "enemy_tactics": [e.model_dump(mode="json") for e in tier.enemy_tactics],
+            "cached": bool(result.llm_metrics.get("cache_hit")),
         }
+        tag = "guide_bundle" if progressive else "guide"
+        fallback = f" fallback={result.fallback_reason}" if result.fallback_used else ""
         print(
-            f"[guide] source={log_entry['source']} level={log_entry['hint_level']} "
-            f"used_screen={log_entry['used_screen']} title={log_entry['title']!r} "
-            f"latency={log_entry['latency_ms']}ms tokens={log_entry['total_tokens']}",
+            f"[{tag}] source={source} level={hint.hint_level} used_screen={result.used_screen} "
+            f"title={hint.title!r} latency={result.llm_metrics.get('latency_ms', '-')}ms "
+            f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}{fallback}",
             flush=True,
         )
         await state_hub.publish_guide_log(log_entry)
-        return web.json_response(answer.model_dump(mode="json"))
+        return web.json_response(result.model_dump(mode="json"))
 
     async def handle_guide_progressive(request: web.Request) -> web.Response:
-        try:
-            payload = await request.json()
-        except Exception as exc:
-            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
-        if not isinstance(payload, dict):
-            return web.json_response({"error": "payload_must_be_object"}, status=400)
-
-        game_id = payload.get("game_id") or state_hub.active_game_id
-        if not game_id:
-            return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
-
-        question = str(
-            payload.get("question")
-            or "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。"
-        ).strip()
-        screen_mode = payload.get("screen_mode") or "auto"
-        if screen_mode not in ("auto", "always", "never"):
-            return web.json_response({"error": f"invalid_screen_mode: {screen_mode}"}, status=400)
-
-        include_screen_raw = payload.get("include_screen")
-        include_screen: bool | None = (
-            bool(include_screen_raw) if include_screen_raw is not None else None
-        )
-
-        frame = state_hub.latest_frames.get(str(game_id))
-        guide_req = GuideRequest(
-            game_id=str(game_id),
-            question=question,
-            hint_level="direction",
-            player_correction=payload.get("player_correction"),
-            include_screen=include_screen,
-            screen_mode=screen_mode,
-            image_path=payload.get("image_path"),
-            image_base64=payload.get("image_base64"),
-            session_id=payload.get("session_id"),
-            push_to_hud=False,
-        )
-        bundle = await agent.ask_progressive_bundle(guide_req, frame)
-        l1 = bundle.tiers["direction"]
-        log_entry = {
-            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": str(payload.get("source") or "hud_hotkey"),
-            "game_id": bundle.game_id,
-            "hint_level": "direction",
-            "title": l1.hud_hint.title,
-            "body": l1.hud_hint.body,
-            "direction_deg": l1.hud_hint.direction_deg,
-            "used_screen": bundle.used_screen,
-            "screen_trigger_reason": bundle.screen_trigger_reason,
-            "capture_path": (bundle.capture_info or {}).get("saved_path"),
-            "latency_ms": (bundle.llm_metrics or {}).get("latency_ms"),
-            "total_tokens": (bundle.llm_metrics or {}).get("total_tokens"),
-            "zone_display_name": (bundle.context_summary or {}).get("zone_display_name"),
-            "enemy_tactics": [e.model_dump(mode="json") for e in l1.enemy_tactics],
-            "cached": False,
-        }
-        fallback_note = f" fallback={bundle.fallback_reason}" if bundle.fallback_used else ""
-        print(
-            f"[guide_bundle] source={log_entry['source']} used_screen={log_entry['used_screen']} "
-            f"title={log_entry['title']!r} latency={log_entry['latency_ms']}ms "
-            f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}{fallback_note}",
-            flush=True,
-        )
-        await state_hub.publish_guide_log(log_entry)
-        return web.json_response(bundle.model_dump(mode="json"))
+        return await handle_guide(request, progressive=True)
 
     async def handle_guide_log(request: web.Request) -> web.Response:
         try:
@@ -454,7 +396,8 @@ def create_app(
             web.post("/api/v1/hud/hint", handle_post_hud_hint),
             web.get("/api/v1/context/{game_id}", handle_get_context),
             web.post("/api/v1/guide/query", handle_guide_query),
-            web.post("/api/v1/guide/ask", handle_guide_ask),
+            web.get("/ws/voice", handle_voice),
+            web.post("/api/v1/guide/ask", handle_guide),
             web.post("/api/v1/guide/progressive", handle_guide_progressive),
             web.post("/api/v1/guide/log", handle_guide_log),
             web.post("/api/v1/guide/reset", handle_guide_reset),

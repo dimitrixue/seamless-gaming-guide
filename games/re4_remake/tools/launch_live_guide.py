@@ -2,20 +2,19 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import signal
 import subprocess
 import sys
 import time
-from typing import IO
+from contextlib import ExitStack
+from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
 
 from core.hotkeys import load_hotkey_bindings
-
+from games.re4_remake.adapter import DEFAULT_TELEMETRY_SOURCE, STALE_AFTER_SEC
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_TELEMETRY_SOURCE = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
 RUNTIME_DIR = REPO_ROOT / "data" / "runtime"
 SERVER_LOG_PATH = RUNTIME_DIR / "server.log"
 ADAPTER_LOG_PATH = RUNTIME_DIR / "re4_adapter.log"
@@ -34,7 +33,9 @@ def _tail_lines(path: Path, max_lines: int = 20) -> str:
     if not path.is_file():
         return "(log file not created)"
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        with path.open("rb") as log:
+            log.seek(max(0, path.stat().st_size - 65536))
+            lines = log.read().decode("utf-8", errors="replace").splitlines()
         return "\n".join(lines[-max_lines:]) if lines else "(log file is empty)"
     except OSError as exc:
         return f"(unable to read log: {exc})"
@@ -44,7 +45,14 @@ def _stop_process(proc: subprocess.Popen[bytes] | None, name: str) -> None:
     if proc is None or proc.poll() is not None:
         return
     try:
-        proc.terminate()
+        if sys.platform == "win32" and name == "core.hud_overlay":
+            # Allow the audio worker to restore the game session before exiting.
+            try:
+                proc.send_signal(signal.CTRL_BREAK_EVENT)
+            except OSError:
+                proc.terminate()
+        else:
+            proc.terminate()
         proc.wait(timeout=3.0)
     except subprocess.TimeoutExpired:
         proc.kill()
@@ -62,7 +70,9 @@ def _describe_telemetry_source(source: Path) -> str:
         stage = raw.get("stage_id")
         obj = (raw.get("objective") or {}).get("purpose_text")
         if raw.get("position"):
-            return f"已就绪 (stage={stage}, obj={obj or '无'})"
+            age = max(0, time.time() - source.stat().st_mtime)
+            status = "已就绪" if age <= STALE_AFTER_SEC else f"历史快照，已 {age:.0f} 秒未更新"
+            return f"{status} (stage={stage}, obj={obj or '无'})"
         return f"文件存在但暂未进入可操控角色 ({err or 'waiting_for_player'})"
     except Exception as exc:
         return f"文件存在但读取中 ({exc})"
@@ -89,16 +99,25 @@ def main() -> int:
     parser.add_argument("--no-hud", action="store_true", help="Disable transparent HUD overlay and global hotkeys")
     parser.add_argument("--once", default=None, help="Optional single question (non-interactive)")
     args = parser.parse_args()
+    if not 0 < args.interval < float("inf"):
+        parser.error("--interval must be positive and finite")
 
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
     connect_host = "127.0.0.1" if args.host in ("0.0.0.0", "::") else args.host
     server_url = f"http://{connect_host}:{args.port}"
 
     creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
-    server_proc: subprocess.Popen[bytes] | None = None
-    adapter_proc: subprocess.Popen[bytes] | None = None
-    hud_proc: subprocess.Popen[bytes] | None = None
-    log_handles: list[IO[str]] = []
+    resources = ExitStack()
+
+    def launch(module: str, log_path: Path, *arguments: str) -> subprocess.Popen[bytes]:
+        log = resources.enter_context(log_path.open("a", encoding="utf-8"))
+        proc = subprocess.Popen(
+            [sys.executable, "-u", "-m", module, *arguments], cwd=REPO_ROOT,
+            stdout=log, stderr=subprocess.STDOUT, creationflags=creationflags,
+        )
+        resources.callback(_stop_process, proc, module)
+        return proc
+
     reused_server = False
 
     def _handle_signal(_signum: int, _frame: object) -> None:
@@ -112,26 +131,7 @@ def main() -> int:
             reused_server = True
             print(f"[launcher] 检测到运行中的统一服务，直接复用: {server_url}")
         else:
-            server_log = SERVER_LOG_PATH.open("a", encoding="utf-8")
-            log_handles.append(server_log)
-            server_cmd = [
-                sys.executable,
-                "-u",
-                "-m",
-                "core.server",
-                "--host",
-                args.host,
-                "--port",
-                str(args.port),
-            ]
-            server_proc = subprocess.Popen(
-                server_cmd,
-                cwd=str(REPO_ROOT),
-                stdout=server_log,
-                stderr=subprocess.STDOUT,
-                creationflags=creationflags,
-            )
-
+            server_proc = launch("core.server", SERVER_LOG_PATH, "--host", args.host, "--port", str(args.port))
             deadline = time.monotonic() + 10.0
             while time.monotonic() < deadline:
                 if server_proc.poll() is not None:
@@ -146,26 +146,9 @@ def main() -> int:
                 print(_tail_lines(SERVER_LOG_PATH), file=sys.stderr)
                 return 1
 
-        adapter_log = ADAPTER_LOG_PATH.open("a", encoding="utf-8")
-        log_handles.append(adapter_log)
-        adapter_cmd = [
-            sys.executable,
-            "-u",
-            "-m",
-            "games.re4_remake.adapter",
-            "--source",
-            str(args.source),
-            "--server",
-            server_url,
-            "--interval",
-            str(args.interval),
-        ]
-        adapter_proc = subprocess.Popen(
-            adapter_cmd,
-            cwd=str(REPO_ROOT),
-            stdout=adapter_log,
-            stderr=subprocess.STDOUT,
-            creationflags=creationflags,
+        adapter_proc = launch(
+            "games.re4_remake.adapter", ADAPTER_LOG_PATH,
+            "--source", str(args.source), "--server", server_url, "--interval", str(args.interval),
         )
 
         # Allow bridge a brief moment to push initial frame if telemetry is already active
@@ -178,25 +161,7 @@ def main() -> int:
         hud_status = "未启用 (--no-hud / --once)"
         if not args.no_hud and not args.once:
             start_log_size = HUD_LOG_PATH.stat().st_size if HUD_LOG_PATH.is_file() else 0
-            hud_log = HUD_LOG_PATH.open("a", encoding="utf-8")
-            log_handles.append(hud_log)
-            hud_cmd = [
-                sys.executable,
-                "-u",
-                "-m",
-                "core.hud_overlay",
-                "--server",
-                server_url,
-                "--game",
-                "re4_remake",
-            ]
-            hud_proc = subprocess.Popen(
-                hud_cmd,
-                cwd=str(REPO_ROOT),
-                stdout=hud_log,
-                stderr=subprocess.STDOUT,
-                creationflags=creationflags,
-            )
+            hud_proc = launch("core.hud_overlay", HUD_LOG_PATH, "--server", server_url, "--game", "re4_remake")
             hud_deadline = time.monotonic() + 2.5
             hud_ready = False
             while time.monotonic() < hud_deadline:
@@ -229,7 +194,7 @@ def main() -> int:
         print(f"- 风格化 HUD: {hud_status}", flush=True)
         print(
             f"- 全局热键: {bindings.progressive_guide}=L1→L2→L3+VLM | {bindings.toggle_collectibles}=全收集导航 | "
-            f"{bindings.screen_analyze}=单独看图 | {bindings.quick_ask}=提问/纠偏 | {bindings.toggle_hud}=显隐HUD",
+            f"{bindings.voice_assistant}=按住语音 | {bindings.fade_hint}=渐隐主提示 | {bindings.toggle_hud}=显隐HUD",
             flush=True,
         )
         print(f"- 后台日志: {SERVER_LOG_PATH} | {ADAPTER_LOG_PATH} | {HUD_LOG_PATH}", flush=True)
@@ -262,14 +227,7 @@ def main() -> int:
     finally:
         signal.signal(signal.SIGINT, prev_sigint)
         signal.signal(signal.SIGTERM, prev_sigterm)
-        _stop_process(hud_proc, "hud_overlay")
-        _stop_process(adapter_proc, "re4_adapter")
-        _stop_process(server_proc, "server")
-        for handle in log_handles:
-            try:
-                handle.close()
-            except OSError:
-                pass
+        resources.close()
 
 
 if __name__ == "__main__":

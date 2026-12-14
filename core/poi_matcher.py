@@ -210,7 +210,7 @@ def _distance_3d(a: Vec3, b: Vec3) -> float:
     return math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2)
 
 
-def _observer_yaw_deg(frame: TelemetryFrame) -> float | None:
+def observer_yaw_deg(frame: TelemetryFrame) -> float | None:
     if frame.pose is None:
         return None
     if frame.pose.camera is not None and frame.pose.camera.yaw_deg is not None:
@@ -237,7 +237,7 @@ def match_pois(
 
     observer_pos = frame.pose.position if frame.pose else None
     coord_sys = frame.pose.coord_system if frame.pose else None
-    observer_yaw = _observer_yaw_deg(frame)
+    observer_yaw = observer_yaw_deg(frame)
 
     current_chapter: int | None = None
     if frame.region and isinstance(frame.region.chapter, int):
@@ -362,7 +362,7 @@ def build_collectible_navigation(
 
     observer_pos = frame.pose.position if frame.pose else None
     coord_sys = frame.pose.coord_system if frame.pose else None
-    observer_yaw = _observer_yaw_deg(frame)
+    observer_yaw = observer_yaw_deg(frame)
 
     items: list[CollectibleNavItem] = []
     counter_map: dict[tuple[str, str], int] = {}
@@ -593,7 +593,7 @@ def resolve_anchor_state(
 
     observer_pos = frame.pose.position if frame.pose else None
     coord_sys = frame.pose.coord_system if frame.pose else None
-    observer_yaw = _observer_yaw_deg(frame)
+    observer_yaw = observer_yaw_deg(frame)
     if observer_pos is None:
         return {"status": "static", "text": "附近区域", "bearing_deg": None, "distance_m": None}
 

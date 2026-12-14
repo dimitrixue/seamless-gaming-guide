@@ -12,6 +12,7 @@ if exist "D:\Anaconda\python.exe" (
 )
 
 cd /d "%~dp0"
+if exist ".venv\Scripts\python.exe" set "PYTHON_EXE=%CD%\.venv\Scripts\python.exe"
 title RE4 Seamless Gaming Guide
 "%PYTHON_EXE%" -m games.re4_remake.tools.launch_live_guide %*
 set "EXIT_CODE=%ERRORLEVEL%"

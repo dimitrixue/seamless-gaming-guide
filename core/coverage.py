@@ -512,7 +512,7 @@ def render_coverage_markdown(report: dict[str, Any]) -> str:
         f"| 区域覆盖问题 (`zone_issues`) | **{summary['zone_issues']}** | 缺少中文地名 (`unnamed_zone`) 或无任何节点/卡片/POI 覆盖 (`uncovered_zone`) |",
         f"| 敌人/BOSS 映射问题 (`hostile_issues`) | **{summary['hostile_issues']}** | 高血量未映射精英 (`unmapped_elite`) 或被章节/区域门控误挡 (`gated_mapping`) |",
         f"| 关键物品 POI 缺口 (`missing_pois`) | **{summary['missing_pois']}** | 高优武器/关键推进道具附近缺少静态 POI 锚点 |",
-        f"| F9 玩家纠偏热点 (`correction_hotspots`) | **{summary['correction_hotspots']}** | 高频触发人工纠偏的 `(章节, 区域, 目标)` 组合 |",
+        f"| 玩家纠偏热点 (`correction_hotspots`) | **{summary['correction_hotspots']}** | 高频触发人工纠偏的 `(章节, 区域, 目标)` 组合 |",
         "",
     ]
 

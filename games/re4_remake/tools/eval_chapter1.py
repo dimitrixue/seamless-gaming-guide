@@ -13,11 +13,10 @@ from core.interfaces import GuideRequest
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.screen_capture import ScreenCaptureService
-from games.re4_remake.adapter import Re4RemakeAdapter
+from games.re4_remake.adapter import DEFAULT_TELEMETRY_SOURCE, STALE_AFTER_SEC, Re4RemakeAdapter
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-LIVE_TELEMETRY_PATH = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
 DEFAULT_REPORT_PATH = REPO_ROOT / "data" / "runtime" / "eval_chapter1_report.json"
 VLM_SCENE_IMAGE = REPO_ROOT / "data" / "runtime" / "captures" / "eval_ch1_farm_vlm.jpg"
 
@@ -433,19 +432,23 @@ async def run_evaluation() -> dict[str, Any]:
 
     # Live RE4 status & real capture probe
     live_info: dict[str, Any] = {
-        "telemetry_file_exists": LIVE_TELEMETRY_PATH.is_file(),
+        "telemetry_file_exists": DEFAULT_TELEMETRY_SOURCE.is_file(),
         "telemetry_status": "missing",
         "live_capture": None,
         "live_guide_answer": None,
     }
-    if LIVE_TELEMETRY_PATH.is_file():
-        live_adapter = Re4RemakeAdapter(source_path=LIVE_TELEMETRY_PATH)
+    if DEFAULT_TELEMETRY_SOURCE.is_file():
+        live_adapter = Re4RemakeAdapter(source_path=DEFAULT_TELEMETRY_SOURCE)
         raw_live = live_adapter.read_raw()
         if raw_live is not None:
             live_frame = live_adapter.transform(raw_live)
             live_info["raw_error"] = raw_live.get("error")
             live_info["capabilities"] = live_frame.capabilities.model_dump(mode="json") if live_frame.capabilities else None
-            if live_frame.pose and live_frame.pose.position is not None:
+            age = live_frame.meta.source_age_sec
+            live_info["source_age_sec"] = age
+            if age is None or age > STALE_AFTER_SEC:
+                live_info["telemetry_status"] = "stale_snapshot"
+            elif live_frame.pose and live_frame.pose.position is not None:
                 live_info["telemetry_status"] = "in_game_active"
                 live_ans = await agent.ask(
                     GuideRequest(

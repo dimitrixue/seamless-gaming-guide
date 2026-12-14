@@ -9,6 +9,9 @@ from core.models import HudHint, TelemetryFrame
 HintLevel = Literal["direction", "approach", "walkthrough"]
 ScreenMode = Literal["auto", "always", "never"]
 
+DEFAULT_GUIDE_QUESTION = "结合我当前位置、状态与目标，给出当前最关键的指引。"
+DEFAULT_PROGRESSIVE_QUESTION = "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。"
+
 
 @dataclass
 class GuideRequest:
@@ -22,6 +25,7 @@ class GuideRequest:
     image_base64: str | None = None
     session_id: str | None = None
     push_to_hud: bool = False
+    voice: bool = False
 
 
 class ScreenPerceptionProtocol(Protocol):

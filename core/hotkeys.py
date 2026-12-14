@@ -7,7 +7,7 @@ import sys
 import time
 from typing import Any, Callable
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from core.interfaces import HintLevel
 
@@ -77,8 +77,8 @@ class HotkeyBindings(BaseModel):
 
     progressive_guide: str = "Alt+G"
     toggle_collectibles: str = "Alt+H"
-    screen_analyze: str = "F8"
-    quick_ask: str = "F9"
+    voice_assistant: str = Field("F8", validation_alias=AliasChoices("voice_assistant", "screen_analyze"))
+    fade_hint: str = Field("F9", validation_alias=AliasChoices("fade_hint", "quick_ask"))
     toggle_hud: str = "F10"
 
 
@@ -188,6 +188,10 @@ VK_LWIN = 0x5B
 VK_RWIN = 0x5C
 
 
+def hotkey_held(spec: str) -> bool:
+    return _is_combo_down_win32(*parse_hotkey(spec))
+
+
 def _is_combo_down_win32(mods: int, vk: int) -> bool:
     if sys.platform != "win32":
         return False
@@ -220,8 +224,8 @@ class Win32HotkeyManager(_QtNativeFilterBase):
 
     ACTION_IDS: dict[str, int] = {
         "progressive_guide": 0x4101,
-        "screen_analyze": 0x4102,
-        "quick_ask": 0x4103,
+        "voice_assistant": 0x4102,
+        "fade_hint": 0x4103,
         "toggle_hud": 0x4104,
         "toggle_collectibles": 0x4105,
     }
@@ -300,7 +304,7 @@ class Win32HotkeyManager(_QtNativeFilterBase):
             return False, 0
         try:
             ev_name = bytes(event_type)
-            if ev_name != b"windows_generic_MSG":
+            if ev_name not in (b"windows_generic_MSG", b"windows_dispatcher_MSG"):
                 return False, 0
             import ctypes.wintypes as wt
 

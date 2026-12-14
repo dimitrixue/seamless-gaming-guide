@@ -2,19 +2,21 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from datetime import datetime
 import importlib
 import inspect
 import json
-from pathlib import Path
 import sys
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import aiohttp
 
 from core.adapter_base import BaseGameAdapter, discover_manifests
 from core.guide_agent import LlmGuideAgent
-from core.interfaces import GuideRequest, HintLevel, ScreenMode
+from core.http_client import client_session
+from core.interfaces import DEFAULT_GUIDE_QUESTION, GuideRequest, HintLevel, ScreenMode
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import TelemetryFrame, validate_telemetry_dict
@@ -160,7 +162,7 @@ async def _stream_live_logs(server_url: str, get_prompt: Any) -> None:
     ws_url = server_url.rstrip("/").replace("http://", "ws://").replace("https://", "wss://") + "/ws/stream"
     while True:
         try:
-            async with aiohttp.ClientSession() as session:
+            async with client_session() as session:
                 async with session.ws_connect(ws_url, heartbeat=15.0) as ws:
                     async for msg in ws:
                         if msg.type == aiohttp.WSMsgType.TEXT:
@@ -197,7 +199,7 @@ async def _run_cli(args: argparse.Namespace) -> None:
             frame = _load_frame_from_file(args.telemetry_file, args.game)
             return args.game or frame.game_id, frame
         if args.server:
-            async with aiohttp.ClientSession() as session:
+            async with client_session() as session:
                 url = args.server.rstrip("/") + "/api/v1/state"
                 async with session.get(url) as resp:
                     state_data = await resp.json()
@@ -219,30 +221,10 @@ async def _run_cli(args: argparse.Namespace) -> None:
         correction: str | None = None,
         image_path: str | None = None,
     ) -> None:
-        game_id, frame = await resolve_game_and_frame()
-        if args.server:
-            payload = {
-                "game_id": game_id,
-                "question": question,
-                "hint_level": level,
-                "screen_mode": mode,
-                "player_correction": correction,
-                "image_path": image_path,
-                "session_id": session_id,
-                "push_to_hud": args.push_to_hud,
-                "source": "cli",
-            }
-            async with aiohttp.ClientSession() as session:
-                url = args.server.rstrip("/") + "/api/v1/guide/ask"
-                async with session.post(url, json=payload) as resp:
-                    data = await resp.json()
-                    if resp.status >= 400:
-                        print(f"[error {resp.status}] {data}")
-                        return
-                    _print_answer(data)
-            return
-
-        assert agent is not None
+        if args.server and args.game and not args.telemetry_file:
+            game_id, frame = args.game, None
+        else:
+            game_id, frame = await resolve_game_and_frame()
         req = GuideRequest(
             game_id=game_id,
             question=question,
@@ -253,17 +235,34 @@ async def _run_cli(args: argparse.Namespace) -> None:
             session_id=session_id,
             push_to_hud=args.push_to_hud,
         )
+        if args.server:
+            payload = {**asdict(req), "source": "cli"}
+            async with client_session() as session:
+                url = args.server.rstrip("/") + "/api/v1/guide/ask"
+                async with session.post(url, json=payload) as resp:
+                    data = await resp.json()
+                    if resp.status >= 400:
+                        print(f"[error {resp.status}] {data}")
+                        return
+                    _print_answer(data)
+            return
+
+        assert agent is not None
         ans = await agent.ask(req, frame)
         _print_answer(ans.model_dump(mode="json"))
 
     if args.once:
-        await ask_once(
-            args.once,
-            level=hint_level,
-            mode=screen_mode,
-            correction=args.player_correction,
-            image_path=args.image_path,
-        )
+        try:
+            await ask_once(
+                args.once,
+                level=hint_level,
+                mode=screen_mode,
+                correction=args.player_correction,
+                image_path=args.image_path,
+            )
+        finally:
+            if agent is not None:
+                await agent.llm_client.aclose()
         return
 
     print(
@@ -272,7 +271,7 @@ async def _run_cli(args: argparse.Namespace) -> None:
         "  screen [问题] (单帧截屏分析) | /img <路径> | <问题> | /correct <纠偏> | <问题>\n"
         "  /mode auto|always|never | state | reset | quit"
     )
-    default_context_q = "结合我当前位置、状态与目标，给出当前最关键的指引。"
+    tier_map: dict[str, HintLevel] = {"l1": "direction", "l2": "approach", "l3": "walkthrough"}
     default_screen_q = "请结合当前游戏画面与遥测，告诉我眼前最值得注意的目标、机关或下一步指引。"
     log_task: asyncio.Task[None] | None = None
     if args.server:
@@ -291,28 +290,14 @@ async def _run_cli(args: argparse.Namespace) -> None:
             low = line.lower()
             if low in ("/quit", "/exit", "quit", "exit"):
                 break
-            if low in ("l1", "l2", "l3"):
-                tier_map: dict[str, HintLevel] = {"l1": "direction", "l2": "approach", "l3": "walkthrough"}
-                hint_level = tier_map[low]
-                await ask_once(default_context_q, level=hint_level, mode=screen_mode)
-                continue
-            if low == "/l1":
-                hint_level = "direction"
-                print("已切换为 L1 (direction)")
-                continue
-            if low == "/l2":
-                hint_level = "approach"
-                print("已切换为 L2 (approach)")
-                continue
-            if low == "/l3":
-                hint_level = "walkthrough"
-                print("已切换为 L3 (walkthrough)")
-                continue
-            if low.startswith(("/l1 ", "/l2 ", "/l3 ")):
-                cmd, q = line.split(None, 1)
-                tier_map = {"/l1": "direction", "/l2": "approach", "/l3": "walkthrough"}
-                hint_level = tier_map[cmd.lower()]
-                await ask_once(q.strip() or default_context_q, level=hint_level, mode=screen_mode)
+            cmd, _, question = line.partition(" ")
+            tier = cmd.lower().removeprefix("/")
+            if low in tier_map or (cmd.startswith("/") and tier in tier_map):
+                hint_level = tier_map[tier]
+                if cmd.startswith("/") and not question:
+                    print(f"已切换为 {tier.upper()} ({hint_level})")
+                else:
+                    await ask_once(question.strip() or DEFAULT_GUIDE_QUESTION, level=hint_level, mode=screen_mode)
                 continue
             if low.startswith("/mode "):
                 cand = line.split(None, 1)[1].strip().lower()
@@ -331,7 +316,7 @@ async def _run_cli(args: argparse.Namespace) -> None:
                 continue
             if low in ("/reset", "reset"):
                 if args.server:
-                    async with aiohttp.ClientSession() as session:
+                    async with client_session() as session:
                         await session.post(
                             args.server.rstrip("/") + "/api/v1/guide/reset",
                             json={"session_id": session_id},
@@ -341,32 +326,26 @@ async def _run_cli(args: argparse.Namespace) -> None:
                 print(f"已重置会话记忆: {session_id}")
                 continue
 
-            if low in ("screen", "/screen"):
-                await ask_once(default_screen_q, level=hint_level, mode="always")
+            if cmd.lower() in ("screen", "/screen"):
+                await ask_once(question.strip() or default_screen_q, level=hint_level, mode="always")
                 continue
-            if low.startswith(("screen ", "/screen ")):
-                q = line.split(None, 1)[1].strip()
-                await ask_once(q or default_screen_q, level=hint_level, mode="always")
-                continue
-            if low.startswith("/img "):
-                rest = line[len("/img ") :].strip()
-                if "|" not in rest:
-                    print("用法: /img <图片路径> | <问题>")
+            if cmd.lower() in ("/img", "/correct"):
+                is_image = cmd.lower() == "/img"
+                argument, sep, query = question.partition("|")
+                if not sep:
+                    print("用法: /img <图片路径> | <问题>" if is_image else "用法: /correct <纠偏说明> | <问题>")
                     continue
-                img_p, q = [part.strip() for part in rest.split("|", 1)]
-                await ask_once(q, level=hint_level, mode="always", image_path=img_p)
-                continue
-            if low.startswith("/correct "):
-                rest = line[len("/correct ") :].strip()
-                if "|" not in rest:
-                    print("用法: /correct <纠偏说明> | <问题>")
-                    continue
-                corr, q = [part.strip() for part in rest.split("|", 1)]
-                await ask_once(q, level=hint_level, mode=screen_mode, correction=corr)
+                await ask_once(
+                    query.strip(), level=hint_level, mode="always" if is_image else screen_mode,
+                    image_path=argument.strip() if is_image else None,
+                    correction=None if is_image else argument.strip(),
+                )
                 continue
 
             await ask_once(line, level=hint_level, mode=screen_mode)
     finally:
+        if agent is not None:
+            await agent.llm_client.aclose()
         if log_task is not None:
             log_task.cancel()
             try:

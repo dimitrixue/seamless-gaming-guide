@@ -2,15 +2,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
+import json
+import re
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
-import hashlib
-import json
-import os
 from pathlib import Path
-import re
-import sys
 from typing import Any
 from urllib.parse import urlparse
 
@@ -18,8 +17,14 @@ import aiohttp
 from bs4 import BeautifulSoup
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.http_client import client_session
 from core.knowledge import FileKnowledgeEngine, KnowledgeCard, StoryNode
-from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
+from core.llm_client import (
+    OpenAICompatibleLlmClient,
+    extract_json_object,
+    load_llm_config,
+)
+from core.skeleton import atomic_write_text, derive_zone_groups
 
 
 class GuideSourceEntry(BaseModel):
@@ -140,13 +145,6 @@ def _infer_source_group(entry: GuideSourceEntry) -> str:
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _atomic_write_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_text(text, encoding="utf-8")
-    os.replace(tmp_path, path)
 
 
 def _decode_html_bytes(raw: bytes) -> str:
@@ -276,7 +274,7 @@ async def fetch_source_document(
             pass
 
     own_session = session is None
-    active_session = session or aiohttp.ClientSession(
+    active_session = session or client_session(
         timeout=aiohttp.ClientTimeout(total=timeout_sec),
         headers={"User-Agent": _DEFAULT_USER_AGENT},
     )
@@ -295,7 +293,7 @@ async def fetch_source_document(
         raw_html = _decode_html_bytes(raw_bytes)
         text = _clean_html_to_text(raw_html, selector=entry.selector)
         if cache_file is not None and text:
-            _atomic_write_text(
+            atomic_write_text(
                 cache_file,
                 json.dumps(
                     {
@@ -332,24 +330,6 @@ async def fetch_source_document(
     finally:
         if own_session:
             await active_session.close()
-
-
-def _extract_json_object(raw_text: str) -> dict[str, Any]:
-    text = (raw_text or "").strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*", "", text)
-        text = re.sub(r"\s*```$", "", text).strip()
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        start = text.find("{")
-        end = text.rfind("}")
-        if start == -1 or end <= start:
-            raise ValueError("LLM output did not contain a valid JSON object")
-        parsed = json.loads(text[start : end + 1])
-    if not isinstance(parsed, dict):
-        raise ValueError("Extracted JSON root must be an object")
-    return parsed
 
 
 def _join_docs_text_by_group(
@@ -819,7 +799,7 @@ async def _call_llm_json(
         if resp is None:
             continue
         try:
-            parsed = _extract_json_object(resp.content)
+            parsed = extract_json_object(resp.content)
             metrics = {
                 "model": resp.model,
                 "latency_ms": resp.latency_ms,
@@ -835,26 +815,6 @@ async def _call_llm_json(
     raise ValueError(f"{label} JSON extraction failed: {last_exc}") from last_exc
 
 
-def _build_extraction_prompt(
-    game_id: str,
-    chapter: int,
-    chapter_index: dict[str, Any],
-    catalog_index: dict[str, Any],
-    primary_docs: list[FetchedDocument],
-    verify_docs: list[FetchedDocument],
-    existing_pack: Any | None = None,
-) -> str:
-    context_obj = _build_chapter_context_obj(
-        game_id=game_id,
-        chapter=chapter,
-        chapter_index=chapter_index,
-        catalog_index=catalog_index,
-        existing_pack=existing_pack,
-    )
-    primary_text, verify_text = _join_chapter_sources(primary_docs, verify_docs)
-    return _build_story_nodes_prompt(context_obj, primary_text, verify_text)
-
-
 async def extract_chapter_draft(
     game_id: str,
     chapter: int,
@@ -864,6 +824,7 @@ async def extract_chapter_draft(
     verify_docs: list[FetchedDocument],
     llm_client: OpenAICompatibleLlmClient,
     existing_pack: Any | None = None,
+    *, nodes_only: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run multi-pass (Pass 1 + Pass 2A + Pass 2B) LLM extraction for a single chapter."""
     context_obj = _build_chapter_context_obj(
@@ -882,79 +843,36 @@ async def extract_chapter_draft(
         "total_tokens": 0,
     }
 
-    # Pass 1: StoryNodes
-    p1_raw, m1 = await _call_llm_json(
-        llm_client,
-        [
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": _build_story_nodes_prompt(context_obj, primary_text, verify_text)},
-        ],
-        label=f"Ch{chapter} Pass1(story_nodes)",
-    )
-    _accumulate_metrics(agg_metrics, m1)
+    async def extract(prompt: str, label: str) -> dict[str, Any]:
+        part, metrics = await _call_llm_json(
+            llm_client,
+            [{"role": "system", "content": _SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+            label=f"Ch{chapter} {label}",
+        )
+        _accumulate_metrics(agg_metrics, metrics)
+        return part
 
-    # Pass 2A: Puzzles / Bosses / Encounters / Tactics / Hazards
-    p2a_raw, m2a = await _call_llm_json(
-        llm_client,
-        [
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": _build_tactic_puzzle_cards_prompt(context_obj, primary_text, verify_text)},
-        ],
-        label=f"Ch{chapter} Pass2A(tactic_puzzle)",
+    def rows(part: dict[str, Any], key: str) -> list[Any]:
+        return part[key] if isinstance(part.get(key), list) else []
+
+    sources = (context_obj, primary_text, verify_text)
+    story = await extract(
+        _build_story_nodes_prompt(*sources), "Pass1(rebuild_nodes)" if nodes_only else "Pass1(story_nodes)",
     )
-    _accumulate_metrics(agg_metrics, m2a)
-    p2a_cards = p2a_raw.get("cards") if isinstance(p2a_raw.get("cards"), list) else []
-    p2a_titles = [
-        str(c.get("title")).strip()
-        for c in p2a_cards
+    draft = {"story_nodes": rows(story, "story_nodes"), "cards": [], "conflicts": rows(story, "conflicts")}
+    if nodes_only:
+        return draft, agg_metrics
+
+    tactics = await extract(_build_tactic_puzzle_cards_prompt(*sources), "Pass2A(tactic_puzzle)")
+    titles = [
+        str(c["title"]).strip() for c in rows(tactics, "cards")
         if isinstance(c, dict) and str(c.get("title") or "").strip()
     ]
-
-    # Pass 2B: Weapons / Quests / Collectibles / Treasures
-    p2b_raw, m2b = await _call_llm_json(
-        llm_client,
-        [
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {
-                "role": "user",
-                "content": _build_collectible_cards_prompt(
-                    context_obj,
-                    primary_text,
-                    verify_text,
-                    p2a_titles,
-                ),
-            },
-        ],
-        label=f"Ch{chapter} Pass2B(collectibles)",
-    )
-    _accumulate_metrics(agg_metrics, m2b)
-    p2b_cards = p2b_raw.get("cards") if isinstance(p2b_raw.get("cards"), list) else []
-
-    merged_conflicts: list[Any] = []
-    for part in (p1_raw, p2a_raw, p2b_raw):
-        c_list = part.get("conflicts")
-        if isinstance(c_list, list):
-            merged_conflicts.extend(c_list)
-
-    merged_draft = {
-        "story_nodes": p1_raw.get("story_nodes") if isinstance(p1_raw.get("story_nodes"), list) else [],
-        "cards": [*p2a_cards, *p2b_cards],
-        "conflicts": merged_conflicts,
-    }
-    return merged_draft, agg_metrics
-
-
-def _derive_zone_groups(zone_ids: list[str], divisor: int | None) -> list[int]:
-    if not divisor or divisor <= 0:
-        return []
-    groups: list[int] = []
-    for zid in zone_ids:
-        s = str(zid).strip()
-        if s.lstrip("-").isdigit():
-            grp = int(s) // divisor
-            if grp not in groups:
-                groups.append(grp)
-    return groups
+    collectibles = await extract(_build_collectible_cards_prompt(*sources, titles), "Pass2B(collectibles)")
+    for part in (tactics, collectibles):
+        draft["cards"].extend(rows(part, "cards"))
+        draft["conflicts"].extend(rows(part, "conflicts"))
+    return draft, agg_metrics
 
 
 def _coerce_id(raw: Any) -> int | str:
@@ -1283,7 +1201,7 @@ def align_and_validate_chapter_draft(
             node_id = f"{base_nid}_{dup_k}"
         seen_node_ids.add(node_id)
 
-        allowed_groups = _derive_zone_groups(filtered_zones, divisor)
+        allowed_groups = derive_zone_groups(filtered_zones, divisor)
 
         raw_pois = [str(p).strip() for p in (raw_node.get("recommended_poi_ids") or []) if str(p).strip()]
         filtered_pois = list(dict.fromkeys(p for p in raw_pois if p in valid_pois))[:4]
@@ -1469,31 +1387,19 @@ async def _run_pass3_audit_and_repair(
     # Pass 3B: deterministic diversity + spatial neutrality validation + targeted repair
     def _collect_failing() -> list[dict[str, Any]]:
         failing: list[dict[str, Any]] = []
-        for nd in aligned["story_nodes"]:
-            v = validate_progressive_diversity(nd["title"], nd["hints"], is_story_node=True)
-            if v:
-                failing.append(
-                    {
-                        "id": nd["node_id"],
-                        "kind": "story_node",
-                        "title": nd["title"],
-                        "current_hints": nd["hints"],
-                        "violations": v,
-                    }
+        for key, kind, id_field in (("story_nodes", "story_node", "node_id"), ("cards", "card", "card_id")):
+            for item in aligned[key]:
+                violations = validate_progressive_diversity(
+                    item["title"], item["hints"], is_story_node=kind == "story_node",
                 )
-        for cd in aligned["cards"]:
-            v = validate_progressive_diversity(cd["title"], cd["hints"], is_story_node=False)
-            if v:
-                failing.append(
-                    {
-                        "id": cd["card_id"],
-                        "kind": "card",
-                        "card_type": cd.get("card_type"),
-                        "title": cd["title"],
-                        "current_hints": cd["hints"],
-                        "violations": v,
+                if violations:
+                    record = {
+                        "id": item[id_field], "kind": kind, "title": item["title"],
+                        "current_hints": item["hints"], "violations": violations,
                     }
-                )
+                    if kind == "card":
+                        record["card_type"] = item.get("card_type")
+                    failing.append(record)
         return failing
 
     initial_failing = _collect_failing()
@@ -1580,10 +1486,21 @@ async def ingest_chapters(
     chapters_map = catalog_index.get("chapters") if isinstance(catalog_index.get("chapters"), dict) else {}
     audit_keywords = manifest.audit_keywords or _DEFAULT_AUDIT_KEYWORDS
 
-    async with aiohttp.ClientSession(
+    async with client_session(
         timeout=aiohttp.ClientTimeout(total=20.0),
         headers={"User-Agent": _DEFAULT_USER_AGENT},
     ) as http_session:
+        async def fetch_all(sources: list[GuideSourceEntry]) -> list[FetchedDocument]:
+            docs = []
+            for src in sources:
+                doc = await fetch_source_document(
+                    src, cache_dir=cache_dir, refresh_cache=refresh_cache, session=http_session,
+                )
+                docs.append(doc)
+                if src.url and not doc.cached and fetch_sleep_sec > 0:
+                    await asyncio.sleep(fetch_sleep_sec)
+            return docs
+
         for ch_spec in manifest.chapters:
             if selected is not None and ch_spec.chapter not in selected:
                 continue
@@ -1627,70 +1544,20 @@ async def ingest_chapters(
                 "pois": [],
             }
 
-            primary_docs: list[FetchedDocument] = []
-            for src in ch_spec.primary_sources:
-                doc = await fetch_source_document(
-                    src,
-                    cache_dir=cache_dir,
-                    refresh_cache=refresh_cache,
-                    session=http_session,
-                )
-                primary_docs.append(doc)
-                if src.url and not doc.cached and fetch_sleep_sec > 0:
-                    await asyncio.sleep(fetch_sleep_sec)
-
-            verify_docs: list[FetchedDocument] = []
-            for src in ch_spec.verify_sources:
-                doc = await fetch_source_document(
-                    src,
-                    cache_dir=cache_dir,
-                    refresh_cache=refresh_cache,
-                    session=http_session,
-                )
-                verify_docs.append(doc)
-                if src.url and not doc.cached and fetch_sleep_sec > 0:
-                    await asyncio.sleep(fetch_sleep_sec)
-
-            if rebuild_nodes_only and not rebuild and ckpt_data is not None:
-                # Preserve existing verified cards while re-extracting zone-scoped StoryNodes & running Pass 3B repair.
-                context_obj = _build_chapter_context_obj(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    existing_pack=existing_pack,
-                )
-                primary_text, verify_text = _join_chapter_sources(primary_docs, verify_docs)
-                llm_metrics: dict[str, Any] = {
-                    "passes": 0,
-                    "latency_ms": 0,
-                    "prompt_tokens": 0,
-                    "completion_tokens": 0,
-                    "total_tokens": 0,
-                }
-                p1_raw, m1 = await _call_llm_json(
-                    llm_client,
-                    [
-                        {"role": "system", "content": _SYSTEM_PROMPT},
-                        {"role": "user", "content": _build_story_nodes_prompt(context_obj, primary_text, verify_text)},
-                    ],
-                    label=f"Ch{ch_spec.chapter} Pass1(rebuild_nodes)",
-                )
-                _accumulate_metrics(llm_metrics, m1)
-                aligned = align_and_validate_chapter_draft(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    raw_draft={
-                        "story_nodes": p1_raw.get("story_nodes") if isinstance(p1_raw.get("story_nodes"), list) else [],
-                        "cards": [],
-                        "conflicts": p1_raw.get("conflicts") if isinstance(p1_raw.get("conflicts"), list) else [],
-                    },
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    existing_pack=existing_pack,
-                    primary_docs=primary_docs,
-                    verify_docs=verify_docs,
-                )
+            primary_docs = await fetch_all(ch_spec.primary_sources)
+            verify_docs = await fetch_all(ch_spec.verify_sources)
+            inputs = dict(
+                game_id=manifest.game_id, chapter=ch_spec.chapter, chapter_index=ch_index,
+                catalog_index=catalog_index, existing_pack=existing_pack,
+                primary_docs=primary_docs, verify_docs=verify_docs,
+            )
+            nodes_only = rebuild_nodes_only and not rebuild and ckpt_data is not None
+            raw_draft, llm_metrics = await extract_chapter_draft(
+                **inputs, llm_client=llm_client, nodes_only=nodes_only,
+            )
+            aligned = align_and_validate_chapter_draft(**inputs, raw_draft=raw_draft)
+            if nodes_only:
+                # Preserve verified cards and their conflicts while rebuilding story nodes.
                 ckpt_aligned = ckpt_data["aligned"]
                 preserved_cards = list(ckpt_aligned.get("cards") or [])
                 old_node_ids = {str(n.get("node_id")) for n in (ckpt_aligned.get("story_nodes") or [])}
@@ -1715,55 +1582,10 @@ async def ingest_chapters(
                         aligned["conflicts"].append(cc)
                         seen_conf_keys.add(ckey)
 
-                pass3_stats = await _run_pass3_audit_and_repair(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    aligned=aligned,
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    existing_pack=existing_pack,
-                    primary_docs=primary_docs,
-                    verify_docs=verify_docs,
-                    audit_keywords=audit_keywords,
-                    llm_client=llm_client,
-                    llm_metrics=llm_metrics,
-                    run_coverage=False,
-                )
-            else:
-                raw_draft, llm_metrics = await extract_chapter_draft(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    primary_docs=primary_docs,
-                    verify_docs=verify_docs,
-                    llm_client=llm_client,
-                    existing_pack=existing_pack,
-                )
-                aligned = align_and_validate_chapter_draft(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    raw_draft=raw_draft,
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    existing_pack=existing_pack,
-                    primary_docs=primary_docs,
-                    verify_docs=verify_docs,
-                )
-                pass3_stats = await _run_pass3_audit_and_repair(
-                    game_id=manifest.game_id,
-                    chapter=ch_spec.chapter,
-                    aligned=aligned,
-                    chapter_index=ch_index,
-                    catalog_index=catalog_index,
-                    existing_pack=existing_pack,
-                    primary_docs=primary_docs,
-                    verify_docs=verify_docs,
-                    audit_keywords=audit_keywords,
-                    llm_client=llm_client,
-                    llm_metrics=llm_metrics,
-                    run_coverage=True,
-                )
+            pass3_stats = await _run_pass3_audit_and_repair(
+                **inputs, aligned=aligned, audit_keywords=audit_keywords, llm_client=llm_client,
+                llm_metrics=llm_metrics, run_coverage=not nodes_only,
+            )
 
             all_nodes.extend(aligned["story_nodes"])
             all_cards.extend(aligned["cards"])
@@ -1811,7 +1633,7 @@ async def ingest_chapters(
             chapter_reports.append(ch_report)
 
             if ckpt_path is not None:
-                _atomic_write_text(
+                atomic_write_text(
                     ckpt_path,
                     json.dumps(
                         {
@@ -2099,7 +1921,7 @@ def render_pack_comparison_markdown(result: dict[str, Any], existing_pack: Any |
             f"{len(matched_ex_idx)} | **+{len(new_only_cards)}** |"
         )
 
-        chapter_details.extend(["", f"---", "", f"## 第 {ch} 章详细对比"])
+        chapter_details.extend(["", "---", "", f"## 第 {ch} 章详细对比"])
 
         if ex_nodes or new_nodes:
             chapter_details.append(f"\n### StoryNode 主线节点并排对比（原 {len(ex_nodes)} / 新 {len(new_nodes)}）")
@@ -2186,22 +2008,12 @@ def write_ingestion_outputs(
         "conflicts_review": out_dir / "conflicts_review.json",
         "report": out_dir / "ingestion_report.md",
     }
-    _atomic_write_text(
-        paths["story_nodes_draft"],
-        json.dumps(result["story_nodes_draft"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(
-        paths["cards_draft"],
-        json.dumps(result["cards_draft"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(
-        paths["conflicts_review"],
-        json.dumps(result["conflicts_review"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(paths["report"], render_ingestion_markdown(result))
+    for key in ("story_nodes_draft", "cards_draft", "conflicts_review"):
+        atomic_write_text(paths[key], json.dumps(result[key], ensure_ascii=False, indent=2))
+    atomic_write_text(paths["report"], render_ingestion_markdown(result))
     if existing_pack is not None:
         comp_path = out_dir / "comparison_existing_vs_ingested.md"
-        _atomic_write_text(comp_path, render_pack_comparison_markdown(result, existing_pack))
+        atomic_write_text(comp_path, render_pack_comparison_markdown(result, existing_pack))
         paths["comparison"] = comp_path
     return paths
 
@@ -2256,7 +2068,7 @@ def apply_ingested_drafts(
             for oid in oids:
                 existing_ch_objs.add((int(ch), oid))
         added_nodes += 1
-    _atomic_write_text(story_path, json.dumps(existing_stories, ensure_ascii=False, indent=2) + "\n")
+    atomic_write_text(story_path, json.dumps(existing_stories, ensure_ascii=False, indent=2) + "\n")
 
     existing_cards = json.loads(cards_path.read_text(encoding="utf-8")) if cards_path.exists() else []
     existing_card_ids = {str(c.get("card_id")) for c in existing_cards if isinstance(c, dict) and c.get("card_id")}
@@ -2278,7 +2090,7 @@ def apply_ingested_drafts(
         existing_cards.append(KnowledgeCard.model_validate(clean_card).model_dump(mode="json", exclude_none=True))
         existing_card_ids.add(cid)
         added_cards += 1
-    _atomic_write_text(cards_path, json.dumps(existing_cards, ensure_ascii=False, indent=2) + "\n")
+    atomic_write_text(cards_path, json.dumps(existing_cards, ensure_ascii=False, indent=2) + "\n")
 
     return {"added_story_nodes": added_nodes, "added_cards": added_cards}
 
@@ -2342,21 +2154,25 @@ def main(argv: list[str] | None = None) -> int:
     engine = FileKnowledgeEngine(games_dir=games_dir)
     existing_pack = engine.load_pack(args.game)
 
-    result = asyncio.run(
-        ingest_chapters(
-            manifest=manifest,
-            catalog_index=catalog_index,
-            llm_client=llm_client,
-            chapters=selected_chapters,
-            existing_pack=existing_pack,
-            cache_dir=cache_dir,
-            refresh_cache=args.refresh_cache,
-            checkpoints_dir=checkpoints_dir,
-            rebuild=args.rebuild,
-            rebuild_nodes_only=args.rebuild_nodes,
-            fetch_sleep_sec=max(0.0, float(args.sleep_sec)),
-        )
-    )
+    async def run_ingestion():
+        try:
+            return await ingest_chapters(
+                manifest=manifest,
+                catalog_index=catalog_index,
+                llm_client=llm_client,
+                chapters=selected_chapters,
+                existing_pack=existing_pack,
+                cache_dir=cache_dir,
+                refresh_cache=args.refresh_cache,
+                checkpoints_dir=checkpoints_dir,
+                rebuild=args.rebuild,
+                rebuild_nodes_only=args.rebuild_nodes,
+                fetch_sleep_sec=max(0.0, float(args.sleep_sec)),
+            )
+        finally:
+            await llm_client.aclose()
+
+    result = asyncio.run(run_ingestion())
     paths = write_ingestion_outputs(result, out_dir, existing_pack=existing_pack)
     s = result["summary"]
     print(

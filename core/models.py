@@ -153,6 +153,10 @@ class TelemetryFrame(BaseModel):
     extensions: dict[str, Any] | None = None
     meta: MetaInfo | None = None
 
+    def validate_schema(self) -> None:
+        """Check the outgoing JSON envelope without constructing a second model."""
+        _get_schema_validator().validate(self.model_dump(mode="json"))
+
 
 class HudHint(BaseModel):
     """Standard HUD hint payload broadcast to theme-aware overlays."""
@@ -193,20 +197,12 @@ def compute_relative_bearing_deg(
 ) -> float:
     """Compute signed relative bearing in [-180, 180] deg (0=ahead, +90=right, -90=left)."""
     dx = target_pos.x - observer_pos.x
-    if coord_system.up_axis == "y":
-        forward_axis = target_pos.z - observer_pos.z
-        target_yaw_deg = (
-            math.degrees(math.atan2(forward_axis, dx))
-            if coord_system.yaw_zero == "east_+x"
-            else math.degrees(math.atan2(dx, forward_axis))
-        )
-    else:
-        forward_axis = target_pos.y - observer_pos.y
-        target_yaw_deg = (
-            math.degrees(math.atan2(forward_axis, dx))
-            if coord_system.yaw_zero == "east_+x"
-            else math.degrees(math.atan2(dx, forward_axis))
-        )
+    forward_axis = target_pos.z - observer_pos.z if coord_system.up_axis == "y" else target_pos.y - observer_pos.y
+    target_yaw_deg = (
+        math.degrees(math.atan2(forward_axis, dx))
+        if coord_system.yaw_zero == "east_+x"
+        else math.degrees(math.atan2(dx, forward_axis))
+    )
 
     if coord_system.yaw_zero == "east_+x":
         invert = (coord_system.up_axis == "z") == (coord_system.handedness == "right")

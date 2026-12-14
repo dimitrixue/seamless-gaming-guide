@@ -2,15 +2,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from datetime import datetime, timezone
 import json
-from pathlib import Path
+import math
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import aiohttp
 
 from core.adapter_base import BaseGameAdapter
+from core.http_client import client_session
 from core.models import (
     CameraPose,
     Capabilities,
@@ -27,10 +29,10 @@ from core.models import (
     TelemetryFrame,
     Vec3,
     VitalsState,
-    validate_telemetry_dict,
 )
 
-
+DEFAULT_TELEMETRY_SOURCE = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
+STALE_AFTER_SEC = 5.0
 RE4_COORD_SYSTEM = CoordSystem(
     up_axis="y",
     handedness="right",
@@ -39,21 +41,27 @@ RE4_COORD_SYSTEM = CoordSystem(
 )
 
 
+def _is_number(value: Any) -> bool:
+    return type(value) is int or (isinstance(value, float) and math.isfinite(value))
+
+
 def _vec3(data: Any) -> Vec3 | None:
-    if not isinstance(data, dict):
-        return None
-    x, y, z = data.get("x"), data.get("y"), data.get("z")
-    if all(isinstance(v, (int, float)) for v in (x, y, z)):
-        return Vec3(x=float(x), y=float(y), z=float(z))
+    if isinstance(data, dict) and all(_is_number(data.get(axis)) for axis in "xyz"):
+        return Vec3(x=data["x"], y=data["y"], z=data["z"])
     return None
 
 
 def _as_int(value: Any) -> int | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return int(value)
-    return None
+    return int(value) if _is_number(value) else None
+
+
+def _records(value: Any) -> list[dict[str, Any]]:
+    return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+
+def _section(raw: dict[str, Any], key: str) -> dict[str, Any]:
+    value = raw.get(key)
+    return value if isinstance(value, dict) else {}
 
 
 def _is_re4_ambient_creature(enemy: dict[str, Any]) -> bool:
@@ -70,12 +78,16 @@ def _is_re4_partner_present(partner_raw: dict[str, Any], raw_stage_id: Any) -> b
     if not partner_raw.get("found"):
         return False
     dist = partner_raw.get("distance")
-    if isinstance(dist, (int, float)) and not isinstance(dist, bool) and float(dist) > 80.0:
+    if dist is not None and (not _is_number(dist) or not 0 <= dist <= 80):
         return False
+    if partner_raw.get("position") is not None:
+        pos = _vec3(partner_raw["position"])
+        if pos is None or pos.x == pos.y == pos.z == 0:
+            return False
     p_stage = _as_int(partner_raw.get("stage_id"))
     s_stage = _as_int(raw_stage_id)
     if p_stage is not None and s_stage is not None and p_stage >= 0 and s_stage >= 0:
-        if (p_stage // 1000) != (s_stage // 1000) and (dist is None or float(dist) > 50.0):
+        if (p_stage // 1000) != (s_stage // 1000) and (dist is None or dist > 50.0):
             return False
     return True
 
@@ -182,41 +194,23 @@ def _analyze_re4_supply_priorities(raw: dict[str, Any]) -> tuple[list[str], list
     """Compute (low_supply_kinds, urgent_supply_item_ids, deprioritized_supply_item_ids)."""
     low_kinds: list[str] = []
     hp_ratio = raw.get("health_ratio")
-    if not isinstance(hp_ratio, (int, float)) or isinstance(hp_ratio, bool):
+    if not _is_number(hp_ratio):
         hp, max_hp = raw.get("health"), raw.get("max_health")
-        if (
-            isinstance(hp, (int, float))
-            and not isinstance(hp, bool)
-            and isinstance(max_hp, (int, float))
-            and not isinstance(max_hp, bool)
-            and max_hp > 0
-        ):
-            hp_ratio = float(hp) / float(max_hp)
-        else:
-            hp_ratio = None
-    if isinstance(hp_ratio, (int, float)) and not isinstance(hp_ratio, bool) and float(hp_ratio) < 0.55:
+        hp_ratio = hp / max_hp if _is_number(hp) and _is_number(max_hp) and max_hp > 0 else None
+    if hp_ratio is not None and hp_ratio < 0.55:
         low_kinds.append("healing")
 
-    inventory = raw.get("inventory") if isinstance(raw.get("inventory"), list) else []
-    weapons = raw.get("weapons") if isinstance(raw.get("weapons"), list) else []
-    equipped_weapons = raw.get("equipped_weapons") if isinstance(raw.get("equipped_weapons"), list) else []
-
-    non_recipe_items: list[tuple[int | None, dict[str, Any]]] = []
-    for entry in inventory:
-        if not isinstance(entry, dict):
-            continue
-        iid = _as_int(entry.get("item_id"))
-        if iid is not None and 124320000 <= iid <= 124400000:
-            continue
-        non_recipe_items.append((iid, entry))
-
+    has_items = False
     healing_total = 0
     inv_ammo_counts: dict[int, int] = {}
     owned_ammo_ids: set[int] = set()
-    for iid, entry in non_recipe_items:
-        cnt_raw = entry.get("count")
-        cnt = int(cnt_raw) if isinstance(cnt_raw, (int, float)) and not isinstance(cnt_raw, bool) else 1
-        cnt = max(0, cnt)
+    for entry in _records(raw.get("inventory")):
+        iid = _as_int(entry.get("item_id"))
+        if iid is not None and 124320000 <= iid <= 124400000:
+            continue
+        has_items = True
+        count = _as_int(entry.get("count"))
+        cnt = max(0, count) if count is not None else 1
         kind = _classify_re4_item_kind(iid)
         if kind == "healing":
             healing_total += cnt
@@ -229,32 +223,28 @@ def _analyze_re4_supply_priorities(raw: dict[str, Any]) -> tuple[list[str], list
             if wid_ammo is not None:
                 owned_ammo_ids.add(wid_ammo)
 
-    if non_recipe_items and healing_total <= 1 and "healing" not in low_kinds:
+    if has_items and healing_total <= 1 and "healing" not in low_kinds:
         low_kinds.append("healing")
 
     loaded_ammo_counts: dict[int, int] = {}
     wp_case_ammo_counts: dict[int, int] = {}
-    for wp in weapons:
-        if not isinstance(wp, dict):
-            continue
+    for wp in _records(raw.get("weapons")):
         cid = _infer_re4_weapon_ammo_id(wp.get("item_id"), wp.get("ammo_id"))
         if cid is None:
             continue
         owned_ammo_ids.add(cid)
         for loaded_key in ("ammo_loaded", "ammo_disp", "ammo_in_clip", "ammo"):
             val = wp.get(loaded_key)
-            if isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 0:
+            if _is_number(val) and val >= 0:
                 loaded_ammo_counts[cid] = loaded_ammo_counts.get(cid, 0) + int(val)
                 break
         for case_key in ("ammo_in_case", "ammo_item_count"):
             val = wp.get(case_key)
-            if isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 0:
+            if _is_number(val) and val >= 0:
                 wp_case_ammo_counts[cid] = max(wp_case_ammo_counts.get(cid, 0), int(val))
                 break
 
-    for eq in equipped_weapons:
-        if not isinstance(eq, dict):
-            continue
+    for eq in _records(raw.get("equipped_weapons")):
         cid = _infer_re4_weapon_ammo_id(eq.get("item_id"), eq.get("ammo_id"))
         if cid is not None:
             owned_ammo_ids.add(cid)
@@ -286,6 +276,109 @@ def _detect_re4_low_supply_kinds(raw: dict[str, Any]) -> list[str]:
     return low_kinds
 
 
+def _camera_pose(camera: dict[str, Any]) -> CameraPose | None:
+    position = _vec3(camera.get("position"))
+    yaw = camera.get("yaw_deg")
+    # Convert the engine camera's reversed forward axis to world yaw.
+    world_yaw = round((yaw + 360.0) % 360.0 - 180.0, 2) if _is_number(yaw) else None
+    if position is None and world_yaw is None:
+        return None
+    return CameraPose(position=position, yaw_deg=world_yaw, pitch_deg=camera.get("pitch_deg"))
+
+
+def _entities(
+    raw: dict[str, Any], world_items: dict[str, Any], collectibles: dict[str, Any],
+) -> tuple[EntitiesState, list[dict[str, Any]]]:
+    partner_raw = _section(raw, "partner")
+    hostiles: list[EntityEntry] = []
+    ambient_creatures: list[dict[str, Any]] = []
+    for enemy in _records(raw.get("nearby_enemies")):
+        if _is_re4_ambient_creature(enemy):
+            if not enemy.get("is_dead"):
+                ambient_creatures.append(
+                    {
+                        "id": enemy.get("kind_id"),
+                        "name": enemy.get("kind_name"),
+                        "distance": enemy.get("distance"),
+                        "position": enemy.get("position"),
+                        "stage_id": enemy.get("stage_id"),
+                    }
+                )
+            continue
+        status = "dead" if enemy.get("is_dead") else ("alert" if enemy.get("is_alert") else "idle")
+        hostiles.append(
+            EntityEntry(
+                id=enemy.get("kind_id"),
+                name=enemy.get("kind_name"),
+                kind="enemy",
+                position=_vec3(enemy.get("position")),
+                distance=enemy.get("distance"),
+                health=enemy.get("health"),
+                max_health=enemy.get("max_health"),
+                status=status,
+                stage_id=enemy.get("stage_id"),
+                is_finding_player=enemy.get("is_finding_player"),
+                is_combat_ready=enemy.get("is_combat_ready"),
+            )
+        )
+
+    allies: list[EntityEntry] = []
+    if _is_re4_partner_present(partner_raw, raw.get("stage_id")):
+        allies.append(
+            EntityEntry(
+                id=partner_raw.get("kind_id"),
+                name=partner_raw.get("kind_name"),
+                kind="partner",
+                position=_vec3(partner_raw.get("position")),
+                distance=partner_raw.get("distance"),
+                health=partner_raw.get("health"),
+                max_health=partner_raw.get("max_health"),
+            )
+        )
+
+    interactables: list[EntityEntry] = []
+    raw_items = _records(world_items.get("nearby_items"))
+    clean_pendant_positions = [
+        _vec3(item.get("position"))
+        for item in raw_items
+        if _as_int(item.get("item_id")) == 120801600
+    ]
+    for item in raw_items:
+        iid = _as_int(item.get("item_id"))
+        item_pos = _vec3(item.get("position"))
+        # Avoid showing both clean & dirty variants stacked at the exact same spot
+        if iid == 120803200 and item_pos is not None and any(
+            p is not None and ((p.x - item_pos.x) ** 2 + (p.y - item_pos.y) ** 2 + (p.z - item_pos.z) ** 2) < 0.25
+            for p in clean_pendant_positions
+        ):
+            continue
+        interactables.append(
+            EntityEntry(
+                id=item.get("item_id"),
+                name=item.get("name"),
+                kind=_classify_re4_item_kind(iid),
+                position=item_pos,
+                distance=item.get("distance"),
+                count=item.get("count"),
+                stage_id=item.get("stage_id"),
+                ignore_treasure_map=item.get("ignore_treasure_map"),
+            )
+        )
+    for key, name, kind in (
+        ("stage_remaining_blue_coins", "蓝色徽章", "blue_medallion"),
+        ("stage_remaining_castellans", "发条人偶", "clockwork_castellan"),
+    ):
+        for item in _records(collectibles.get(key)):
+            interactables.append(EntityEntry(
+                id=item.get("id"), name=name, kind=kind, position=_vec3(item.get("position")),
+                stage_id=item.get("stage_id"), detected=item.get("detected"),
+            ))
+
+    return EntitiesState(
+        nearby_hostiles=hostiles, allies=allies, nearby_interactables=interactables,
+    ), ambient_creatures
+
+
 class Re4RemakeAdapter(BaseGameAdapter):
     """Maps REFramework Lua telemetry_state.json into standard TelemetryFrame v1.0."""
 
@@ -300,7 +393,8 @@ class Re4RemakeAdapter(BaseGameAdapter):
         for attempt in range(3):
             try:
                 with self.source_path.open("r", encoding="utf-8") as handle:
-                    return json.load(handle)
+                    raw = json.load(handle)
+                    return raw if isinstance(raw, dict) else None
             except json.JSONDecodeError:
                 if attempt == 2:
                     raise
@@ -313,140 +407,24 @@ class Re4RemakeAdapter(BaseGameAdapter):
         return round(max(0.0, time.time() - self.source_path.stat().st_mtime), 3)
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
-        campaign = raw.get("campaign") if isinstance(raw.get("campaign"), dict) else {}
-        objective_raw = raw.get("objective") if isinstance(raw.get("objective"), dict) else {}
-        map_state = raw.get("map_state") if isinstance(raw.get("map_state"), dict) else {}
-        player_state = raw.get("player_state") if isinstance(raw.get("player_state"), dict) else {}
-        game_state = raw.get("game_state") if isinstance(raw.get("game_state"), dict) else {}
-        camera_raw = raw.get("camera") if isinstance(raw.get("camera"), dict) else None
-        world_items = raw.get("world_items") if isinstance(raw.get("world_items"), dict) else {}
-        collectibles = raw.get("collectibles") if isinstance(raw.get("collectibles"), dict) else {}
-        partner_raw = raw.get("partner") if isinstance(raw.get("partner"), dict) else {}
+        campaign = _section(raw, "campaign")
+        objective_raw = _section(raw, "objective")
+        map_state = _section(raw, "map_state")
+        player_state = _section(raw, "player_state")
+        game_state = _section(raw, "game_state")
+        camera_raw = _section(raw, "camera")
+        world_items = _section(raw, "world_items")
+        collectibles = _section(raw, "collectibles")
 
         pos = _vec3(raw.get("position"))
-        cam_pose: CameraPose | None = None
-        if camera_raw is not None:
-            cam_pos = _vec3(camera_raw.get("position"))
-            raw_cam_yaw = camera_raw.get("yaw_deg")
-            world_cam_yaw = (
-                ((float(raw_cam_yaw) + 360.0) % 360.0) - 180.0
-                if isinstance(raw_cam_yaw, (int, float))
-                else None
-            )
-            if cam_pos is not None or world_cam_yaw is not None:
-                cam_pose = CameraPose(
-                    position=cam_pos,
-                    yaw_deg=round(world_cam_yaw, 2) if world_cam_yaw is not None else None,
-                    pitch_deg=camera_raw.get("pitch_deg"),
-                )
+        cam_pose = _camera_pose(camera_raw)
+        currencies = {
+            currency: float(raw[key])
+            for key, currency in (("money_ptas", "ptas"), ("spinel_count", "spinels"))
+            if _is_number(raw.get(key))
+        }
 
-        currencies: dict[str, float] = {}
-        if isinstance(raw.get("money_ptas"), (int, float)):
-            currencies["ptas"] = float(raw["money_ptas"])
-        if isinstance(raw.get("spinel_count"), (int, float)):
-            currencies["spinels"] = float(raw["spinel_count"])
-
-        hostiles: list[EntityEntry] = []
-        ambient_creatures: list[dict[str, Any]] = []
-        for enemy in raw.get("nearby_enemies") or []:
-            if not isinstance(enemy, dict):
-                continue
-            if _is_re4_ambient_creature(enemy):
-                if not enemy.get("is_dead"):
-                    ambient_creatures.append(
-                        {
-                            "id": enemy.get("kind_id"),
-                            "name": enemy.get("kind_name"),
-                            "distance": enemy.get("distance"),
-                            "position": enemy.get("position"),
-                            "stage_id": enemy.get("stage_id"),
-                        }
-                    )
-                continue
-            status = "dead" if enemy.get("is_dead") else ("alert" if enemy.get("is_alert") else "idle")
-            hostiles.append(
-                EntityEntry(
-                    id=enemy.get("kind_id"),
-                    name=enemy.get("kind_name"),
-                    kind="enemy",
-                    position=_vec3(enemy.get("position")),
-                    distance=enemy.get("distance"),
-                    health=enemy.get("health"),
-                    max_health=enemy.get("max_health"),
-                    status=status,
-                    stage_id=enemy.get("stage_id"),
-                    is_finding_player=enemy.get("is_finding_player"),
-                    is_combat_ready=enemy.get("is_combat_ready"),
-                )
-            )
-
-        allies: list[EntityEntry] = []
-        if _is_re4_partner_present(partner_raw, raw.get("stage_id")):
-            allies.append(
-                EntityEntry(
-                    id=partner_raw.get("kind_id"),
-                    name=partner_raw.get("kind_name"),
-                    kind="partner",
-                    position=_vec3(partner_raw.get("position")),
-                    distance=partner_raw.get("distance"),
-                    health=partner_raw.get("health"),
-                    max_health=partner_raw.get("max_health"),
-                )
-            )
-
-        interactables: list[EntityEntry] = []
-        raw_items = [item for item in (world_items.get("nearby_items") or []) if isinstance(item, dict)]
-        clean_pendant_positions = [
-            _vec3(item.get("position"))
-            for item in raw_items
-            if _as_int(item.get("item_id")) == 120801600
-        ]
-        for item in raw_items:
-            iid = _as_int(item.get("item_id"))
-            item_pos = _vec3(item.get("position"))
-            # Avoid showing both clean & dirty variants stacked at the exact same spot
-            if iid == 120803200 and item_pos is not None and any(
-                p is not None and ((p.x - item_pos.x) ** 2 + (p.y - item_pos.y) ** 2 + (p.z - item_pos.z) ** 2) < 0.25
-                for p in clean_pendant_positions
-            ):
-                continue
-            interactables.append(
-                EntityEntry(
-                    id=item.get("item_id"),
-                    name=item.get("name"),
-                    kind=_classify_re4_item_kind(iid),
-                    position=item_pos,
-                    distance=item.get("distance"),
-                    count=item.get("count"),
-                    stage_id=item.get("stage_id"),
-                    ignore_treasure_map=item.get("ignore_treasure_map"),
-                )
-            )
-        for coin in collectibles.get("stage_remaining_blue_coins") or []:
-            if isinstance(coin, dict):
-                interactables.append(
-                    EntityEntry(
-                        id=coin.get("id"),
-                        name="蓝色徽章",
-                        kind="blue_medallion",
-                        position=_vec3(coin.get("position")),
-                        stage_id=coin.get("stage_id"),
-                        detected=coin.get("detected"),
-                    )
-                )
-        for doll in collectibles.get("stage_remaining_castellans") or []:
-            if isinstance(doll, dict):
-                interactables.append(
-                    EntityEntry(
-                        id=doll.get("id"),
-                        name="发条人偶",
-                        kind="clockwork_castellan",
-                        position=_vec3(doll.get("position")),
-                        stage_id=doll.get("stage_id"),
-                        detected=doll.get("detected"),
-                    )
-                )
-
+        entities, ambient_creatures = _entities(raw, world_items, collectibles)
         chapter_val = campaign.get("chapter_number")
         if chapter_val is None:
             chapter_val = campaign.get("chapter_id")
@@ -456,16 +434,15 @@ class Re4RemakeAdapter(BaseGameAdapter):
             floor_val = map_state.get("floor_id")
 
         low_kinds, urgent_supply_ids, deprioritized_supply_ids = _analyze_re4_supply_priorities(raw)
-        frame_dict: dict[str, Any] = {
-            "schema_version": "1.0",
-            "game_id": self.game_id,
-            "timestamp": raw.get("timestamp") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "source": SourceInfo(
+        frame = TelemetryFrame(
+            game_id=self.game_id,
+            timestamp=raw.get("timestamp") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            source=SourceInfo(
                 adapter="reframework_lua_bridge",
                 transport="file_bridge",
                 engine="RE Engine",
-            ).model_dump(mode="json"),
-            "capabilities": Capabilities(
+            ),
+            capabilities=Capabilities(
                 position=pos is not None,
                 heading=raw.get("heading_yaw_deg") is not None,
                 camera=cam_pose is not None,
@@ -474,10 +451,12 @@ class Re4RemakeAdapter(BaseGameAdapter):
                 or objective_raw.get("purpose_id") is not None,
                 region=raw.get("stage_id") is not None or bool(campaign),
                 economy=bool(currencies),
-                entities=raw.get("nearby_enemies") is not None or bool(world_items),
+                entities=isinstance(raw.get("nearby_enemies"), list) or bool(
+                    world_items or entities.allies or entities.nearby_interactables
+                ),
                 screen_capture=False,
-            ).model_dump(mode="json"),
-            "session": SessionState(
+            ),
+            session=SessionState(
                 mode=campaign.get("campaign_mode"),
                 difficulty=campaign.get("difficulty_label") or campaign.get("difficulty_name"),
                 save_count=_as_int(campaign.get("save_count")),
@@ -489,14 +468,14 @@ class Re4RemakeAdapter(BaseGameAdapter):
                 in_cutscene=bool(
                     game_state.get("is_playing_event")
                     or game_state.get("is_camera_demo")
-                    or (camera_raw.get("is_event_camera") if camera_raw else False)
+                    or camera_raw.get("is_event_camera")
                 ),
                 in_menu=bool(game_state.get("pause_menu_lock") or game_state.get("is_shop_busy")),
                 in_safe_zone=player_state.get("in_safe_room"),
                 paused=bool(game_state.get("pause_menu_lock")),
                 game_over=game_state.get("is_game_over"),
-            ).model_dump(mode="json"),
-            "region": RegionState(
+            ),
+            region=RegionState(
                 chapter=chapter_val,
                 chapter_name=campaign.get("chapter_name"),
                 zone_id=str(raw["stage_id"]) if raw.get("stage_id") is not None else None,
@@ -504,29 +483,25 @@ class Re4RemakeAdapter(BaseGameAdapter):
                 sub_zone=str(map_state["location_id"]) if map_state.get("location_id") is not None else None,
                 floor=floor_val,
                 map_id=map_state.get("map_scene_name") or map_state.get("map_scene_id"),
-            ).model_dump(mode="json"),
-            "pose": Pose(
+            ),
+            pose=Pose(
                 position=pos,
                 heading_yaw_deg=raw.get("heading_yaw_deg"),
                 camera=cam_pose,
                 coord_system=RE4_COORD_SYSTEM,
-            ).model_dump(mode="json"),
-            "vitals": VitalsState(
+            ),
+            vitals=VitalsState(
                 health=raw.get("health"),
                 max_health=raw.get("max_health"),
                 health_ratio=raw.get("health_ratio"),
-            ).model_dump(mode="json"),
-            "objective": ObjectiveState(
+            ),
+            objective=ObjectiveState(
                 current_id=objective_raw.get("purpose_id"),
                 current_text=objective_raw.get("purpose_text"),
-            ).model_dump(mode="json"),
-            "economy": EconomyState(currencies=currencies).model_dump(mode="json"),
-            "entities": EntitiesState(
-                nearby_hostiles=hostiles,
-                allies=allies,
-                nearby_interactables=interactables,
-            ).model_dump(mode="json"),
-            "extensions": {
+            ),
+            economy=EconomyState(currencies=currencies),
+            entities=entities,
+            extensions={
                 "inventory": raw.get("inventory"),
                 "weapons": raw.get("weapons"),
                 "current_weapon": raw.get("current_weapon"),
@@ -543,37 +518,37 @@ class Re4RemakeAdapter(BaseGameAdapter):
                 "urgent_supply_item_ids": urgent_supply_ids,
                 "deprioritized_supply_item_ids": deprioritized_supply_ids,
             },
-            "meta": MetaInfo(
+            meta=MetaInfo(
                 error=raw.get("error") or raw.get("inventory_error") or raw.get("quest_progress_error"),
                 source_age_sec=self._source_age_sec(),
-            ).model_dump(mode="json"),
-        }
-        return validate_telemetry_dict(frame_dict)
+            ),
+        )
+        frame.validate_schema()
+        return frame
 
 
 async def _push_loop(source: Path, server_url: str, interval: float) -> None:
     adapter = Re4RemakeAdapter(source_path=source)
     endpoint = server_url.rstrip("/") + "/api/v1/telemetry"
 
-    async with aiohttp.ClientSession() as session:
-        last_timestamp: str | None = None
+    async with client_session(timeout=aiohttp.ClientTimeout(total=5)) as session:
+        # Lua timestamps have second precision. Only skip a successfully delivered identical frame.
+        last_sent = None
+        next_error_log = 0.0
         while True:
             try:
                 raw = adapter.read_raw()
-                if raw is not None:
-                    ts = raw.get("timestamp")
-                    if ts != last_timestamp:
-                        frame = adapter.transform(raw)
-                        async with session.post(endpoint, json=frame.model_dump(mode="json")) as resp:
-                            if resp.status >= 400:
-                                text = await resp.text()
-                                print(f"[re4_bridge] push failed ({resp.status}): {text}")
-                            else:
-                                last_timestamp = ts
-            except (json.JSONDecodeError, OSError):
-                pass
+                if raw is not None and raw != last_sent:
+                    frame = adapter.transform(raw)
+                    async with session.post(endpoint, json=frame.model_dump(mode="json")) as resp:
+                        resp.raise_for_status()
+                        last_sent = raw
+            except (json.JSONDecodeError, FileNotFoundError):
+                pass  # REFramework can be between writes.
             except Exception as exc:
-                print(f"[re4_bridge] error: {exc}")
+                if time.monotonic() >= next_error_log:
+                    print(f"[re4_bridge] error: {str(exc)[:400]}", flush=True)
+                    next_error_log = time.monotonic() + 10
             await asyncio.sleep(interval)
 
 
@@ -582,7 +557,7 @@ def main() -> None:
     parser.add_argument(
         "--source",
         type=Path,
-        default=Path(r"E:\RE\RE4\reframework\data\telemetry_state.json"),
+        default=DEFAULT_TELEMETRY_SOURCE,
         help="Path to REFramework telemetry_state.json",
     )
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
@@ -597,6 +572,8 @@ def main() -> None:
         frame = adapter.transform(raw)
         print(json.dumps(frame.model_dump(mode="json"), ensure_ascii=False, indent=2))
         return
+    if not math.isfinite(args.interval) or args.interval <= 0:
+        parser.error("--interval must be positive and finite")
     asyncio.run(_push_loop(args.source, args.server, args.interval))
 
 

@@ -4,12 +4,11 @@ import asyncio
 import os
 from pathlib import Path
 import tempfile
-import time
 import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from aiohttp.test_utils import AioHTTPTestCase
+from tests.http_case import HttpTestCase
 from PyQt6.QtWidgets import QApplication
 
 from core.adapter_base import discover_manifests
@@ -25,7 +24,7 @@ from core.hotkeys import (
     parse_hotkey,
     save_hotkey_bindings,
 )
-from core.hud_overlay import CollectiblesOverlayWindow, HudAppController, HudOverlayWindow
+from core.hud_overlay import HudAppController, HudOverlayWindow
 from core.interfaces import GuideRequest
 from core.knowledge import FileKnowledgeEngine
 from core.models import HudHint
@@ -210,7 +209,9 @@ class TestHotkeysAndHud(unittest.IsolatedAsyncioTestCase):
         mgr._fallback_pressed = {"progressive_guide": False}
 
         pressed_flag = {"down": False}
-        probe = lambda _m, _v: pressed_flag["down"]
+
+        def probe(_m, _v):
+            return pressed_flag["down"]
 
         self.assertEqual(mgr.poll_fallback_hotkeys(probe), [])
         pressed_flag["down"] = True
@@ -355,7 +356,7 @@ class TestHotkeysAndHud(unittest.IsolatedAsyncioTestCase):
         controller.shutdown()
 
 
-class TestProgressiveServerEndpoints(AioHTTPTestCase):
+class TestProgressiveServerEndpoints(HttpTestCase):
     async def get_application(self):
         self._tmp = tempfile.TemporaryDirectory()
         tmp_path = Path(self._tmp.name)

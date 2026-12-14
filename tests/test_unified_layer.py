@@ -1,9 +1,14 @@
 from __future__ import annotations
 
-from pathlib import Path
+import asyncio
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from aiohttp.test_utils import AioHTTPTestCase
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 from jsonschema import ValidationError as JsonSchemaValidationError
 
 from core.adapter_base import discover_manifests
@@ -16,9 +21,10 @@ from core.models import (
 from core.server import create_app
 from games.bannerlord2.adapter import Bannerlord2Adapter
 from games.gta5.adapter import Gta5Adapter
-from games.re4_remake.adapter import Re4RemakeAdapter
+from games.re4_remake.adapter import Re4RemakeAdapter, _push_loop
+from games.re4_remake.tools.launch_live_guide import _describe_telemetry_source
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
-
+from tests.http_case import HttpTestCase
 
 LIVE_RE4_TELEMETRY = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
 
@@ -110,6 +116,36 @@ class TestUnifiedSchemasAndAdapters(unittest.TestCase):
                 live_frame.capabilities.position,
                 live_frame.pose.position is not None,
             )
+
+    def test_invalid_coordinates_and_ghost_partner(self) -> None:
+        raw = {
+            "position": {"x": True, "y": 0, "z": float("inf")},
+            "partner": {"found": True, "position": {"x": 0, "y": 0, "z": 0}},
+            "nearby_enemies": 4,
+            "world_items": {"nearby_items": 10},
+        }
+        frame = Re4RemakeAdapter().transform(raw)
+        self.assertFalse(frame.capabilities.position)
+        self.assertEqual(frame.entities.allies, [])
+        self.assertEqual(frame.entities.nearby_interactables, [])
+
+    def test_collectibles_without_enemies_or_world_items(self) -> None:
+        frame = Re4RemakeAdapter().transform({"collectibles": {
+            "stage_remaining_blue_coins": [{"id": 1, "detected": False}],
+            "stage_remaining_castellans": [{"id": 2, "detected": True}],
+        }})
+        self.assertTrue(frame.capabilities.entities)
+        items = frame.entities.nearby_interactables
+        self.assertEqual([i.kind for i in items], ["blue_medallion", "clockwork_castellan"])
+        self.assertEqual([i.detected for i in items], [False, True])
+
+    def test_launcher_labels_stale_snapshots(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "state.json"
+            path.write_text('{"position":{"x":1,"y":2,"z":3}}', encoding="utf-8")
+            self.assertIn("已就绪", _describe_telemetry_source(path))
+            os.utime(path, (1, 1))
+            self.assertIn("历史快照", _describe_telemetry_source(path))
 
     def test_heterogeneous_scaffolds_pass_schema(self) -> None:
         gta_frame = Gta5Adapter().transform(
@@ -212,9 +248,42 @@ class TestUnifiedSchemasAndAdapters(unittest.TestCase):
         )
 
 
-class TestUnifiedServerEndpoints(AioHTTPTestCase):
+class TestBridgeDelivery(unittest.IsolatedAsyncioTestCase):
+    async def test_subsecond_changes_retries_and_identical_frames(self) -> None:
+        first = {"timestamp": "2026-11-28T12:00:00Z", "position": {"x": 1, "y": 0, "z": 0}}
+        moved = {**first, "position": {"x": 2, "y": 0, "z": 0}}
+        frames = iter([first, first, first, moved, moved, {"health": 7}])
+        received = []
+
+        async def receive(request):
+            data = await request.json()
+            position = data["pose"]["position"]
+            received.append(position["x"] if position else None)
+            return web.json_response({}, status=503 if len(received) == 1 else 200)
+
+        def read_next():
+            frame = next(frames, None)
+            if frame is None:
+                raise asyncio.CancelledError
+            return frame
+
+        app = web.Application()
+        app.router.add_post("/api/v1/telemetry", receive)
+        async with TestServer(app) as server:
+            with patch.object(Re4RemakeAdapter, "read_raw", side_effect=read_next), self.assertRaises(asyncio.CancelledError):
+                await _push_loop(Path("unused"), str(server.make_url("/")), 0.001)
+        self.assertEqual(received, [1, 1, 2, None])
+
+
+class TestUnifiedServerEndpoints(HttpTestCase):
     async def get_application(self):
         return create_app()
+
+    async def test_bad_guide_payloads_return_client_errors(self) -> None:
+        for route in ("query", "ask", "progressive"):
+            response = await self.client.post(f"/api/v1/guide/{route}", json=[])
+            self.assertEqual(response.status, 400)
+            self.assertEqual((await response.json())["error"], "payload_must_be_object")
 
     async def test_http_and_ws_end_to_end(self) -> None:
         games_resp = await self.client.get("/api/v1/games")

@@ -27,7 +27,9 @@ flowchart TB
 
     CTRL --> MAIN["HudOverlayWindow (主引导浮窗)<br/>方向罗盘 / L1-L3 / 精英战术 / 物资防漏 / TTL 淡出"]
     CTRL --> COL["CollectiblesOverlayWindow (左侧全收集面板)<br/>Alt+H 常亮切换 / 同区动态方位"]
-    CTRL --> ASK["QuickAskPopup (F9 提问与玩家纠偏窗)<br/>抢占输入焦点并在提交/Esc 后归还游戏焦点"]
+    CTRL --> VOICE["F8 按住说话 / 松开提问 / 再按打断<br/>本地流式识别 → /ws/voice → HUD + PCM 播报"]
+    CTRL --> FADE["F9 只渐隐主提示，F10 即时显隐"]
+    CTRL --> ASK["QuickAskPopup (托盘文字提问与玩家纠偏窗)<br/>抢占输入焦点并在提交/Esc 后归还游戏焦点"]
     CTRL --> TRAY["QSystemTrayIcon + HotkeySettingsDialog<br/>热键可视化改绑 + hotkeys.json 持久化 + 主题预览"]
 ```
 
@@ -58,7 +60,7 @@ flowchart TB
    - 追加 `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST`。
    - 调用 **`SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)`**（`0x00000011`），让 HUD 从系统截图/录屏采集流中彻底隐身（人眼可见，VLM 截屏不可见）。
 3. **交互式弹窗的焦点往返（`QuickAskPopup`）**：
-   - `F9` 唤出提问框时必须主动 `show() -> raise_() -> activateWindow() -> setFocus()`，让玩家能正常输入中文。
+   - 从托盘唤出提问框时必须主动 `show() -> raise_() -> activateWindow() -> setFocus()`，让玩家能正常输入中文。
    - 玩家按 `Enter` 发送或 `Esc`/点取消关闭时，**必须调用 `_restore_game_focus(game_id)`**（通过 `find_game_window_rect` 找到游戏 `hwnd` 并执行 `SetForegroundWindow(win.hwnd)`），立刻把输入焦点交还给游戏。
 
 ---
@@ -195,3 +197,28 @@ python -m core.hud_overlay --self-test
 - [ ] 玩家移动/转身时罗盘、`{{loc:...}}` 方位标签及左侧收集列表实时刷新
 - [ ] 左侧收集浮窗开启时主浮窗自动去重；有精英/Boss 战术时优先展示敌人战术卡
 - [ ] 多显示器 DPI 缩放与窗口模式/无边框全屏下浮窗自动贴合游戏客户区内部
+
+## 语音流式协议与首音验收
+
+按住语音热键才打开输入流，松开后在本地完成识别。每轮向回环地址的
+`/ws/voice` 发送一次文本请求。原始录音不写文件、不通过网络发送。
+后台复用 HTTP 会话，每次语音交互单独建立 WebSocket。再次按键会取消旧轮次。
+
+- JSON `text_delta` 追加到当前轮次的临时正文，`answer` 固化完整回答。二进制帧为
+  24 kHz、16 位小端单声道 PCM，可先于完整回答到达。客户端需交错处理两种帧。
+- 自动看图允许模型在首轮开头请求一次前台游戏窗口截图。过渡语与捕获并行，截图不保存。
+  明确要求查看画面时沿用直接截图策略。关掉自动看图或遥测过期时不会截屏。
+- 仅缓存固定提示的合成 PCM。默认目录为 `data/runtime/voice_cache/`，
+  可用服务端环境变量 `VOICE_CACHE_DIR` 覆写。两种音色分开缓存，最多 64 条。
+- `metrics` 提供本轮服务端指标。失败时可同时包含 `code` 和 `error`，保留已显示的回答。
+
+用同一设备、网络、音色分别测当前目标、一般问答、按需看图，每组至少 20 轮。
+在 `data/runtime/hud.log` 过滤 `[voice]`，同次启动内按 `turn` 归组，区分首次和热缓存。
+`asr_done_ms`、`text_ready_ms` 和 `first_audio_write_ms` 均从 HUD 检测到松键算起，
+分别到识别完成、最终文字就绪和首次输出写入返回。最后一项包含过渡音，不含扬声器硬件延迟。
+建议统计中位数、P95 和低于 1200 ms 的比例，另记无音频和主动打断次数。
+
+`ws_connect_ms`、`audio_open_ms`、`llm_ttft_ms`、`tts_ttfb_ms` 是各阶段独立耗时。
+`first_sentence_ms` 与 `first_pcm_ms` 从服务端开始处理到首句入队和首包发送前计时。
+结合 `fast_path`、`tts_cache_hit` 判断是否跳过模型或命中缓存。
+看图时另查 `capture_ms` 与二轮的 `vlm_ttft_ms`。并行阶段有重叠，不能直接相加。

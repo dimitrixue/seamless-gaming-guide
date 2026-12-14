@@ -1,16 +1,38 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+import json
 import os
-from pathlib import Path
+import re
 import time
+from pathlib import Path
 from typing import Any, Literal
 
 import aiohttp
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict
 
+from core.http_client import http_connector
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def extract_json_object(raw_text: str) -> dict[str, Any]:
+    text = (raw_text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"\s*```$", "", text).strip()
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start == -1 or end <= start:
+            raise ValueError("LLM output did not contain a valid JSON object")
+        parsed = json.loads(text[start : end + 1])
+    if not isinstance(parsed, dict):
+        raise ValueError("Extracted JSON root must be an object")
+    return parsed
 
 
 class LlmClientError(RuntimeError):
@@ -74,9 +96,72 @@ class OpenAICompatibleLlmClient:
     def __init__(self, config: LlmConfig | None = None) -> None:
         self.config = config or load_llm_config()
 
+        self._session: aiohttp.ClientSession | None = None
+
+    def _http(self) -> aiohttp.ClientSession:
+        if self._session is None or self._session.closed:
+            self._session = aiohttp.ClientSession(
+                connector=http_connector(keepalive_timeout=60),
+                timeout=aiohttp.ClientTimeout(total=self.config.timeout_sec),
+            )
+        return self._session
+
+    async def aclose(self):
+        if self._session is not None:
+            await self._session.close()
+            self._session = None
+
     @property
     def is_configured(self) -> bool:
         return bool(self.config.api_key)
+
+    async def synthesize(self, text: str, voice_id: str):
+        """Stream mono 24 kHz signed 16-bit PCM. Never play an API error body."""
+        if not self.is_configured:
+            raise LlmClientError("tts_not_configured")
+        base = self.config.base_url.rstrip("/").removesuffix("/v1")
+        headers = {"Authorization": f"Bearer {self.config.api_key}"}
+        payload = {"text": text, "voice_id": voice_id, "format": "pcm"}
+        timeout = aiohttp.ClientTimeout(total=18, sock_read=6)
+        async with self._http().post(f"{base}/v1/tools/tts", headers=headers, json=payload, timeout=timeout) as response:
+            response.raise_for_status()
+            if not (response.content_type.startswith("audio/") or response.content_type == "application/octet-stream"):
+                raise LlmClientError("unexpected_audio_format")
+            async for chunk in response.content.iter_chunked(1920):
+                yield chunk
+
+    async def chat_stream(self, messages, *, max_tokens=160):
+        if not self.is_configured:
+            raise LlmClientError("llm_not_configured")
+        payload = dict(model=self.config.model, messages=messages, max_tokens=max_tokens,
+                       temperature=self.config.temperature, stream=True, thinking={"type": "disabled"})
+        endpoint = self.config.base_url.rstrip("/") + "/chat/completions"
+        headers = {"Authorization": f"Bearer {self.config.api_key}", "Accept": "text/event-stream"}
+        timeout = aiohttp.ClientTimeout(total=20, sock_read=8)
+        async with self._post_with_retry(self._http(), endpoint, headers, payload, timeout=timeout) as resp:
+            # StreamReader iterates complete lines even across split UTF-8 packets.
+            finished = False
+            async for line in resp.content:
+                if not line.startswith(b"data:"):
+                    continue
+                raw = line[5:].strip()
+                if raw == b"[DONE]":
+                    return
+                if not raw:
+                    continue
+                event = json.loads(raw)
+                if "error" in event:
+                    raise LlmClientError("stream_error")
+                choices = event.get("choices")
+                if choices:
+                    content = (choices[0].get("delta") or {}).get("content")
+                    if isinstance(content, str) and content:
+                        yield content
+                    if choices[0].get("finish_reason"):
+                        # Consume the SSE terminator for connection reuse.
+                        finished = True
+            if not finished:
+                raise LlmClientError("stream ended without a completion marker")
 
     async def chat(
         self,
@@ -84,6 +169,7 @@ class OpenAICompatibleLlmClient:
         *,
         response_format: dict[str, Any] | None = None,
         reasoning_effort: str | None = None,
+        fast: bool = False,
         max_tokens: int | None = None,
         temperature: float | None = None,
     ) -> LlmResponse:
@@ -100,19 +186,20 @@ class OpenAICompatibleLlmClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
-        if effort:
+        if fast:
+            payload["thinking"] = {"type": "disabled"}
+        elif effort:
             payload["reasoning_effort"] = effort
 
         headers = {
             "Authorization": f"Bearer {self.config.api_key}",
             "Content-Type": "application/json",
         }
-        timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
 
         t0 = time.perf_counter()
         try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                data = await self._post_with_retry(session, endpoint, headers, payload)
+            async with self._post_with_retry(self._http(), endpoint, headers, payload) as resp:
+                data = await resp.json()
         except LlmClientError:
             raise
         except Exception as exc:
@@ -144,27 +231,17 @@ class OpenAICompatibleLlmClient:
             total_tokens=int(usage.get("total_tokens") or 0),
         )
 
-    async def _post_with_retry(
-        self,
-        session: aiohttp.ClientSession,
-        endpoint: str,
-        headers: dict[str, str],
-        payload: dict[str, Any],
-    ) -> dict[str, Any]:
-        async with session.post(endpoint, json=payload, headers=headers) as resp:
-            if resp.status == 400 and "reasoning_effort" in payload:
-                body_text = await resp.text()
-                if "reasoning_effort" in body_text.lower():
-                    retry_payload = {k: v for k, v in payload.items() if k != "reasoning_effort"}
-                    async with session.post(endpoint, json=retry_payload, headers=headers) as retry_resp:
-                        if retry_resp.status >= 400:
-                            retry_err = await retry_resp.text()
-                            raise LlmClientError(f"HTTP {retry_resp.status}: {retry_err[:400]}")
-                        return await retry_resp.json()
-                raise LlmClientError(f"HTTP 400: {body_text[:400]}")
-
-            if resp.status >= 400:
-                err_text = await resp.text()
-                raise LlmClientError(f"HTTP {resp.status}: {err_text[:400]}")
-
-            return await resp.json()
+    @asynccontextmanager
+    async def _post_with_retry(self, session, endpoint, headers, payload, *, timeout=None):
+        timeout = timeout or session.timeout
+        for attempt in range(2):
+            async with session.post(endpoint, json=payload, headers=headers, timeout=timeout) as resp:
+                if resp.status < 400:
+                    yield resp
+                    return
+                detail = await resp.text()
+                optional = {"thinking", "reasoning_effort"}.intersection(payload)
+                if attempt == 0 and resp.status == 400 and optional:
+                    payload = {k: v for k, v in payload.items() if k not in optional}
+                    continue
+                raise LlmClientError(f"HTTP {resp.status}: {detail[:400]}")

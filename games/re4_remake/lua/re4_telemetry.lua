@@ -19,9 +19,7 @@ local cached_scene_manager = nil
 local cached_scene_manager_tdef = nil
 local cached_scene_view_tdef = nil
 
-local cached_world_items = nil
-local cached_collectibles = nil
-local cached_files_summary = nil
+local slow_cache = nil
 local vec3_member_cache = {}
 
 local CP10_CHAPTER_MAP = {
@@ -365,10 +363,9 @@ local function json_number(value)
 end
 
 local function json_string(value)
-    if value == nil then
-        return "null"
-    end
-    return '"' .. tostring(value):gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("[\r\n]", " ") .. '"'
+    if value == nil then return "null" end
+    local escaped = tostring(value):gsub("\\", "\\\\"):gsub('"', '\\"'):gsub("[\r\n]", " ")
+    return '"' .. escaped:gsub("[%z\1-\31]", function(c) return string.format("\\u%04x", c:byte()) end) .. '"'
 end
 
 local function list_values(list, limit)
@@ -390,7 +387,8 @@ local function collection_kind(collection)
     if collection == nil then return nil end
     local ok, definition = pcall(function() return collection:get_type_definition() end)
     if not ok or definition == nil then return nil end
-    local type_name = definition:get_full_name()
+    local named, type_name = pcall(definition.get_full_name, definition)
+    if not named or type(type_name) ~= "string" then return nil end
     if type_name:find("System.Collections.Generic.List`1", 1, true) then
         return "list"
     end
@@ -403,12 +401,13 @@ end
 local function collection_count(collection)
     local kind = collection_kind(collection)
     if kind == nil then return nil end
-    local count = managed_call(collection, "get_Count")
-    if kind == "list" and type(count) == "number" then return count end
-    local length = kind == "array"
-        and (managed_call(collection, "get_Length") or managed_field(collection, "Length"))
-        or nil
-    if type(length) == "number" then return length end
+    local count
+    if kind == "list" then
+        count = managed_call(collection, "get_Count")
+    else
+        count = managed_call(collection, "get_Length") or managed_field(collection, "Length")
+    end
+    if type(count) == "number" then return count end
     return nil
 end
 
@@ -1110,9 +1109,8 @@ local function scan_object_for_vec3(object)
         if cached == false then
             return nil
         end
-        local raw = cached.kind == "field"
-            and managed_field(object, cached.name)
-            or managed_call(object, cached.name)
+        local read = cached.kind == "field" and managed_field or managed_call
+        local raw = read(object, cached.name)
         local pos = vec3_to_table(raw)
         if is_nonzero_vec3(pos) then
             return pos
@@ -1165,82 +1163,42 @@ local function scan_object_for_vec3(object)
     return nil
 end
 
-local function extract_gimmick_position(gmk, gimmick_ctx)
-    if gimmick_ctx == nil then
-        return nil
-    end
+local function valid_position(value)
+    local pos = vec3_to_table(value)
+    if is_nonzero_vec3(pos) then return pos end
+end
 
-    -- 1. Live GimmickCore GameObject Transform position (authoritative 3D world coordinates)
-    if gmk ~= nil then
-        local ctx_id = managed_call(gimmick_ctx, "get_ID") or managed_field(gimmick_ctx, "_ID")
-        if ctx_id ~= nil then
-            local core = managed_call(gmk, "findGimmick", ctx_id)
-            if core ~= nil then
-                local go = managed_call(core, "get_GameObject") or managed_call(core, "getGameObject")
-                if go ~= nil then
-                    local tr = managed_call(go, "get_Transform")
-                    local pos = vec3_to_table(managed_call(tr, "get_Position"))
-                    if is_nonzero_vec3(pos) then
-                        return pos
-                    end
-                end
-                local core_tr = managed_call(core, "get_Transform")
-                local pos_tr = vec3_to_table(managed_call(core_tr, "get_Position"))
-                if is_nonzero_vec3(pos_tr) then
-                    return pos_tr
-                end
-                local pos_direct = vec3_to_table(managed_call(core, "get_Position"))
-                if is_nonzero_vec3(pos_direct) then
-                    return pos_direct
-                end
-                local scanned_core = scan_object_for_vec3(core)
-                if scanned_core ~= nil then
-                    return scanned_core
-                end
-            end
-        end
+local function data_position(ctx, kind, fields)
+    local data = managed_call(ctx, "get_" .. kind) or managed_field(ctx, "<" .. kind .. ">k__BackingField")
+    if data == nil then return nil end
+    local pos = valid_position(managed_call(data, "get_Position"))
+    if pos then return pos end
+    for _, name in ipairs(fields) do
+        pos = valid_position(managed_field(data, name))
+        if pos then return pos end
     end
+    return scan_object_for_vec3(data)
+end
 
-    -- 2. MapData coordinates
-    local map_data = managed_call(gimmick_ctx, "get_Map") or managed_field(gimmick_ctx, "<Map>k__BackingField")
-    if map_data ~= nil then
-        local vec = managed_call(map_data, "get_Position")
-            or managed_field(map_data, "_Position")
-            or managed_field(map_data, "Position")
-            or managed_field(map_data, "IconPos")
-            or managed_field(map_data, "_IconPos")
-            or managed_field(map_data, "Pos")
-            or managed_field(map_data, "_Pos")
-        local pos = vec3_to_table(vec)
-        if is_nonzero_vec3(pos) then
-            return pos
-        end
-        local scanned_map = scan_object_for_vec3(map_data)
-        if scanned_map ~= nil then
-            return scanned_map
-        end
+local MAP_FIELDS = {"_Position", "Position", "IconPos", "_IconPos", "Pos", "_Pos"}
+local STATIC_FIELDS = {"_Position", "Position", "Pos", "_Pos"}
+
+local function extract_gimmick_position(gmk, ctx)
+    if ctx == nil then return nil end
+    -- Prefer the live transform over map/static coordinates.
+    local id = managed_call(ctx, "get_ID") or managed_field(ctx, "_ID")
+    local core = id ~= nil and managed_call(gmk, "findGimmick", id)
+    if core then
+        local go = managed_call(core, "get_GameObject") or managed_call(core, "getGameObject")
+        local pos = valid_position(managed_call(managed_call(go, "get_Transform"), "get_Position"))
+            or valid_position(managed_call(managed_call(core, "get_Transform"), "get_Position"))
+            or valid_position(managed_call(core, "get_Position"))
+            or scan_object_for_vec3(core)
+        if pos then return pos end
     end
-
-    -- 3. StaticData coordinates
-    local static_data = managed_call(gimmick_ctx, "get_Static") or managed_field(gimmick_ctx, "<Static>k__BackingField")
-    if static_data ~= nil then
-        local vec = managed_call(static_data, "get_Position")
-            or managed_field(static_data, "_Position")
-            or managed_field(static_data, "Position")
-            or managed_field(static_data, "Pos")
-            or managed_field(static_data, "_Pos")
-        local pos = vec3_to_table(vec)
-        if is_nonzero_vec3(pos) then
-            return pos
-        end
-        local scanned_static = scan_object_for_vec3(static_data)
-        if scanned_static ~= nil then
-            return scanned_static
-        end
-    end
-
-    -- 4. Context-level vec3 fallback
-    return scan_object_for_vec3(gimmick_ctx)
+    return data_position(ctx, "Map", MAP_FIELDS)
+        or data_position(ctx, "Static", STATIC_FIELDS)
+        or scan_object_for_vec3(ctx)
 end
 
 local function collect_remaining_gimmicks(gmk, list_field_name, current_stage_num)
@@ -1369,49 +1327,56 @@ local function json_records(records, fields)
     return "[" .. table.concat(encoded, ",") .. "]"
 end
 
+-- Ordered keys keep the heartbeat comparison deterministic and missing fields explicit.
+local STATE_FIELDS = {
+    "game", "manager_found", "manager_type", "current_player_method", "player_found",
+    "stage_id", "stage_name", "space_id", "position", "heading_yaw_deg", "camera",
+    "health", "max_health", "health_ratio", "money_ptas", "spinel_count", "campaign",
+    "objective", "map_state", "game_rank", "player_state", "game_state", "enemy_count",
+    "alive_enemy_count", "nearby_enemies", "partner", "world_items", "collectibles",
+    "files_summary", "inventory_found", "inventory", "weapons", "current_weapon",
+    "equipped_weapons", "quest_progress", "quest_progress_error", "inventory_error", "error",
+}
+local RECORD_FIELDS = {
+    inventory = {"item_id", "name", "count", "durability", "broken"},
+    weapons = {
+        "item_id", "name", "weapon_id", "ammo_id", "ammo_name", "ammo_loaded", "ammo_disp",
+        "ammo_tactical", "ammo_in_case", "ammo_item_count", "ammo_max", "custom_levels", "parts_count",
+    },
+}
+
+local function encode_state(state)
+    local properties = {}
+    for i, key in ipairs(STATE_FIELDS) do
+        local value, fields = state[key], RECORD_FIELDS[key]
+        local encoded
+        if fields and state.inventory_found then
+            encoded = json_records(value, fields)
+        elseif key == "stage_id" then
+            encoded = json_string(value)
+        else
+            encoded = json_value(value)
+        end
+        properties[i] = '"' .. key .. '":' .. encoded
+    end
+    return table.concat(properties, ",") .. "}\n"
+end
+
+local function read_inventory(state, manager, context)
+    local controller = find_inventory_controller(manager, context)
+    if controller == nil then return end
+    local items, weapons = inventory_snapshot(controller)
+    state.current_weapon, state.equipped_weapons = find_equipped_weapon(controller, weapons, context)
+    state.inventory, state.weapons = items, weapons
+    state.inventory_found = items ~= nil
+end
+
 local function write_state(now)
     local state = {
-        game = "re4",
-        manager_found = false,
-        manager_type = nil,
-        current_player_method = false,
-        player_found = false,
-        position = nil,
-        heading_yaw_deg = nil,
-        camera = nil,
-        health = nil,
-        max_health = nil,
-        health_ratio = nil,
-        inventory_found = false,
-        inventory = nil,
-        weapons = nil,
-        inventory_error = nil,
-        equipped_weapons = nil,
-        current_weapon = nil,
-        money_ptas = nil,
-        spinel_count = nil,
-        quest_progress = nil,
-        quest_progress_error = nil,
-        stage_id = nil,
-        stage_name = nil,
-        space_id = nil,
-        campaign = nil,
-        objective = nil,
-        map_state = nil,
-        game_rank = nil,
-        player_state = nil,
-        game_state = nil,
-        enemy_count = 0,
-        alive_enemy_count = 0,
-        nearby_enemies = nil,
-        partner = nil,
-        world_items = nil,
-        collectibles = nil,
-        files_summary = nil,
-        error = nil,
+        game = "re4", manager_found = false, current_player_method = false, player_found = false,
+        inventory_found = false, enemy_count = 0, alive_enemy_count = 0,
     }
 
-    local inventory_items, weapon_items
     local ok, err = pcall(function()
         local manager_type = sdk.game_namespace("CharacterManager")
         local manager = sdk.get_managed_singleton(manager_type)
@@ -1454,39 +1419,24 @@ local function write_state(now)
         state.enemy_count, state.alive_enemy_count, state.nearby_enemies, state.partner =
             read_enemies_and_partner(manager, state.position)
 
-        if (now - last_slow_poll) >= SLOW_INTERVAL or cached_world_items == nil then
+        if not slow_cache or slow_cache.stage ~= stage_num or now - last_slow_poll >= SLOW_INTERVAL then
+            slow_cache = {
+                stage = stage_num,
+                world_items = read_world_items(state.position, stage_num),
+                collectibles = read_collectibles(stage_num),
+                files_summary = read_files_summary(),
+            }
             last_slow_poll = now
-            cached_world_items = read_world_items(state.position, stage_num)
-            cached_collectibles = read_collectibles(stage_num)
-            cached_files_summary = read_files_summary()
         end
-        state.world_items = cached_world_items
-        state.collectibles = cached_collectibles
-        state.files_summary = cached_files_summary
+        state.world_items = slow_cache.world_items
+        state.collectibles = slow_cache.collectibles
+        state.files_summary = slow_cache.files_summary
 
         local inventory_manager = sdk.get_managed_singleton(sdk.game_namespace("InventoryManager"))
         state.money_ptas = managed_call(inventory_manager, "get_CurrPTAS")
-        local inventory_ok, inventory_result, weapon_result, current_weapon, equipped_weapons = pcall(function()
-            local inventory_controller = find_inventory_controller(inventory_manager, context)
-            if inventory_controller == nil then
-                return nil, nil, nil, nil
-            end
-            local items, weapons = inventory_snapshot(inventory_controller)
-            local current, equipped = find_equipped_weapon(inventory_controller, weapons, context)
-            return items, weapons, current, equipped
-        end)
-        if inventory_ok then
-            inventory_items, weapon_items = inventory_result, weapon_result
-            state.current_weapon = current_weapon
-            state.equipped_weapons = equipped_weapons
-            state.inventory_found = inventory_items ~= nil
-        else
-            state.inventory_error = tostring(inventory_result)
-        end
-
-        local quest_progress, quest_error = read_quest_progress()
-        state.quest_progress = quest_progress
-        state.quest_progress_error = quest_error
+        local inventory_ok, inventory_error = pcall(read_inventory, state, inventory_manager, context)
+        if not inventory_ok then state.inventory_error = tostring(inventory_error) end
+        state.quest_progress, state.quest_progress_error = read_quest_progress()
 
         local missing = {}
         if state.position == nil or state.position.x == nil or state.position.y == nil or state.position.z == nil then
@@ -1506,68 +1456,8 @@ local function write_state(now)
         state.error = tostring(err)
     end
 
-    local pos = "null"
-    if state.position ~= nil then
-        pos = string.format(
-            "{\"x\":%s,\"y\":%s,\"z\":%s}",
-            json_number(state.position.x),
-            json_number(state.position.y),
-            json_number(state.position.z)
-        )
-    end
-
-    local inventory_json = "null"
-    local weapons_json = "null"
-    if inventory_items ~= nil then
-        inventory_json = json_records(inventory_items, {"item_id", "name", "count", "durability", "broken"})
-        weapons_json = json_records(weapon_items, {
-            "item_id", "name", "weapon_id", "ammo_id", "ammo_name", "ammo_loaded", "ammo_disp",
-            "ammo_tactical", "ammo_in_case", "ammo_item_count", "ammo_max", "custom_levels", "parts_count",
-        })
-    end
-
-    local core_payload = string.format(
-        '"game":"%s","manager_found":%s,"manager_type":%s,"current_player_method":%s,"player_found":%s,"stage_id":%s,"stage_name":%s,"space_id":%s,"position":%s,"heading_yaw_deg":%s,"camera":%s,"health":%s,"max_health":%s,"health_ratio":%s,"money_ptas":%s,"spinel_count":%s,"campaign":%s,"objective":%s,"map_state":%s,"game_rank":%s,"player_state":%s,"game_state":%s,"enemy_count":%s,"alive_enemy_count":%s,"nearby_enemies":%s,"partner":%s,"world_items":%s,"collectibles":%s,"files_summary":%s,"inventory_found":%s,"inventory":%s,"weapons":%s,"current_weapon":%s,"equipped_weapons":%s,"quest_progress":%s,"quest_progress_error":%s,"inventory_error":%s,"error":%s}\n',
-        state.game,
-        tostring(state.manager_found),
-        json_string(state.manager_type),
-        tostring(state.current_player_method),
-        tostring(state.player_found),
-        json_string(state.stage_id),
-        json_string(state.stage_name),
-        json_value(state.space_id),
-        pos,
-        json_number(state.heading_yaw_deg),
-        json_value(state.camera),
-        json_number(state.health),
-        json_number(state.max_health),
-        json_number(state.health_ratio),
-        json_value(state.money_ptas),
-        json_value(state.spinel_count),
-        json_value(state.campaign),
-        json_value(state.objective),
-        json_value(state.map_state),
-        json_value(state.game_rank),
-        json_value(state.player_state),
-        json_value(state.game_state),
-        json_number(state.enemy_count),
-        json_number(state.alive_enemy_count),
-        json_value(state.nearby_enemies),
-        json_value(state.partner),
-        json_value(state.world_items),
-        json_value(state.collectibles),
-        json_value(state.files_summary),
-        tostring(state.inventory_found),
-        inventory_json,
-        weapons_json,
-        json_value(state.current_weapon),
-        json_value(state.equipped_weapons),
-        json_value(state.quest_progress),
-        json_string(state.quest_progress_error),
-        json_string(state.inventory_error),
-        json_string(state.error)
-    )
-
+    if not state.player_found then slow_cache = nil end
+    local core_payload = encode_state(state)
     if core_payload == last_written_payload and (now - last_flush_clock) < HEARTBEAT_INTERVAL then
         return true, nil
     end
@@ -1577,13 +1467,15 @@ local function write_state(now)
     if file == nil then
         return false, open_error
     end
-    file:write(body)
-    file:close()
+    local written, write_error = file:write(body)
+    local closed, close_error = file:close()
+    if not written or not closed then return false, write_error or close_error end
     last_written_payload = core_payload
     last_flush_clock = now
     return true, nil
 end
 
+local last_error_log = -10
 re.on_pre_application_entry("UpdateBehavior", function()
     local now = os.clock()
     if now - last_poll < POLL_INTERVAL then
@@ -1591,10 +1483,11 @@ re.on_pre_application_entry("UpdateBehavior", function()
     end
     last_poll = now
     local ok, written, err = pcall(write_state, now)
-    if not ok then
-        log.error("[re4_telemetry] " .. tostring(written))
-    elseif not written then
-        log.error("[re4_telemetry] unable to write telemetry file: " .. tostring(err))
+    if not written or not ok then
+        if now - last_error_log < 10 then return end
+        last_error_log = now
+        local message = ok and ("unable to write telemetry file: " .. tostring(err)) or tostring(written)
+        log.error("[re4_telemetry] " .. message)
     end
 end)
 

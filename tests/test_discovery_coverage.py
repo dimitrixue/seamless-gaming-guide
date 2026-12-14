@@ -1,19 +1,21 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
-from aiohttp.test_utils import AioHTTPTestCase, TestClient, TestServer
+from aiohttp.test_utils import TestClient, TestServer
 
 from core.coverage import build_coverage_report
 from core.discovery import DiscoveryRecorder, load_discovery
+from core.http_client import http_connector
 from core.knowledge import FileKnowledgeEngine
 from core.server import create_app
 from games.re4_remake.adapter import Re4RemakeAdapter
+from tests.http_case import HttpTestCase
 
 
 def _make_re4_raw(
@@ -327,7 +329,7 @@ class TestDiscoveryAndCoverage(unittest.TestCase):
             self.assertTrue((tmp / "coverage_re4_remake_stubs.json").exists())
 
 
-class TestDiscoveryServerEndpoint(AioHTTPTestCase):
+class TestDiscoveryServerEndpoint(HttpTestCase):
     async def get_application(self):
         self._tmp_dir = tempfile.TemporaryDirectory()
         return create_app(discovery_dir=Path(self._tmp_dir.name))
@@ -357,7 +359,7 @@ class TestDiscoveryServerEndpoint(AioHTTPTestCase):
 
         # Verify default app without discovery_dir returns 404
         disabled_app = create_app()
-        async with TestClient(TestServer(disabled_app)) as disabled_client:
+        async with TestClient(TestServer(disabled_app), connector=http_connector()) as disabled_client:
             resp_disabled = await disabled_client.get("/api/v1/discovery/re4_remake")
             self.assertEqual(resp_disabled.status, 404)
 

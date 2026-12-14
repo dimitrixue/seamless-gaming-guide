@@ -1,0 +1,303 @@
+"""One push-to-talk turn on the guide server. Only text enters this channel."""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import aclosing, suppress
+from hashlib import sha256
+import os
+import tempfile
+import time
+from pathlib import Path
+import re
+from typing import Literal
+
+from aiohttp import web
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from core.guide_agent import GuideAnswer, LlmGuideAgent, NEED_SCREEN
+from core.interfaces import GuideRequest
+from core.models import TelemetryFrame
+from core.state_hub import StateHub
+
+RUNTIME = Path(__file__).resolve().parents[1] / "data" / "runtime"
+SETTINGS = RUNTIME / "voice.json"
+VoiceId = Literal["stella", "tide"]
+
+
+class VoiceSettings(BaseModel):
+    voice_id: VoiceId = "stella"
+    duck_percent: int = Field(default=35, ge=0, le=100)
+    auto_screen: bool = True
+    reminders: bool = False
+
+    @classmethod
+    def load(cls):
+        try:
+            return cls.model_validate_json(SETTINGS.read_bytes())
+        except (OSError, ValidationError):
+            return cls()
+
+    def save(self):
+        SETTINGS.parent.mkdir(exist_ok=True, parents=True)
+        SETTINGS.write_text(self.model_dump_json(indent=2), encoding="utf-8")
+
+
+class VoiceTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    game_id: str = Field(pattern=r"^[a-z0-9_-]+$", max_length=100)
+    question: str = Field(min_length=1, max_length=512)
+    voice_id: VoiceId = "stella"
+    auto_screen: bool = False
+    reminder: bool = False
+
+    def request(self) -> GuideRequest:
+        q = self.question
+        req = GuideRequest(game_id=self.game_id, question=q, voice=True,
+                           session_id=f"voice:{self.game_id}", screen_mode="auto" if self.auto_screen else "never")
+        if re.match(r"^(纠正|更正|纠偏|不对|你说错了|我已经|我刚刚完成)", q):
+            req.player_correction = q
+        if re.search(r"直接告诉|直接说答案|具体步骤|一步一步|完整解法", q):
+            req.hint_level = "walkthrough"
+        elif re.search(r"思路|怎么|具体点|详细|再说|解释", q):
+            req.hint_level = "approach"
+        return req
+
+
+def fresh_frame(hub: StateHub, gid: str) -> TelemetryFrame | None:
+    frame = hub.latest_frames.get(gid)
+    status = hub.health_snapshot()["connected_games"].get(gid)
+    if frame and status:
+        age = (frame.meta.source_age_sec if frame.meta else None) or 0
+        if age + status["last_seen_age_sec"] <= 5 and not (frame.meta and frame.meta.error):
+            return frame
+    return None
+
+
+CACHE_DIR = Path(os.getenv("VOICE_CACHE_DIR") or RUNTIME / "voice_cache")
+BRIDGE = "我看下画面。"
+REMINDER = "注意，生命值偏低。"
+STATIC = {BRIDGE, REMINDER, "暂时无法回答，请稍后再试。"}
+MAX_PCM = 48000 * 10
+
+
+class SentenceSplitter:
+    def __init__(self):
+        self.buffer = ""
+        self.used = 0
+        self.placeholder = ""
+
+    def feed(self, delta, final=False):
+        for ch in delta:
+            if self.used >= 160:
+                break
+            if self.placeholder:
+                if self.placeholder == "{" and ch != "{":
+                    self.placeholder = ""
+                else:
+                    self.placeholder = (self.placeholder + ch)[-2:]
+                    if self.placeholder == "}}":
+                        self.placeholder = ""
+                    continue
+            if ch == "{":
+                self.placeholder = ch
+                continue
+            if self.used + len(self.buffer) >= 160:
+                end = max(self.buffer.rfind(c) for c in "，、。！？；\n")
+                self.buffer = self.buffer[:end + 1] if end >= 0 else ""
+                self.used = 160
+                break
+            self.buffer += ch
+            n = len(self.buffer)
+            split = ((n >= 8 and ch in "，。！？；、\n") or n >= 18) if not self.used else (
+                ch in "。！？；\n" or (n >= 28 and ch == "，"))
+            if split:
+                text, self.buffer = self.buffer.strip(), ""
+                if re.search(r"\w", text):
+                    self.used += len(text)
+                    yield text
+        if final and self.buffer:
+            text, self.buffer = self.buffer.strip(), ""
+            if re.search(r"\w", text):
+                yield text
+
+
+def _read_pcm(path):
+    with suppress(OSError):
+        size = path.stat().st_size
+        if 0 < size <= MAX_PCM and size % 2 == 0:
+            return path.read_bytes()
+    return None
+
+
+def _store_pcm(path, pcm):
+    with suppress(OSError):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+            tmp = Path(f.name)
+            f.write(pcm)
+        try:
+            tmp.replace(path)
+            entries = sorted(path.parent.glob("*.pcm"), key=lambda p: p.stat().st_mtime_ns)
+            for old in entries[:-64]:
+                old.unlink(missing_ok=True)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+class SpeechPipeline:
+    """Two ordered slots, each holding at most ~320 ms of queued audio."""
+    def __init__(self, ws, client, voice, metrics):
+        self.ws, self.client, self.voice, self.metrics = ws, client, voice, metrics
+        self.slots = asyncio.Semaphore(2)
+        self.order = asyncio.Queue(maxsize=2)
+        self.tasks = set()
+        self.failed = False
+        self.first = True
+        self.started = time.monotonic()
+
+    async def enqueue(self, text):
+        if self.failed:
+            return
+        await self.slots.acquire()
+        if self.failed:  # A previous sentence may have failed while we waited.
+            self.slots.release()
+            return
+        if self.first:
+            self.metrics["first_sentence_ms"] = round(1000 * (time.monotonic() - self.started))
+        chunks = asyncio.Queue(maxsize=8)
+        task = asyncio.create_task(self._produce(text, chunks, self.first))
+        self.first = False
+        self.tasks.add(task)
+        await self.order.put((task, chunks))
+
+    async def _produce(self, text, chunks, first):
+        start = time.monotonic()
+        path = CACHE_DIR / f"{self.voice}-{sha256(text.encode()).hexdigest()}.pcm"
+        cacheable = text in STATIC
+        try:
+            cached = await asyncio.to_thread(_read_pcm, path) if cacheable else None
+            self.metrics["tts_cache_hit"] |= bool(cached)
+            if cached:
+                if first:
+                    self.metrics["tts_ttfb_ms"] = round(1000 * (time.monotonic() - start))
+                for i in range(0, len(cached), 1920):
+                    await chunks.put(cached[i:i + 1920])
+            else:
+                pcm = bytearray()
+                size = 0
+                async with aclosing(self.client.synthesize(text, self.voice)) as stream:
+                    async for chunk in stream:
+                        if not chunk:
+                            continue
+                        if first and not size:
+                            self.metrics["tts_ttfb_ms"] = round(1000 * (time.monotonic() - start))
+                        size += len(chunk)
+                        if cacheable and size <= MAX_PCM:
+                            pcm.extend(chunk)
+                        await chunks.put(chunk)
+                if not size or size % 2:
+                    raise ValueError("invalid PCM length")
+                if cacheable and size <= MAX_PCM:
+                    await asyncio.to_thread(_store_pcm, path, pcm)
+        except Exception as exc:
+            self.metrics["tts_error"] = type(exc).__name__
+            self.failed = True
+        await chunks.put(None)
+
+    async def drain(self):
+        while (slot := await self.order.get()) is not None:
+            task, chunks = slot
+            while (chunk := await chunks.get()) is not None:
+                if "first_pcm_ms" not in self.metrics:
+                    self.metrics["first_pcm_ms"] = round(1000 * (time.monotonic() - self.started))
+                await self.ws.send_bytes(chunk)
+            await task
+            self.tasks.remove(task)
+            self.slots.release()
+
+    async def cancel(self):
+        for task in self.tasks:
+            task.cancel()
+        await asyncio.gather(*self.tasks, return_exceptions=True)
+
+
+async def _generate(ws, turn, frame, agent, speech):
+    if turn.reminder:
+        await speech.enqueue(REMINDER)
+    else:
+        req = turn.request()
+        if not frame:
+            req.screen_mode = "never"
+        splitter = SentenceSplitter()
+        streamed = False
+        async with aclosing(agent.ask_voice_stream(req, frame, metrics=speech.metrics)) as events:
+            async for event in events:
+                if not streamed and event == NEED_SCREEN:
+                    await speech.enqueue(BRIDGE)
+                elif isinstance(event, GuideAnswer):
+                    data = event.model_dump(mode="json", exclude={"capture_info", "fallback_reason"})
+                    if event.fallback_used:
+                        data["follow_up_prompt"] = "AI 回答未完成，请稍后重试"
+                    elif event.capture_info and not event.used_screen:
+                        data["follow_up_prompt"] = "未获取有效游戏画面，已跳过看图"
+                    await ws.send_json({"answer": data})
+                    for text in splitter.feed("" if streamed else event.hud_hint.body, final=True):
+                        await speech.enqueue(text)
+                else:
+                    streamed = True
+                    await ws.send_json({"text_delta": event})
+                    for text in splitter.feed(event):
+                        await speech.enqueue(text)
+    await speech.order.put(None)
+
+
+async def respond(ws, turn: VoiceTurn, hub: StateHub, agent: LlmGuideAgent):
+    frame = fresh_frame(hub, turn.game_id)
+    if turn.reminder:
+        ratio = frame.vitals.health_ratio if frame and frame.vitals else None
+        if (ratio is None or not 0 < ratio <= 0.30 or (frame.capabilities and not frame.capabilities.vitals)
+                or (frame.session and (frame.session.in_cutscene or frame.session.in_menu or frame.session.paused))):
+            return
+    metrics = dict(fast_path=turn.reminder, tts_cache_hit=False)
+    speech = SpeechPipeline(ws, agent.llm_client, turn.voice_id, metrics)
+    tasks = [asyncio.create_task(_generate(ws, turn, frame, agent, speech)), asyncio.create_task(speech.drain())]
+    try:
+        await asyncio.wait_for(asyncio.gather(*tasks), timeout=30)
+        result = {"metrics": metrics}
+        if speech.failed:
+            result.update(code="tts_failed", error="语音合成不可用，已保留文字提示")
+        await ws.send_json(result)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await speech.cancel()
+        print("[voice] " + " ".join(f"{k}={v}" for k, v in metrics.items()), flush=True)
+
+
+async def voice_socket(request: web.Request, hub: StateHub, agent: LlmGuideAgent):
+    if request.headers.get("Origin") or request.remote not in {"127.0.0.1", "::1"}:
+        raise web.HTTPForbidden()
+    ws = web.WebSocketResponse(max_msg_size=4096)
+    await ws.prepare(request)
+    try:
+        turn = VoiceTurn.model_validate(await ws.receive_json(timeout=5))
+        # A new key press closes this socket. Cancel inference and TTS immediately.
+        reply = asyncio.create_task(respond(ws, turn, hub, agent))
+        disconnect = asyncio.create_task(ws.receive())
+        try:
+            done, _ = await asyncio.wait((reply, disconnect), return_when=asyncio.FIRST_COMPLETED)
+            if reply in done:
+                await reply
+        finally:
+            reply.cancel()
+            disconnect.cancel()
+            await asyncio.gather(reply, disconnect, return_exceptions=True)
+    except Exception:
+        if not ws.closed:
+            with suppress(ConnectionError):
+                await ws.send_json({"code": "turn_failed", "error": "语音请求未完成，请重试"})
+    finally:
+        await ws.close()
+    return ws

@@ -37,13 +37,12 @@ import threading
 import time
 from typing import Any
 
-import aiohttp
 from aiohttp import web
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from core.http_client import client_session
 from core.adapter_base import discover_manifests
 from core.guide_agent import LlmGuideAgent
 from core.hotkeys import load_hotkey_bindings
@@ -316,7 +315,7 @@ class _EmbeddedDemoServer:
         site = web.TCPSite(runner, "127.0.0.1", self.port)
         await site.start()
         try:
-            async with aiohttp.ClientSession() as session:
+            async with client_session() as session:
                 # Push initial telemetry frame before signaling ready
                 await session.post(
                     f"{self.base_url}/api/v1/telemetry",
@@ -449,8 +448,8 @@ def main() -> int:
     print(f"引路人 · 悬浮窗参考示例已启动 (game={args.game}, server={server.base_url})", flush=True)
     print(
         f"- 全局热键: {bindings.progressive_guide}=0ms L1→L2→L3 | "
-        f"{bindings.toggle_collectibles}=左侧全收集 | {bindings.screen_analyze}=VLM看图 | "
-        f"{bindings.quick_ask}=提问纠偏 | {bindings.toggle_hud}=显隐HUD",
+        f"{bindings.toggle_collectibles}=左侧全收集 | {bindings.voice_assistant}=按住语音 | "
+        f"{bindings.fade_hint}=渐隐主提示 | {bindings.toggle_hud}=显隐HUD",
         flush=True,
     )
     print("- 也可右键系统托盘图标 -> 切换游戏主题 / 自定义热键 / 退出 HUD", flush=True)

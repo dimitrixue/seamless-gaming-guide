@@ -7,11 +7,10 @@ from typing import Any
 from urllib.request import urlopen
 
 from core.poi_matcher import PoiEntry
-from games.re4_remake.adapter import Re4RemakeAdapter
+from games.re4_remake.adapter import DEFAULT_TELEMETRY_SOURCE, Re4RemakeAdapter
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_SOURCE = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
 DEFAULT_POIS_DRAFT = REPO_ROOT / "games" / "re4_remake" / "knowledge" / "pois_draft.json"
 DEFAULT_FIXTURES_DIR = REPO_ROOT / "games" / "re4_remake" / "fixtures"
 
@@ -86,7 +85,7 @@ def save_snapshot(frame: dict[str, Any], label: str, fixtures_dir: Path) -> Path
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Record RE4 in-game POI coordinate or telemetry snapshot")
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Path to telemetry_state.json")
+    parser.add_argument("--source", type=Path, default=DEFAULT_TELEMETRY_SOURCE, help="Path to telemetry_state.json")
     parser.add_argument("--server", default=None, help="Optional unified server URL (instead of --source)")
     parser.add_argument("--poi-name", default=None, help="Append current position as a POI with this name")
     parser.add_argument("--poi-id", default=None, help="Optional explicit poi_id")

@@ -16,7 +16,6 @@ from core.guide_ingestor import (
     _join_docs_text_by_group,
     align_and_validate_chapter_draft,
     apply_ingested_drafts,
-    audit_chapter_coverage,
     fetch_source_document,
     ingest_chapters,
     render_pack_comparison_markdown,

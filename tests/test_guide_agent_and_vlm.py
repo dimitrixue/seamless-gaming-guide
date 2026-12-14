@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from typing import Any
 
-from aiohttp.test_utils import AioHTTPTestCase
 from PIL import Image
 
 from core.guide_agent import LlmGuideAgent
@@ -16,7 +15,7 @@ from core.llm_client import LlmResponse
 from core.screen_capture import CapturedFrame, ScreenCaptureService
 from core.server import create_app
 from games.re4_remake.adapter import Re4RemakeAdapter
-
+from tests.http_case import HttpTestCase
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -56,7 +55,7 @@ def _ch1_village_frame():
 
 
 class _FakeLlmClient:
-    def __init__(self, responses: list[dict[str, Any]]) -> None:
+    def __init__(self, responses: list[Any]) -> None:
         self._responses = list(responses)
         self.calls: list[list[dict[str, Any]]] = []
 
@@ -142,6 +141,28 @@ class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cap.capture_calls, 0)
         self.assertFalse(ans.used_screen)
         self.assertEqual(ans.llm_metrics["passes"], 1)
+
+    async def test_failed_visual_pass_keeps_first_answer(self) -> None:
+        llm = _FakeLlmClient([{"title": "初次回答", "body": "保留这条提示", "need_screen": True}, []])
+        agent = LlmGuideAgent(FileKnowledgeEngine(), llm, _FakeScreenCapture())
+        answer = await agent.ask(GuideRequest("re4_remake", "下一步？"), _ch1_village_frame())
+        self.assertEqual(len(llm.calls), 2)
+        self.assertFalse(answer.fallback_used)
+        self.assertEqual(answer.hud_hint.body, "保留这条提示")
+        self.assertTrue(answer.need_screen_requested)
+        self.assertEqual(answer.llm_metrics["passes"], 1)
+
+    async def test_bundle_cache_eviction_and_reset(self) -> None:
+        llm = _FakeLlmClient([{"direction": {"body": "本地测试"}}])
+        agent = LlmGuideAgent(FileKnowledgeEngine(), llm, _FakeScreenCapture())
+        agent._bundle_cache_limit = 2
+        frame = _ch1_village_frame()
+        for question in ("a", "b", "c", "c", "a"):
+            await agent.ask_progressive_bundle(GuideRequest("re4_remake", question, screen_mode="never"), frame)
+        self.assertEqual(len(llm.calls), 4)
+        self.assertEqual(len(agent._bundle_cache), 2)
+        agent.reset_session("re4_remake")
+        self.assertFalse(agent._bundle_cache)
 
     async def test_visual_cue_auto_trigger(self) -> None:
         llm = _FakeLlmClient(
@@ -338,7 +359,7 @@ class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(Path(captured.saved_path).is_file())
 
 
-class TestGuideServerEndpoints(AioHTTPTestCase):
+class TestGuideServerEndpoints(HttpTestCase):
     async def get_application(self):
         self._tmp = tempfile.TemporaryDirectory()
         tmp_path = Path(self._tmp.name)

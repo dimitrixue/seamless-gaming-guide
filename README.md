@@ -91,9 +91,33 @@ python -m games.re4_remake.tools.launch_live_guide
 默认 HUD 全局热键（可在系统托盘「热键设置...」自定义并持久化）：
 - `Alt+G`：唤醒 HUD 并秒出本地 L1 方向指引，后台异步生成/精修 L1→L2→L3（已显示时继续按可瞬时切换 L1/L2/L3）
 - `Alt+H`：开/关左侧常亮动态全收集导航面板
-- `F8`：强制单帧截屏分析当前画面（VLM）
-- `F9`：唤出悬浮提问 / 玩家纠偏输入框
+- `F8`：按住语音提问、看图或纠偏，松开提交，再按打断当前回复
+- `F9`：只渐隐主提示，语音继续，收集面板保持原状
 - `F10`：显示 / 隐藏 HUD 悬浮窗
+
+### 语音助手
+
+按住 **F8** 说“我现在的目标是什么”“帮我看看画面里这个图案”或“纠正一下，我已经到湖畔了”。按住时显示识别结果，松开后提交。再按即可打断，单次录音上限 30 秒。**F9** 用 320 毫秒收起主提示，迟到的答案也保持隐藏。**F10** 可以立即显隐，重新显示时能看到本轮答案。
+
+- 从托盘选择「语音助手」切换女声或男声，设置播报时游戏音量降低的百分比（默认 35%，0 关闭），开启按需看图或低生命值提醒。只有游戏进程对应的音频会话会降低音量。提醒默认关闭，开启后低生命值事件每分钟最多播报一次。
+- 默认输入和播放设备取自 Windows。录音在本地用 CPU 流式识别，不保存、不上传。问题文字、最近两轮语音对话、必要的游戏状态和已解锁资料发往配置的模型服务。自动看图开启时，按需附带一帧前台游戏窗口图像，抓取失败、遥测失效时不附图。语音路径不保存截图，也不回退到桌面。切换章节、区域或目标后重置语音上下文。
+- 常见的当前目标查询在本地回答。其他问题等待完整的结构化回答后显示文字，再将正文交给 [DeepSeek 语音合成](https://api-docs.deepseek.com/zh-cn/guides/tts/) 边接收边播放。云端服务可能产生费用。语音合成失败保留文字。托盘仍提供「文字提问 / 纠偏」与「手动看图」两个旧入口，语音设置仅作用于语音路径。
+- 语音配置位于 `data/runtime/voice.json`，快捷键仍在 `data/runtime/hotkeys.json`。旧版自定义看图键和文字键分别迁移为语音和渐隐。服务复用 `/ws/voice`，仅接受本机桌面客户端。升级时请重启旧版统一服务和 HUD。
+
+启动器会在 `data/runtime/hud.log` 中写入语音耗时。asr_done_ms、text_ready_ms、first_audio_write_ms 分别从松键算到识别完成、收到回答、首段音频写入设备。最后一项不含设备自身的播放延迟。
+
+**首次在新电脑安装**，先安装 requirements.txt 中的依赖，再在项目根目录运行以下 PowerShell 命令。已安装模型的电脑可跳过下载。
+
+```powershell
+$name = "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30"
+$archive = "data/runtime/zipformer-zh.tar.bz2"
+New-Item -ItemType Directory -Force data/runtime/voice | Out-Null
+Invoke-WebRequest "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$name.tar.bz2" -OutFile $archive
+if ((Get-FileHash $archive).Hash -ne "5a2832047ea1f97dd0dc595b816c230c4bafad65cfc0341fa57517cadc50afd0") { throw "下载校验失败" }
+tar -xf $archive -C data/runtime/voice --strip-components 1 "$name/encoder.int8.onnx" "$name/decoder.onnx" "$name/joiner.int8.onnx" "$name/tokens.txt"
+tar -xf $archive -C data/runtime/voice --strip-components 2 "$name/test_wavs/0.wav"
+python -m unittest tests.test_voice -v
+```
 
 ### 3. 手动分步启动（开发调试）
 ```bash

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import math
-import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -99,7 +99,7 @@ def _coerce_zone_id_value(raw_zone_id: str | int) -> str | int:
     return s
 
 
-def _derive_zone_groups(zone_ids: list[str], divisor: int | None) -> list[int]:
+def derive_zone_groups(zone_ids: list[str], divisor: int | None) -> list[int]:
     if not divisor or divisor <= 0:
         return []
     groups: list[int] = []
@@ -211,7 +211,7 @@ def build_knowledge_skeleton(
         allowed_groups = (
             list(obj.allowed_zone_groups)
             if obj.allowed_zone_groups
-            else _derive_zone_groups(pref_zones, divisor)
+            else derive_zone_groups(pref_zones, divisor)
         )
         pref_set = set(pref_zones)
         rec_pois: list[str] = []
@@ -323,7 +323,7 @@ def build_knowledge_skeleton(
             "allowed_zone_groups": (
                 list(obj.allowed_zone_groups)
                 if obj.allowed_zone_groups
-                else _derive_zone_groups(list(obj.preferred_zone_ids), divisor)
+                else derive_zone_groups(list(obj.preferred_zone_ids), divisor)
             ),
             "covered_in_pack": (obj.chapter, oid_str) in bound_ch_obj or oid_str in bound_obj_global,
         }
@@ -454,11 +454,16 @@ def render_skeleton_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _atomic_write_text(path: Path, text: str) -> None:
+def atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_text(text, encoding="utf-8")
-    os.replace(tmp_path, path)
+    tmp = tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False)
+    tmp_path = Path(tmp.name)
+    try:
+        with tmp:
+            tmp.write(text)
+        tmp_path.replace(path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
 
 
 def write_skeleton_outputs(result: dict[str, Any], out_dir: Path) -> dict[str, Path]:
@@ -471,23 +476,12 @@ def write_skeleton_outputs(result: dict[str, Any], out_dir: Path) -> dict[str, P
         "catalog_index": out_dir / "catalog_index.json",
         "report": out_dir / "skeleton_report.md",
     }
-    _atomic_write_text(
-        paths["story_nodes_skeleton"],
-        json.dumps(result["story_nodes_skeleton"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(
-        paths["pois_new"],
-        json.dumps(result["new_pois"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(
-        paths["zone_names_new"],
-        json.dumps(result["new_zone_names"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(
-        paths["catalog_index"],
-        json.dumps(result["catalog_index"], ensure_ascii=False, indent=2),
-    )
-    _atomic_write_text(paths["report"], render_skeleton_markdown(result))
+    for path_key, result_key in (
+        ("story_nodes_skeleton", "story_nodes_skeleton"), ("pois_new", "new_pois"),
+        ("zone_names_new", "new_zone_names"), ("catalog_index", "catalog_index"),
+    ):
+        atomic_write_text(paths[path_key], json.dumps(result[result_key], ensure_ascii=False, indent=2))
+    atomic_write_text(paths["report"], render_skeleton_markdown(result))
     return paths
 
 
@@ -507,7 +501,7 @@ def apply_safe_skeleton_to_pack(result: dict[str, Any], knowledge_dir: Path) -> 
         k: v
         for k, v in sorted(zone_names.items(), key=lambda kv: _zone_sort_key(str(kv[0])))
     }
-    _atomic_write_text(config_path, json.dumps(config_data, ensure_ascii=False, indent=2) + "\n")
+    atomic_write_text(config_path, json.dumps(config_data, ensure_ascii=False, indent=2) + "\n")
 
     added_pois = 0
     existing_pois = json.loads(pois_path.read_text(encoding="utf-8")) if pois_path.exists() else []
@@ -518,6 +512,6 @@ def apply_safe_skeleton_to_pack(result: dict[str, Any], knowledge_dir: Path) -> 
             existing_pois.append(np)
             existing_ids.add(pid)
             added_pois += 1
-    _atomic_write_text(pois_path, json.dumps(existing_pois, ensure_ascii=False, indent=2) + "\n")
+    atomic_write_text(pois_path, json.dumps(existing_pois, ensure_ascii=False, indent=2) + "\n")
 
     return {"added_zone_names": added_zones, "added_pois": added_pois}
