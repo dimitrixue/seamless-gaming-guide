@@ -30,10 +30,12 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     private int _droppedSnapshots;
     private float _nextPodSampleAt;
     private PodData _pods;
+    private readonly PodBlueprintCache<GameObject> _blueprints = new();
 
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
     {
         GameInventoryReader.Reset();
+        _blueprints.Clear();
         _pods = null;
         _nextPodSampleAt = 0;
     }
@@ -66,9 +68,14 @@ public sealed class SR2ReadOnlyBridge : MelonMod
                 ? StarlightReader.ReadCurrency("Newbucks", errors)
                 : (int?)null;
             var saveId = inGame ? StarlightReader.ReadSaveId() : null;
-            if (!inGame || string.IsNullOrWhiteSpace(saveId)) _pods = null;
+            if (!inGame || string.IsNullOrWhiteSpace(saveId))
+            {
+                _pods = null;
+                _blueprints.Clear();
+            }
             else if (_pods == null || _pods.SaveId != saveId || Time.unscaledTime >= _nextPodSampleAt)
             {
+                if (_pods?.SaveId != saveId) _blueprints.Clear();
                 _nextPodSampleAt = Time.unscaledTime + 2f;
                 _pods = ReadPods(saveId, errors);
             }
@@ -130,7 +137,16 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     }
 
     // Read existing models only: never call InitializeTreasurePodModel/RegisterPod/Activate.
-    private static PodData ReadPods(string saveId, List<string> errors)
+    private static readonly Func<GameObject, string> BlueprintReader = ReadBlueprint;
+
+    private static string ReadBlueprint(GameObject obj)
+    {
+        var pod = obj.GetComponent<Il2Cpp.TreasurePod>();
+        var blueprint = pod ? pod.Blueprint : null;
+        return blueprint ? blueprint.name : null;
+    }
+
+    private PodData ReadPods(string saveId, List<string> errors)
     {
         try
         {
@@ -145,11 +161,10 @@ public sealed class SR2ReadOnlyBridge : MelonMod
                 var state = model.state.Value;
                 if (state != Il2Cpp.TreasurePod.State.OPEN && state != Il2Cpp.TreasurePod.State.LOCKED) continue;
                 var obj = model.gameObj;
-                var pod = obj ? obj.GetComponent<Il2Cpp.TreasurePod>() : null;
-                var blueprint = pod ? pod.Blueprint : null;
+                var blueprintName = _blueprints.Resolve(pair.Key, obj ? obj : null, BlueprintReader);
                 var position = obj ? obj.transform.position : (Vector3?)null;
                 rows.Add(new PodSnapshot(pair.Key, state == Il2Cpp.TreasurePod.State.OPEN,
-                    blueprint ? blueprint.name : null,
+                    blueprintName,
                     position.HasValue ? new Position(position.Value.x, position.Value.y, position.Value.z) : null));
             }
             return new PodData(saveId, DateTime.UtcNow.ToString("O"), rows.ToArray());
@@ -246,7 +261,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         private static float _nextLookupAt;
         private static readonly Dictionary<string, Type> Types = new();
         private static readonly Dictionary<(Type, string, bool), MemberInfo> Members = new();
-        private static readonly Dictionary<(Type, string), MethodInfo> Methods = new();
+        private static readonly MethodCache Methods = new();
         private static Assembly StarlightAssembly
         {
             get
@@ -268,15 +283,8 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         private static Type InventoryType => ResolveType("Starlight.Utils.InventoryEUtil");
         private static Type CurrencyType => ResolveType("Starlight.Utils.CurrencyEUtil");
         private static MethodInfo FindMethod(Type type, string name, Type[] parameters = null)
-        {
-            if (type == null) return null;
-            var key = (type, name);
-            if (Methods.TryGetValue(key, out var method)) return method;
-            var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-            method = parameters == null ? type.GetMethod(name, flags) : type.GetMethod(name, flags, null, parameters, null);
-            Methods[key] = method;
-            return method;
-        }
+            => Methods.Find(type, name, parameters);
+
         public static bool IsAvailable => ContextType != null && InventoryType != null && CurrencyType != null;
         public static bool PlayerFromStarlight { get; private set; }
         public static Il2Cpp.SceneContext SceneContext => ReadStatic(ContextType, "sceneContext") as Il2Cpp.SceneContext;
@@ -477,10 +485,10 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             {
                 var line = _outbox.Take(_shutdown.Token);
                 while (_outbox.TryTake(out var newer)) line = newer;
-                Directory.CreateDirectory(Path.GetDirectoryName(_snapshotPath));
+                SnapshotFiles.EnsureDirectory(_snapshotPath);
                 var temporary = _snapshotPath + ".tmp";
                 File.WriteAllText(temporary, line, new System.Text.UTF8Encoding(false));
-                File.Move(temporary, _snapshotPath, overwrite: true);
+                SnapshotFiles.Replace(temporary, _snapshotPath, _shutdown.Token);
             }
             catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { break; }
             catch (System.Exception exception) when (exception is IOException or UnauthorizedAccessException)

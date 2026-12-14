@@ -98,6 +98,7 @@ class CollectibleNavSnapshot(BaseModel):
     zone_id: str | None = None
     zone_display_name: str | None = None
     total_remaining: int = 0
+    zone_complete: bool = False
     items: list[CollectibleNavItem] = Field(default_factory=list)
     counters: list[CollectibleNavCounter] = Field(default_factory=list)
 
@@ -222,6 +223,10 @@ def _observer_yaw_deg(frame: TelemetryFrame) -> float | None:
     return frame.pose.heading_yaw_deg
 
 
+def _live_id(value: object) -> str | None:
+    return (str(value).strip() or None) if value is not None else None
+
+
 def match_pois(
     frame: TelemetryFrame,
     pois: list[PoiEntry],
@@ -251,11 +256,12 @@ def match_pois(
     nearby: list[MatchedPoi] = []
 
     if observer_pos is not None:
+        unopened_live_ids: set[str] = {
+            identifier for entity in ((frame.entities.nearby_interactables or []) if frame.entities else [])
+            if entity.status == "unopened" and (identifier := _live_id(entity.id)) is not None
+        }
         for poi in pois:
-            if poi.require_live_state and not any(
-                str(entity.id) == str(poi.live_entity_id) and entity.status == "unopened"
-                for entity in ((frame.entities.nearby_interactables or []) if frame.entities else [])
-            ):
+            if poi.require_live_state and _live_id(poi.live_entity_id) not in unopened_live_ids:
                 continue
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
@@ -446,6 +452,9 @@ def build_collectible_navigation(
         zone_id=zone_id,
         zone_display_name=zone_display,
         total_remaining=total,
+        zone_complete=bool(frame.capabilities.entities and frame.entities and zone_id
+                           and (frame.extensions or {}).get("collection_zone_complete") is True
+                           and not total),
         items=items,
         counters=counters,
     )
@@ -576,11 +585,12 @@ def resolve_anchor_state(
     if frame is None:
         return {"status": "static", "text": "", "bearing_deg": None, "distance_m": None}
 
+    anchor_id = _live_id(anchor.entity_id)
     if not anchor.missing_is_collected and anchor.source == "live_entity":
         if not frame.capabilities.entities or not frame.entities or not frame.region or frame.region.zone_id is None:
             return {"status": "unknown", "text": "状态待确认", "bearing_deg": None, "distance_m": None}
         updates = (frame.extensions or {}).get("collection_updates") or []
-        if any(str(row.get("id")) == str(anchor.entity_id) and row.get("status") == "collected"
+        if anchor_id is not None and any(_live_id(row.get("id")) == anchor_id and row.get("status") == "collected"
                for row in updates if isinstance(row, dict)):
             return {"status": "collected", "text": "✓ 已开启", "bearing_deg": None, "distance_m": 0.0}
 
@@ -596,11 +606,7 @@ def resolve_anchor_state(
         if same_zone:
             still_present = False
             for ent in frame.entities.nearby_interactables or []:
-                id_match = (
-                    anchor.entity_id is not None
-                    and ent.id is not None
-                    and str(ent.id) == str(anchor.entity_id)
-                )
+                id_match = anchor_id is not None and _live_id(ent.id) == anchor_id
                 if not anchor.missing_is_collected and (not id_match or ent.status != "unopened"):
                     continue
                 name_match = bool(ent.name and ent.name == anchor.name)

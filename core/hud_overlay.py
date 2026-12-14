@@ -47,6 +47,7 @@ from PyQt6.QtWidgets import (
 
 from core.adapter_base import discover_manifests
 from core.advisory import build_local_advisory
+from core.freshness import frame_age_sec, telemetry_timeout
 from core.hotkeys import (
     HotkeyBindings,
     ProgressiveTriggerState,
@@ -515,6 +516,13 @@ class HudOverlayWindow(QWidget):
                 painter.setBrush(bar_color)
                 painter.drawRoundedRect(bar_x, bar_y, fill_w, 3, 1.5, 1.5)
         painter.end()
+
+    def show_status(self, message: str) -> None:
+        """Display an empty state without assigning an artificial game identity."""
+        self.show_loading("direction", message)
+        self._title_label.setText("引路人")
+        self._zone_badge.hide()
+        self._tier_badge.clear()
 
     def show_loading(self, level: HintLevel, message: str, *, used_screen: bool = False) -> None:
         tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
@@ -1216,7 +1224,11 @@ class CollectiblesOverlayWindow(QWidget):
 
         self._count_badge.setText(f"未集 {snapshot.total_remaining}")
         if snapshot.total_remaining == 0:
-            self._list_label.setText(f"<b style='color:{t.safe.name()};'>当前未检测到可导航的收集点</b>")
+            if snapshot.zone_complete:
+                self._list_label.setText(f"<b style='color:{t.safe.name()};'>✓ 本区收集点已全部清空</b>")
+            else:
+                self._count_badge.setText("暂无目标")
+                self._list_label.setText("当前未检测到可导航的收集点")
             self.reposition_to_target()
             return
 
@@ -1334,6 +1346,9 @@ class QuickAskPopup(QWidget):
         btn_row.addWidget(self._cancel_btn)
         btn_row.addWidget(self._send_btn)
         layout.addLayout(btn_row)
+
+    def set_include_screen(self, enabled: bool) -> None:
+        self._screen_chk.setChecked(enabled)
 
     def set_theme(self, game_id: str | None, theme: ThemeSpec) -> None:
         self._game_id = game_id
@@ -1501,9 +1516,9 @@ class HudAppController(QObject):
     telemetry_received = pyqtSignal(dict)
     event_received = pyqtSignal(dict)
     hud_hint_received = pyqtSignal(dict)
-    ask_finished = pyqtSignal(dict)
-    bundle_finished = pyqtSignal(dict)
-    ask_failed = pyqtSignal(str)
+    ask_finished = pyqtSignal(dict, int)
+    bundle_finished = pyqtSignal(dict, int)
+    ask_failed = pyqtSignal(str, int)
     hotkey_action_signal = pyqtSignal(str)
 
     def __init__(
@@ -1537,7 +1552,7 @@ class HudAppController(QObject):
         self._tray: QSystemTrayIcon | None = None
         self._knowledge_engine = FileKnowledgeEngine(games_dir=games_dir)
         self._latest_frame: TelemetryFrame | None = None
-        self._discard_pending = False
+        self._request_seq = 0
         self._context_changed = False
         self._expiry_timer = QTimer(self)
         self._expiry_timer.setSingleShot(True)
@@ -1665,14 +1680,14 @@ class HudAppController(QObject):
         self.hud.apply_theme(game_id, ui_theme, display_name=display_name)
         self.collectibles_hud.apply_theme(game_id, ui_theme)
         self.quick_ask.set_theme(game_id, self.hud._theme)
-        self.quick_ask._screen_chk.setChecked(bool(manifest.get("quick_ask_include_screen", True)))
+        self.quick_ask.set_include_screen(bool(manifest.get("quick_ask_include_screen", True)))
         if self._tray is not None:
             self._tray.setIcon(_build_tray_icon(self.hud._theme.accent))
 
     def _expire_frame(self) -> None:
         self._latest_frame = None
         self._last_zone_label = None
-        self._discard_pending = self._request_in_flight
+        self._expiry_timer.stop()
         self._context_changed = True
         self._on_hud_hidden()
         self.hud.hide()
@@ -1682,8 +1697,10 @@ class HudAppController(QObject):
 
     def _compute_collectibles_snapshot(self) -> CollectibleNavSnapshot | None:
         frame = self._latest_frame
-        if frame is None or frame.entities is None:
+        if frame is None:
             return None
+        if frame.entities is None or not frame.capabilities.entities:
+            return CollectibleNavSnapshot(zone_display_name=self._last_zone_label)
         pack = self._knowledge_engine.load_pack(frame.game_id)
         return build_collectible_navigation(
             frame,
@@ -1733,7 +1750,18 @@ class HudAppController(QObject):
         snap = self._compute_collectibles_snapshot()
         self.collectibles_hud.render_snapshot(snap)
 
+    def _invalidate_request(self) -> None:
+        self._request_seq += 1
+        self._request_in_flight = False
+
+    def _begin_request(self) -> int:
+        self._request_seq += 1
+        self._context_changed = False
+        self._request_in_flight = True
+        return self._request_seq
+
     def _on_hud_hidden(self) -> None:
+        self._invalidate_request()
         self._cached_bundle = None
         self._cached_tier_idx = -1
         self._preview_bundle = None
@@ -1823,12 +1851,15 @@ class HudAppController(QObject):
         print(f"[hud] hotkey_triggered={action}", flush=True)
         if action == "toggle_hud":
             if self.hud.isVisible():
-                self._discard_pending = self._request_in_flight
+                self.hud.toggle_visibility()  # became_hidden invalidates pending requests
+            elif self._latest_frame is None or not self._active_game_id:
+                self._context_changed = False
+                self.hud.show_status("等待游戏实时数据，请确认游戏和采集服务已连接。")
             elif self._context_changed:
-                self.hud.render_hint(HudHint(game_id=self._active_game_id, hint_level="direction",
-                                             title="引路人", body="进入存档后按分层指引键获取当前提示。"))
-                return
-            self.hud.toggle_visibility()
+                self._context_changed = False
+                self.hud.show_status(f"当前状态已更新，按 {self._bindings.progressive_guide} 获取新指引。")
+            else:
+                self.hud.toggle_visibility()
             return
         if action == "toggle_collectibles":
             if self.collectibles_hud.isVisible():
@@ -1920,9 +1951,7 @@ class HudAppController(QObject):
         )
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
-        self._discard_pending = False
-        self._context_changed = False
-        self._request_in_flight = True
+        seq = self._begin_request()
         self._desired_tier_idx = 0
         preview = self._build_instant_local_bundle(game_id)
         if preview is not None:
@@ -1944,11 +1973,11 @@ class HudAppController(QObject):
             return
         payload = {
             "game_id": game_id,
-            "question": "结合当前实时遥测与进度上下文，给出当前阶段由浅入深的 L1 方向、L2 思路与 L3 分步指引。",
+            "question": "",  # Empty question selects default navigation at the gateway.
             "screen_mode": "auto",
             "source": "hud_hotkey",
         }
-        asyncio.run_coroutine_threadsafe(self._post_guide_progressive(payload), self._loop)
+        asyncio.run_coroutine_threadsafe(self._post_guide_progressive(payload, seq), self._loop)
 
     def _dispatch_ask(
         self,
@@ -1960,9 +1989,7 @@ class HudAppController(QObject):
         player_correction: str | None,
         source: str = "hud_hotkey",
     ) -> None:
-        self._discard_pending = False
-        self._context_changed = False
-        self._request_in_flight = True
+        seq = self._begin_request()
         self.hud.show_loading(
             hint_level,
             "正在融合单帧截屏与实时遥测生成指引..." if screen_mode == "always" else "正在根据实时遥测生成指引...",
@@ -1983,33 +2010,33 @@ class HudAppController(QObject):
             "push_to_hud": False,
             "source": source,
         }
-        asyncio.run_coroutine_threadsafe(self._post_guide_ask(payload), self._loop)
+        asyncio.run_coroutine_threadsafe(self._post_guide_ask(payload, seq), self._loop)
 
-    async def _post_guide_progressive(self, payload: dict[str, Any]) -> None:
+    async def _post_guide_progressive(self, payload: dict[str, Any], seq: int) -> None:
         try:
             timeout = aiohttp.ClientTimeout(total=45.0)
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(f"{self.server_url}/api/v1/guide/progressive", json=payload) as resp:
                     data = await resp.json()
                     if resp.status >= 400:
-                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
+                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"), seq)
                     else:
-                        self.bundle_finished.emit(data)
+                        self.bundle_finished.emit(data, seq)
         except Exception as exc:
-            self.ask_failed.emit(str(exc))
+            self.ask_failed.emit(str(exc), seq)
 
-    async def _post_guide_ask(self, payload: dict[str, Any]) -> None:
+    async def _post_guide_ask(self, payload: dict[str, Any], seq: int) -> None:
         try:
             timeout = aiohttp.ClientTimeout(total=45.0)
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(f"{self.server_url}/api/v1/guide/ask", json=payload) as resp:
                     data = await resp.json()
                     if resp.status >= 400:
-                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"))
+                        self.ask_failed.emit(str(data.get("error") or f"HTTP {resp.status}"), seq)
                     else:
-                        self.ask_finished.emit(data)
+                        self.ask_finished.emit(data, seq)
         except Exception as exc:
-            self.ask_failed.emit(str(exc))
+            self.ask_failed.emit(str(exc), seq)
 
     async def _post_guide_log(self, payload: dict[str, Any]) -> None:
         try:
@@ -2088,9 +2115,8 @@ class HudAppController(QObject):
                 flush=True,
             )
 
-    def _on_bundle_finished(self, data: dict[str, Any]) -> None:
-        if self._discard_pending:
-            self._request_in_flight = self._discard_pending = False
+    def _on_bundle_finished(self, data: dict[str, Any], seq: int | None = None) -> None:
+        if seq is not None and seq != self._request_seq:
             return
         was_previewing = self._preview_bundle is not None
         self._request_in_flight = False
@@ -2123,9 +2149,8 @@ class HudAppController(QObject):
             return
         self._render_bundle_tier(data, tiers_order[idx], idx, cached=False)
 
-    def _on_ask_finished(self, data: dict[str, Any]) -> None:
-        if self._discard_pending:
-            self._request_in_flight = self._discard_pending = False
+    def _on_ask_finished(self, data: dict[str, Any], seq: int | None = None) -> None:
+        if seq is not None and seq != self._request_seq:
             return
         self._request_in_flight = False
         self._cached_bundle = None
@@ -2161,9 +2186,8 @@ class HudAppController(QObject):
             zone_group_divisor=self._active_zone_divisor(),
         )
 
-    def _on_ask_failed(self, err: str) -> None:
-        if self._discard_pending:
-            self._request_in_flight = self._discard_pending = False
+    def _on_ask_failed(self, err: str, seq: int | None = None) -> None:
+        if seq is not None and seq != self._request_seq:
             return
         self._request_in_flight = False
         self._preview_bundle = None
@@ -2189,6 +2213,11 @@ class HudAppController(QObject):
         gid = frame.get("game_id")
         if not gid:
             return
+        try:
+            validated = validate_telemetry_dict(frame)
+        except Exception:
+            return
+        recovered = self._latest_frame is None
         if gid != self._active_game_id:
             self._active_game_id = gid
             self._apply_game_theme(gid)
@@ -2210,21 +2239,23 @@ class HudAppController(QObject):
         except Exception:
             resolved_zname = raw_zname or (str(raw_zid) if raw_zid is not None else None)
         self._last_zone_label = resolved_zname
-        try:
-            self._latest_frame = validate_telemetry_dict(frame)
-        except Exception:
-            return
+        self._latest_frame = validated
         manifest = (self._games_catalog.get(gid) or {}).get("manifest") or {}
-        timeout = manifest.get("telemetry_timeout_sec")
+        timeout = telemetry_timeout(manifest, default=None)
         self._expiry_timer.stop()
-        if isinstance(timeout, (int, float)) and 0 < timeout <= 3600:
-            self._expiry_timer.start(int(timeout * 1000))
+        if timeout is not None:
+            age = frame_age_sec(self._latest_frame)
+            if age is None or not -2 <= age <= timeout:
+                self._expire_frame()
+                return
+            self._expiry_timer.setTimerType(Qt.TimerType.PreciseTimer)
+            self._expiry_timer.start(max(1, math.ceil((timeout - age) * 1000)))
         epoch = (frame.get("extensions") or {}).get("context_epoch")
-        if self._last_context_key[-1] != epoch or (
-            epoch is not None and self._last_context_key[2] != raw_zid
-        ):
+        if ((recovered and timeout is not None) or self._last_context_key[-1] != epoch
+                or (epoch is not None and self._last_context_key[2] != raw_zid)
+                or self._last_context_key[0] != gid):
             self._context_changed = True
-            self._discard_pending = self._request_in_flight
+            self._invalidate_request()
             self.hud.hide()
             self.hud._compass.set_bearing(None)
         if self.collectibles_hud.isVisible():
@@ -2257,6 +2288,8 @@ class HudAppController(QObject):
             self._desired_tier_idx = 0
 
     def _on_ws_hud_hint(self, payload: dict[str, Any]) -> None:
+        self._invalidate_request()
+        self._context_changed = False
         self._cached_bundle = None
         self._cached_tier_idx = -1
         self._preview_bundle = None
@@ -2329,6 +2362,7 @@ class HudAppController(QObject):
 
     def shutdown(self) -> None:
         self._stop_event.set()
+        self._invalidate_request()
         self._fallback_timer.stop()
         self._expiry_timer.stop()
         self.hotkey_mgr.unregister_all()

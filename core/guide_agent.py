@@ -1144,7 +1144,9 @@ class LlmGuideAgent:
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
         session_id = self._prepare_session(request, frame)
         if self._can_use_local(request, session_id):
-            local = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            local = build_local_advisory(
+                frame, "" if request.default_navigation else request.question, games_dir=self.knowledge_engine.games_dir,
+            )
             if local is not None:
                 anchors = {key: value.model_copy(update={"bearing_step_deg": 0 if request.hint_level == "walkthrough" else value.bearing_step_deg})
                            for key, value in local.spatial_anchors.items()}
@@ -1464,7 +1466,9 @@ class LlmGuideAgent:
     ) -> ProgressiveBundle:
         session_id = self._prepare_session(request, frame)
         if self._can_use_local(request, session_id):
-            local = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            local = build_local_advisory(
+                frame, "" if request.default_navigation else request.question, games_dir=self.knowledge_engine.games_dir,
+            )
             if local is not None:
                 return ProgressiveBundle.model_validate(local.bundle(frame, session_id))
         correction_text = (request.player_correction or "").strip()

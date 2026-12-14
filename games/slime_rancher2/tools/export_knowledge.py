@@ -4,9 +4,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from games.slime_rancher2.regions import REGIONAL_STAGE
+
 GAME = Path(__file__).resolve().parents[1]
-STAGES = {"conservatory": 1, "rainbow-fields": 1, "ember-valley": 2,
-          "starlight-strand": 2, "powderfall-bluffs": 3, "grey-labyrinth": 4}
 
 
 def export(destination: Path | None = None) -> None:
@@ -20,7 +20,7 @@ def export(destination: Path | None = None) -> None:
         zones = entry.get("regions", [])
         cards.append({
             "card_id": entry["id"], "card_type": entry["type"], "title": entry["name"],
-            "chapter": min([STAGES[zone] for zone in zones] or [1]), "zone_ids": zones,
+            "chapter": min([REGIONAL_STAGE[zone] for zone in zones] or [1]), "zone_ids": zones,
             "tags": [entry["name"], *entry.get("aliases", [])], "hints": entry["hints"],
             "source_ref": "; ".join(source["url"] for source in entry.get("sources", [])) or "玩家反馈，机关效果待确认",
             "verification": entry.get("verification"),
@@ -28,7 +28,7 @@ def export(destination: Path | None = None) -> None:
     # Static geometry only contains native game positions, never image extrapolations.
     pois = [{
         "poi_id": pod["id"], "name": pod["name"], "category": "treasure_pod",
-        "chapter": STAGES[pod["region"]], "zone_id": pod["region"],
+        "chapter": REGIONAL_STAGE[pod["region"]], "zone_id": pod["region"],
         "position": pod["world_position"], "live_entity_id": pod["game_id"], "require_live_state": True,
         "summary": "游戏原生藏宝球模型坐标；仅在遥测确认未开启时导航。", "trigger_radius": 5,
     } for pod in pods if pod.get("world_position") and pod.get("game_id")]

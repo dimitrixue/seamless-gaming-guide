@@ -12,6 +12,7 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests
+from core.freshness import is_frame_fresh, telemetry_timeout
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
 from core.interfaces import GuideRequest
@@ -76,19 +77,14 @@ def create_app(
 
     # The diagnostic state endpoint retains its last sample. Guidance and initial
     # WS replay must respect games that opt into live-only navigation.
-    timeouts = {gid: info["manifest"].get("telemetry_timeout_sec")
+    timeouts = {gid: telemetry_timeout(info["manifest"], default=None)
                 for gid, info in discover_manifests(resolved_games_dir).items()}
 
     def guidance_frame(game_id: str):
         frame = state_hub.latest_frames.get(game_id)
         timeout = timeouts.get(game_id)
-        if frame is not None and isinstance(timeout, (int, float)) and 0 < timeout <= 3600:
-            try:
-                age = (datetime.now(timezone.utc) - datetime.fromisoformat(frame.timestamp)).total_seconds()
-            except (TypeError, ValueError):
-                return None
-            if not -2 <= age <= timeout:
-                return None
+        if frame is not None and timeout is not None and not is_frame_fresh(frame, timeout):
+            return None
         return frame
 
     async def handle_health(_request: web.Request) -> web.Response:
@@ -316,6 +312,7 @@ def create_app(
             game_id=str(game_id),
             question=question,
             hint_level="direction",
+            default_navigation=not str(payload.get("question") or "").strip(),
             player_correction=payload.get("player_correction"),
             include_screen=include_screen,
             screen_mode=screen_mode,

@@ -6,7 +6,8 @@ from math import dist
 from core.advisory import LocalAdvisory
 from core.models import HudHint, TelemetryFrame, compute_relative_bearing_deg
 from core.poi_matcher import SpatialAnchor, render_inline_spatial_text
-from games.slime_rancher2.adapter import REGIONAL_STAGE, PODS_BY_GAME_ID
+from games.slime_rancher2.adapter import PODS_BY_GAME_ID
+from games.slime_rancher2.regions import REGIONAL_STAGE
 from games.slime_rancher2.guide import catalog_entry, search
 
 
@@ -16,7 +17,11 @@ def _catalog_answer(frame: TelemetryFrame, query: str) -> LocalAdvisory | None:
     if not matches:
         return None
     entry = catalog_entry(matches[0]["id"])
+    if entry is None:
+        return None
     zones = entry.get("regions", [])
+    if any(zone not in REGIONAL_STAGE for zone in zones):
+        return None
     if not frame.region or not isinstance(frame.region.chapter, int):
         return None
     if zones and frame.region.chapter < min(REGIONAL_STAGE[zone] for zone in zones):
@@ -41,15 +46,13 @@ def _catalog_answer(frame: TelemetryFrame, query: str) -> LocalAdvisory | None:
             body += "\n" + result["verification"] + "。持有量 / 参考需求量\n" + "，".join(lines)
             if result.get("inventory_note"):
                 body += "。背包数量未含精炼厂。"
-        if level == "approach" and entry["id"] == "jetpack":
-            body = "查看制造机升级列表，核对本版本的材料清单。第三级可对照背包和余额。"
         tiers[level] = HudHint(game_id=frame.game_id, hint_level=level, title=result["name"], body=body,
                                source_ref=entry["sources"][0]["url"] if level == "walkthrough" and result.get("sources") else None)
     return LocalAdvisory(tiers=tiers)
 
 
 def build_local_advisory(frame: TelemetryFrame, query: str = "") -> LocalAdvisory | None:
-    if query.strip() and "结合当前实时遥测与进度上下文" not in query and not any(word in query.lower() for word in ("藏宝球", "宝藏球", "treasure pod")):
+    if query.strip() and not any(word in query.lower() for word in ("藏宝球", "宝藏球", "treasure pod")):
         return _catalog_answer(frame, query)
     if not frame.capabilities.entities or not frame.entities or not frame.pose or not frame.pose.position or not frame.region:
         return None

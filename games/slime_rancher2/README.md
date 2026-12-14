@@ -31,9 +31,9 @@ dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj "-p:GameDir=D:
 .venv/Scripts/python.exe -m games.slime_rancher2.tools.launch_live_guide --check
 ~~~
 
-第一条启动或复用本机统一服务，启动适配器和 PyQt6 浮窗。需要命令行问答时首次启动加 --cli，仅启动采集时加 --no-hud。第二条检查服务与快照，healthy 只代表服务可访问，snapshot_fresh 表示最近两秒收到文件。游戏关闭后仍有旧文件很正常。进入存档后可在 /health 检查 connected 与 hz，在 /api/v1/state/slime_rancher2 查看最后一帧。服务地址为 http://127.0.0.1:17890 。
+第一条启动或复用本机统一服务，启动适配器和 PyQt6 浮窗。需要命令行问答时首次启动加 --cli，仅启动采集时加 --no-hud。第二条检查服务与快照，healthy 只代表服务可访问，snapshot_fresh 表示快照采集时间在三秒有效期内。游戏关闭后仍有旧文件很正常。进入存档后可在 /health 检查 connected 与 hz，在 /api/v1/state/slime_rancher2 查看最后一帧。服务地址为 http://127.0.0.1:17890 。
 
-原有 PowerShell 启动入口均转到同一个启动器，旧版 Alt+X、WPF 浮窗、点击地图和手工改写开启标记已停用。重复启动受单实例锁保护。退出浮窗后共享服务可继续供其他游戏使用。若快捷键注册冲突，查看 data/runtime/sr2-unified-hud.log 的 fallback_polling 记录，必要时用托盘设置改键。适配器与服务日志同目录。
+原有 PowerShell 启动入口均转到同一个启动器，旧版 Alt+X、WPF 浮窗、点击地图和手工改写开启标记已停用。重复启动受单实例锁保护。退出浮窗后共享服务可继续供其他游戏使用。若快捷键注册冲突，查看 data/runtime/sr2-unified-hud.log 的 fallback_polling 记录，必要时用托盘设置改键。--check 同时输出游戏连接状态、刷新率和各组件日志路径。每个组件启动时将达到 5 MiB 的日志轮转到 .log.1，仅保留一份备份。
 
 ## 数据与覆盖范围
 
@@ -51,6 +51,7 @@ dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj "-p:GameDir=D:
 .venv/Scripts/python.exe -m games.slime_rancher2.tools.export_knowledge
 .venv/Scripts/python.exe -m core.coverage --game slime_rancher2
 .venv/Scripts/python.exe -m games.slime_rancher2.survey check conservatory
+dotnet run --project games/slime_rancher2/tools/bridge_checks/BridgeChecks.csproj
 .venv/Scripts/python.exe -m unittest discover -s tests -v
 .venv/Scripts/python.exe -m core.hud_overlay --self-test
 .venv/Scripts/python.exe -m examples.hud_overlay_reference --game slime_rancher2 --self-test

@@ -17,13 +17,33 @@ RUNTIME = ROOT / "data" / "runtime"
 SERVER = "http://127.0.0.1:17890"
 
 
-def health() -> bool:
+LOG_LIMIT = 5 * 1024 * 1024
+
+
+def log_path(component: str) -> Path:
+    return RUNTIME / f"sr2-unified-{component}.log"
+
+
+def open_log(component: str):
+    path = log_path(component)
+    if path.exists() and path.stat().st_size >= LOG_LIMIT:
+        path.replace(path.with_suffix(".log.1"))
+    return path.open("a", encoding="utf-8")
+
+
+def server_status() -> dict:
     try:
         with build_opener(ProxyHandler({})).open(SERVER + "/health", timeout=1) as response:
             data = json.load(response)
-        return isinstance(data, dict) and data.get("status") == "ok" and "connected_games" in data
+        if isinstance(data, dict) and data.get("status") == "ok" and isinstance(data.get("connected_games"), dict):
+            return data
     except (OSError, ValueError, URLError):
-        return False
+        pass
+    return {}
+
+
+def health() -> bool:
+    return bool(server_status())
 
 
 def launch(args) -> int:
@@ -32,12 +52,17 @@ def launch(args) -> int:
     RUNTIME.mkdir(parents=True, exist_ok=True)
     if args.check:
         path = args.snapshot or snapshot_path()
-        healthy = health()
+        status = server_status()
+        healthy = bool(status)
+        connection = status.get("connected_games", {}).get("slime_rancher2", {})
         try:
             snapshot = read_snapshot(path)
         except (ValueError, OSError):
             snapshot = {}
         print(json.dumps({"server": SERVER, "healthy": healthy, "snapshot_exists": path.is_file(),
+                          "connected": bool(connection.get("connected")), "hz": connection.get("hz"),
+                          "subscriber_count": status.get("subscriber_count"),
+                          "logs": {name: str(log_path(name)) for name in ("server", "adapter", "hud")},
                           "snapshot_fresh": fresh(snapshot.get("capturedAtUtc")),
                           "mod_version": snapshot.get("modVersion"),
                           "snapshot_path": str(path), "hud": "core.hud_overlay"}, ensure_ascii=False))
@@ -61,7 +86,7 @@ def launch(args) -> int:
         children = []
 
         def spawn(module: str, options: list[str], name: str):
-            handle = (RUNTIME / f"sr2-unified-{name}.log").open("a", encoding="utf-8")
+            handle = open_log(name)
             logs.append(handle)
             env = dict(os.environ, PYTHONIOENCODING="utf-8")
             process = subprocess.Popen([sys.executable, "-u", "-m", module, *options], cwd=ROOT, env=env,

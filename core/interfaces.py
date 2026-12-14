@@ -22,6 +22,7 @@ class GuideRequest:
     image_base64: str | None = None
     session_id: str | None = None
     push_to_hud: bool = False
+    default_navigation: bool = False
 
 
 class ScreenPerceptionProtocol(Protocol):

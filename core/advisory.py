@@ -1,7 +1,7 @@
 """Optional manifest-discovered, pure local policies. No game-specific branches."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import logging
 from functools import lru_cache
 import importlib
 import json
@@ -12,6 +12,7 @@ from typing import Any, Callable
 from pydantic import BaseModel, Field
 
 from core.adapter_base import GAMES_DIR
+from core.freshness import is_frame_fresh, telemetry_timeout
 from core.models import HudHint, TelemetryFrame
 from core.poi_matcher import SpatialAnchor
 
@@ -36,15 +37,20 @@ class LocalAdvisory(BaseModel):
 
 
 @lru_cache(maxsize=32)
-def _load_hook(games_dir: Path, game_id: str) -> Callable | None:
+def _manifest(games_dir: Path, game_id: str) -> dict[str, Any]:
     if not re.fullmatch(r"[a-z0-9_\-]+", game_id):
+        raise ValueError("Invalid game identifier")
+    path = games_dir / game_id / "manifest.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+@lru_cache(maxsize=32)
+def _load_hook(games_dir: Path, game_id: str) -> Callable | None:
+    spec = _manifest(games_dir, game_id).get("local_advisory")
+    if not spec:
         return None
-    manifest_path = games_dir / game_id / "manifest.json"
-    if not manifest_path.is_file():
-        return None
-    spec = json.loads(manifest_path.read_text(encoding="utf-8")).get("local_advisory")
-    if not spec or not re.fullmatch(r"[a-z_]+:[a-z_]+", spec):
-        return None
+    if not re.fullmatch(r"[a-z0-9_]+:[a-z0-9_]+", spec):
+        raise ValueError("Invalid local advisory hook")
     module, name = spec.split(":")
     return getattr(importlib.import_module(f"games.{game_id}.{module}"), name)
 
@@ -53,8 +59,8 @@ def build_local_advisory(frame: TelemetryFrame | None, query: str = "", *, games
     if frame is None:
         return None
     try:
-        age = (datetime.now(timezone.utc) - datetime.fromisoformat(frame.timestamp)).total_seconds()
-        if not -2 <= age <= 2:
+        timeout = telemetry_timeout(_manifest(games_dir, frame.game_id))
+        if not is_frame_fresh(frame, timeout):
             return None
         hook = _load_hook(games_dir, frame.game_id)
         value = hook(frame, query=query) if hook else None
@@ -62,9 +68,11 @@ def build_local_advisory(frame: TelemetryFrame | None, query: str = "", *, games
             return None
         result = value if isinstance(value, LocalAdvisory) else LocalAdvisory.model_validate(value)
         if set(result.tiers) != {"direction", "approach", "walkthrough"}:
-            return None
+            raise ValueError("Invalid advisory tiers")
         if any(hint.game_id != frame.game_id or hint.hint_level != level for level, hint in result.tiers.items()):
-            return None
+            raise ValueError("Mismatched advisory metadata")
         return result
-    except (ImportError, AttributeError, TypeError, ValueError, OSError):
+    except Exception as exc:
+        # Hooks may raise arbitrary exceptions. Do not log player input or raw telemetry.
+        logging.warning("Local advisory failed for %s (%s)", frame.game_id, type(exc).__name__)
         return None

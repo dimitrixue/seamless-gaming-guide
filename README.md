@@ -11,7 +11,7 @@
 | `re4_remake` | 生化危机 4 重制版 | RE Engine | REFramework Lua → HTTP Push | **完整参考实现（全 16 章知识包 + 实机跑通）** |
 | `gta5` | Grand Theft Auto V | RAGE | ScriptHookV / SHVDN → HTTP/WS | 标准适配骨架 |
 | `bannerlord2` | 骑马与砍杀 2：霸主 | TaleWorlds Engine | C# SubModule → HTTP/WS | 标准适配骨架 |
-| `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader → 本机 HTTP | [只读遥测与攻略浮窗原型](games/slime_rancher2/README.md) |
+| `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader 只读插件 v0.5.0 → 文件 IPC → 统一网关 17890 | [只读遥测与攻略浮窗原型](games/slime_rancher2/README.md) |
 
 > 本仓库已用统一的**多游戏基准接入层**彻底替代早期的演示 Demo。所有组员与 AI 编码助手请先阅读 [AGENTS.md](AGENTS.md)，最新开发进展与工程经验复盘见 [docs/DEV_EXPERIENCE_AND_PROGRESS.md](docs/DEV_EXPERIENCE_AND_PROGRESS.md)。
 
@@ -49,7 +49,7 @@ seamless-gaming-guide/
 │   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 全 16 章知识包 + 工具）
 │   ├── gta5/                   # GTA V 接入骨架
 │   ├── bannerlord2/            # 骑砍 2 接入骨架
-│   └── slime_rancher2/         # 史莱姆农场 2 接入骨架
+│   └── slime_rancher2/         # 史莱姆农场 2 只读遥测与攻略
 ├── docs/
 │   ├── ARCHITECTURE.md         # 统一接入层架构与数据流
 │   ├── ADAPTER_GUIDE.md        # 多引擎适配与直推接入指南

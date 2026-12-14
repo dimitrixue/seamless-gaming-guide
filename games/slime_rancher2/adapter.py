@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from core.adapter_base import BaseGameAdapter
+from games.slime_rancher2.regions import REGIONAL_STAGE
 from core.models import (
     Capabilities,
     CoordSystem,
@@ -51,9 +52,6 @@ for pod in local_pods if isinstance(local_pods, list) else []:
     if (pod.get("region") in {r["id"] for r in REGION_CATALOG} and isinstance(coords, dict)
             and all(type(coords.get(axis)) in (int, float) and abs(coords[axis]) < 100000 for axis in "xyz")):
         PODS_BY_GAME_ID.setdefault(pod["game_id"], pod)
-# Minimum knowledge tier proven by the CURRENT region, not an invented unlock flag.
-REGIONAL_STAGE = {"conservatory": 1, "rainbow-fields": 1, "ember-valley": 2,
-                  "starlight-strand": 2, "powderfall-bluffs": 3, "grey-labyrinth": 4}
 
 
 def _vec3(data: Any) -> Vec3 | None:
@@ -199,7 +197,7 @@ class SlimeRancher2Adapter(BaseGameAdapter):
         if not isinstance(raw, dict):
             raise ValueError("Expected a snapshot object")
         if "protocolVersion" in raw:
-            return self._unified_plugin_frame(raw)
+            return self.transform_with_observations(raw)[0]
         pos = _vec3(raw.get("position"))
         health = raw.get("health")
         max_health = raw.get("max_health")
@@ -259,7 +257,8 @@ class SlimeRancher2Adapter(BaseGameAdapter):
         }
         return validate_telemetry_dict(frame_dict)
 
-    def _unified_plugin_frame(self, raw: dict[str, Any]) -> TelemetryFrame:
+    def transform_with_observations(self, raw: dict[str, Any]) -> tuple[TelemetryFrame, dict | None]:
+        """Validate the raw models once, keeping private records out of the gateway frame."""
         frame = self.from_plugin(raw)
         ext = frame.extensions
         region = next((r for r in REGION_CATALOG if ext["unity_scene"] in r["scenes"]), None)
@@ -276,7 +275,8 @@ class SlimeRancher2Adapter(BaseGameAdapter):
         ) if region else None
         frame.capabilities.region = region is not None
         frame.session = SessionState(mode="exploration", in_menu=not active)
-        rows = (ext.get("treasure_pods") or {}).get("items", [])
+        pods = ext.get("treasure_pods")
+        rows = (pods or {}).get("items", [])
         captured = (ext.get("treasure_pods") or {}).get("captured_at")
         fresh = False
         if captured:
@@ -328,4 +328,4 @@ class SlimeRancher2Adapter(BaseGameAdapter):
             "collection_updates": sorted(collection_updates, key=lambda row: row["distance"])[:12],
         }
         frame.source.transport = "file_ipc_http_push"
-        return validate_telemetry_dict(frame.model_dump(mode="json"))
+        return validate_telemetry_dict(frame.model_dump(mode="json")), pods if fresh else None
