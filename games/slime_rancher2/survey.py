@@ -9,20 +9,21 @@ import shutil
 import tempfile
 import time
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
 from core.models import TelemetryFrame
+from games.slime_rancher2.bridge import fresh
 from games.slime_rancher2.map_data import (
     Calibration, MapSurvey, REGIONS, RUNTIME, TARGETS, current_region, image_size, map_paths,
 )
 
 
 def live_position(port: int, region: str) -> dict:
-    with urlopen(f"http://127.0.0.1:{port}/sr2/state", timeout=2) as response:
-        data = json.load(response)
-    if not data.get("live"):
-        raise ValueError("No fresh game frame. Enter the save and start the SR2 receiver.")
-    frame = TelemetryFrame.model_validate(data["frame"])
+    url = f"http://127.0.0.1:{port}/api/v1/state/slime_rancher2"
+    with build_opener(ProxyHandler({})).open(url, timeout=2) as response:
+        frame = TelemetryFrame.model_validate(json.load(response))
+    if not fresh(frame.timestamp) or not frame.capabilities.position or not frame.capabilities.region:
+        raise ValueError("No fresh position. Enter the save and start the unified guide.")
     if current_region(frame) != region:
         raise ValueError("The live frame does not confirm this region")
     return frame.pose.position.model_dump()
@@ -41,7 +42,7 @@ def write_survey(path: Path, data: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, choices=(43127, 43128), default=43128)
+    parser.add_argument("--port", type=int, default=17890)
     parser.add_argument("--directory", type=Path, default=RUNTIME)
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("init", "anchor", "target", "check", "calibrate-pods"):

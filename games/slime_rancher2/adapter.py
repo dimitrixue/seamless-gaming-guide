@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from hashlib import sha256
+from functools import lru_cache
 from math import isfinite
+import json
+from pathlib import Path
 from typing import Any
 
 from core.adapter_base import BaseGameAdapter
@@ -10,6 +13,8 @@ from core.models import (
     Capabilities,
     CoordSystem,
     EconomyState,
+    EntitiesState,
+    EntityEntry,
     Pose,
     RegionState,
     SessionState,
@@ -29,6 +34,26 @@ SR2_COORD_SYSTEM = CoordSystem(
 )
 
 PLUGIN_COORD_SYSTEM = SR2_COORD_SYSTEM.model_copy(update={"unit": "world-unit"})
+GAME_DIR = Path(__file__).resolve().parent
+REGION_CATALOG = json.loads((GAME_DIR / "map_catalog.json").read_text(encoding="utf-8"))["regions"]
+POD_CATALOG = json.loads((GAME_DIR / "treasure_pods.json").read_text(encoding="utf-8"))
+PODS_BY_GAME_ID = {pod["game_id"]: pod for pod in POD_CATALOG if pod.get("game_id")}
+# Explicitly reviewed, local-only additions never enter the exported team knowledge pack.
+LOCAL_PODS = GAME_DIR.parents[1] / "data" / "runtime" / "sr2-reviewed-pods.json"
+try:
+    local_pods = json.loads(LOCAL_PODS.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    local_pods = []
+for pod in local_pods if isinstance(local_pods, list) else []:
+    if not isinstance(pod, dict) or not isinstance(pod.get("game_id"), str) or not isinstance(pod.get("name"), str):
+        continue
+    coords = pod.get("world_position")
+    if (pod.get("region") in {r["id"] for r in REGION_CATALOG} and isinstance(coords, dict)
+            and all(type(coords.get(axis)) in (int, float) and abs(coords[axis]) < 100000 for axis in "xyz")):
+        PODS_BY_GAME_ID.setdefault(pod["game_id"], pod)
+# Minimum knowledge tier proven by the CURRENT region, not an invented unlock flag.
+REGIONAL_STAGE = {"conservatory": 1, "rainbow-fields": 1, "ember-valley": 2,
+                  "starlight-strand": 2, "powderfall-bluffs": 3, "grey-labyrinth": 4}
 
 
 def _vec3(data: Any) -> Vec3 | None:
@@ -40,12 +65,17 @@ def _vec3(data: Any) -> Vec3 | None:
     return None
 
 
+@lru_cache(maxsize=16)
+def _save_key(save_id: str) -> str:
+    return sha256(save_id.encode()).hexdigest()[:40]
+
+
 def pod_telemetry(raw: dict) -> tuple[str | None, dict | None]:
     """Validate optional v0.4 data; never treat a missing pod as unopened."""
     save_id = raw.get("saveId")
     if save_id is not None and (not isinstance(save_id, str) or not 1 <= len(save_id) <= 256):
         raise ValueError("Invalid save identity")
-    save_key = sha256(save_id.encode()).hexdigest()[:40] if save_id else None
+    save_key = _save_key(save_id) if save_id else None
     pods = raw.get("treasurePods")
     if pods is None:
         return save_key, None
@@ -166,6 +196,10 @@ class SlimeRancher2Adapter(BaseGameAdapter):
 
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
+        if not isinstance(raw, dict):
+            raise ValueError("Expected a snapshot object")
+        if "protocolVersion" in raw:
+            return self._unified_plugin_frame(raw)
         pos = _vec3(raw.get("position"))
         health = raw.get("health")
         max_health = raw.get("max_health")
@@ -224,3 +258,74 @@ class SlimeRancher2Adapter(BaseGameAdapter):
             },
         }
         return validate_telemetry_dict(frame_dict)
+
+    def _unified_plugin_frame(self, raw: dict[str, Any]) -> TelemetryFrame:
+        frame = self.from_plugin(raw)
+        ext = frame.extensions
+        region = next((r for r in REGION_CATALOG if ext["unity_scene"] in r["scenes"]), None)
+        active = frame.pose is not None and ext["bridge_status"] == "in-game"
+        if active and frame.pose.position == Vec3(x=0, y=0, z=0):
+            # Origin is briefly reported during loading and contaminates map bounds.
+            active = False
+            frame.pose = None
+            frame.capabilities.position = frame.capabilities.heading = False
+        if not active:
+            region = None
+        frame.region = RegionState(
+            zone_id=region["id"], zone_name=region["name"], chapter=REGIONAL_STAGE[region["id"]],
+        ) if region else None
+        frame.capabilities.region = region is not None
+        frame.session = SessionState(mode="exploration", in_menu=not active)
+        rows = (ext.get("treasure_pods") or {}).get("items", [])
+        captured = (ext.get("treasure_pods") or {}).get("captured_at")
+        fresh = False
+        if captured:
+            age = (datetime.fromisoformat(frame.timestamp) - datetime.fromisoformat(captured)).total_seconds()
+            fresh = -2 <= age <= 5
+        frame.capabilities.treasure_pods = bool(fresh and region and ext.get("save_key"))
+        interactables = []
+        collection_updates = []
+        if frame.capabilities.treasure_pods:
+            for row in rows:
+                known = PODS_BY_GAME_ID.get(row["game_id"])
+                if known and known["region"] != region["id"]:
+                    # Unity combines ranch and Fields in one loaded scene.
+                    if not ({known["region"], region["id"]} <= {"conservatory", "rainbow-fields"}):
+                        continue
+                location = row["position"] or (known or {}).get("world_position")
+                if not location:
+                    continue
+                point = Vec3(**location)
+                if point.x == point.y == point.z == 0:
+                    continue
+                distance = ((point.x - frame.pose.position.x)**2 + (point.y - frame.pose.position.y)**2
+                            + (point.z - frame.pose.position.z)**2)**0.5
+                if distance > 1800:
+                    continue
+                if row["opened"]:
+                    collection_updates.append({"id": row["game_id"], "name": (known or {}).get("name") or "已观测藏宝球",
+                                               "status": "collected", "distance": round(distance, 2)})
+                    continue
+                interactables.append(EntityEntry(
+                    id=row["game_id"], name=(known or {}).get("name") or "已观测藏宝球",
+                    kind="treasure_pod", position=point, distance=round(distance, 2), status="unopened",
+                    stage_id=region["id"], name_source="catalog" if known else "observed",
+                ))
+        interactables.sort(key=lambda e: (e.distance, str(e.id)))
+        frame.capabilities.entities = frame.capabilities.treasure_pods
+        frame.entities = EntitiesState(nearby_interactables=interactables) if frame.capabilities.entities else None
+        # Shallow, bounded summaries suitable for the shared LLM prompt. Do not
+        # expose the full cross-region save dump or original save filename.
+        slots = ext.get("vacpack_slots")
+        frame.extensions = {
+            "unity_scene": ext["unity_scene"], "bridge_status": ext["bridge_status"],
+            "context_epoch": ext["save_key"],
+            "mod_version": ext["mod_version"], "save_key": ext["save_key"],
+            "knowledge_stage_source": "minimum-proven-by-current-region" if region else None,
+            "vacpack_slots": [dict(slot, name=f"{slot.get('itemId') or '空槽'} ×{slot['count']}") for slot in slots[:12]] if slots is not None else None,
+            "pod_sync": {"available": frame.capabilities.treasure_pods, "records": len(rows) if fresh else 0,
+                         "nearby_unopened": len(interactables), "identity": "game-model", "sampled_at": captured},
+            "collection_updates": sorted(collection_updates, key=lambda row: row["distance"])[:12],
+        }
+        frame.source.transport = "file_ipc_http_push"
+        return validate_telemetry_dict(frame.model_dump(mode="json"))

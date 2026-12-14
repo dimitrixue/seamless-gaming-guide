@@ -1,21 +1,23 @@
 using System.Collections;
 using System.Collections.Concurrent;
-using System.Net.Http;
+using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.4.0", "YinLuRen")]
+[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.5.0", "YinLuRen")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 
 namespace YinLuRen;
 
 public sealed class SR2ReadOnlyBridge : MelonMod
 {
-    private const string SnapshotUrl = "http://127.0.0.1:43127/v1/snapshot";
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMilliseconds(800) };
+    // File IPC is consumed by adapter.transform(), which forwards only schema v1.0
+    // frames to the single shared server on 17890. No game-specific HTTP listener.
+    private readonly string _snapshotPath = Environment.GetEnvironmentVariable("SR2_BRIDGE_SNAPSHOT_PATH")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "YinLuRen", "sr2", "snapshot.json");
     private readonly BlockingCollection<string> _outbox = new(8);
     private readonly CancellationTokenSource _shutdown = new();
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -28,6 +30,13 @@ public sealed class SR2ReadOnlyBridge : MelonMod
     private int _droppedSnapshots;
     private float _nextPodSampleAt;
     private PodData _pods;
+
+    public override void OnSceneWasLoaded(int buildIndex, string sceneName)
+    {
+        GameInventoryReader.Reset();
+        _pods = null;
+        _nextPodSampleAt = 0;
+    }
 
     public override void OnInitializeMelon()
     {
@@ -72,7 +81,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             var snapshot = new Snapshot(
                 2,
                 "slime-rancher-2",
-                "0.4.0",
+                "0.5.0",
                 DateTime.UtcNow.ToString("O"),
                 status,
                 new SceneData(scene.IsValid() ? scene.name : "unknown"),
@@ -157,6 +166,8 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         private static Il2Cpp.PlayerState _cachedPlayerState;
         private static float _nextSceneSearchAt;
 
+        public static void Reset() { _cachedPlayerState = null; _nextSceneSearchAt = 0; }
+
         public static SlotSnapshot[] Read(GameObject player, List<string> errors)
         {
             try
@@ -200,12 +211,12 @@ public sealed class SR2ReadOnlyBridge : MelonMod
 
         private static Il2Cpp.PlayerState FindPlayerState(GameObject player)
         {
-            if (_cachedPlayerState != null) return _cachedPlayerState;
+            if (_cachedPlayerState) return _cachedPlayerState;
 
             _cachedPlayerState = player.GetComponent<Il2Cpp.PlayerState>()
                 ?? player.GetComponentInParent<Il2Cpp.PlayerState>()
                 ?? player.GetComponentInChildren<Il2Cpp.PlayerState>(true);
-            if (_cachedPlayerState != null) return _cachedPlayerState;
+            if (_cachedPlayerState) return _cachedPlayerState;
             if (Time.unscaledTime < _nextSceneSearchAt) return null;
 
             _nextSceneSearchAt = Time.unscaledTime + 2f;
@@ -214,7 +225,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             for (var index = 0; index < candidates.Length; index++)
             {
                 var candidate = candidates[index];
-                if (candidate == null) continue;
+                if (!candidate) continue;
                 firstCandidate ??= candidate;
                 var ammo = candidate.Ammo;
                 if (ammo != null && ammo.Slots != null)
@@ -231,11 +242,41 @@ public sealed class SR2ReadOnlyBridge : MelonMod
 
     private static class StarlightReader
     {
-        private static Assembly StarlightAssembly => AppDomain.CurrentDomain.GetAssemblies()
-            .FirstOrDefault(assembly => assembly.GetName().Name == "Starlight");
-        private static Type ContextType => StarlightAssembly?.GetType("Starlight.ContextShortcuts");
-        private static Type InventoryType => StarlightAssembly?.GetType("Starlight.Utils.InventoryEUtil");
-        private static Type CurrencyType => StarlightAssembly?.GetType("Starlight.Utils.CurrencyEUtil");
+        private static Assembly _assembly;
+        private static float _nextLookupAt;
+        private static readonly Dictionary<string, Type> Types = new();
+        private static readonly Dictionary<(Type, string, bool), MemberInfo> Members = new();
+        private static readonly Dictionary<(Type, string), MethodInfo> Methods = new();
+        private static Assembly StarlightAssembly
+        {
+            get
+            {
+                if (_assembly != null || Time.unscaledTime < _nextLookupAt) return _assembly;
+                _nextLookupAt = Time.unscaledTime + 5f;
+                _assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "Starlight");
+                return _assembly;
+            }
+        }
+        private static Type ResolveType(string name)
+        {
+            if (Types.TryGetValue(name, out var cached)) return cached;
+            var found = StarlightAssembly?.GetType(name);
+            if (found != null) Types[name] = found;
+            return found;
+        }
+        private static Type ContextType => ResolveType("Starlight.ContextShortcuts");
+        private static Type InventoryType => ResolveType("Starlight.Utils.InventoryEUtil");
+        private static Type CurrencyType => ResolveType("Starlight.Utils.CurrencyEUtil");
+        private static MethodInfo FindMethod(Type type, string name, Type[] parameters = null)
+        {
+            if (type == null) return null;
+            var key = (type, name);
+            if (Methods.TryGetValue(key, out var method)) return method;
+            var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            method = parameters == null ? type.GetMethod(name, flags) : type.GetMethod(name, flags, null, parameters, null);
+            Methods[key] = method;
+            return method;
+        }
         public static bool IsAvailable => ContextType != null && InventoryType != null && CurrencyType != null;
         public static bool PlayerFromStarlight { get; private set; }
         public static Il2Cpp.SceneContext SceneContext => ReadStatic(ContextType, "sceneContext") as Il2Cpp.SceneContext;
@@ -279,10 +320,10 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         {
             try
             {
-                var getSlots = InventoryType!.GetMethod("GetUnlockedSlots", BindingFlags.Public | BindingFlags.Static);
-                var getInfo = InventoryType.GetMethod("GetStarlightSlotInfo", BindingFlags.Public | BindingFlags.Static);
-                var getCount = InventoryType.GetMethod("GetSlotItemCount", BindingFlags.Public | BindingFlags.Static);
-                var getCapacity = InventoryType.GetMethod("GetSlotMaxItemCount", BindingFlags.Public | BindingFlags.Static);
+                var getSlots = FindMethod(InventoryType, "GetUnlockedSlots");
+                var getInfo = FindMethod(InventoryType, "GetStarlightSlotInfo");
+                var getCount = FindMethod(InventoryType, "GetSlotItemCount");
+                var getCapacity = FindMethod(InventoryType, "GetSlotMaxItemCount");
                 if (getSlots == null || getInfo == null || getCount == null || getCapacity == null)
                     throw new MissingMethodException("Starlight inventory read API was not found.");
 
@@ -314,8 +355,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         {
             try
             {
-                var method = CurrencyType!.GetMethod("GetCurrency", BindingFlags.Public | BindingFlags.Static,
-                    binder: null, types: new[] { typeof(string) }, modifiers: null);
+                var method = FindMethod(CurrencyType, "GetCurrency", new[] { typeof(string) });
                 if (method == null) throw new MissingMethodException("Starlight currency read API was not found.");
                 var value = Convert.ToInt32(method.Invoke(null, new object[] { currencyId }));
                 return value >= 0 ? value : null;
@@ -349,9 +389,7 @@ public sealed class SR2ReadOnlyBridge : MelonMod
 
                 stage = "currency-definition";
                 var referenceId = $"CurrencyDefinition.{currencyId}";
-                var findCurrency = currencyList.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-                    .FirstOrDefault(candidate => candidate.Name == "FindCurrencyByReferenceId" &&
-                        candidate.GetParameters().Length == 1 && candidate.GetParameters()[0].ParameterType == typeof(string));
+                var findCurrency = FindMethod(currencyList.GetType(), "FindCurrencyByReferenceId", new[] { typeof(string) });
                 if (findCurrency == null) throw new MissingMethodException("FindCurrencyByReferenceId(string)");
                 var definition = findCurrency.Invoke(currencyList, new object[] { referenceId });
                 if (definition == null)
@@ -407,16 +445,26 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             }
         }
 
-        private static object ReadStatic(Type type, string name) =>
-            type?.GetProperty(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase)?.GetValue(null)
-            ?? type?.GetField(name, BindingFlags.Public | BindingFlags.Static | BindingFlags.IgnoreCase)?.GetValue(null);
+        private static object ReadStatic(Type type, string name) => ReadCached(type, null, name, true);
+
+        private static object ReadCached(Type type, object target, string name, bool isStatic)
+        {
+            if (type == null) return null;
+            var key = (type, name.ToLowerInvariant(), isStatic);
+            if (!Members.TryGetValue(key, out var member))
+            {
+                var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.IgnoreCase
+                    | (isStatic ? BindingFlags.Static : BindingFlags.Instance);
+                member = (MemberInfo)type.GetProperty(name, flags) ?? type.GetField(name, flags);
+                Members[key] = member;
+            }
+            return member is PropertyInfo property ? property.GetValue(target) : (member as FieldInfo)?.GetValue(target);
+        }
 
         private static object ReadMember(object target, string name)
         {
             if (target == null) return null;
-            var type = target.GetType();
-            return type.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(target)
-                ?? type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase)?.GetValue(target);
+            return ReadCached(target.GetType(), target, name, false);
         }
     }
 
@@ -428,12 +476,14 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             try
             {
                 var line = _outbox.Take(_shutdown.Token);
-                using var content = new StringContent(line, System.Text.Encoding.UTF8, "application/json");
-                using var response = Http.PostAsync(SnapshotUrl, content, _shutdown.Token).GetAwaiter().GetResult();
-                response.EnsureSuccessStatusCode();
+                while (_outbox.TryTake(out var newer)) line = newer;
+                Directory.CreateDirectory(Path.GetDirectoryName(_snapshotPath));
+                var temporary = _snapshotPath + ".tmp";
+                File.WriteAllText(temporary, line, new System.Text.UTF8Encoding(false));
+                File.Move(temporary, _snapshotPath, overwrite: true);
             }
             catch (OperationCanceledException) when (_shutdown.IsCancellationRequested) { break; }
-            catch (System.Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            catch (System.Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 if (DateTime.UtcNow - lastPipeWarningUtc > TimeSpan.FromSeconds(10))
                 {

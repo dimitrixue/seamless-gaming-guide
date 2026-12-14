@@ -57,6 +57,7 @@ class KnowledgePackConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     game_id: str = Field(min_length=1)
+    unknown_chapter_policy: Literal["allow", "withhold"] = "allow"
     zone_group_divisor: int | None = None
     zone_names: dict[str, str] = Field(default_factory=dict)
     collectible_kinds: list[str] = Field(
@@ -273,6 +274,8 @@ class FileKnowledgeEngine:
         if not enemy_ids:
             return []
         pack = self.load_pack(game_id)
+        if current_chapter is None and pack.config.unknown_chapter_policy == "withhold":
+            return []
         unlocked_by_id = {
             enemy.enemy_id: enemy
             for enemy in pack.enemies
@@ -315,19 +318,20 @@ class FileKnowledgeEngine:
         current_zone = frame.region.zone_id if frame.region else None
         current_obj_id = frame.objective.current_id if frame.objective else None
         difficulty = frame.session.difficulty if frame.session else None
+        progress_unknown = current_chapter is None and pack.config.unknown_chapter_policy == "withhold"
 
         # 1. Hard anti-spoiler gate: never surface content from future chapters
         unlocked_nodes = [
-            node for node in pack.story_nodes if current_chapter is None or node.chapter <= current_chapter
+            node for node in pack.story_nodes if not progress_unknown and (current_chapter is None or node.chapter <= current_chapter)
         ]
         unlocked_cards = [
-            card for card in pack.cards if current_chapter is None or card.chapter <= current_chapter
+            card for card in pack.cards if not progress_unknown and (current_chapter is None or card.chapter <= current_chapter)
         ]
 
         # 2. 3D POI & live interactable matching
         poi_match = match_pois(
             frame=frame,
-            pois=pack.pois,
+            pois=[] if progress_unknown else pack.pois,
             zone_names=pack.config.zone_names,
             zone_group_divisor=divisor,
         )
@@ -485,7 +489,7 @@ class FileKnowledgeEngine:
         unlocked_enemies = [
             enemy
             for enemy in pack.enemies
-            if current_chapter is None or enemy.first_chapter <= current_chapter
+            if not progress_unknown and (current_chapter is None or enemy.first_chapter <= current_chapter)
         ]
         alive_by_kind: dict[str, list[dict[str, Any]]] = {}
         observer_pos = frame.pose.position if frame.pose else None

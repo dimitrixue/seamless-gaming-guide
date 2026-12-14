@@ -1,0 +1,36 @@
+{
+  "game_id": "slime_rancher2",
+  "zone_names": {
+    "grey-labyrinth": "灰色迷宫",
+    "conservatory": "温室",
+    "ember-valley": "灰烬山谷",
+    "rainbow-fields": "彩虹原野",
+    "starlight-strand": "星光滨岸",
+    "powderfall-bluffs": "粉雪崖"
+  },
+  "unknown_chapter_policy": "withhold",
+  "collectible_kinds": [
+    "treasure_pod",
+    "gordo",
+    "resource_node"
+  ],
+  "collectible_kind_labels": {
+    "treasure_pod": "藏宝球",
+    "gordo": "戈多",
+    "resource_node": "资源节点"
+  },
+  "supply_kinds": [
+    "resource_node"
+  ],
+  "priority_supply_kinds": [],
+  "valuable_kinds": [],
+  "progression_item_kinds": [
+    "gordo",
+    "portal",
+    "puzzle"
+  ],
+  "poi_coverage_kinds": [
+    "treasure_pod"
+  ],
+  "knowledge_stage_note": "chapter是当前区域已证明可到达的最低知识阶段，不是虚构的全局解锁进度；未知区域不推断阶段。"
+}

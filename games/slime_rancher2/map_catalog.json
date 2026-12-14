@@ -1,5 +1,6 @@
 {
   "regions": [
+    {"id": "grey-labyrinth", "name": "灰色迷宫", "scenes": ["coreSceneLabyrinth"]},
     {
       "id": "conservatory",
       "name": "温室",
@@ -17,7 +18,7 @@
     {
       "id": "rainbow-fields",
       "name": "彩虹原野",
-      "scenes": ["environmentRainbowFields"]
+      "scenes": []
     },
     {
       "id": "starlight-strand",
@@ -29,7 +30,7 @@
     {
       "id": "powderfall-bluffs",
       "name": "粉雪崖",
-      "scenes": ["environmentPowderfallBluffs"]
+      "scenes": []
     }
   ],
   "targets": [

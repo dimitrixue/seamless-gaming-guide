@@ -1,0 +1,5 @@
+{
+  "native": "仓库已有 treasure_pods.json 中具备游戏原生 ID 和三维位置的 46 个固定地标。",
+  "community": "https://sr2interactivemap.com/ （来源点位目录；未打包网站图片、原始JS或无许可证的大型dump）",
+  "guides": "各卡片 source_ref 保留 Wiki 来源，配方未核对部分继续标为待验证。"
+}

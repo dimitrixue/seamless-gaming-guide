@@ -9,7 +9,7 @@ import unittest
 
 from aiohttp.test_utils import TestClient, TestServer
 
-from games.slime_rancher2.bridge import create_sr2_app
+from tests.sr2_legacy_http import create_sr2_app
 from games.slime_rancher2.guide import CATALOG, search
 from games.slime_rancher2.map_data import Calibration, MapSurvey, TARGETS
 
@@ -88,7 +88,7 @@ class TestSR2MapEndpoints(unittest.IsolatedAsyncioTestCase):
             (directory / "ember-valley.json").write_text(json.dumps(sample_survey()), encoding="utf-8")
             image = directory / "ember-valley.png"
             image.write_bytes(IMAGE)
-            app = create_sr2_app(relay=False, maps_dir=directory)
+            app = create_sr2_app(maps_dir=directory)
             from core.server import HUB_KEY
             hub = app[HUB_KEY]
             frame = json.loads((GAME / "sample_snapshot.json").read_text(encoding="utf-8"))

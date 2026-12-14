@@ -241,7 +241,8 @@ def nearby_pods(
             continue
         x, z = positions[pod["id"]]
         distance = hypot(x - player.x, z - player.z)
-        target = Vec3(x=x, y=player.y, z=z)  # Horizontal bearing only; the pod's height is unknown.
+        exact = pod.get("world_position")
+        target = Vec3(x=x, y=exact["y"] if exact else player.y, z=z)
         direction = None
         bearing = None
         if frame.capabilities.heading and frame.pose.heading_yaw_deg is not None and distance > 1:
@@ -268,6 +269,8 @@ def nearby_pods(
         if level == "walkthrough":
             item["reward"] = pod["reward"]
             item["sources"] = pod["sources"]
+            if pod.get("world_position"):
+                item["height_delta"] = round(target.y - player.y, 1)
         response["results"].append(item)
         if level == "direction":
             continue

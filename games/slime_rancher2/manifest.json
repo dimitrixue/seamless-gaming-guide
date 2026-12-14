@@ -5,6 +5,10 @@
   "adapter_type": "melonloader_read_only",
   "transport": "http_push",
   "status": "prototype",
+  "window_capture": {"process_names": ["SlimeRancher2.exe"], "window_titles": ["Slime Rancher 2"]},
+  "telemetry_timeout_sec": 3,
+  "quick_ask_include_screen": false,
+  "local_advisory": "advisory:build_local_advisory",
   "coord_system": {
     "up_axis": "y",
     "handedness": "left",
@@ -17,12 +21,12 @@
     "camera": false,
     "vitals": false,
     "objective": false,
-    "region": false,
+    "region": true,
     "economy": true,
-    "entities": false,
+    "entities": true,
     "screen_capture": false,
     "vacpack_inventory": true,
     "treasure_pods": true
   },
-  "notes": "Plugin 0.4.0 supports read-only treasure pod model states and save identity through Starlight. Per-frame capabilities report availability. Pod records, hashed save identity, Unity scene and Vacpack slots stay in extensions. Map calibration is required separately."
+  "notes": "Plugin 0.5.0 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable."
 }

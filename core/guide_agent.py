@@ -12,6 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.adapter_base import discover_manifests
+from core.advisory import build_local_advisory
 from core.interfaces import GuideRequest, HintLevel
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import OpenAICompatibleLlmClient
@@ -604,10 +605,26 @@ class LlmGuideAgent:
         self.max_history_turns = max_history_turns
         self._sessions: dict[str, deque[dict[str, str]]] = {}
         self._active_corrections: dict[str, str] = {}
+        self._session_epochs: dict[str, Any] = {}
         self._bundle_cache: dict[tuple[Any, ...], tuple[float, ProgressiveBundle]] = {}
         self._bundle_cache_ttl_sec: float = 30.0
 
+    def _prepare_session(self, request: GuideRequest, frame: TelemetryFrame | None) -> str:
+        session_id = request.session_id or request.game_id
+        if frame and "context_epoch" in (frame.extensions or {}):
+            epoch = frame.extensions["context_epoch"]
+            if session_id in self._session_epochs and self._session_epochs[session_id] != epoch:
+                self.reset_session(session_id)
+            self._session_epochs[session_id] = epoch
+        return session_id
+
+    def _can_use_local(self, request: GuideRequest, session_id: str) -> bool:
+        return not (request.player_correction or self._active_corrections.get(session_id)
+                    or request.screen_mode == "always" or request.include_screen
+                    or request.image_path or request.image_base64)
+
     def reset_session(self, session_id: str) -> None:
+        self._session_epochs.pop(session_id, None)
         self._sessions.pop(session_id, None)
         self._active_corrections.pop(session_id, None)
         stale_keys = [
@@ -679,6 +696,7 @@ class LlmGuideAgent:
             enemy_ids,
             prog_items,
             active_correction or "",
+            str(ext.get("context_epoch")),
             request.question.strip(),
         )
 
@@ -1124,7 +1142,16 @@ class LlmGuideAgent:
         return answer, parsed
 
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
-        session_id = request.session_id or request.game_id
+        session_id = self._prepare_session(request, frame)
+        if self._can_use_local(request, session_id):
+            local = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            if local is not None:
+                anchors = {key: value.model_copy(update={"bearing_step_deg": 0 if request.hint_level == "walkthrough" else value.bearing_step_deg})
+                           for key, value in local.spatial_anchors.items()}
+                return GuideAnswer(game_id=frame.game_id, session_id=session_id, hint_level=request.hint_level,
+                                   hud_hint=local.tiers[request.hint_level], body_template=local.body_templates.get(request.hint_level),
+                                   target_poi_id=local.target_poi_id, spatial_anchors=anchors,
+                                   llm_metrics={"latency_ms": 0, "source": "local_advisory"})
         correction_text = (request.player_correction or "").strip()
         if correction_text:
             self._active_corrections[session_id] = correction_text
@@ -1435,7 +1462,11 @@ class LlmGuideAgent:
         request: GuideRequest,
         frame: TelemetryFrame | None,
     ) -> ProgressiveBundle:
-        session_id = request.session_id or request.game_id
+        session_id = self._prepare_session(request, frame)
+        if self._can_use_local(request, session_id):
+            local = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            if local is not None:
+                return ProgressiveBundle.model_validate(local.bundle(frame, session_id))
         correction_text = (request.player_correction or "").strip()
         if correction_text:
             self._active_corrections[session_id] = correction_text

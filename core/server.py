@@ -74,6 +74,23 @@ def create_app(
 
         app.on_cleanup.append(_flush_discovery_on_cleanup)
 
+    # The diagnostic state endpoint retains its last sample. Guidance and initial
+    # WS replay must respect games that opt into live-only navigation.
+    timeouts = {gid: info["manifest"].get("telemetry_timeout_sec")
+                for gid, info in discover_manifests(resolved_games_dir).items()}
+
+    def guidance_frame(game_id: str):
+        frame = state_hub.latest_frames.get(game_id)
+        timeout = timeouts.get(game_id)
+        if frame is not None and isinstance(timeout, (int, float)) and 0 < timeout <= 3600:
+            try:
+                age = (datetime.now(timezone.utc) - datetime.fromisoformat(frame.timestamp)).total_seconds()
+            except (TypeError, ValueError):
+                return None
+            if not -2 <= age <= timeout:
+                return None
+        return frame
+
     async def handle_health(_request: web.Request) -> web.Response:
         return web.json_response(state_hub.health_snapshot())
 
@@ -168,7 +185,7 @@ def create_app(
 
     async def handle_get_context(request: web.Request) -> web.Response:
         game_id = request.match_info["game_id"]
-        frame = state_hub.latest_frames.get(game_id)
+        frame = guidance_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = request.rel_url.query.get("query", "")
@@ -185,7 +202,7 @@ def create_app(
         game_id = payload.get("game_id") or state_hub.active_game_id
         if not game_id:
             return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
-        frame = state_hub.latest_frames.get(game_id)
+        frame = guidance_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = str(payload.get("query") or "")
@@ -226,7 +243,7 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = guidance_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -294,7 +311,7 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = guidance_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -431,7 +448,7 @@ def create_app(
         state_hub.subscribe(push)
         try:
             if state_hub.active_game_id:
-                active = state_hub.latest_frames.get(state_hub.active_game_id)
+                active = guidance_frame(state_hub.active_game_id)
                 if active and (not filter_game or active.game_id == filter_game):
                     await ws.send_json({"type": "telemetry", "payload": active.model_dump(mode="json")})
             async for msg in ws:

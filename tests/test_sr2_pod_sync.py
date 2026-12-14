@@ -10,7 +10,7 @@ from unittest.mock import patch
 from aiohttp.test_utils import TestClient, TestServer
 
 from games.slime_rancher2.adapter import SlimeRancher2Adapter
-from games.slime_rancher2.bridge import create_sr2_app
+from tests.sr2_legacy_http import create_sr2_app
 from games.slime_rancher2.pods import PODS, PodProgress, active_profile, live_pod_records, match_game_pods
 from tests.test_sr2_guide_map import GAME, IMAGE, sample_survey
 import json
@@ -80,7 +80,7 @@ class TestPodSyncHTTP(unittest.IsolatedAsyncioTestCase):
             survey.update(region="conservatory", targets=[])
             (directory / "conservatory.json").write_text(json.dumps(survey), encoding="utf-8")
             (directory / "conservatory.png").write_bytes(IMAGE)
-            app = create_sr2_app(relay=False, maps_dir=directory, progress_path=directory / "progress.sqlite3")
+            app = create_sr2_app(maps_dir=directory, progress_path=directory / "progress.sqlite3")
             raw = snapshot()
             raw["player"]["position"] = {"x": 25, "y": 10, "z": 25}
             with patch("games.slime_rancher2.pods.reference_transform", return_value=[]), patch(

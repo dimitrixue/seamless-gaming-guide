@@ -14,7 +14,7 @@ from unittest.mock import patch
 from aiohttp.test_utils import TestClient, TestServer
 
 from core.server import HUB_KEY
-from games.slime_rancher2.bridge import create_sr2_app
+from tests.sr2_legacy_http import create_sr2_app
 from games.slime_rancher2.map_data import REGIONS
 from games.slime_rancher2.pods import PODS, REGISTRATION
 from tests.test_sr2_guide_map import GAME, IMAGE, sample_survey
@@ -26,6 +26,7 @@ class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(counts, {
             "conservatory": 3, "ember-valley": 33, "rainbow-fields": 16,
             "starlight-strand": 31, "powderfall-bluffs": 24,
+            "grey-labyrinth": 0,
         })
         self.assertEqual(sum(counts.values()), 107)
         self.assertTrue(all(pod["sources"][0]["url"] == "https://sr2interactivemap.com/" for pod in PODS))
@@ -46,7 +47,7 @@ class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
             progress_path = directory / "progress.sqlite3"
             frame = json.loads((GAME / "sample_snapshot.json").read_text(encoding="utf-8"))
             frame["player"]["position"] = {"x": 25, "y": 10, "z": 25}
-            app = create_sr2_app(relay=False, maps_dir=directory, progress_path=progress_path)
+            app = create_sr2_app(maps_dir=directory, progress_path=progress_path)
             with patch("games.slime_rancher2.pods.REGISTRATION", reference):
                 async with TestClient(TestServer(app)) as client:
                     async def get(**params):
@@ -165,7 +166,7 @@ class TestNearbyPods(unittest.IsolatedAsyncioTestCase):
                     frame["player"]["position"]["x"] = 25
 
                 # Persisted marks survive recreating the entire HTTP service.
-                restarted = create_sr2_app(relay=False, maps_dir=directory, progress_path=progress_path)
+                restarted = create_sr2_app(maps_dir=directory, progress_path=progress_path)
                 async with TestClient(TestServer(restarted)) as client:
                     frame["capturedAtUtc"] = datetime.now(timezone.utc).isoformat()
                     async with client.post("/v1/snapshot", json=frame) as response:

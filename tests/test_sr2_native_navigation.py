@@ -9,7 +9,7 @@ import unittest
 from aiohttp.test_utils import TestClient, TestServer
 
 from core.server import HUB_KEY
-from games.slime_rancher2.bridge import create_sr2_app
+from tests.sr2_legacy_http import create_sr2_app
 from games.slime_rancher2.pods import PODS
 from tests.test_sr2_guide_map import GAME
 
@@ -31,7 +31,7 @@ class TestNativeNavigation(unittest.IsolatedAsyncioTestCase):
         } for pod in native]
         with TemporaryDirectory() as folder:
             directory = Path(folder)
-            app = create_sr2_app(relay=False, maps_dir=directory, progress_path=directory / "progress.sqlite3")
+            app = create_sr2_app(maps_dir=directory, progress_path=directory / "progress.sqlite3")
             async with TestClient(TestServer(app)) as client:
                 async def send():
                     now = datetime.now(timezone.utc).isoformat()

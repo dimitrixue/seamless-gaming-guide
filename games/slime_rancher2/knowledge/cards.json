@@ -1,0 +1,227 @@
+[
+  {
+    "card_id": "jetpack",
+    "card_type": "recipe",
+    "title": "喷气背包",
+    "chapter": 1,
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "喷气背包",
+      "Jetpack",
+      "飞行背包"
+    ],
+    "hints": {
+      "direction": "回温室下方的实验室，打开制造机查看喷气背包。",
+      "approach": "在制造机的升级列表找到喷气背包，核对当前版本的材料清单。",
+      "walkthrough": "在温室地下实验室打开制造机，进入升级列表，选中喷气背包。按界面项目收集材料，将可用原料存入精炼厂，再回来制作。"
+    },
+    "source_ref": "https://slimerancher.wiki.gg/wiki/Jetpack_(Slime_Rancher_2)",
+    "verification": "配方数量待当前版本核对"
+  },
+  {
+    "card_id": "radiant-ore",
+    "card_type": "resource",
+    "title": "辐光矿",
+    "chapter": 2,
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "辐光矿",
+      "Radiant Ore",
+      "光辉矿",
+      "辉光矿",
+      "辐射矿"
+    ],
+    "hints": {
+      "direction": "如果你已到过灰烬山谷，可以先在那里找发光矿石。",
+      "approach": "在已解锁的探索区留意突出的发光矿石节点。先确认制造机已制作资源采集器升级，再用吸尘器采集。",
+      "walkthrough": "在已解锁的灰烬山谷沿可到达的岩壁观察发光矿物。对着矿脉使用吸尘器。路线和精确点位尚未校准。"
+    },
+    "source_ref": "https://slimerancher.wiki.gg/wiki/Radiant_Ore",
+    "verification": "区域线索 · 点位待核对"
+  },
+  {
+    "card_id": "sun-sap",
+    "card_type": "resource",
+    "title": "太阳树液",
+    "chapter": 3,
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "太阳树液",
+      "Sun Sap",
+      "阳光树液",
+      "日光树液"
+    ],
+    "hints": {
+      "direction": "如果你已经到过粉雪崖，注意看树干。",
+      "approach": "沿粉雪崖的树一棵棵检查，也看倒下的树干。亮黄的树液可能长在树干侧面。",
+      "walkthrough": "到你已解锁的粉雪崖后，先沿一片树群逐棵绕树检查，再扫看倒木；发现亮黄树液后瞄准吸取。"
+    },
+    "source_ref": "https://www.touchtapplay.com/all-sun-sap-locations-in-slime-rancher-2/",
+    "verification": "攻略已核对 · 刷新位置会变"
+  },
+  {
+    "card_id": "powderfall-statues",
+    "card_type": "goal",
+    "title": "粉雪崖石像门",
+    "chapter": 2,
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "粉雪崖石像门",
+      "Powderfall Bluffs statue gate",
+      "粉雪崖入口",
+      "粉雪崖石像",
+      "灰烬山谷石像门",
+      "石像门"
+    ],
+    "hints": {
+      "direction": "先观察 Crystal Gordo 附近的瀑布洞穴里，有没有三座可以投喂的石像。",
+      "approach": "辨认每座石像对应的史莱姆，把相应结晶射进石像口中。",
+      "walkthrough": "让三座石像分别收到爆炸、虎斑和蝙蝠史莱姆结晶。通道打开后沿雪洞向前，越过缺口并使用尽头的传送门。"
+    },
+    "source_ref": "https://www.touchtapplay.com/all-sun-sap-locations-in-slime-rancher-2/; https://steamcommunity.com/sharedfiles/filedetails/?id=3030445325",
+    "verification": "两份社区攻略交叉核对"
+  },
+  {
+    "card_id": "resource-harvester",
+    "card_type": "recipe",
+    "title": "资源采集器",
+    "chapter": 1,
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "资源采集器",
+      "采集器",
+      "矿石吸不动",
+      "矿挖不了",
+      "矿石吸不起来"
+    ],
+    "hints": {
+      "direction": "先回温室地下实验室检查资源采集器升级。",
+      "approach": "如果制造机显示尚未制作，先查看并准备对应材料。",
+      "walkthrough": "在制造机中制作资源采集器后，再对着矿脉或其他资源节点吸取。"
+    },
+    "source_ref": "https://slimerancher.wiki.gg/wiki/Resource_Harvester",
+    "verification": "当前版本配方待复核"
+  },
+  {
+    "card_id": "phosphor-plort",
+    "card_type": "resource",
+    "title": "荧光史莱姆结晶",
+    "chapter": 1,
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "荧光史莱姆结晶",
+      "荧光结晶",
+      "磷光史莱姆结晶",
+      "磷光结晶"
+    ],
+    "hints": {
+      "direction": "天黑后在已到过的彩虹原野留意发光的史莱姆。",
+      "approach": "荧光史莱姆吃水果。遇到后可以投喂随身带的水果。",
+      "walkthrough": "夜间在彩虹原野找到荧光史莱姆，喂水果后用吸尘器收走产出的结晶。白天可优先检查阴暗处。"
+    },
+    "source_ref": "https://www.touchtapplay.com/slime-rancher-2-all-slimes-where-to-find-them/",
+    "verification": "社区攻略线索"
+  },
+  {
+    "card_id": "silky-sand",
+    "card_type": "resource",
+    "title": "丝滑沙",
+    "chapter": 2,
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "丝滑沙",
+      "丝滑细沙",
+      "丝绒沙"
+    ],
+    "hints": {
+      "direction": "如果你到过星光滨岸，可以先沿低处海岸寻找。",
+      "approach": "留意海岸附近的小型沙柱，并检查资源采集器是否已制作。",
+      "walkthrough": "在星光滨岸沿可到达的低处海岸找持续喷沙的节点，停在安全岸边用吸尘器采集。"
+    },
+    "source_ref": "https://www.touchtapplay.com/how-to-get-silky-sand-in-slime-rancher-2/",
+    "verification": "攻略已核对 · 精确点位待录制"
+  },
+  {
+    "card_id": "strange-diamond",
+    "card_type": "resource",
+    "title": "奇异钻石",
+    "chapter": 1,
+    "zone_ids": [
+      "rainbow-fields",
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "tags": [
+      "奇异钻石",
+      "奇怪钻石",
+      "奇异钻",
+      "钻石在哪"
+    ],
+    "hints": {
+      "direction": "检查你已经到过的区域里的洞穴和岔路。",
+      "approach": "进洞后注意发亮的晶体和独特的提示音，确认资源采集器已制作。",
+      "walkthrough": "优先检查已探索的洞穴并留意岔路。野外刷新会变化，可以用巡查范围规划下一趟。"
+    },
+    "source_ref": "https://progameguides.com/slime-rancher-2/how-to-get-strange-diamond-in-slime-rancher-2/",
+    "verification": "社区攻略线索 · 野外刷新会变"
+  },
+  {
+    "card_id": "yolky-slime",
+    "card_type": "resource",
+    "title": "蛋黄史莱姆",
+    "chapter": 1,
+    "zone_ids": [],
+    "tags": [
+      "蛋黄史莱姆",
+      "Yolky",
+      "蛋黄史莱姆在哪",
+      "鸡窝史莱姆"
+    ],
+    "hints": {
+      "direction": "找野外鸡窝，注意窝旁的小史莱姆。",
+      "approach": "蛋黄史莱姆很少在野外鸡窝附近出现，可以在已探索区域巡查多个鸡窝。",
+      "walkthrough": "找到后吸取并带回牧场，把它放在有鸡的鸡舍附近，留意偶尔出现的发光大蛋。"
+    },
+    "source_ref": "https://www.destructoid.com/where-to-find-yolky-slime-in-slime-rancher-2/",
+    "verification": "社区攻略线索 · 随机出现"
+  },
+  {
+    "card_id": "activated-pillar",
+    "card_type": "goal",
+    "title": "刚打开的柱子",
+    "chapter": 1,
+    "zone_ids": [],
+    "tags": [
+      "刚打开的柱子",
+      "打开了一个柱子",
+      "打开了柱子",
+      "打开柱子",
+      "开启了柱子",
+      "柱子开了什么",
+      "柱子怎么开",
+      "启动了一个柱子",
+      "机关开启了什么"
+    ],
+    "hints": {
+      "direction": "先看柱子旁的门缝、桥面或发光纹路有没有变化。",
+      "approach": "确认柱子的外观和所在区域。记下开关前后怎么变化，附近的门、桥和挡板可以逐一对照。",
+      "walkthrough": "这根柱子的联动目标还没核实。停在柱子旁，观察发光纹路的延伸方向，检查尽头的门或桥。可按 F8 让助手查看当前画面。"
+    },
+    "source_ref": "玩家反馈，机关效果待确认",
+    "verification": "具体机关待辨认"
+  }
+]
