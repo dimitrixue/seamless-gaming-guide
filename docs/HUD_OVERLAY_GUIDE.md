@@ -27,8 +27,8 @@ flowchart TB
 
     CTRL --> MAIN["HudOverlayWindow (主引导浮窗)<br/>方向罗盘 / L1-L3 / 精英战术 / 物资防漏 / TTL 淡出"]
     CTRL --> COL["CollectiblesOverlayWindow (左侧全收集面板)<br/>Alt+H 常亮切换 / 同区动态方位"]
-    CTRL --> VOICE["F8 按住说话 / 松开提问 / 再按打断<br/>本地流式识别 → /ws/voice → HUD + PCM 播报"]
-    CTRL --> FADE["F9 只渐隐主提示，F10 即时显隐"]
+    CTRL --> VOICE["F1 按住说话 / 松开提问 / 再按打断<br/>本地流式识别 → /ws/voice → HUD + PCM 播报"]
+    CTRL --> FADE["F2 只渐隐主提示，F10 即时显隐"]
     CTRL --> ASK["QuickAskPopup (托盘文字提问与玩家纠偏窗)<br/>抢占输入焦点并在提交/Esc 后归还游戏焦点"]
     CTRL --> TRAY["QSystemTrayIcon + HotkeySettingsDialog<br/>热键可视化改绑 + hotkeys.json 持久化 + 主题预览"]
 ```
@@ -175,7 +175,7 @@ sequenceDiagram
 我们提供了零游戏依赖的完整参考示例 [`examples/hud_overlay_reference.py`](../examples/hud_overlay_reference.py)，会在进程内拉起真实 `core.server`、模拟玩家移动与视角旋转的遥测流，并驱动真实的 `HudAppController`：
 
 ```bash
-# 1. 启动交互式桌面悬浮窗示例（可真切体验 Alt+G / Alt+H / F8 / F9 / F10 与托盘换肤）
+# 1. 启动交互式桌面悬浮窗示例（可真切体验 Alt+G / Alt+H / F1 / F2 / F10 与托盘换肤）
 python -m examples.hud_overlay_reference --game re4_remake
 
 # 2. 启动其他游戏主题示例（例如 GTA V / 骑砍 2 / 史莱姆农场 2）

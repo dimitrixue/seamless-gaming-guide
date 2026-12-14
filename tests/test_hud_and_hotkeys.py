@@ -1480,55 +1480,53 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
 
         asyncio.run(_check_smart_auto())
 
-        # 3) HUD instant local L1 preview & in-flight Alt+G stepping
+        # 3) HUD Alt+G locks strictly to local bundle when knowledge matches (0 AI calls, no mutation)
+        #    and only falls back to AI when local knowledge misses completely.
         app = QApplication.instance() or QApplication([])
         controller = HudAppController(app=app, server_url="http://127.0.0.1:17899", initial_game_id="re4_remake")
         controller._loop = type("_DummyLoop", (), {"is_running": lambda _self: False})()  # type: ignore[assignment]
         controller._on_telemetry(frame_ch6.model_dump(mode="json"))
 
-        with patch("core.hud_overlay.asyncio.run_coroutine_threadsafe", side_effect=lambda coro, _loop: coro.close()):
+        dispatched_ai = []
+
+        def _fake_submit(coro, _loop):
+            dispatched_ai.append(coro)
+            coro.close()
+
+        with patch("core.hud_overlay.asyncio.run_coroutine_threadsafe", side_effect=_fake_submit):
+            controller._handle_hotkey_action("progressive_guide")
+            self.assertFalse(controller._request_in_flight)
+            self.assertTrue(controller.hud.isVisible())
+            self.assertEqual(controller._cached_tier_idx, 0)
+            self.assertEqual(controller.hud._title_label.text(), "山路伏击与秘藏")
+            self.assertIsNotNone(controller._last_altg_hint)
+            self.assertEqual(controller._last_altg_hint["title"], "山路伏击与秘藏")
+
+            # Pressing Alt+G steps L1 -> L2 -> L3 purely from local bundle without calling AI
+            controller._handle_hotkey_action("progressive_guide")
+            self.assertEqual(controller._cached_tier_idx, 1)
+            self.assertEqual(controller.hud._tier_badge.text(), "L2 · 思路")
+            self.assertEqual(controller._last_altg_hint["hint_level"], "approach")
+            self.assertFalse(any("_post_guide(" in repr(c) for c in dispatched_ai))
+
+            # Unmapped area with empty local knowledge falls back to AI progressive endpoint
+            unmapped_hud_frame = Re4RemakeAdapter().transform(
+                {
+                    "timestamp": "2026-11-28T13:40:00Z",
+                    "stage_id": "59999",
+                    "stage_name": "st59_999",
+                    "position": {"x": 20.7, "y": 24.9, "z": -3.4},
+                    "heading_yaw_deg": 0.0,
+                    "campaign": {"chapter_number": 8, "difficulty_label": "标准"},
+                    "objective": {"purpose_id": 8999, "purpose_text": "未知区域"},
+                }
+            )
+            controller._on_telemetry(unmapped_hud_frame.model_dump(mode="json"))
+            self.assertIsNone(controller._last_altg_hint)
+            dispatched_ai.clear()
             controller._handle_hotkey_action("progressive_guide")
             self.assertTrue(controller._request_in_flight)
-            self.assertTrue(controller.hud.isVisible())
-            self.assertEqual(controller._desired_tier_idx, 0)
-            self.assertEqual(controller.hud._title_label.text(), "山路伏击与秘藏")
-
-            # Pressing Alt+G while AI request is in-flight steps to local L2 immediately
-            controller._handle_hotkey_action("progressive_guide")
-            self.assertEqual(controller._desired_tier_idx, 1)
-            self.assertEqual(controller.hud._tier_badge.text(), "L2 · 思路")
-
-        # When AI bundle finishes, it upgrades HUD in-place at the player's current desired tier (L2)
-        controller._on_bundle_finished(
-            {
-                "game_id": "re4_remake",
-                "session_id": "re4_remake",
-                "used_screen": False,
-                "capture_info": None,
-                "llm_metrics": {"latency_ms": 950, "total_tokens": 1800},
-                "context_summary": {"zone_display_name": "村落山道营地"},
-                "tiers": {
-                    "direction": {
-                        "hud_hint": {"game_id": "re4_remake", "hint_level": "direction", "title": "AI L1", "body": "AI L1 正文"},
-                        "missables": [],
-                        "follow_up_prompt": "下一步",
-                    },
-                    "approach": {
-                        "hud_hint": {"game_id": "re4_remake", "hint_level": "approach", "title": "AI L2 精准思路", "body": "AI L2 正文"},
-                        "missables": [],
-                        "follow_up_prompt": "下一步",
-                    },
-                    "walkthrough": {
-                        "hud_hint": {"game_id": "re4_remake", "hint_level": "walkthrough", "title": "AI L3", "body": "AI L3 正文"},
-                        "missables": [],
-                        "follow_up_prompt": None,
-                    },
-                },
-            }
-        )
-        self.assertFalse(controller._request_in_flight)
-        self.assertEqual(controller._cached_tier_idx, 1)
-        self.assertEqual(controller.hud._title_label.text(), "AI L2 精准思路")
+            self.assertEqual(len(dispatched_ai), 1)
         controller.shutdown()
 
     def test_dedup_ghost_partner_ch2_factory_and_ch6_subzones(self) -> None:

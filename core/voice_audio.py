@@ -174,13 +174,15 @@ class VoiceAudio:
             self.worker.submit(terminate)
             self.worker.shutdown(wait=True)
 
-    def start(self, loop, url, gid, settings: VoiceSettings, processes, notify, reminder=False):
+    def start(self, loop, url, gid, settings: VoiceSettings, processes, notify, reminder=False, recent_hud_hint=None):
         if self.closed:
             return
         self.cancel()
         self.release = threading.Event()
         self.interrupted = threading.Event()
-        task = self._serial_turn(url, gid, settings, processes, notify, self.release, reminder, self.interrupted)
+        task = self._serial_turn(
+            url, gid, settings, processes, notify, self.release, reminder, self.interrupted, recent_hud_hint,
+        )
         self.future = asyncio.run_coroutine_threadsafe(task, loop)
 
     async def _serial_turn(self, *args):
@@ -189,7 +191,9 @@ class VoiceAudio:
             if not self.closed:
                 await self._run(*args)
 
-    async def _run(self, url, gid, settings, processes, notify, release, reminder, interrupted=None):
+    async def _run(
+        self, url, gid, settings, processes, notify, release, reminder, interrupted=None, recent_hud_hint=None,
+    ):
         self.loop = loop = asyncio.get_running_loop()
         interrupted = interrupted or self.interrupted
         stack = ExitStack()
@@ -214,8 +218,14 @@ class VoiceAudio:
                 if question in {"停止", "别说了", "取消", "停", "算了"}:
                     return notify("cancel", "")
                 notify("thinking", question)
-            turn = VoiceTurn(game_id=gid, question=question, voice_id=settings.voice_id,
-                             auto_screen=settings.auto_screen, reminder=reminder)
+            turn = VoiceTurn(
+                game_id=gid,
+                question=question,
+                voice_id=settings.voice_id,
+                auto_screen=settings.auto_screen,
+                reminder=reminder,
+                recent_hud_hint=recent_hud_hint[:320] if isinstance(recent_hud_hint, str) and recent_hud_hint.strip() else None,
+            )
 
             def prepare():
                 volumes = stack.enter_context(game_sessions(processes if settings.duck_percent else []))

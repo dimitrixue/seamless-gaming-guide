@@ -77,8 +77,8 @@ class HotkeyBindings(BaseModel):
 
     progressive_guide: str = "Alt+G"
     toggle_collectibles: str = "Alt+H"
-    voice_assistant: str = Field("F8", validation_alias=AliasChoices("voice_assistant", "screen_analyze"))
-    fade_hint: str = Field("F9", validation_alias=AliasChoices("fade_hint", "quick_ask"))
+    voice_assistant: str = Field("F1", validation_alias=AliasChoices("voice_assistant", "screen_analyze"))
+    fade_hint: str = Field("F2", validation_alias=AliasChoices("fade_hint", "quick_ask"))
     toggle_hud: str = "F10"
 
 

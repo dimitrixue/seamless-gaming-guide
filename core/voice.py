@@ -50,17 +50,25 @@ class VoiceTurn(BaseModel):
     voice_id: VoiceId = "stella"
     auto_screen: bool = False
     reminder: bool = False
+    recent_hud_hint: str | None = Field(default=None, max_length=320)
 
     def request(self) -> GuideRequest:
         q = self.question
-        req = GuideRequest(game_id=self.game_id, question=q, voice=True,
-                           session_id=f"voice:{self.game_id}", screen_mode="auto" if self.auto_screen else "never")
+        req = GuideRequest(
+            game_id=self.game_id,
+            question=q,
+            hint_level="approach",
+            voice=True,
+            session_id=f"voice:{self.game_id}",
+            screen_mode="auto" if self.auto_screen else "never",
+            recent_hud_hint=self.recent_hud_hint,
+        )
         if re.match(r"^(纠正|更正|纠偏|不对|你说错了|我已经|我刚刚完成)", q):
             req.player_correction = q
         if re.search(r"直接告诉|直接说答案|具体步骤|一步一步|完整解法", q):
             req.hint_level = "walkthrough"
-        elif re.search(r"思路|怎么|具体点|详细|再说|解释", q):
-            req.hint_level = "approach"
+        elif re.search(r"只给方向|只要方向|大概方向|别剧透", q):
+            req.hint_level = "direction"
         return req
 
 

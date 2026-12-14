@@ -664,5 +664,6 @@ class FileKnowledgeEngine:
             "unlocked_enemies_catalog": unlocked_enemies_catalog,
             "poi_match": poi_match.model_dump(mode="json"),
             "query_matched_pois": [p.model_dump(mode="json") for p in query_matched_pois],
+            "suggested_target_poi_id": target_poi.poi_id if target_poi else None,
             "suggested_hud_hint": suggested_hint.model_dump(mode="json") if suggested_hint else None,
         }

@@ -1500,6 +1500,7 @@ class HudAppController(QObject):
         self._cached_tier_idx: int = -1
         self._preview_bundle: dict[str, Any] | None = None
         self._desired_tier_idx: int = 0
+        self._last_altg_hint: dict[str, Any] | None = None
         self._bindings = load_hotkey_bindings(hotkeys_path)
 
         self._stop_event = threading.Event()
@@ -1553,7 +1554,7 @@ class HudAppController(QObject):
         tray.setToolTip("引路人 · 无缝实时攻略 HUD")
         menu = self._tray_menu = QMenu()
 
-        act_prog = QAction(f"渐进引导 + VLM ({self._bindings.progressive_guide})", menu)
+        act_prog = QAction(f"本地渐进引导 ({self._bindings.progressive_guide})", menu)
         act_prog.triggered.connect(lambda: self._handle_hotkey_action("progressive_guide"))
         act_col = QAction(f"全收集导航浮窗 ({self._bindings.toggle_collectibles})", menu)
         act_col.triggered.connect(lambda: self._handle_hotkey_action("toggle_collectibles"))
@@ -1740,11 +1741,31 @@ class HudAppController(QObject):
         if not isinstance(sug_l1, dict) or not sug_l1.get("title") or not sug_l1.get("body"):
             return None
 
-        from core.guide_agent import LlmGuideAgent
+        from core.guide_agent import LlmGuideAgent, _collect_spatial_anchors
+
+        prog_kinds = {"key_item", "puzzle"}
+        try:
+            cfg = self._knowledge_engine.load_pack(game_id).config
+            prog_kinds = {
+                str(k).strip().lower()
+                for k in [*(cfg.progression_item_kinds or []), *(cfg.priority_supply_kinds or [])]
+                if str(k).strip()
+            } or prog_kinds
+        except Exception:
+            pass
+        all_anchors = _collect_spatial_anchors(ctx_l1, frame, progression_kinds=prog_kinds)
+        target_poi_id = ctx_l1.get("suggested_target_poi_id")
+        if not isinstance(target_poi_id, str) or target_poi_id not in all_anchors:
+            target_poi_id = None
+        spatial_anchors = (
+            {target_poi_id: all_anchors[target_poi_id].model_dump(mode="json")}
+            if target_poi_id
+            else {}
+        )
 
         follow_ups: dict[HintLevel, str | None] = {
-            "direction": f"再按 {self._bindings.progressive_guide} 查看战术思路 (L2 · 后台 AI 精修中)",
-            "approach": f"再按 {self._bindings.progressive_guide} 查看分步解法 (L3 · 后台 AI 精修中)",
+            "direction": f"再按 {self._bindings.progressive_guide} 查看战术思路 (L2)",
+            "approach": f"再按 {self._bindings.progressive_guide} 查看分步解法 (L3)",
             "walkthrough": None,
         }
         tiers: dict[str, Any] = {}
@@ -1757,8 +1778,8 @@ class HudAppController(QObject):
             "game_id": game_id,
             "session_id": game_id,
             "tiers": tiers,
-            "target_poi_id": None,
-            "spatial_anchors": {},
+            "target_poi_id": target_poi_id,
+            "spatial_anchors": spatial_anchors,
             "used_screen": False,
             "capture_info": None,
             "llm_metrics": {"latency_ms": 0, "total_tokens": 0},
@@ -1804,9 +1825,26 @@ class HudAppController(QObject):
             self._on_turn_event(self._turn, "opening", "请稍候，麦克风就绪后开始说话")
         manifest = (self._games_catalog.get(gid) or {}).get("manifest") or {}
         processes = (manifest.get("window_capture") or {}).get("process_names") or []
+        recent_hud_hint = None
+        if not reminder and self._last_altg_hint and self._last_altg_hint.get("game_id") == gid:
+            lvl_tag = {"direction": "L1", "approach": "L2", "walkthrough": "L3"}.get(
+                str(self._last_altg_hint.get("hint_level") or ""), "HUD"
+            )
+            h_title = str(self._last_altg_hint.get("title") or "").strip()
+            h_body = str(self._last_altg_hint.get("body") or "").strip()
+            if h_body:
+                recent_hud_hint = f"[{lvl_tag} · {h_title}] {h_body}"[:300]
         turn = self._turn
-        self._voice.start(self._loop, self.server_url, gid, self._voice_settings, processes,
-                          lambda kind, value: self.turn_event.emit(turn, kind, value), reminder)
+        self._voice.start(
+            self._loop,
+            self.server_url,
+            gid,
+            self._voice_settings,
+            processes,
+            lambda kind, value: self.turn_event.emit(turn, kind, value),
+            reminder,
+            recent_hud_hint=recent_hud_hint,
+        )
 
     def _on_turn_event(self, turn, kind, value):
         if turn != self._turn:
@@ -1961,25 +1999,27 @@ class HudAppController(QObject):
         )
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
+        local_bundle = self._build_instant_local_bundle(game_id)
+        if local_bundle is not None:
+            self._request_in_flight = False
+            self._preview_bundle = None
+            self._cached_bundle = local_bundle
+            self._desired_tier_idx = 0
+            self._render_bundle_tier(local_bundle, "direction", 0, cached=True, log_switch=True)
+            return
         self._request_in_flight = True
         self._desired_tier_idx = 0
-        preview = self._build_instant_local_bundle(game_id)
-        if preview is not None:
-            self._preview_bundle = preview
-            self._render_bundle_tier(preview, "direction", 0, cached=True, log_switch=False)
-        else:
-            self._preview_bundle = None
-            self.hud.show_loading(
-                "direction",
-                "正在融合实时遥测与按需画面生成 L1/L2/L3 渐进指引...",
-                used_screen=False,
-            )
+        self._preview_bundle = None
+        self.hud.show_loading(
+            "direction",
+            "本地知识库未覆盖当前区域，正在调用 AI 生成 L1/L2/L3 渐进指引...",
+            used_screen=False,
+        )
         if self._loop is None:
             self._request_in_flight = False
-            if preview is None:
-                self.hud.render_hint(
-                    HudHint(game_id=game_id, hint_level="direction", title="未连接服务", body="后台网络线程尚未就绪。")
-                )
+            self.hud.render_hint(
+                HudHint(game_id=game_id, hint_level="direction", title="未连接服务", body="后台网络线程尚未就绪。")
+            )
             return
         payload = {
             "game_id": game_id,
@@ -2062,6 +2102,13 @@ class HudAppController(QObject):
         used_screen = bool(bundle_data.get("used_screen"))
         enemy_tactics = tier_raw.get("enemy_tactics") or []
         self._cached_tier_idx = idx
+        self._last_altg_hint = {
+            "game_id": hint.game_id,
+            "hint_level": lvl,
+            "title": hint.title,
+            "body": hint.body,
+            "zone": zone_label,
+        }
         self.hud.render_hint(
             hint,
             used_screen=used_screen,
@@ -2229,6 +2276,7 @@ class HudAppController(QObject):
                     self.hud.fade_hint()
                 self._cancel_turn()
             self._hidden_reply = None
+            self._last_altg_hint = None
             self._last_context_key = new_key
             self._progressive.reset()
             self._clear_bundle()

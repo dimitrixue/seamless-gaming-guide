@@ -253,7 +253,7 @@ class VoiceServerTests(HttpTestCase):
         kind = self.agent.knowledge_engine.load_pack(self.frame.game_id).config.collectible_kinds[0]
         self.frame.entities = EntitiesState(nearby_interactables=[
             dict(kind=kind, name="石头", position=dict(x=1, y=1, z=6))])
-        for q, expected, field in [("我在哪", "河畔", "region"), ("现在干嘛", "湖畔", "objective"),
+        for q, expected, field in [("我在哪", "河畔", "region"), ("我现在的目标是什么", "湖畔", "objective"),
                                    ("附近漏了什么", "5米", "entities"), ("我还剩多少血", "45", "vitals"),
                                    ("还有多少钱", "0金币", "economy")]:
             self.calls.clear()
@@ -277,9 +277,66 @@ class VoiceServerTests(HttpTestCase):
             self.assertFalse(any("messages" in d for d in self.calls))
         self.frame.entities.nearby_interactables = None
         self.frame.vitals = None
-        for q in ("附近漏了什么", "我还剩多少血", "接下来去哪才能解开谜题"):
+        for q in ("附近漏了什么", "我还剩多少血", "我现在该干嘛", "下一步去哪", "接下来去哪才能解开谜题"):
             events, _ = await self.collect(await self.connect(q))
             self.assertFalse(events[-1]["metrics"]["fast_path"])
+
+    async def test_voice_receives_weapons_inventory_poi_and_recent_hud_hint(self):
+        from core.models import EntitiesState, Pose, SessionState, VitalsState
+
+        self.frame.region.zone_id = "40200"
+        self.frame.region.floor = 1
+        self.frame.session = SessionState(in_combat=True)
+        self.frame.vitals = VitalsState(health=800, max_health=1200, health_ratio=0.67)
+        self.frame.pose = Pose(
+            position=dict(x=-96.0, y=4.2, z=-5.0),
+            heading_yaw_deg=0.0,
+            coord_system=dict(up_axis="y", handedness="right"),
+        )
+        self.frame.entities = EntitiesState(
+            nearby_hostiles=[dict(id=200003, name="ch1_d1z1", distance=6.5, health=2500, max_health=2500, status="alert")],
+            nearby_interactables=[dict(id=274999999, name="破片手榴弹", kind="weapon", distance=2.0, position=dict(x=-95.0, y=4.2, z=-5.0))],
+        )
+        self.frame.extensions = {
+            "current_weapon": {"name": "W-870", "ammo_loaded": 4, "ammo_max": 5, "ammo_in_case": 6},
+            "weapons": [
+                {"name": "W-870", "ammo_loaded": 4, "ammo_in_case": 6},
+                {"name": "SG-09 R", "ammo_loaded": 8, "ammo_in_case": 14},
+            ],
+            "inventory": [
+                {"name": "W-870", "count": 1},
+                {"name": "急救喷雾", "count": 1},
+                {"name": "闪光手榴弹", "count": 2},
+            ],
+            "low_supply_kinds": ["low_healing"],
+            "player_state": {"is_battle": True, "is_crouch": False, "operation_enable": True},
+            "debug_path": "C:\\secret\\diag.log",
+        }
+        ws = await self.client.ws_connect("/ws/voice")
+        await ws.send_json(
+            dict(
+                game_id=self.frame.game_id,
+                question="我现在该干嘛",
+                auto_screen=True,
+                recent_hud_hint="[L2 · 村庄广场围攻] 优先上二楼拿霰弹枪并守住楼梯口。",
+            )
+        )
+        events, _ = await self.collect(ws)
+        self.assertFalse(events[-1]["metrics"]["fast_path"])
+        llm_call = next(c for c in self.calls if "messages" in c)
+        sys_msg = llm_call["messages"][0]["content"]
+        user_msg = llm_call["messages"][-1]["content"]
+        self.assertIn("current_weapon/weapons", sys_msg)
+        self.assertIn("35-45", sys_msg)
+        self.assertIn("W-870", user_msg)
+        self.assertIn("ammo_loaded", user_msg)
+        self.assertIn("急救喷雾", user_msg)
+        self.assertIn("low_healing", user_msg)
+        self.assertIn("is_battle", user_msg)
+        self.assertIn("破片手榴弹", user_msg)
+        self.assertIn("RECENT HUD GUIDE SHOWN TO PLAYER", user_msg)
+        self.assertIn("村庄广场围攻", user_msg)
+        self.assertNotIn("C:\\secret\\diag.log", user_msg)
 
     async def test_failed_tts_skips_later_sentences(self):
         self.reject_audio = True
@@ -513,8 +570,10 @@ class VoicePolicyTests(unittest.TestCase):
     def test_legacy_bindings_and_settings(self):
         old = HotkeyBindings(screen_analyze="Ctrl+Y", quick_ask="F7")
         self.assertEqual((old.voice_assistant, old.fade_hint), ("Ctrl+Y", "F7"))
-        self.assertEqual((HotkeyBindings().voice_assistant, HotkeyBindings().fade_hint), ("F8", "F9"))
+        self.assertEqual((HotkeyBindings().voice_assistant, HotkeyBindings().fade_hint), ("F1", "F2"))
         self.assertFalse(VoiceSettings().reminders)
+        self.assertEqual(VoiceTurn(game_id="g", question="接下来怎么打").request().hint_level, "approach")
+        self.assertEqual(VoiceTurn(game_id="g", question="只给方向别剧透").request().hint_level, "direction")
         self.assertEqual(VoiceTurn(game_id="g", question="直接告诉我具体步骤").request().hint_level, "walkthrough")
 
     @unittest.skipUnless(sys.platform == "win32", "Windows hotkey dispatcher")
