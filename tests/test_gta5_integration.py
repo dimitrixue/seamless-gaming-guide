@@ -473,6 +473,328 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertFalse(controller.hud._ttl_timer.isActive())
         controller.hud.hide()
 
+    def test_long_range_objective_nav_extension_keeps_interactables_filter(self) -> None:
+        adapter = Gta5Adapter()
+        raw = {
+            "timestamp": 1796990400000,
+            "is_mission_active": True,
+            "active_mission_script": "agency_heist3b",
+            "is_cutscene_active": False,
+            "is_player_control_on": True,
+            "interior_id": 0,
+            "location": {"x": 0.0, "y": 0.0, "z": 30.0, "heading": 0.0, "zone_name": "Pillbox Hill"},
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "Dominator (HP: 1000/1000)"},
+            "active_objectives": [
+                {"role": "Destination_Route", "name": "接应点", "x": 500.0, "y": 0.0, "z": 35.0, "has_gps_route": True},
+            ],
+        }
+        frame = adapter.transform(raw)
+        # 250m filter on entities.nearby_interactables must stay intact
+        self.assertIsNone(frame.entities.nearby_interactables)
+        nav = frame.extensions.get("hud_objective_nav")
+        self.assertIsInstance(nav, dict)
+        self.assertEqual(nav["label"], "前往任务目标 · 接应点")
+        self.assertEqual(nav["bearing_deg"], 90.0)
+        self.assertEqual(nav["distance_m"], 500.0)
+        self.assertEqual(nav["vertical"], "上层")
+        self.assertEqual(nav["tone"], "accent")
+
+    def test_complications_armenian3_spatial_stage_and_pointer_progression(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=Path(tmp) / "state.json",
+            )
+
+            def mk(x: float, y: float, z: float, *, in_veh: bool = False, veh_model: str = "",
+                   interior_id: int = 0, heading: float = 0.0, objectives: list[dict] | None = None) -> dict:
+                return {
+                    "timestamp": 1796990400000,
+                    "is_mission_active": True,
+                    "active_mission_script": "armenian3",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "vehicle_model": veh_model,
+                    "location": {"x": x, "y": y, "z": z, "heading": heading, "zone_name": "Rockford Hills"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": 0,
+                        "vehicle": "BeeJay XL (HP: 1000/1000)" if in_veh else "On Foot",
+                    },
+                    "active_objectives": objectives or [],
+                }
+
+            # 1. Outside front gate and Portola Drive sidewalk -> front low wall (hidden until requested, no premature reminder)
+            f_gate = adapter.transform(mk(-845.0, 159.0, 66.0))
+            self.assertIn("车道旁矮墙", f_gate.extensions["hud_objective_nav"]["label"])
+            self.assertTrue(f_gate.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertEqual(f_gate.objective.current_id, "armenian3:stealth_house")
+
+            f_sidewalk = adapter.transform(mk(-836.0, 165.0, 68.5))
+            self.assertIn("车道旁矮墙", f_sidewalk.extensions["hud_objective_nav"]["label"])
+            self.assertTrue(f_sidewalk.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertIn("矮墙", f_sidewalk.extensions["guidance_title"])
+            self.assertIsNone(f_sidewalk.extensions.get("guidance_reminder"))
+
+            # 2. Climbed over wall into yard grass -> sneak behind and knock out gardener (Gold Medal)
+            f_yard_gardener = adapter.transform(mk(-836.0, 178.0, 70.6))
+            self.assertIn("巡逻园丁", f_yard_gardener.extensions["hud_objective_nav"]["label"])
+            self.assertTrue(f_yard_gardener.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertIn("击昏园丁", f_yard_gardener.extensions["guidance_title"])
+            self.assertIsNone(f_yard_gardener.extensions.get("guidance_reminder"))
+
+            # 2b. Approach behind gardener -> turns safe green
+            f_near_gardener = adapter.transform(mk(-835.0, 182.0, 70.8))
+            self.assertEqual(f_near_gardener.extensions["hud_objective_nav"]["tone"], "safe")
+            self.assertTrue(f_near_gardener.extensions["hud_objective_nav"].get("requires_request"))
+
+            # 2c. Move past gardener toward yard -> transitions smoothly to gardener's pickup truck
+            f_yard_truck = adapter.transform(mk(-822.0, 170.0, 70.6))
+            self.assertIn("园丁皮卡", f_yard_truck.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_yard_truck.extensions["hud_objective_nav"]["tone"], "warning")
+            self.assertTrue(f_yard_truck.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertEqual(f_yard_truck.objective.current_id, "armenian3:stealth_house")
+
+            # 3. Standing on truck/low roof -> 2F bathroom window with upper indicator
+            f_roof = adapter.transform(mk(-800.5, 165.5, 74.0))
+            self.assertIn("浴室窗", f_roof.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_roof.extensions["hud_objective_nav"]["vertical"], "上层")
+            self.assertTrue(f_roof.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertIn("浴室窗", f_roof.extensions["guidance_title"])
+
+            # 4. Inside mansion 2F -> go downstairs to interior garage door with lower indicator
+            f_2f = adapter.transform(mk(-804.0, 173.0, 76.7, interior_id=166657))
+            self.assertIn("车库内门", f_2f.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_2f.extensions["hud_objective_nav"]["vertical"], "下层")
+            self.assertTrue(f_2f.extensions["hud_objective_nav"].get("requires_request"))
+            self.assertIn("下楼", f_2f.extensions["guidance_title"])
+
+            # 5. Inside garage floor -> Jimmy's yellow SUV (BJXL)
+            f_garage = adapter.transform(mk(-809.0, 187.0, 71.8, interior_id=166657))
+            self.assertIn("黄色越野车", f_garage.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_garage.extensions["hud_objective_nav"]["tone"], "safe")
+            self.assertTrue(f_garage.extensions["hud_objective_nav"].get("requires_request"))
+
+            # 6. Driving BJXL near dealership -> crash showroom window
+            f_shop = adapter.transform(
+                mk(-95.0, -1080.0, 26.0, in_veh=True, veh_model="BJXL",
+                   objectives=[{"role": "Destination_Route", "x": -56.13, "y": -1097.60, "z": 25.16}])
+            )
+            self.assertIn("橱窗", f_shop.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_shop.extensions["hud_objective_nav"]["tone"], "warning")
+            self.assertEqual(f_shop.objective.current_id, "armenian3:car_and_fight")
+
+            # 7. Fighting Simeon inside dealership -> red combat pointer
+            f_fight = adapter.transform(
+                mk(-45.0, -1095.0, 26.4, interior_id=12345,
+                   objectives=[{"role": "Enemy_Target", "name": "Simeon", "x": -40.0, "y": -1093.0, "z": 26.4}])
+            )
+            self.assertIn("西米恩", f_fight.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_fight.extensions["hud_objective_nav"]["tone"], "danger")
+            self.assertEqual(f_fight.objective.current_id, "armenian3:car_and_fight")
+
+    def test_jewelry_setup1_photo_vantage_and_rooftop_progression(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=Path(tmp) / "state.json",
+            )
+
+            def mk(x: float, y: float, z: float, *, in_veh: bool = False, interior_id: int = 0) -> dict:
+                return {
+                    "timestamp": 1796990400000,
+                    "is_mission_active": True,
+                    "active_mission_script": "jewelry_setup1",
+                    "protagonist": "Michael",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": 0,
+                        "vehicle": "Tailgater (HP: 1000/1000)" if in_veh else "On Foot",
+                    },
+                    "active_objectives": [],
+                }
+
+            # 1. Outside door before entering
+            f_door = adapter.transform(mk(-640.0, -242.0, 38.0))
+            self.assertIn("珠宝店正门", f_door.extensions["hud_objective_nav"]["label"])
+
+            # 2. Inside store walking toward 1-shot gold medal spot
+            f_spot = adapter.transform(mk(-630.0, -234.0, 38.0, interior_id=140289))
+            self.assertIn("一拍三机位", f_spot.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_spot.objective.current_id, "jewelry_setup1:in_store_photos")
+
+            # 3. Standing at 1-shot spot -> points directly at the 3 targets
+            f_shoot = adapter.transform(mk(-623.8, -231.2, 38.05, interior_id=140289))
+            self.assertIn("安防设施拍照", f_shoot.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_shoot.extensions["hud_objective_nav"]["tone"], "safe")
+
+            # 4. Left store -> construction scaffolding stairs
+            f_stairs = adapter.transform(mk(-610.0, -265.0, 36.5))
+            self.assertIn("工地楼梯入口", f_stairs.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_stairs.extensions["hud_objective_nav"]["vertical"], "上层")
+            self.assertEqual(f_stairs.objective.current_id, "jewelry_setup1:roof_vent_and_plan")
+
+            # 5. Mid scaffolding -> upper roof ladder
+            f_mid = adapter.transform(mk(-593.5, -292.0, 46.0))
+            self.assertIn("上层天台通道", f_mid.extensions["hud_objective_nav"]["label"])
+
+            # 6. Top roof moving toward vantage point -> rooftop air vent
+            adapter.transform(mk(-612.0, -250.0, 58.2))
+            f_vantage = adapter.transform(mk(-625.8, -216.6, 58.4))
+            self.assertIn("屋顶空调通风口", f_vantage.extensions["hud_objective_nav"]["label"])
+            self.assertEqual(f_vantage.extensions["hud_objective_nav"]["tone"], "safe")
+
+            # 7. Driving back to Lester's garment factory
+            f_back = adapter.transform(mk(-580.0, -320.0, 35.0, in_veh=True))
+            self.assertIn("制衣厂", f_back.extensions["hud_objective_nav"]["label"])
+
+    def test_long_stretch_fixed_escape_route_state_machine_priority_and_recording(self) -> None:
+        from games.gta5.auto_analysis import AutoAnalyzer
+
+        with tempfile.TemporaryDirectory() as tmp:
+            route_path = Path(tmp) / "custom_route.json"
+            state_path = Path(tmp) / "route_state.json"
+            adapter = Gta5Adapter(escape_route_path=route_path, escape_state_path=state_path)
+            with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient") as mock_llm:
+                mock_llm.return_value.is_configured = False
+                analyzer = AutoAnalyzer(escape_route_path=route_path, escape_state_path=state_path)
+
+            def mk(x: float, y: float, z: float, *, in_veh: bool = False, wanted: int = 3, flashing: bool = False) -> dict:
+                return {
+                    "timestamp": 1796990400000,
+                    "is_mission_active": True,
+                    "active_mission_script": "lamar1",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": 0,
+                    "location": {"x": x, "y": y, "z": z, "heading": 180.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": wanted,
+                        "stars_flashing": flashing, "in_police_sight": not flashing,
+                        "vehicle": "Buffalo (HP: 1000/1000)" if in_veh else "On Foot",
+                    },
+                    "nearby_police": [{"kind": "cruiser", "x": x - 40.0, "y": y, "z": z, "dist": 40.0, "in_sight": True}],
+                    "active_objectives": [],
+                }
+
+            # Start escape demo manually via F9 command
+            hint_start = analyzer.command("启动撤离")
+            self.assertIsNotNone(hint_start)
+            self.assertIn("已启动", hint_start.title)
+
+            # Stage 1: after helicopter on catwalk (fixed route overrides generic evasion even with police nearby)
+            f1 = adapter.transform(mk(-602.0, -1625.0, 27.0, in_veh=False, wanted=3))
+            self.assertIn("穿过平台", f1.extensions["hud_objective_nav"]["label"])
+            self.assertIn("跟随拉玛和斯崔奇", f1.extensions["guidance_direction"])
+            self.assertEqual(f1.extensions["guidance_reminder_title"], "误入陷阱 · 立即撤离")
+
+            # Stage 2: reach catwalk exit -> street pickup (stays on street_pickup while on foot)
+            f2 = adapter.transform(mk(-592.8, -1642.5, 19.0, in_veh=False, wanted=3))
+            self.assertIn("街口取车", f2.extensions["hud_objective_nav"]["label"])
+            f2_wait = adapter.transform(mk(-598.5, -1676.0, 19.0, in_veh=False, wanted=3))
+            self.assertIn("坐下三人", f2_wait.extensions["guidance_direction"])
+            self.assertIn("已到街口", f2_wait.extensions["hud_objective_nav"]["sub"])
+
+            # Stage 3: get in car -> advances to dirt road entry, then rail turn
+            f3_dirt = adapter.transform(mk(-595.0, -1670.0, 19.0, in_veh=True, wanted=3))
+            self.assertIn("土路", f3_dirt.extensions["hud_objective_nav"]["label"])
+            self.assertIn("铁路隧道遮蔽路线", f3_dirt.extensions["guidance_direction"])
+
+            f3_rail = adapter.transform(mk(-540.0, -1648.0, 19.0, in_veh=True, wanted=3))
+            self.assertIn("铁路接入", f3_rail.extensions["hud_objective_nav"]["label"])
+
+            # Stage 4: arrive rail join -> tunnel mouth
+            f4 = adapter.transform(mk(-472.0, -1596.0, 22.0, in_veh=True, wanted=3))
+            self.assertIn("隧道入口", f4.extensions["hud_objective_nav"]["label"])
+            self.assertIn("驶入", f4.extensions["guidance_title"])
+
+            # Stage 5a: inside tunnel moving toward wait spot -> "继续深入隧道"
+            f5_deep = adapter.transform(mk(-430.0, -1555.0, 22.0, in_veh=True, wanted=3))
+            self.assertIn("深入隧道", f5_deep.extensions["guidance_title"])
+
+            # Stage 5b: arrive at tunnel wait spot while stars still active -> wait prompt
+            f5_wait = adapter.transform(mk(-365.0, -1490.0, 22.0, in_veh=True, wanted=2, flashing=True))
+            self.assertIn("停在这里", f5_wait.extensions["guidance_direction"])
+            self.assertNotIn("消星成功", f5_wait.extensions["guidance_title"])
+
+            # Stage 5c: stars actually reach 0 -> "消星成功"
+            f_cleared = adapter.transform(mk(-365.0, -1490.0, 22.0, in_veh=True, wanted=0, flashing=False))
+            self.assertIn("消星成功", f_cleared.extensions["guidance_title"])
+            self.assertEqual(f_cleared.extensions["hud_objective_nav"]["tone"], "safe")
+
+            # Test live F9 route recording + reload
+            analyzer.tick(f3_rail.model_dump(mode="json"), None, busy=False, reading=False)
+            self.assertIsNotNone(analyzer.command("开始录点"))
+            rec_dirt = analyzer.command("录点 土路")
+            self.assertIsNotNone(rec_dirt)
+            self.assertIn("已记录第 1 个路点", rec_dirt.title)
+            analyzer.tick(f4.model_dump(mode="json"), None, busy=False, reading=False)
+            self.assertIn("已记录第 2 个路点", analyzer.command("录点 隧道").title)
+            analyzer.tick(f5_wait.model_dump(mode="json"), None, busy=False, reading=False)
+            self.assertIn("已记录第 3 个路点", analyzer.command("录点 等待").title)
+            saved = analyzer.command("保存路线")
+            self.assertIn("共保存 3 个路点", saved.body)
+            self.assertTrue(route_path.is_file())
+            # Restart with custom recorded route (test from >30m before recorded point 1)
+            analyzer.command("启动撤离")
+            f_custom = adapter.transform(mk(-590.0, -1660.0, 19.0, in_veh=True, wanted=3))
+            self.assertIn("土路/铁路转弯点", f_custom.extensions["hud_objective_nav"]["label"])
+
+    def test_hud_bottom_objective_nav_bar_and_compact_layout(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudOverlayWindow
+        from core.models import HudHint
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        _ = app
+        ui_theme = json.loads((GAME_DIR / "ui_theme.json").read_text(encoding="utf-8"))
+        hud = HudOverlayWindow(games_dir=GAME_DIR.parent)
+        hud.apply_theme("gta5", ui_theme, display_name="Grand Theft Auto V", secondary_action_label="任务/收集")
+        hud.set_live_status("富兰克林 · 罗克福德山 · 步行 · 0星", accent_key="franklin")
+        hud.render_hint(
+            HudHint(
+                game_id="gta5",
+                hint_level="direction",
+                title="节外生枝 · 潜行找园丁皮卡上屋檐",
+                body="翻矮墙进院按 Ctrl 潜行，找到侧院低屋檐旁的园丁皮卡爬上车顶。",
+                direction_deg=45.0,
+            ),
+            zone_label="罗克福德山",
+        )
+        hud.set_objective_nav(
+            {
+                "label": "园丁皮卡（爬车顶上屋檐）",
+                "sub": "贴墙潜行绕到侧院皮卡旁，爬车顶再上低屋檐",
+                "bearing_deg": 45.0,
+                "distance_m": 22.4,
+                "vertical": "上层",
+                "tone": "warning",
+            }
+        )
+        hud.reposition_to_target(rect_override=(0, 0, 1920, 1080))
+        app.processEvents()
+        self.assertTrue(hud._nav_bar.isVisible())
+        self.assertFalse(hud._compass.isVisible())
+        self.assertEqual(hud._nav_compass._bearing_deg, 45.0)
+        self.assertIn("园丁皮卡", hud._nav_title_label.text())
+        self.assertEqual(hud._nav_dist_label.text(), "22m")
+        # Header badges and status bar must remain vertically compact (no vertical stretching bug)
+        self.assertLessEqual(hud._tier_badge.height(), 32)
+        self.assertLessEqual(hud._status_label.height(), 36)
+
+        hud.set_objective_nav(None)
+        app.processEvents()
+        self.assertFalse(hud._nav_bar.isVisible())
+        self.assertTrue(hud._compass.isVisible())
+        hud.hide()
+
 
 class GuideLauncherTests(unittest.TestCase):
     def test_capture_defaults_to_visible_with_opt_out(self):
@@ -644,6 +966,36 @@ class ProgressGuideTests(unittest.IsolatedAsyncioTestCase):
             req = GuideRequest("gta5", "新问题", session_id=client, screen_mode="never")
             self.assertFalse((await self.agent.ask_progressive_bundle(req, a)).correction_applied)
             self.assertNotIn("问旧进度", str(chat.call_args.args[0]))
+
+    async def test_visual_candidates_scoped_by_route_and_truncated_json_retries_once(self):
+        from core.interfaces import GuideRequest
+        from core.llm_client import LlmResponse
+
+        family3 = self.frame("family3")
+        truncated = LlmResponse(content='{"target_poi_id":null,"direction":{"title":"追赶', model="test", latency_ms=1)
+        complete = LlmResponse(
+            content='{"direction":{"title":"追截教练车","body":"开皮卡追赶教练的房车。"},"approach":{"title":"思路","body":"紧跟上山。"},"walkthrough":{"title":"步骤","body":"1. 追上山腰别墅。"}}',
+            model="test",
+            latency_ms=2,
+        )
+        chat = self.agent.llm_client.chat = AsyncMock(side_effect=[truncated, complete])
+        bundle = await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), family3)
+        self.assertFalse(bundle.fallback_used)
+        self.assertEqual(bundle.tiers["direction"].hud_hint.title, "追截教练车")
+        self.assertEqual(chat.await_count, 2)
+        self.assertGreaterEqual(chat.call_args_list[0].kwargs["max_tokens"], 4096)
+        self.assertGreaterEqual(chat.call_args_list[1].kwargs["max_tokens"], 6144)
+        prompt_text = str(chat.call_args_list[0].args[0])
+        self.assertIn("[CANDIDATE STAGES FOR VISUAL MATCHING]", prompt_text)
+        self.assertIn("marriage_counseling:chase_coach", prompt_text)
+        self.assertIn("marriage_counseling:pull_house_and_escape", prompt_text)
+
+        roof = self.frame("agency_heist3b")
+        chat_roof = self.agent.llm_client.chat = AsyncMock(return_value=complete)
+        await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), roof)
+        roof_prompt = str(chat_roof.call_args.args[0])
+        self.assertIn("the_bureau_raid_roof_zh_1", roof_prompt)
+        self.assertNotIn("the_bureau_raid_fire_crew_zh_1", roof_prompt)
 
 
 class Gta5ServerTests(AioHTTPTestCase):
@@ -838,3 +1190,104 @@ class Gta5ServerTests(AioHTTPTestCase):
                     bridge.cancel()
                     with suppress(asyncio.CancelledError):
                         await bridge
+
+    async def test_paused_same_scope_ask_succeeds_without_409(self):
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+        from core.llm_client import LlmResponse
+
+        agent = self.app[GUIDE_AGENT_KEY]
+        hub = self.app[HUB_KEY]
+        agent.llm_client = Mock(
+            is_configured=True,
+            chat=AsyncMock(return_value=LlmResponse(
+                content='{"direction":{"title":"继续前进","body":"按指示绕到院子左侧。"}}',
+                model="test",
+                latency_ms=5,
+            )),
+        )
+
+        raw = dict(route_frame("agency_heist3b"), source_session="savepause01", transport="http_push",
+                   objective_text="在电脑上破解")
+        async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as reply:
+            self.assertEqual(reply.status, 200)
+        scope = hub.latest_frames["gta5"].extensions["guide_scope"]
+
+        # Simulate GTA V Pause Menu halting telemetry push for 10s when F9 takes focus
+        hub._metrics["gta5"].last_received_mono -= 10.0
+
+        for path in ("ask", "progressive"):
+            payload = dict(
+                game_id="gta5",
+                question="下一步怎么进",
+                guide_scope=scope,
+                screen_mode="never",
+                push_to_hud=False,
+            )
+            async with self.client.post(f"/api/v1/guide/{path}", json=payload) as reply:
+                self.assertEqual(reply.status, 200)
+
+        # Switching save scope while paused still rejects with 409
+        stale_payload = dict(
+            game_id="gta5",
+            question="旧存档问题",
+            guide_scope='["different_save",0,"agency_heist3b"]',
+            screen_mode="never",
+        )
+        async with self.client.post("/api/v1/guide/ask", json=stale_payload) as rejected:
+            self.assertEqual(rejected.status, 409)
+            self.assertEqual((await rejected.json())["code"], "guide_context_changed")
+
+    def test_long_stretch_wanted_selects_nearest_shelter_and_sets_ingame_waypoint(self):
+        session = "0123456789abcdef0123456789abcdef"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "waypoints"
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=Path(tmp) / "state.json",
+                waypoint_dir=wp_dir,
+            )
+
+            def mk_lamar(wanted: int, x: float = -590.0, y: float = -1640.0, z: float = 26.8) -> dict:
+                return {
+                    "timestamp": 1796990500000,
+                    "source_session": session,
+                    "waypoint_ready": True,
+                    "is_mission_active": True,
+                    "active_mission_script": "lamar1",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": {"x": x, "y": y, "z": z, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": wanted,
+                        "in_police_sight": wanted > 0, "stars_flashing": False,
+                        "vehicle": "Buffalo (HP: 900/1000)",
+                    },
+                    "nearby_police": [{"kind": "cruiser", "x": -520.0, "y": -1580.0, "z": 27.0, "dist": 92.0}] if wanted > 0 else [],
+                    "active_objectives": [],
+                }
+
+            f1 = adapter.transform(mk_lamar(3))
+            nav = f1.extensions["hud_objective_nav"]
+            self.assertIn("最近避险点", nav["label"])
+            self.assertIn("拉普埃尔塔", nav["label"])
+            self.assertIn("已设地图导航", nav["sub"])
+            self.assertIn("已设避险导航", f1.extensions.get("guidance_reminder_title") or "")
+
+            wp_file = wp_dir / f"sgg-waypoint-{session}.json"
+            self.assertTrue(wp_file.is_file())
+            wp_payload = json.loads(wp_file.read_text(encoding="utf-8"))
+            self.assertTrue(wp_payload["allow_mission"])
+            self.assertAlmostEqual(wp_payload["x"], -678.7, delta=5.0)
+            self.assertAlmostEqual(wp_payload["y"], -1710.0, delta=5.0)
+
+            # Deduplicates within cooldown if game already consumed the file
+            wp_file.unlink()
+            adapter.transform(mk_lamar(3, x=-592.0, y=-1642.0, z=26.8))
+            self.assertFalse(wp_file.exists())
+
+            # Clearing wanted level and becoming wanted again writes a fresh waypoint
+            adapter.transform(mk_lamar(0))
+            self.assertFalse(wp_file.exists())
+            adapter.transform(mk_lamar(3))
+            self.assertTrue(wp_file.is_file())

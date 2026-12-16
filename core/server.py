@@ -125,8 +125,20 @@ def create_app(
             await state_hub.publish_hud_hint(hint.model_dump(mode="json"))
         return events
 
-    def _live_guide_frame(game_id: str) -> TelemetryFrame | None:
+    def _live_guide_frame(
+        game_id: str,
+        *,
+        allow_paused_scope: str | None = None,
+    ) -> TelemetryFrame | None:
         if game_id in push_adapters and not state_hub.frame_is_recent(game_id):
+            cached = state_hub.latest_frames.get(game_id)
+            if (
+                allow_paused_scope
+                and cached is not None
+                and state_hub.frame_is_recent(game_id, max_age_sec=45.0)
+                and guide_scope(cached) == allow_paused_scope
+            ):
+                return cached
             return None
         return state_hub.latest_frames.get(game_id)
 
@@ -137,7 +149,8 @@ def create_app(
         if "guide_scope" in payload and payload["guide_scope"] != scope:
             raise GuideContextChanged()
         result = await operation(guide_req, frame)
-        if scope != guide_scope(_live_guide_frame(guide_req.game_id)):
+        post_frame = _live_guide_frame(guide_req.game_id, allow_paused_scope=scope)
+        if scope != guide_scope(post_frame):
             raise GuideContextChanged()
         return result
 
@@ -277,7 +290,11 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = _live_guide_frame(str(game_id))
+        raw_scope = payload.get("guide_scope")
+        frame = _live_guide_frame(
+            str(game_id),
+            allow_paused_scope=raw_scope if isinstance(raw_scope, str) else None,
+        )
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -348,7 +365,11 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = _live_guide_frame(str(game_id))
+        raw_scope = payload.get("guide_scope")
+        frame = _live_guide_frame(
+            str(game_id),
+            allow_paused_scope=raw_scope if isinstance(raw_scope, str) else None,
+        )
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,

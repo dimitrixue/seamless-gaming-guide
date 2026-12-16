@@ -6,12 +6,21 @@ from collections import deque
 from concurrent.futures import Future
 import json
 import math
+from pathlib import Path
 import re
 import time
 
 from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint
 from core.screen_capture import ScreenCaptureService
+from .demo_routes import (
+    CONTROL_STATE_PATH,
+    CUSTOM_ROUTE_PATH,
+    activate_long_stretch_escape,
+    deactivate_long_stretch_escape,
+    make_recorded_waypoint,
+    save_custom_route,
+)
 from .rag_retriever import ASSASSINATION_KEYS, get_tactical_context, normalize_mission_name
 
 REBOUNDS = {
@@ -28,6 +37,37 @@ page 仅取 game（正常游戏）、market（行情）、portfolio（我的投�
 {"ticker":"VAP","price":12.34,"shares":120,"return_pct":3.5}。
 price 是每股现价，不是总值或成本。shares 是实际持股数，return_pct 是带正负号的个人收益百分数，仅限投资组合，不是当日涨跌。看不清的字段填 null，不猜，不补全，不把示例当数据。
 """
+
+
+def _match_stage_direction(script: str, objective_text: str) -> str | None:
+    context = get_tactical_context({"active_mission_script": script}, include_pois=False)
+    label = normalize_mission_name(objective_text)
+    if not label:
+        return None
+    clean_steps = context["clean_steps"]
+    exact = [step for step in clean_steps if normalize_mission_name(step["objective"]) == label]
+    if len(exact) == 1:
+        return exact[0]["direction"]
+    sub = [
+        step for step in clean_steps
+        if (step_label := normalize_mission_name(step["objective"]))
+        and len(step_label) >= 2
+        and (step_label in label or label in step_label)
+    ]
+    if len(sub) == 1:
+        return sub[0]["direction"]
+    walkthrough = context["walkthrough"]
+    if not walkthrough.get("approaches"):
+        stage_hits = [
+            stage for stage in walkthrough.get("stages", [])
+            if any(
+                (kw := normalize_mission_name(word)) and len(kw) >= 2 and kw in label
+                for word in stage.get("keywords", [])
+            )
+        ]
+        if len(stage_hits) == 1:
+            return stage_hits[0]["short_tip"]
+    return None
 
 
 def number(value):
@@ -121,7 +161,12 @@ class StockWatch:
 
 
 class AutoAnalyzer:
-    def __init__(self):
+    def __init__(
+        self,
+        *,
+        escape_route_path: Path | None = None,
+        escape_state_path: Path | None = None,
+    ):
         self.client = OpenAICompatibleLlmClient()
         self.capture = ScreenCaptureService(max_dim=1920, jpeg_quality=90)
         self.enabled = self.client.is_configured
@@ -136,6 +181,10 @@ class AutoAnalyzer:
         self.forced = self.manual = False
         self.errors = 0
         self.recent = {}
+        self._latest_frame: dict | None = None
+        self._recording_points: list[dict] | None = None
+        self._escape_route_path = escape_route_path or CUSTOM_ROUTE_PATH
+        self._escape_state_path = escape_state_path or CONTROL_STATE_PATH
         print(f"[auto] enabled={self.enabled} exploration=60s mission=15s", flush=True)
 
     def cancel(self):
@@ -157,7 +206,71 @@ class AutoAnalyzer:
             self.not_before = time.monotonic() + 2
 
     def command(self, question):
-        if question.strip().rstrip("。！!？?") not in ("盯盘", "开始盯盘", "读取持仓", "查看持仓"):
+        cmd = question.strip().rstrip("。！!？?")
+        if cmd in ("启动撤离", "误入陷阱撤离", "误入陷阱撤离引导", "撤离引导", "开始撤离"):
+            activate_long_stretch_escape(state_path=self._escape_state_path)
+            return HudHint(
+                game_id="gta5",
+                title="误入陷阱撤离引导已启动",
+                body="固定路线已锁定：立即跟随拉玛和斯崔奇穿过平台，随后按取车→土路→铁路→隧道逐点引导，警星归零后自动完成。",
+                ttl_sec=10,
+            )
+        if cmd in ("停止撤离", "关闭撤离", "退出撤离"):
+            deactivate_long_stretch_escape(state_path=self._escape_state_path)
+            return HudHint(
+                game_id="gta5",
+                title="撤离引导已关闭",
+                body="已退出固定撤离路线，恢复常规任务与消星策略。",
+                ttl_sec=8,
+            )
+        if cmd in ("开始录点", "录制撤离路线", "录制路线"):
+            self._recording_points = []
+            return HudHint(
+                game_id="gta5",
+                title="撤离路线录点已就绪",
+                body="请实走一遍路线，在每个关键节点按 F9 输入：录点 平台 / 取车 / 土路 / 铁路 / 隧道 / 等待，完成后输入「保存路线」。",
+                ttl_sec=14,
+            )
+        if cmd.startswith(("录点", "记点")):
+            pos = ((self._latest_frame or {}).get("pose") or {}).get("position")
+            if not isinstance(pos, dict) or any(axis not in pos for axis in ("x", "y", "z")):
+                return hint("录点失败", "暂未获取到实时游戏坐标，请确认遥测已连接后重试。")
+            if self._recording_points is None:
+                self._recording_points = []
+            stage_hint = cmd[2:].strip()
+            wp = make_recorded_waypoint(
+                pos["x"],
+                pos["y"],
+                pos["z"],
+                stage_hint=stage_hint or None,
+                index=len(self._recording_points) + 1,
+            )
+            self._recording_points.append(wp)
+            save_custom_route(self._recording_points, path=self._escape_route_path)
+            return HudHint(
+                game_id="gta5",
+                title=f"已记录第 {len(self._recording_points)} 个路点",
+                body=f"阶段：{wp['label']}（{wp['x']:.1f}, {wp['y']:.1f}, {wp['z']:.1f}）。继续跑下一个点或输入「保存路线」。",
+                ttl_sec=10,
+            )
+        if cmd in ("保存路线", "完成录点", "保存撤离路线"):
+            if not self._recording_points:
+                return hint("尚无录点", "请先输入「开始录点」，再使用「录点 土路/隧道/等待」记下关键坐标。")
+            saved = save_custom_route(self._recording_points, path=self._escape_route_path)
+            count = len(self._recording_points)
+            self._recording_points = None
+            return HudHint(
+                game_id="gta5",
+                title="自定义撤离路线已保存",
+                body=f"共保存 {count} 个路点到 {saved.name}。打下直升机后输入「启动撤离」即可按此路线引导。",
+                ttl_sec=12,
+            )
+        if cmd in ("重置路线", "恢复默认路线"):
+            if self._escape_route_path.is_file():
+                self._escape_route_path.unlink()
+            self._recording_points = None
+            return hint("已恢复默认撤离路线", "已清除自定义录点，回退至内置《误入陷阱》铁路隧道路线。")
+        if cmd not in ("盯盘", "开始盯盘", "读取持仓", "查看持仓"):
             return None
         if not self.enabled:
             return hint("自动识图已关闭", "请检查视觉模型配置，并在托盘菜单启用自动识图。")
@@ -172,9 +285,15 @@ class AutoAnalyzer:
         result = await self.client.chat(messages=[{"role": "user", "content": [
             {"type": "text", "text": PROMPT + f"\n原因：{reason}。游戏信息：{context}"},
             {"type": "image_url", "image_url": {"url": f"data:{shot.mime_type};base64,{shot.image_base64}"}},
-        ]}], temperature=0, max_tokens=700)
-        content = result.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
-        data = json.loads(content)
+        ]}], response_format={"type": "json_object"}, temperature=0, max_tokens=2048)
+        content = result.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError:
+            start, end = content.find("{"), content.rfind("}")
+            if start < 0 or end <= start:
+                raise
+            data = json.loads(content[start : end + 1])
         if not isinstance(data, dict) or data.get("page") not in ("market", "portfolio", "game", "other"):
             raise ValueError("invalid scene")
         return data
@@ -193,18 +312,16 @@ class AutoAnalyzer:
             # Treat vision as single-frame evidence. Never advance persistent
             # progress from a model response or borrow a different heist route.
             if script:
-                context = get_tactical_context({"active_mission_script": script}, include_pois=False)
-                label = normalize_mission_name(text)
-                steps = [step for step in context["clean_steps"]
-                         if label and normalize_mission_name(step["objective"]) == label]
-                if len(steps) == 1:
-                    text += "\n" + steps[0]["direction"]
+                matched_tip = _match_stage_direction(script, text)
+                if matched_tip:
+                    text += "\n" + matched_tip
             return hint("画面识别 · 当前目标", text)
         if page == "game" and isinstance(body, str) and body.strip() and len(body) <= 80:
             if not re.search(r"买入|卖出|抄底|股票|股价|https?://|[<>]", body):
                 return hint("引路人 · 自动分析", body.strip())
 
     def tick(self, frame, loop, *, busy, reading):
+        self._latest_frame = frame
         now = time.monotonic()
         ext, session = frame.get("extensions") or {}, frame.get("session") or {}
         source = ext.get("source_session") or ext.get("waypoint_session")
@@ -224,7 +341,7 @@ class AutoAnalyzer:
         hero = ext.get("protagonist")
         scope = (mode, mission, hero, (frame.get("objective") or {}).get("current_id"),
                  ext.get("guide_scope"), ext.get("mission_stage_label"))
-        pending = mode == "mission" and ext.get("guide_objective_pending") is True
+        objective_pending = mode == "mission" and ext.get("guide_objective_pending") is True
         if self.context and self.context[0] == "mission" and mode == "freeroam" and self.context[1] in ASSASSINATION_KEYS:
             self.watch.after_mission(self.context[1], now)
             self.market_until = now + 120
@@ -254,9 +371,9 @@ class AutoAnalyzer:
                     self.cancel()
                     self.due = now + 30
                 return
-            pending, self.pending = self.pending, None
+            completed, self.pending = self.pending, None
             try:
-                data = pending.result()
+                data = completed.result()
                 self.errors = 0
             except Exception as exc:
                 self.errors += 1
@@ -265,10 +382,10 @@ class AutoAnalyzer:
                 return
             if not data or now - self.started > 25:
                 return
-            result = self._result(data, hero, now, pending=pending, script=ext.get("mission_script"))
+            result = self._result(data, hero, now, pending=objective_pending, script=ext.get("mission_script"))
             if self.manual and data["page"] in ("market", "portfolio"):
                 return result or hint("盯盘", "未读清目标股票。请让股票代码和持仓数字完整显示。")
-            if result and reading and "交易提醒" in result.title:
+            if result and reading and ("交易提醒" in result.title or "当前目标" in result.title):
                 self.deferred = (result, now + 15)
             if result and not reading:
                 key = result.title if "读数" in result.title else result.body
@@ -281,7 +398,7 @@ class AutoAnalyzer:
             return
         reason = "手动检查" if self.forced else "疑似卡关，确认有障碍才提醒" if stalled else mode
         info = (frame.get("objective") or {}).get("current_text") or ""
-        context = (f"任务名：{info or '未知'}。当前目标未确认，只读取画面原文。" if pending else
+        context = (f"任务名：{info or '未知'}。当前目标未确认，只读取画面原文。" if objective_pending else
                    f"{info} {ext.get('mission_stage_label') or ''} {ext.get('guidance_direction') or ''}")[:240]
         self.manual = self.forced
         self.started, self.due, self.forced = now, now + interval, False

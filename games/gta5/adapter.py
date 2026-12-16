@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from datetime import datetime, timezone
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -33,7 +34,18 @@ from core.models import (
 )
 
 
-from .evasion_copilot import _parse_optional_bool, _parse_optional_float, to_unified_telemetry_frame
+from .demo_routes import (
+    CONTROL_STATE_PATH,
+    CUSTOM_ROUTE_PATH,
+    DEFAULT_ROUTE_PATH,
+    LongStretchEscapeTracker,
+)
+from .evasion_copilot import (
+    _parse_optional_bool,
+    _parse_optional_float,
+    compute_relative_bearing_deg_z_up,
+    to_unified_telemetry_frame,
+)
 from .mission_guidance import MissionCoordinator
 from .rag_retriever import ASSASSINATION_KEYS, SCRIPT_TO_APPROACH, resolve_catalog_key, story_knowledge
 
@@ -64,6 +76,401 @@ _PROTAGONIST_ZH = {
     "Franklin": "富兰克林",
     "Trevor": "崔佛",
 }
+
+# Verified coordinates from GTA V mission script armenian3.c (Complications / 节外生枝)
+_MICHAEL_HOUSE_CENTER = (-813.29, 179.30, 71.08)
+_MICHAEL_DRIVEWAY_GATE = (-846.16, 158.17, 65.73)
+_MICHAEL_FRONT_WALL_CLIMB = (-836.50, 162.50, 68.50)
+_ARMENIAN3_GARDENER = (-835.38, 184.72, 70.84)
+_ARMENIAN3_GARDENER_TRUCK = (-800.18, 164.97, 70.53)
+_ARMENIAN3_BATHROOM_WINDOW = (-802.73, 167.50, 77.58)
+_ARMENIAN3_GARAGE_DOOR = (-806.28, 186.02, 72.62)
+_ARMENIAN3_JIMMYS_SUV = (-811.15, 187.61, 71.47)
+_SIMEON_SHOWROOM_WINDOW = (-56.13, -1097.60, 25.16)
+
+# Verified coordinates from GTA V mission script jewelry_setup1.c (Casing the Jewel Store / 侦察珠宝店)
+_VANGELICO_DOOR = (-631.96, -236.33, 38.21)
+_VANGELICO_CENTER = (-623.00, -230.00, 38.05)
+_VANGELICO_ONE_SHOT_SPOT = (-623.80, -231.20, 38.05)
+_VANGELICO_ONE_SHOT_TARGET = (-621.00, -224.30, 39.80)
+_VANGELICO_ROOF_STAIRS = (-593.59, -292.35, 40.69)
+_VANGELICO_ROOF_MID = (-591.83, -291.39, 49.33)
+_VANGELICO_ROOF_VANTAGE = (-625.88, -216.63, 58.43)
+_VANGELICO_ROOF_VENT = (-622.43, -233.66, 58.17)
+_GARMENT_FACTORY = (715.0, -975.0, 24.1)
+
+_GENERIC_BLIP_NAMES = {"", "destination", "blip", "marker", "objective", "target", "waypoint"}
+_BLIP_ROLE_DEFAULTS = {
+    "Destination_Route": ("前往任务目标", "accent", 1),
+    "Vehicle_Or_Item_Target": ("目标载具/物品", "warning", 2),
+    "Enemy_Target": ("敌对目标", "danger", 3),
+    "Ally_Target": ("队友/关键人物", "safe", 4),
+}
+
+
+def _finite_xyz(entry: Any) -> tuple[float, float, float] | None:
+    if not isinstance(entry, dict):
+        return None
+    x = _parse_optional_float(entry.get("x"))
+    y = _parse_optional_float(entry.get("y"))
+    z = _parse_optional_float(entry.get("z"))
+    if x is None or y is None:
+        return None
+    if x == 0.0 and y == 0.0 and (z is None or z == 0.0):
+        return None
+    return x, y, (0.0 if z is None else z)
+
+
+def _valid_objectives(raw: dict[str, Any], px: float, py: float, max_dist: float = 8000.0) -> list[tuple[dict[str, Any], float, float, float, float]]:
+    items: list[tuple[dict[str, Any], float, float, float, float]] = []
+    for obj in raw.get("active_objectives") or []:
+        xyz = _finite_xyz(obj)
+        if xyz is None:
+            continue
+        tx, ty, tz = xyz
+        dist = math.hypot(tx - px, ty - py)
+        if dist > max_dist:
+            continue
+        items.append((obj, tx, ty, tz, dist))
+    return items
+
+
+_HEX32_SESSION_RE = re.compile(r"[a-f0-9]{32}")
+
+
+def _request_mission_evasion_waypoint(
+    session: str,
+    x: float,
+    y: float,
+    *,
+    waypoint_dir: Path | None = None,
+) -> str:
+    """Atomically write an in-game map waypoint request permitted during wanted evasion."""
+    if not _HEX32_SESSION_RE.fullmatch(session):
+        raise ValueError("Invalid waypoint session")
+    token = uuid4().hex
+    destination = (waypoint_dir or Path(tempfile.gettempdir())) / f"sgg-waypoint-{session}.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temp = destination.with_suffix(f".{token}.tmp")
+    payload = {
+        "id": token,
+        "session": session,
+        "created_ms": time.time_ns() // 1_000_000,
+        "x": round(float(x), 3),
+        "y": round(float(y), 3),
+        "allow_mission": True,
+    }
+    try:
+        temp.write_text(json.dumps(payload, allow_nan=False), encoding="utf-8")
+        temp.replace(destination)
+    finally:
+        temp.unlink(missing_ok=True)
+    return token
+
+
+def _build_objective_nav(
+    raw: dict[str, Any],
+    frame: dict[str, Any],
+    coord: Any,
+    mission_key: str | None,
+    *,
+    inside_yard: bool = False,
+    gardener_done: bool = False,
+    jewelry_visited_store: bool = False,
+    jewelry_visited_roof: bool = False,
+    auto_waypoint_active: bool = False,
+) -> dict[str, Any] | None:
+    ext = frame.get("extensions") or {}
+    if ext.get("is_cutscene_active") is True or ext.get("telemetry_stale") is True:
+        return None
+    pose = frame.get("pose") or {}
+    pos = pose.get("position")
+    heading = _parse_optional_float(pose.get("heading_yaw_deg"))
+    if not isinstance(pos, dict) or heading is None:
+        return None
+    px = _parse_optional_float(pos.get("x"))
+    py = _parse_optional_float(pos.get("y"))
+    pz = _parse_optional_float(pos.get("z"))
+    if px is None or py is None or pz is None:
+        return None
+
+    def make_nav(
+        label: str,
+        sub: str,
+        tx: float,
+        ty: float,
+        tz: float | None,
+        tone: str,
+        dist_override: float | None = None,
+        *,
+        requires_request: bool = False,
+    ) -> dict[str, Any]:
+        bearing = round(compute_relative_bearing_deg_z_up(px, py, heading, tx, ty), 1)
+        dist_m = round(dist_override if dist_override is not None else math.hypot(tx - px, ty - py), 1)
+        dz = (tz - pz) if tz is not None else 0.0
+        vertical = "上层" if dz >= 2.5 else ("下层" if dz <= -2.5 else "")
+        nav = {
+            "label": label,
+            "sub": sub,
+            "bearing_deg": bearing,
+            "distance_m": dist_m,
+            "vertical": vertical,
+            "tone": tone,
+        }
+        if requires_request:
+            nav["requires_request"] = True
+        return nav
+
+    # 1. Active police evasion takes priority when wanted
+    wanted = ext.get("wanted_level")
+    if isinstance(wanted, int) and wanted > 0 and coord and coord.evasion and coord.evasion.active:
+        ev = coord.evasion
+        ev_bearing = ev.relative_bearing_deg if ev.relative_bearing_deg is not None else ev.escape_bearing_deg
+        if ev_bearing is not None:
+            if ev.recommended_spot is not None:
+                spot_hint = ev.recommended_spot.entry_hint or ev.primary_action or "前往掩蔽点摆脱警方视线"
+                label = (
+                    f"最近避险点 · {ev.recommended_spot.name}"
+                    if auto_waypoint_active
+                    else f"躲避点 · {ev.recommended_spot.name}"
+                )
+                sub = (
+                    f"已设地图导航 · {spot_hint[:32]}"
+                    if auto_waypoint_active
+                    else spot_hint[:40]
+                )
+                return {
+                    "label": label,
+                    "sub": sub,
+                    "bearing_deg": round(float(ev_bearing), 1),
+                    "distance_m": round(float(ev.distance_m), 1) if ev.distance_m is not None else None,
+                    "vertical": "",
+                    "tone": "danger",
+                }
+            return {
+                "label": "脱警避险方向",
+                "sub": "朝远离警方视线方向转弯撤离",
+                "bearing_deg": round(float(ev_bearing), 1),
+                "distance_m": None,
+                "vertical": "",
+                "tone": "danger",
+            }
+
+    is_mission = raw.get("is_mission_active") is True
+    objs = _valid_objectives(raw, px, py) if is_mission else []
+
+    # 2. Precision stage-aware landmarks for Complications (armenian3 / 节外生枝)
+    if is_mission and mission_key == "armenian3":
+        enemies = [item for item in objs if item[0].get("role") == "Enemy_Target"]
+        if enemies:
+            _, tx, ty, tz, dist = min(enemies, key=lambda x: x[4])
+            return make_nav("西米恩 · 格斗反击", "空格闪避后立刻反击，不受伤拿金牌", tx, ty, tz, "danger", dist)
+
+        in_vehicle = ext.get("in_vehicle")
+        veh_model = str(raw.get("vehicle_model") or "").upper()
+        interior_id = int(raw.get("interior_id") or 0)
+        dist_house = math.hypot(px - _MICHAEL_HOUSE_CENTER[0], py - _MICHAEL_HOUSE_CENTER[1])
+
+        if in_vehicle is False and dist_house <= 85.0:
+            if interior_id != 0:
+                if pz >= 74.8:
+                    return make_nav(
+                        "下楼前往车库内门",
+                        "保持潜行出浴室，经楼梯下到一楼大厅进车库",
+                        *_ARMENIAN3_GARAGE_DOOR,
+                        "accent",
+                        requires_request=True,
+                    )
+                if px > -807.2:
+                    return make_nav(
+                        "一楼车库内门",
+                        "避开客厅厨房人员，从走廊内门进入车库",
+                        *_ARMENIAN3_GARAGE_DOOR,
+                        "accent",
+                        requires_request=True,
+                    )
+                veh_blips = [item for item in objs if item[0].get("role") == "Vehicle_Or_Item_Target" and item[4] <= 30.0]
+                if veh_blips:
+                    _, tx, ty, tz, dist = veh_blips[0]
+                    return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", tx, ty, tz, "safe", dist, requires_request=True)
+                return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", *_ARMENIAN3_JIMMYS_SUV, "safe", requires_request=True)
+
+            dist_truck = math.hypot(px - _ARMENIAN3_GARDENER_TRUCK[0], py - _ARMENIAN3_GARDENER_TRUCK[1])
+            dist_gardener = math.hypot(px - _ARMENIAN3_GARDENER[0], py - _ARMENIAN3_GARDENER[1])
+            if pz >= 73.2 or (dist_truck <= 4.8 and pz >= 71.8):
+                return make_nav(
+                    "二楼敞开的浴室窗",
+                    "沿低屋檐走到敞开窗户处翻进浴室",
+                    *_ARMENIAN3_BATHROOM_WINDOW,
+                    "safe",
+                    requires_request=True,
+                )
+            if not inside_yard and not gardener_done:
+                return make_nav(
+                    "车道旁矮墙（翻墙入口）",
+                    "翻墙进院后按 Ctrl 潜行，先去西侧草坪击昏园丁拿金牌",
+                    *_MICHAEL_FRONT_WALL_CLIMB,
+                    "accent",
+                    requires_request=True,
+                )
+            if not gardener_done:
+                return make_nav(
+                    "巡逻园丁（背后潜行击昏 · 金牌）",
+                    "按 Ctrl 潜行绕到园丁背后，按左键/R 无声击昏拿金牌",
+                    *_ARMENIAN3_GARDENER,
+                    "safe" if dist_gardener <= 4.5 else "danger",
+                    dist_gardener,
+                    requires_request=True,
+                )
+            return make_nav(
+                "园丁皮卡（爬车顶上屋檐）",
+                "已过园丁！贴墙绕到侧院皮卡旁，爬车顶再上低屋檐",
+                *_ARMENIAN3_GARDENER_TRUCK,
+                "warning",
+                requires_request=True,
+            )
+
+        routes = [item for item in objs if item[0].get("role") == "Destination_Route"]
+        shop_route = next(
+            (item for item in routes if math.hypot(item[1] - _SIMEON_SHOWROOM_WINDOW[0], item[2] - _SIMEON_SHOWROOM_WINDOW[1]) <= 120.0),
+            None,
+        )
+        if in_vehicle is True and (veh_model == "BJXL" or shop_route is not None):
+            tx, ty, tz = (shop_route[1], shop_route[2], shop_route[3]) if shop_route else _SIMEON_SHOWROOM_WINDOW
+            dist_shop = math.hypot(px - _SIMEON_SHOWROOM_WINDOW[0], py - _SIMEON_SHOWROOM_WINDOW[1])
+            if dist_shop <= 140.0:
+                return make_nav("西米恩车行橱窗（直接撞破）", "不要停车！直接开车冲破车行玻璃橱窗", tx, ty, tz, "warning")
+            return make_nav("驶向西米恩车行", "沿导航开回车行，到店前直接撞进展示玻璃", tx, ty, tz, "accent")
+
+        house_route = next(
+            (item for item in routes if math.hypot(item[1] - _MICHAEL_DRIVEWAY_GATE[0], item[2] - _MICHAEL_DRIVEWAY_GATE[1]) <= 120.0),
+            None,
+        )
+        if in_vehicle is True and house_route is not None:
+            return make_nav(
+                "前往麦克家（车道门外）",
+                "驶至门外下车，从车道旁矮墙翻入潜行",
+                house_route[1],
+                house_route[2],
+                house_route[3],
+                "accent",
+                house_route[4],
+            )
+
+    # 2b. Precision photo vantage & rooftop landmarks for Casing the Jewel Store (jewelry_setup1 / 侦察珠宝店)
+    if is_mission and mission_key == "jewelry_setup1":
+        interior_id = int(raw.get("interior_id") or 0)
+        in_vehicle = ext.get("in_vehicle")
+        dist_store = math.hypot(px - _VANGELICO_CENTER[0], py - _VANGELICO_CENTER[1])
+        dist_zone = math.hypot(px - (-610.0), py - (-255.0))
+
+        if interior_id != 0 and dist_store <= 25.0:
+            dist_spot = math.hypot(px - _VANGELICO_ONE_SHOT_SPOT[0], py - _VANGELICO_ONE_SHOT_SPOT[1])
+            if dist_spot > 2.8:
+                return make_nav(
+                    "金牌一拍三机位（店内中后部）",
+                    "站到此机位后朝北侧墙角，一张拍齐键盘+摄像头+通风口",
+                    *_VANGELICO_ONE_SHOT_SPOT,
+                    "warning",
+                    dist_spot,
+                )
+            return make_nav(
+                "对准三处安防设施拍照",
+                "右键拍照同框收入：警报键盘 + 上方摄像头 + 天花板通风口",
+                *_VANGELICO_ONE_SHOT_TARGET,
+                "safe",
+            )
+
+        if interior_id == 0 and dist_zone <= 140.0 and in_vehicle is False and ((pz >= 52.5) or (jewelry_visited_store and not jewelry_visited_roof)):
+            if pz < 42.0:
+                return make_nav(
+                    "对面工地楼梯入口",
+                    "到珠宝店斜对面施工通道，沿楼梯爬上脚手架",
+                    *_VANGELICO_ROOF_STAIRS,
+                    "warning",
+                )
+            if pz < 52.5:
+                return make_nav(
+                    "上层天台通道",
+                    "继续沿梯子与屋顶阶梯爬至高处天台",
+                    *_VANGELICO_ROOF_MID,
+                    "warning",
+                )
+            if math.hypot(px - _VANGELICO_ROOF_VANTAGE[0], py - _VANGELICO_ROOF_VANTAGE[1]) > 4.0:
+                return make_nav(
+                    "天台最佳拍摄机位",
+                    "走到天台边缘拍摄点，准备俯拍对面珠宝店屋顶",
+                    *_VANGELICO_ROOF_VANTAGE,
+                    "accent",
+                )
+            return make_nav(
+                "拍摄屋顶空调通风口",
+                "朝箭头方向举相机放大，拍下灰色矩形空调通风口",
+                *_VANGELICO_ROOF_VENT,
+                "safe",
+            )
+
+        if jewelry_visited_roof and in_vehicle is True:
+            routes = [item for item in objs if item[0].get("role") == "Destination_Route"]
+            if routes:
+                _, tx, ty, tz, dist = min(routes, key=lambda x: x[4])
+                return make_nav(
+                    "返回莱斯特制衣厂（选方案）",
+                    "推荐选「智取(Smart)」+ 黑客佩奇，收益最高",
+                    tx,
+                    ty,
+                    tz,
+                    "accent",
+                    dist,
+                )
+            return make_nav(
+                "返回莱斯特制衣厂（选方案）",
+                "推荐选「智取(Smart)」+ 黑客佩奇，收益最高",
+                *_GARMENT_FACTORY,
+                "accent",
+            )
+
+        if not jewelry_visited_store and (dist_store <= 120.0 or any(item[0].get("role") == "Destination_Route" and math.hypot(item[1] - _VANGELICO_DOOR[0], item[2] - _VANGELICO_DOOR[1]) <= 40.0 for item in objs)):
+            return make_nav(
+                "范吉利科珠宝店正门",
+                "带好特制眼镜进店，先走中后部站位一拍三拿金牌",
+                *_VANGELICO_DOOR,
+                "accent",
+            )
+
+    # 3. Generic mission objective selection across all missions (up to 8km)
+    if is_mission and objs:
+        def rank(item: tuple[dict[str, Any], float, float, float, float]) -> tuple[int, int, float]:
+            obj, _, _, _, dist = item
+            role = str(obj.get("role") or "")
+            if role == "Enemy_Target" and dist <= 120.0:
+                return (0, 0, dist)
+            gps = 0 if obj.get("has_gps_route") else 1
+            role_prio = _BLIP_ROLE_DEFAULTS.get(role, ("任务目标", "accent", 5))[2]
+            return (gps + 1, role_prio, dist)
+
+        best_obj, tx, ty, tz, dist = min(objs, key=rank)
+        role = str(best_obj.get("role") or "")
+        default_label, tone, _ = _BLIP_ROLE_DEFAULTS.get(role, ("任务目标", "accent", 5))
+        raw_name = str(best_obj.get("name") or "").strip()
+        label = default_label if raw_name.lower() in _GENERIC_BLIP_NAMES else f"{default_label} · {raw_name}"
+        sub = "按绿色车辆/物品标记接近并交互" if role == "Vehicle_Or_Item_Target" else (
+            "留意红点位置，依托掩体接战" if role == "Enemy_Target" else
+            "跟随队友标记或保持安全距离" if role == "Ally_Target" else
+            "沿实时指引方向前往任务标记"
+        )
+        return make_nav(label, sub, tx, ty, tz, tone, dist)
+
+    # 4. Freeroam player map waypoint fallback
+    raw_wp = raw.get("waypoint")
+    if isinstance(raw_wp, dict):
+        wx = _parse_optional_float(raw_wp.get("x"))
+        wy = _parse_optional_float(raw_wp.get("y"))
+        wz = _parse_optional_float(raw_wp.get("z"))
+        if wx is not None and wy is not None and not (wx == 0.0 and wy == 0.0):
+            return make_nav("地图导航路点", "按方向前往已标记的地图路点", wx, wy, wz, "accent")
+
+    return None
 
 
 def _build_hud_status_and_accent(frame: dict[str, Any], coord: Any) -> tuple[str, str]:
@@ -110,15 +517,48 @@ class Gta5Adapter(BaseGameAdapter):
 
     game_id = "gta5"
 
-    def __init__(self, source: Path | None = None) -> None:
+    def __init__(
+        self,
+        source: Path | None = None,
+        *,
+        escape_route_path: Path | None = None,
+        escape_state_path: Path | None = None,
+        waypoint_dir: Path | None = None,
+    ) -> None:
         self.source = source
         self.coordinator = MissionCoordinator()
+        self.escape_tracker = LongStretchEscapeTracker(
+            route_path=escape_route_path or CUSTOM_ROUTE_PATH,
+            default_route_path=DEFAULT_ROUTE_PATH,
+            state_path=escape_state_path or CONTROL_STATE_PATH,
+        )
+        self._waypoint_dir = waypoint_dir
         self._last_briefing: tuple[str, str | None] | None = None
         self._source_session: str | None = None
         self._legacy_session = uuid4().hex
         self._attempt = 0
         self._stock_task: str | None = None
         self._recent_stock: tuple[str, float] | None = None
+        self._armenian3_inside_yard = False
+        self._armenian3_near_gardener = False
+        self._armenian3_gardener_done = False
+        self._jewelry_visited_store = False
+        self._jewelry_visited_roof = False
+        self._last_demo_stage_push: tuple[str | None, int, str] | None = None
+        self._last_escape_push: tuple[str, int] | None = None
+        self._last_auto_evasion_wp: tuple[str, float, float, float] | None = None
+        self._last_evasion_wp_reminder: tuple[str, str] | None = None
+
+    def _reset_demo_progress(self) -> None:
+        self._armenian3_inside_yard = False
+        self._armenian3_near_gardener = False
+        self._armenian3_gardener_done = False
+        self._jewelry_visited_store = False
+        self._jewelry_visited_roof = False
+        self._last_demo_stage_push = None
+        self._last_escape_push = None
+        self._last_auto_evasion_wp = None
+        self._last_evasion_wp_reminder = None
 
     def answer_question(self, question: str, frame: TelemetryFrame | None) -> HudHint | None:
         q = question.casefold()
@@ -218,6 +658,7 @@ class Gta5Adapter(BaseGameAdapter):
             self._attempt = 0
             self._recent_stock = None
             self._stock_task = None
+            self._reset_demo_progress()
         script = str(raw.get("active_mission_script") or "")
         active = raw.get("is_mission_active") is True
         key = resolve_catalog_key(script) if active else None
@@ -226,7 +667,41 @@ class Gta5Adapter(BaseGameAdapter):
         if raw.get("is_cutscene_active") is True and raw.get("is_player_control_on") is True:
             raw = dict(raw, is_cutscene_active=False)
         paused = raw.get("is_cutscene_active") is True
-        coord = self.coordinator.evaluate(raw) if not paused else None
+
+        raw_for_coord = dict(raw)
+        if active and not paused:
+            loc = raw.get("location") if isinstance(raw.get("location"), dict) else {}
+            px = _parse_optional_float(loc.get("x"))
+            py = _parse_optional_float(loc.get("y"))
+            pz = _parse_optional_float(loc.get("z"))
+            interior_id = int(raw.get("interior_id") or 0)
+            veh_str = str((raw.get("player_status") or {}).get("vehicle") or "")
+            in_veh = False if veh_str.strip().lower() == "on foot" else (True if veh_str else None)
+            if key == "armenian3" and px is not None and py is not None and pz is not None:
+                dist_house = math.hypot(px - _MICHAEL_HOUSE_CENTER[0], py - _MICHAEL_HOUSE_CENTER[1])
+                if dist_house <= 85.0:
+                    if interior_id != 0 or (in_veh is False and pz >= 69.9 and px >= -838.0):
+                        self._armenian3_inside_yard = True
+                    if in_veh is False and interior_id == 0 and (self._armenian3_inside_yard or pz >= 73.2):
+                        dist_gardener = math.hypot(px - _ARMENIAN3_GARDENER[0], py - _ARMENIAN3_GARDENER[1])
+                        dist_truck = math.hypot(px - _ARMENIAN3_GARDENER_TRUCK[0], py - _ARMENIAN3_GARDENER_TRUCK[1])
+                        if dist_gardener <= 6.0:
+                            self._armenian3_near_gardener = True
+                        if (self._armenian3_near_gardener and dist_gardener > 5.5) or px > -816.0 or dist_truck <= 16.0 or pz >= 73.2:
+                            self._armenian3_gardener_done = True
+                raw_for_coord["_demo_inside_yard"] = self._armenian3_inside_yard
+                raw_for_coord["_demo_gardener_done"] = self._armenian3_gardener_done
+            elif key == "jewelry_setup1" and px is not None and py is not None and pz is not None:
+                if interior_id != 0 and math.hypot(px - _VANGELICO_CENTER[0], py - _VANGELICO_CENTER[1]) <= 25.0:
+                    self._jewelry_visited_store = True
+                if pz >= 40.0 and math.hypot(px - (-608.0), py - (-255.0)) <= 75.0:
+                    self._jewelry_visited_store = True
+                if pz >= 54.0 and math.hypot(px - _VANGELICO_ROOF_VANTAGE[0], py - _VANGELICO_ROOF_VANTAGE[1]) <= 6.5:
+                    self._jewelry_visited_roof = True
+                raw_for_coord["_demo_jewelry_visited_store"] = self._jewelry_visited_store
+                raw_for_coord["_demo_jewelry_visited_roof"] = self._jewelry_visited_roof
+
+        coord = self.coordinator.evaluate(raw_for_coord) if not paused else None
         mission = coord.mission if coord else None
         goal = mission.current_goal if mission and mission.stage_confidence == "confirmed" and mission.stage_id else None
         objective_id = mission.stage_id if goal and key else None
@@ -244,11 +719,13 @@ class Gta5Adapter(BaseGameAdapter):
         if coord:
             if coord.reset_reason:
                 self._attempt += 1
+                self._reset_demo_progress()
             pending = active and not objective_id and mission.phase != "failure_or_retry"
             reminder = mission.reminder if not coord.evasion.active else None
             reminder_title = None
             if not active:
                 self._last_briefing = None
+                self._last_demo_stage_push = None
                 if self._stock_task and not self._recent_stock:
                     self._recent_stock = (self._stock_task, time.monotonic() + 120)
                 if self._recent_stock and time.monotonic() >= self._recent_stock[1]:
@@ -260,8 +737,15 @@ class Gta5Adapter(BaseGameAdapter):
                     self._stock_task = None
             elif key and mission.briefing and self._last_briefing != (key, route):
                 self._last_briefing = (key, route)
+                self._last_demo_stage_push = (key, self._attempt, mission.substage_label)
                 reminder_title = "任务红线与金牌"
                 reminder = "\n".join(filter(None, (reminder, mission.briefing)))
+            elif key == "jewelry_setup1" and mission.stage_confidence == "confirmed" and not coord.evasion.active:
+                stage_sig = (key, self._attempt, mission.substage_label)
+                if stage_sig != self._last_demo_stage_push:
+                    self._last_demo_stage_push = stage_sig
+                    reminder_title = mission.substage_label
+                    reminder = mission.next_action
             if active:
                 self._recent_stock = None
                 self._stock_task = key if key in ASSASSINATION_KEYS else None
@@ -291,6 +775,126 @@ class Gta5Adapter(BaseGameAdapter):
         status_line, accent_key = _build_hud_status_and_accent(frame, coord)
         frame["extensions"]["hud_status_line"] = status_line
         frame["extensions"]["hud_accent_key"] = accent_key
+
+        # Fixed escape route priority for The Long Stretch (overrides generic evasion during demo)
+        self.escape_tracker.sync_external_control()
+        escape_state: dict[str, Any] | None = None
+        if self.escape_tracker.active and not paused:
+            ext_f = frame["extensions"]
+            pos_f = (frame.get("pose") or {}).get("position") or {}
+            heading_f = _parse_optional_float((frame.get("pose") or {}).get("heading_yaw_deg"))
+            escape_state = self.escape_tracker.evaluate(
+                _parse_optional_float(pos_f.get("x")),
+                _parse_optional_float(pos_f.get("y")),
+                _parse_optional_float(pos_f.get("z")),
+                heading_f,
+                in_vehicle=ext_f.get("in_vehicle"),
+                wanted_level=ext_f.get("wanted_level"),
+                stars_flashing=(raw.get("player_status") or {}).get("stars_flashing"),
+            )
+
+        # Auto in-game map waypoint for The Long Stretch (lamar1) wanted evasion
+        ext_f = frame["extensions"]
+        wanted_val = ext_f.get("wanted_level")
+        auto_waypoint_active = False
+        if active and not paused and key == "the_long_stretch" and isinstance(wanted_val, int) and wanted_val > 0:
+            wp_target: tuple[float, float, str, str, float | None] | None = None
+            if escape_state is not None and not escape_state.get("cleared"):
+                target_xy = escape_state.get("target_xy")
+                if isinstance(target_xy, (tuple, list)) and len(target_xy) == 2:
+                    wp_target = (
+                        float(target_xy[0]),
+                        float(target_xy[1]),
+                        str(escape_state.get("target_label") or escape_state["hud_title"]),
+                        str(escape_state.get("target_hint") or ""),
+                        escape_state.get("target_dist_m"),
+                    )
+            elif coord and coord.evasion and coord.evasion.recommended_spot is not None:
+                spot = coord.evasion.recommended_spot
+                wp_target = (
+                    spot.x,
+                    spot.y,
+                    spot.name,
+                    spot.entry_hint or coord.evasion.primary_action,
+                    coord.evasion.distance_m,
+                )
+
+            if wp_target is not None:
+                wp_x, wp_y, wp_name, wp_hint, wp_dist = wp_target
+                session_id = raw.get("source_session")
+                if (
+                    raw.get("waypoint_ready") is True
+                    and isinstance(session_id, str)
+                    and _HEX32_SESSION_RE.fullmatch(session_id)
+                ):
+                    now_mono = time.monotonic()
+                    target_sig = (session_id, round(wp_x, 1), round(wp_y, 1))
+                    prev_wp = self._last_auto_evasion_wp
+                    should_send = prev_wp is None or prev_wp[:3] != target_sig
+                    if not should_send and (now_mono - prev_wp[3]) >= 20.0:
+                        raw_wp = raw.get("waypoint")
+                        wp_xyz = _finite_xyz(raw_wp) if isinstance(raw_wp, dict) else None
+                        if wp_xyz is None or math.hypot(wp_xyz[0] - wp_x, wp_xyz[1] - wp_y) > 25.0:
+                            should_send = True
+                    if should_send:
+                        try:
+                            _request_mission_evasion_waypoint(
+                                session_id,
+                                wp_x,
+                                wp_y,
+                                waypoint_dir=self._waypoint_dir,
+                            )
+                            self._last_auto_evasion_wp = (target_sig[0], target_sig[1], target_sig[2], now_mono)
+                            auto_waypoint_active = True
+                        except (OSError, ValueError):
+                            pass
+                    else:
+                        auto_waypoint_active = True
+
+                    if auto_waypoint_active and escape_state is None and (session_id, wp_name) != self._last_evasion_wp_reminder:
+                        self._last_evasion_wp_reminder = (session_id, wp_name)
+                        dist_txt = f"约 {wp_dist:.0f}m" if wp_dist is not None else "就近位置"
+                        ext_f["guidance_reminder_title"] = f"已设避险导航 · {wp_name}"
+                        ext_f["guidance_reminder"] = (
+                            f"已在游戏地图标出最近避险点（{dist_txt}）："
+                            f"{wp_hint or '沿紫色导航线驶入掩蔽处等待消星'}。"
+                        )
+        else:
+            self._last_auto_evasion_wp = None
+            self._last_evasion_wp_reminder = None
+
+        nav_payload = _build_objective_nav(
+            raw,
+            frame,
+            coord,
+            key,
+            inside_yard=self._armenian3_inside_yard,
+            gardener_done=self._armenian3_gardener_done,
+            jewelry_visited_store=self._jewelry_visited_store,
+            jewelry_visited_roof=self._jewelry_visited_roof,
+            auto_waypoint_active=auto_waypoint_active,
+        )
+
+        if escape_state is not None:
+            nav_payload = escape_state["nav"]
+            if auto_waypoint_active and isinstance(nav_payload, dict) and not str(nav_payload.get("sub") or "").startswith("已设地图导航"):
+                nav_payload = dict(nav_payload, sub=f"已设地图导航 · {nav_payload.get('sub', '')}"[:40])
+            ext_f["guidance_title"] = escape_state["hud_title"]
+            ext_f["guidance_direction"] = escape_state["l1"]
+            ext_f["guidance_approach"] = escape_state["l2"]
+            ext_f["guidance_walkthrough"] = escape_state["l3"]
+            ext_f["mission_stage_label"] = escape_state["hud_title"]
+            ext_f["guidance_has_evidence"] = True
+            ext_f["hud_accent_key"] = "mission_gold" if escape_state["cleared"] else "wanted"
+            esc_key = (str(escape_state["stage"]), int(escape_state["step_index"]))
+            if esc_key != self._last_escape_push:
+                self._last_escape_push = esc_key
+                ext_f["guidance_reminder_title"] = escape_state["hud_title"]
+                ext_f["guidance_reminder"] = escape_state["hud_body"]
+        else:
+            self._last_escape_push = None
+
+        frame["extensions"]["hud_objective_nav"] = nav_payload
         return validate_telemetry_dict(frame)
 
     def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:

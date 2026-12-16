@@ -13,6 +13,7 @@ from .evasion_copilot import (
     EvasionTracker,
     MissionEvasionConstraints,
     _clean_protagonist,
+    load_evasion_spots,
     normalize_telemetry,
 )
 from .rag_retriever import (
@@ -260,6 +261,266 @@ def _infer_prologue_stage(
     )
 
 
+def _infer_armenian3_stage(
+    norm: Any,
+    raw_telemetry: dict[str, Any] | None,
+    objectives: list[dict[str, Any]],
+) -> tuple[MissionPhase, Literal["confirmed", "pending_confirmation"], str, dict[str, Any]] | None:
+    raw = raw_telemetry or {}
+    has_enemy = any(isinstance(o, dict) and o.get("role") == "Enemy_Target" for o in objectives)
+    veh_model = str(raw.get("vehicle_model") or "").upper()
+    interior_id = int(raw.get("interior_id") or 0)
+    px, py, pz = norm.px, norm.py, norm.pz
+
+    if (
+        has_enemy
+        and px is not None
+        and py is not None
+        and math.hypot(px - (-56.13), py - (-1097.60)) <= 55.0
+    ):
+        return (
+            "combat",
+            "confirmed",
+            "节外生枝 · 近战反击击败西米恩",
+            {
+                "stage_id": "armenian3:car_and_fight",
+                "goal": "在车行内近战击败西米恩并尽量不受伤",
+                "action": "按空格闪避西米恩挥拳后立即反击两次，保持无伤拿金牌。",
+                "why": "西米恩会先手出拳，先格挡闪避再反击可稳定无伤击倒。",
+                "op": "空格键闪避 + 左键/R 近战反击；不要拔枪。",
+                "done": "西米恩被击倒触发任务结束过场。",
+                "avoid": ["一味狂点攻击被西米恩反击掉血错失金牌"],
+                "reassess": ["西米恩倒地或过场动画触发"],
+            },
+        )
+
+    if norm.in_vehicle is True and veh_model == "BJXL":
+        return (
+            "driving_or_chase",
+            "confirmed",
+            "节外生枝 · 驾越野车冲破西米恩车行橱窗",
+            {
+                "stage_id": "armenian3:car_and_fight",
+                "goal": "把吉米的黄色越野车直接撞进西米恩车行橱窗",
+                "action": "沿黄线驶回西米恩车行，到店前不要刹车直接撞进展示玻璃。",
+                "why": "任务要求开车冲破车行玻璃橱窗以触发后续剧情，停车门外无法推进。",
+                "op": "倒出麦克家车库沿黄线直行，对准车行正面落地玻璃加速撞入。",
+                "done": "撞碎车行橱窗玻璃进入店内部触发剧情。",
+                "avoid": ["进店前犹豫停车不开进玻璃橱窗"],
+                "reassess": ["撞破橱窗或开始与西米恩近战"],
+            },
+        )
+
+    if (
+        norm.in_vehicle is False
+        and px is not None
+        and py is not None
+        and pz is not None
+        and math.hypot(px - (-813.29), py - 179.30) <= 85.0
+    ):
+        if interior_id != 0:
+            if pz >= 74.8:
+                return (
+                    "on_foot_approach",
+                    "confirmed",
+                    "节外生枝 · 二楼潜行下楼进车库",
+                    {
+                        "stage_id": "armenian3:stealth_house",
+                        "goal": "从二楼浴室悄悄下楼前往一楼车库",
+                        "action": "保持潜行出浴室，经楼梯下到一楼大厅进入车库内门，避开客厅与厨房人员。",
+                        "why": "二楼 hallway 左侧下楼梯即可通往一楼车库走廊，奔跑或碰见家人会立刻惊动失败。",
+                        "op": "保持 Ctrl 潜行步态，出浴室右转沿楼梯下行。",
+                        "done": "推开一楼走廊尽头的车库内门。",
+                        "avoid": ["解除潜行跑步发出声响", "走进客厅或厨房视野区"],
+                        "reassess": ["进入车库且高度降至一楼 (z < 74.8m)"],
+                    },
+                )
+            return (
+                "on_foot_approach",
+                "confirmed",
+                "节外生枝 · 潜入车库取黄色越野车",
+                {
+                    "stage_id": "armenian3:stealth_house",
+                    "goal": "经一楼车库内门坐进吉米的黄色越野车",
+                    "action": "穿过一楼车库内门，坐进吉米的黄色越野车并倒车离开。",
+                    "why": "车库从外部无法打开，只能从室内内门进入。",
+                    "op": "靠近黄色越野车按 F 上车，随后挂倒挡冲出车库门。",
+                    "done": "坐上黄色越野车并驶出麦克家院子。",
+                    "avoid": ["在大厅停留过久被麦克家人发现"],
+                    "reassess": ["进入黄色越野车 (BJXL) 驾驶位"],
+                },
+            )
+
+        if pz >= 73.2:
+            return (
+                "on_foot_approach",
+                "confirmed",
+                "节外生枝 · 从二楼浴室窗翻入",
+                {
+                    "stage_id": "armenian3:stealth_house",
+                    "goal": "沿低屋檐从二楼敞开的浴室窗户翻入屋内",
+                    "action": "沿低屋檐走到二楼敞开的浴室窗户处直接翻入屋内。",
+                    "why": "你已站上园丁皮卡或低屋檐高度，正对着的二楼浴室窗就是唯一潜行入口。",
+                    "op": "保持 Ctrl 潜行，面向敞开的窗户按空格翻入（或直接走近触发翻窗）。",
+                    "done": "翻进二楼浴室室内，准备下楼。",
+                    "avoid": ["从屋檐跌落惊动院内人物"],
+                    "reassess": ["进入室内空间后转为下楼进车库"],
+                },
+            )
+
+        inside_yard = bool(raw.get("_demo_inside_yard"))
+        gardener_done = bool(raw.get("_demo_gardener_done"))
+        if not inside_yard and not gardener_done:
+            return (
+                "on_foot_approach",
+                "confirmed",
+                "节外生枝 · 翻越车道旁矮墙进院",
+                {
+                    "stage_id": "armenian3:stealth_house",
+                    "goal": "从车道旁矮墙/栏杆翻墙进入麦克家院子，落地后立刻按 Ctrl 潜行",
+                    "action": "正门与车库门均锁死，沿指针走到车道旁矮墙处按空格翻墙进院；落地立刻按 Ctrl 潜行，先去西侧草坪背后击昏园丁拿金牌，再去侧院找园丁皮卡上屋檐。",
+                    "why": "麦克家正门与车库外门无法直接打开，需从前院矮墙翻入再潜行清除园丁视线。",
+                    "op": "走到前院车道旁矮墙/栏杆（-837, 165 附近）按空格翻入，进院后立即按 Ctrl 保持潜行。",
+                    "done": "翻过前院矮墙进入院内草坪（高度 z >= 70m）。",
+                    "avoid": ["在院外绕大门浪费时间", "进院后不按 Ctrl 直接奔跑惊动园丁或保安"],
+                    "reassess": ["翻墙落入院内后自动切换为背后击昏园丁指引"],
+                },
+            )
+        if not gardener_done:
+            return (
+                "on_foot_approach",
+                "confirmed",
+                "节外生枝 · 潜行背后击昏园丁（金牌）",
+                {
+                    "stage_id": "armenian3:stealth_house",
+                    "goal": "翻墙进院后按 Ctrl 潜行到园丁背后无声击昏（金牌），再去侧院找皮卡",
+                    "action": "翻矮墙进院按 Ctrl 潜行，沿指针绕到西侧草坪园丁背后，按左键/R 无声击昏完成金牌，再去侧院找园丁皮卡。",
+                    "why": "背后无声击昏园丁可拿到「小憩一会儿」金牌目标，同时清除侧院巡逻视线后再上皮卡翻窗。",
+                    "op": "保持 Ctrl 潜行靠近园丁正后方（避开白色视野扇区），接近后按左键或 R 击昏。",
+                    "done": "放倒园丁并转向侧院低屋檐旁的园丁皮卡。",
+                    "avoid": ["正面走入园丁视野被发现", "在院子里开枪惊动全家导致重来"],
+                    "reassess": ["击昏或越过园丁转向侧院皮卡时自动切换"],
+                },
+            )
+
+        return (
+            "on_foot_approach",
+            "confirmed",
+            "节外生枝 · 潜行找园丁皮卡上屋檐",
+            {
+                "stage_id": "armenian3:stealth_house",
+                "goal": "从侧院园丁皮卡爬上低屋檐，再找二楼浴室窗",
+                "action": "已越过园丁，保持潜行绕到侧院低屋檐旁的园丁皮卡，爬上车顶再翻上屋檐。",
+                "why": "豪宅大门与车库外门均锁定，必须借园丁皮卡垫脚上二楼屋檐。",
+                "op": "靠墙贴近南侧低屋檐旁的蓝色园丁皮卡，按空格爬上车顶再翻上低屋檐。",
+                "done": "站上低屋檐（z >= 73.2m）并面向二楼浴室窗。",
+                "avoid": ["在院内站立奔跑发出声音", "在院子里直接开枪惊动全家导致任务重来"],
+                "reassess": ["爬上皮卡车顶/低屋檐时切换为翻窗指引"],
+            },
+        )
+
+    return None
+
+
+def _infer_jewelry_setup1_stage(
+    norm: Any,
+    raw_telemetry: dict[str, Any] | None,
+) -> tuple[MissionPhase, Literal["confirmed", "pending_confirmation"], str, dict[str, Any]] | None:
+    raw = raw_telemetry or {}
+    px, py, pz = norm.px, norm.py, norm.pz
+    if px is None or py is None or pz is None:
+        return None
+    interior_id = int(raw.get("interior_id") or 0)
+    visited_store = bool(raw.get("_demo_jewelry_visited_store"))
+    visited_roof = bool(raw.get("_demo_jewelry_visited_roof"))
+
+    if interior_id != 0 and math.hypot(px - (-623.0), py - (-230.0)) <= 25.0:
+        dist_spot = math.hypot(px - (-623.80), py - (-231.20))
+        if dist_spot > 2.8:
+            return (
+                "interaction_or_special",
+                "confirmed",
+                "侦察珠宝店 · 走向店内一拍三机位",
+                {
+                    "stage_id": "jewelry_setup1:in_store_photos",
+                    "goal": "走正门戴眼镜进店，到中后部机位拍齐警报键盘、摄像头和通风口（金牌）",
+                    "action": "沿指针走到店内中后部金牌机位，站稳后朝北侧墙角举相机，争取一张照片拍齐三处设施。",
+                    "why": "从店内中后部略带俯角拍摄能同时把警报键盘、上方监控摄像头与天花板通风口收入同框，拿金牌最快。",
+                    "op": "先走到指针指向的中后部位置，再按右键开启眼镜拍照。",
+                    "done": "抵达店内最佳拍摄机位（距机位 <= 2.8m）。",
+                    "avoid": ["在门口就急着瞎拍导致只拍到一处", "忘记把三处目标全纳入镜头框"],
+                    "reassess": ["到位后提示对准设施拍照"],
+                },
+            )
+        return (
+            "interaction_or_special",
+            "confirmed",
+            "侦察珠宝店 · 一拍三拍齐安防设施",
+            {
+                "stage_id": "jewelry_setup1:in_store_photos",
+                "goal": "站在店内机位一张拍齐：警报键盘 + 上方摄像头 + 天花板通风口",
+                "action": "朝指针方向看北侧墙角：先用相机框住墙上警报键盘、头顶摄像头和天花板通风口，一拍上传给莱斯特。",
+                "why": "一张照片同时涵盖三处设施即可直接达成金牌目标，拍完等提示离开商店。",
+                "op": "右键启用特制眼镜并略微拉远焦距，把三处安防设施同框拍下；之后按黄标离开店内。",
+                "done": "系统确认三处设施已拍全并提示前往屋顶找通风口。",
+                "avoid": ["少拍警报键盘或通风口导致金牌失败"],
+                "reassess": ["出店内来到对面工地楼梯准备上屋顶"],
+            },
+        )
+
+    if interior_id == 0 and math.hypot(px - (-615.0), py - (-255.0)) <= 95.0 and norm.in_vehicle is False and ((pz >= 52.5) or (visited_store and not visited_roof)):
+        if pz < 52.5:
+            return (
+                "interaction_or_special",
+                "confirmed",
+                "侦察珠宝店 · 爬对面工地脚手架上天台",
+                {
+                    "stage_id": "jewelry_setup1:roof_vent_and_plan",
+                    "goal": "到珠宝店斜对面施工通道，沿楼梯与梯子爬至高处天台",
+                    "action": "穿过马路进入珠宝店斜对面施工通道，按指针顺黄色楼梯和工地梯子一路爬上最顶层天台。",
+                    "why": "只有在对面更高建筑的顶层天台边缘，才能清晰拍到珠宝店屋顶的空调通风口。",
+                    "op": "沿黄标楼梯上至 40m 平台，再转向梯子攀爬到 z >= 52.5m 的顶层天台。",
+                    "done": "登上施工楼最高层天台（z >= 52.5m）。",
+                    "avoid": ["在街边打转找不到施工楼梯入口"],
+                    "reassess": ["登上天台后转为天台拍摄机位指针"],
+                },
+            )
+        return (
+            "interaction_or_special",
+            "confirmed",
+            "侦察珠宝店 · 天台机位拍屋顶通风口",
+            {
+                "stage_id": "jewelry_setup1:roof_vent_and_plan",
+                "goal": "在天台边缘站位，用相机放大拍下对面珠宝店屋顶的灰色空调通风口",
+                "action": "走到天台边缘拍摄机位，朝箭头指向的珠宝店屋顶举起特制眼镜放大焦距，拍清灰色矩形空调通风口。",
+                "why": "拍到屋顶通风井就能确认强攻/智取放毒气入口，完成全部外景侦察。",
+                "op": "靠近天台西北边缘（-625.9, -216.6），右键打开相机并对准对面屋顶通风口拍摄，随后沿原路下楼取车。",
+                "done": "拍完屋顶通风口并上车准备返回莱斯特制衣厂。",
+                "avoid": ["不拉近焦距直接拍导致无法识别通风口"],
+                "reassess": ["下楼坐上载具返回制衣厂"],
+            },
+        )
+
+    if visited_roof and norm.in_vehicle is True:
+        return (
+            "interaction_or_special",
+            "confirmed",
+            "侦察珠宝店 · 返回制衣厂选方案（推荐智取）",
+            {
+                "stage_id": "jewelry_setup1:roof_vent_and_plan",
+                "goal": "驾车返回莱斯特制衣厂选择劫案方案与同伙",
+                "action": "按黄线开回制衣厂与莱斯特碰头，方案建议选「智取(Smart)」，黑客优先配佩奇获取最大收益。",
+                "why": "「智取」配合从通风口投放瓦斯且高黑客时间，最稳妥也最容易清扫展柜。",
+                "op": "按地图路线开回制衣厂；回厂白板前选定方案、枪手/车手/黑客（佩奇）。",
+                "done": "白板选人确认完成，结束《侦察珠宝店》。",
+                "avoid": ["盲目选最贵枪手挤压分红比例"],
+                "reassess": ["抵达制衣厂触发过场"],
+            },
+        )
+
+    return None
+
+
 def _infer_mission_specific_details(
     catalog_key: str,
     mission_rec: dict[str, Any],
@@ -267,9 +528,14 @@ def _infer_mission_specific_details(
     objectives: list[dict[str, Any]],
     player_correction: str,
     visual_hint: str,
+    raw_telemetry: dict[str, Any] | None = None,
 ) -> tuple[MissionPhase, Literal["confirmed", "pending_confirmation"], str, dict[str, Any]] | None:
     if catalog_key == "prologue1":
         return _infer_prologue_stage(norm, objectives, player_correction, visual_hint)
+    if catalog_key == "armenian3":
+        return _infer_armenian3_stage(norm, raw_telemetry, objectives)
+    if catalog_key == "jewelry_setup1":
+        return _infer_jewelry_setup1_stage(norm, raw_telemetry)
 
     if catalog_key == "armenian1":
         if (norm.wanted_level or 0) > 0:
@@ -737,7 +1003,7 @@ def _infer_current_stage(
     # Keep detailed hand-written guidance for an explicitly described prologue
     # subtask. A broad phase alone must never supply the corresponding story ID.
     specific = _infer_mission_specific_details(
-        catalog_key, mission_rec, norm, objectives, player_correction, visual_hint,
+        catalog_key, mission_rec, norm, objectives, player_correction, visual_hint, raw_telemetry,
     )
     if specific and catalog_key == "prologue1" and player_correction and specific[1] == "confirmed":
         return specific
@@ -753,7 +1019,7 @@ def _infer_current_stage(
                 "done": "画面出现新的任务目标。",
                 "avoid": [], "reassess": ["目标文字变化"],
             }
-        if specific and (catalog_key == "prologue1" or catalog_key == "armenian2"
+        if specific and (catalog_key in ("prologue1", "armenian2", "armenian3", "jewelry_setup1")
                          or (catalog_key == "armenian1" and norm.wanted_level)):
             return specific
         return baseline
@@ -765,7 +1031,7 @@ class MissionCoordinator:
     """Tracks mission resets (death/retry/mission switch) and coordinates Mission + Evasion layers."""
 
     def __init__(self, evasion_tracker: EvasionTracker | None = None) -> None:
-        self.evasion_tracker = evasion_tracker or EvasionTracker()
+        self.evasion_tracker = evasion_tracker or EvasionTracker(spots=load_evasion_spots())
         self._last_script: str | None = None
         self._last_is_mission: bool = False
         self._last_pos: tuple[float, float, float] | None = None

@@ -24,7 +24,7 @@ class LlmConfig(BaseModel):
     base_url: str = "https://api.deepseek.com"
     model: str = "deepseek-flash"
     reasoning_effort: Literal["low", "high", "max"] | None = "low"
-    max_tokens: int = 1536
+    max_tokens: int = 3072
     temperature: float = 0.2
     timeout_sec: float = 45.0
 

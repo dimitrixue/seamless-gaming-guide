@@ -351,7 +351,7 @@ namespace GTAVCopilotTelemetry
             finally { Interlocked.Exchange(ref _waypointPollPending, 0); }
         }
 
-        private void UpdateWaypoint(bool freeRoam)
+        private void UpdateWaypoint(bool freeRoam, bool allowMissionWanted)
         {
             string session = _sourceSession;
             if (Interlocked.Exchange(ref _waypointPollPending, 1) == 0)
@@ -365,7 +365,10 @@ namespace GTAVCopilotTelemetry
                 if (!Guid.TryParseExact(id, "N", out token) || (string)request["session"] != session) return;
                 _waypointReceipt = "rejected:" + id;
                 long age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - Convert.ToInt64(request["created_ms"]);
-                if (!freeRoam || age < -1000 || age > 15000) return;
+                bool allowMission = request.ContainsKey("allow_mission") && request["allow_mission"] != null
+                    && Convert.ToBoolean(request["allow_mission"], CultureInfo.InvariantCulture);
+                bool permitted = freeRoam || (allowMission && allowMissionWanted);
+                if (!permitted || age < -1000 || age > 15000) return;
                 float x = Number(request, "x"), y = Number(request, "y");
                 if (!(x >= -5000 && x <= 5000 && y >= -5000 && y <= 9000)) return;
                 Function.Call(Hash.SET_NEW_WAYPOINT, x, y);
@@ -432,7 +435,9 @@ namespace GTAVCopilotTelemetry
                 }
 
                 DateTime now = DateTime.UtcNow;
-                UpdateWaypoint(!isMissionActive && !_cutsceneActive && playerControlOn && !playerPed.IsDead);
+                bool canControl = !_cutsceneActive && playerControlOn && !playerPed.IsDead;
+                bool allowMissionWanted = canControl && SafeWantedLevel().GetValueOrDefault() > 0;
+                UpdateWaypoint(!isMissionActive && canControl, allowMissionWanted);
                 if (!_cutsceneActive && playerControlOn) RefreshCollectibles(now);
                 if (activeMissionScript != _lastObjectiveMission || (now - _lastObjectiveScanUtc).TotalMilliseconds >= 600)
                 {
@@ -576,17 +581,21 @@ namespace GTAVCopilotTelemetry
             foreach (Blip b in World.GetAllBlips())
             {
                 if (b == null || !b.Exists() || (_evasionBlip != null && b.Handle == _evasionBlip.Handle)) continue;
-                bool isMissionTarget = b.ShowRoute || b.IsFlashing || b.Color == BlipColor.Yellow ||
-                                       b.Color == BlipColor.Red || b.Color == BlipColor.Blue || b.Color == BlipColor.Green;
+                int colorId = (int)b.Color;
+                bool isYellow = b.Color == BlipColor.Yellow || colorId == 5 || colorId == 66;
+                bool isRed = b.Color == BlipColor.Red || colorId == 1 || colorId == 59;
+                bool isBlue = b.Color == BlipColor.Blue || colorId == 3 || colorId == 38;
+                bool isGreen = b.Color == BlipColor.Green || colorId == 2 || colorId == 25 || colorId == 69;
+                bool isMissionTarget = b.ShowRoute || b.IsFlashing || isYellow || isRed || isBlue || isGreen;
                 if (isMissionTarget && b.Type != 4)
                 {
                     Vector3 bPos = b.Position;
                     float dist = World.GetDistance(playerPos, bPos);
                     string role = b.Color.ToString();
-                    if (b.Color == BlipColor.Yellow) role = "Destination_Route";
-                    else if (b.Color == BlipColor.Red) role = "Enemy_Target";
-                    else if (b.Color == BlipColor.Blue) role = "Ally_Target";
-                    else if (b.Color == BlipColor.Green) role = "Vehicle_Or_Item_Target";
+                    if (isYellow) role = "Destination_Route";
+                    else if (isRed) role = "Enemy_Target";
+                    else if (isBlue) role = "Ally_Target";
+                    else if (isGreen) role = "Vehicle_Or_Item_Target";
                     OutputArgument screenX = new OutputArgument();
                     OutputArgument screenY = new OutputArgument();
                     bool isOnScreen = Function.Call<bool>((Hash)0x34E82F05DF2974F5,

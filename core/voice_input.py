@@ -14,8 +14,9 @@ class VoiceInput(QObject):
     progress = pyqtSignal(str)
     finished = pyqtSignal(str, str)  # transcript, error
 
-    def __init__(self, parent: QObject) -> None:
+    def __init__(self, parent: QObject, *, stop_hotkey_label: str = "F2") -> None:
         super().__init__(parent)
+        self._stop_hotkey_label = stop_hotkey_label
         self._source = None
         self._device = None
         self._pcm = bytearray()
@@ -26,6 +27,11 @@ class VoiceInput(QObject):
         self._timeout = QTimer(self)
         self._timeout.setSingleShot(True)
         self._timeout.timeout.connect(lambda: self._fail("识别超时，请重试"))
+
+    def set_stop_hotkey_label(self, label: str) -> None:
+        cleaned = (label or "").strip()
+        if cleaned:
+            self._stop_hotkey_label = cleaned
 
     @property
     def recording(self) -> bool:
@@ -87,7 +93,9 @@ class VoiceInput(QObject):
             return
         peak = _peak(data)
         level = "有声音" if peak >= voice_model.MIN_PEAK else "声音较小"
-        self.progress.emit(f"录音中 {int(elapsed)}/{voice_model.MAX_SECONDS} 秒 · {level} · F2 停止")
+        self.progress.emit(
+            f"录音中 {int(elapsed)}/{voice_model.MAX_SECONDS} 秒 · {level} · {self._stop_hotkey_label} 停止"
+        )
 
     def stop(self) -> None:
         if not self.recording:

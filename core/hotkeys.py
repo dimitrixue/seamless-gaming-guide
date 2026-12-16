@@ -124,6 +124,7 @@ class HotkeyBindings(BaseModel):
     toggle_collectibles: str = "Alt+H"
     screen_analyze: str = "F8"
     quick_ask: str = "F9"
+    voice_ask: str = "F6"
     toggle_hud: str = "F10"
 
 
@@ -275,6 +276,7 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "quick_ask": 0x4103,
         "toggle_hud": 0x4104,
         "toggle_collectibles": 0x4105,
+        "voice_ask": 0x4106,
     }
 
     def __init__(self, on_action: Callable[[str], None], hwnd: int | None = None, *, native_enabled: bool = True) -> None:

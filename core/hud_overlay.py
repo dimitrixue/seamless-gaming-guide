@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QKeySequenceEdit,
     QLabel,
@@ -40,6 +41,7 @@ from PyQt6.QtWidgets import (
     QMenu,
     QPushButton,
     QRadioButton,
+    QSizePolicy,
     QSystemTrayIcon,
     QVBoxLayout,
     QWidget,
@@ -63,6 +65,7 @@ from core.poi_matcher import (
     CollectibleNavSnapshot,
     PoiEntry,
     SpatialAnchor,
+    bearing_to_arrow,
     bearing_to_direction_label,
     build_collectible_navigation,
     build_supply_navigation,
@@ -258,11 +261,12 @@ def _build_tray_icon(accent: QColor | None = None) -> QIcon:
 class CompassArrowWidget(QWidget):
     """Rotating directional bearing widget styled with the active game theme."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None, *, size: int = 46) -> None:
         super().__init__(parent)
-        self.setFixedSize(46, 46)
+        self.setFixedSize(size, size)
         self._bearing_deg: float | None = None
         self._accent = QColor("#D49B38")
+        self._accent_override: QColor | None = None
         self._border = QColor("#594A32")
         self._text = QColor("#ECE6DA")
 
@@ -271,6 +275,11 @@ class CompassArrowWidget(QWidget):
         self._border = theme.border
         self._text = theme.text_primary
         self.update()
+
+    def set_accent_override(self, color: QColor | None) -> None:
+        if color != self._accent_override:
+            self._accent_override = color
+            self.update()
 
     def set_bearing(self, bearing_deg: float | None) -> None:
         self._bearing_deg = bearing_deg
@@ -283,16 +292,17 @@ class CompassArrowWidget(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         cx, cy = self.width() / 2.0, self.height() / 2.0
-        radius = 19.0
+        radius = max(8.0, min(self.width(), self.height()) / 2.0 - 4.0)
 
         ring_pen = QPen(self._border, 1.5)
         painter.setPen(ring_pen)
-        painter.setBrush(QColor(0, 0, 0, 70))
+        painter.setBrush(QColor(0, 0, 0, 80))
         painter.drawEllipse(QPoint(int(cx), int(cy)), int(radius), int(radius))
 
         # Subtle forward tick at top
         painter.setPen(QPen(self._text, 1.2))
-        painter.drawLine(int(cx), int(cy - radius), int(cx), int(cy - radius + 4))
+        tick_len = max(3.0, radius * 0.22)
+        painter.drawLine(int(cx), int(cy - radius), int(cx), int(cy - radius + tick_len))
 
         # Arrow rotated by bearing_deg (0=up, +90=right, -90=left)
         painter.save()
@@ -303,14 +313,14 @@ class CompassArrowWidget(QWidget):
 
         arrow = QPolygonF(
             [
-                QPointF(0.0, -13.5),
-                QPointF(7.5, 10.0),
-                QPointF(0.0, 5.0),
-                QPointF(-7.5, 10.0),
+                QPointF(0.0, -radius * 0.72),
+                QPointF(radius * 0.42, radius * 0.54),
+                QPointF(0.0, radius * 0.26),
+                QPointF(-radius * 0.42, radius * 0.54),
             ]
         )
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self._accent)
+        painter.setBrush(self._accent_override or self._accent)
         painter.drawPolygon(arrow)
         painter.restore()
         painter.end()
@@ -350,6 +360,12 @@ class HudOverlayWindow(QWidget):
         self._last_missables_html: str = ""
         self._dynamic_accent_key: str | None = None
         self._live_status_text: str = ""
+        self._voice_banner_text: str = ""
+        self._voice_banner_recording: bool = False
+        self._voice_banner_error: bool = False
+        self._objective_nav: dict[str, Any] | None = None
+        self._nav_render_key: tuple[Any, ...] | None = None
+        self._legacy_bearing_deg: float | None = None
 
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
@@ -381,12 +397,16 @@ class HudOverlayWindow(QWidget):
         # Header badges
         header = QHBoxLayout()
         header.setSpacing(6)
+        header.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        badge_policy = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self._game_badge = QLabel("引路人")
         self._zone_badge = QLabel("")
         self._zone_badge.setVisible(False)
         self._tier_badge = QLabel("L1")
         self._vlm_badge = QLabel("VLM")
         self._vlm_badge.setVisible(False)
+        for badge in (self._game_badge, self._zone_badge, self._tier_badge, self._vlm_badge):
+            badge.setSizePolicy(badge_policy)
         header.addWidget(self._game_badge)
         header.addWidget(self._zone_badge)
         header.addStretch(1)
@@ -398,8 +418,17 @@ class HudOverlayWindow(QWidget):
         self._status_label = QLabel("")
         self._status_label.setTextFormat(Qt.TextFormat.RichText)
         self._status_label.setWordWrap(True)
+        self._status_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed))
         self._status_label.setVisible(False)
         root.addWidget(self._status_label)
+
+        # Click-through live voice dictation status banner (non-focusing)
+        self._voice_banner = QLabel("")
+        self._voice_banner.setTextFormat(Qt.TextFormat.RichText)
+        self._voice_banner.setWordWrap(True)
+        self._voice_banner.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed))
+        self._voice_banner.setVisible(False)
+        root.addWidget(self._voice_banner)
 
         # Content row: compass + title/body
         body_row = QHBoxLayout()
@@ -434,10 +463,43 @@ class HudOverlayWindow(QWidget):
         self._missables_label.setVisible(False)
         root.addWidget(self._missables_label)
 
+        # Bottom-docked real-time mission / waypoint directional pointer strip
+        self._nav_bar = QFrame(self)
+        self._nav_bar.setObjectName("hudNavBar")
+        self._nav_bar.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed))
+        self._nav_bar.setVisible(False)
+        nav_layout = QHBoxLayout(self._nav_bar)
+        nav_layout.setContentsMargins(8, 6, 10, 6)
+        nav_layout.setSpacing(10)
+        self._nav_compass = CompassArrowWidget(self._nav_bar, size=36)
+        nav_layout.addWidget(self._nav_compass, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        nav_text_col = QVBoxLayout()
+        nav_text_col.setContentsMargins(0, 0, 0, 0)
+        nav_text_col.setSpacing(2)
+        self._nav_title_label = QLabel("")
+        self._nav_title_label.setTextFormat(Qt.TextFormat.RichText)
+        self._nav_title_label.setWordWrap(True)
+        self._nav_title_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed))
+        self._nav_sub_label = QLabel("")
+        self._nav_sub_label.setWordWrap(True)
+        self._nav_sub_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed))
+        self._nav_sub_label.setVisible(False)
+        nav_text_col.addWidget(self._nav_title_label)
+        nav_text_col.addWidget(self._nav_sub_label)
+        nav_layout.addLayout(nav_text_col, 1)
+
+        self._nav_dist_label = QLabel("")
+        self._nav_dist_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed))
+        self._nav_dist_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        nav_layout.addWidget(self._nav_dist_label, 0, Qt.AlignmentFlag.AlignVCenter)
+        root.addWidget(self._nav_bar)
+
         # Footer hotkey bar
         self._footer_label = QLabel("")
         self._footer_label.setWordWrap(True)
         self._footer_label.setTextFormat(Qt.TextFormat.RichText)
+        self._footer_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed))
         root.addWidget(self._footer_label)
 
         self._refresh_footer_text()
@@ -460,6 +522,7 @@ class HudOverlayWindow(QWidget):
                 "&nbsp;&nbsp;".join([
                     cap(b.progressive_guide, "层级"),
                     cap(b.toggle_collectibles, self._secondary_action_label),
+                    cap(b.voice_ask, "语音"),
                     cap(b.screen_analyze, "识图"),
                     cap(b.quick_ask, "提问"),
                     cap(b.toggle_hud, "显隐"),
@@ -468,7 +531,7 @@ class HudOverlayWindow(QWidget):
         else:
             self._footer_label.setText(
                 html.escape(
-                    f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} {self._secondary_action_label}  ·  {b.screen_analyze} 看图  ·  {b.quick_ask} 提问  ·  {b.toggle_hud} 显隐"
+                    f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} {self._secondary_action_label}  ·  {b.voice_ask} 语音  ·  {b.screen_analyze} 看图  ·  {b.quick_ask} 提问  ·  {b.toggle_hud} 显隐"
                 )
             )
 
@@ -497,6 +560,165 @@ class HudOverlayWindow(QWidget):
         if text_changed and self.isVisible():
             self.reposition_to_target()
 
+    def _apply_voice_banner_styles(self) -> None:
+        t = self._theme
+        dot_color = (
+            t.danger if (self._voice_banner_recording or self._voice_banner_error)
+            else t.resolve_accent(self._dynamic_accent_key)
+        )
+        bg = "rgba(48, 16, 22, 165)" if self._voice_banner_recording else "rgba(255, 255, 255, 14)"
+        self._voice_banner.setFont(QFont(t.font_family, 9))
+        self._voice_banner.setStyleSheet(
+            f"color: {t.text_primary.name()}; background: {bg}; "
+            f"padding: 4px 8px; border-left: 3px solid {dot_color.name()}; border-radius: 2px;"
+        )
+
+    def set_voice_banner(self, text: str | None, *, recording: bool = False, error: bool = False) -> None:
+        cleaned = (text or "").strip()
+        if not cleaned:
+            was_visible = self._voice_banner.isVisible()
+            self._voice_banner_text = ""
+            self._voice_banner_recording = False
+            self._voice_banner_error = False
+            if was_visible:
+                self._voice_banner.setText("")
+                self._voice_banner.setVisible(False)
+                if self.isVisible():
+                    self.reposition_to_target()
+            return
+
+        changed = (
+            cleaned != self._voice_banner_text
+            or recording != self._voice_banner_recording
+            or error != self._voice_banner_error
+            or not self._voice_banner.isVisible()
+        )
+        self._voice_banner_text = cleaned
+        self._voice_banner_recording = recording
+        self._voice_banner_error = error
+        t = self._theme
+        dot_color = t.danger if (recording or error) else t.resolve_accent(self._dynamic_accent_key)
+        self._voice_banner.setText(
+            f"<b style='color:{dot_color.name()};'>●</b> "
+            f"<span style='color:{t.text_primary.name()};'>{html.escape(cleaned)}</span>"
+        )
+        self._apply_voice_banner_styles()
+        self._voice_banner.setVisible(True)
+        if not self.isVisible():
+            self._show_animated()
+        elif changed:
+            self.reposition_to_target()
+
+    def _resolve_nav_tone_color(self, tone: str | None) -> QColor:
+        t = self._theme
+        if tone == "danger":
+            return t.danger
+        if tone == "warning":
+            return t.warning
+        if tone == "safe":
+            return t.safe
+        return t.resolve_accent(self._dynamic_accent_key)
+
+    def _apply_objective_nav_styles(self, tone: str | None = None) -> None:
+        t = self._theme
+        tone_color = self._resolve_nav_tone_color(tone)
+        self._nav_compass.set_theme(t, accent_key=self._dynamic_accent_key)
+        self._nav_compass.set_accent_override(tone_color)
+        self._nav_title_label.setFont(QFont(t.font_family, 9, QFont.Weight.Bold))
+        self._nav_sub_label.setFont(QFont(t.font_family, 8))
+        self._nav_dist_label.setFont(QFont(t.mono_font, 11, QFont.Weight.Bold))
+        self._nav_bar.setStyleSheet(
+            f"QFrame#hudNavBar {{ background: rgba(255,255,255,11); "
+            f"border: 1px solid rgba(255,255,255,22); "
+            f"border-left: 3px solid {tone_color.name()}; border-radius: 2px; }}"
+        )
+        self._nav_title_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent; border: none;")
+        self._nav_sub_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent; border: none;")
+        self._nav_dist_label.setStyleSheet(f"color: {tone_color.name()}; background: transparent; border: none;")
+
+    def set_objective_nav(self, nav: dict[str, Any] | None) -> None:
+        if not isinstance(nav, dict):
+            bearing = None
+            label = ""
+        else:
+            raw_b = nav.get("bearing_deg")
+            bearing = float(raw_b) if isinstance(raw_b, (int, float)) and not isinstance(raw_b, bool) and math.isfinite(raw_b) else None
+            label = str(nav.get("label") or "").strip()
+
+        if bearing is None or not label:
+            was_visible = self._nav_bar.isVisible()
+            self._objective_nav = None
+            self._nav_render_key = None
+            self._nav_compass.set_bearing(None)
+            if was_visible:
+                self._nav_bar.setVisible(False)
+                self._nav_sub_label.setVisible(False)
+                if self._legacy_bearing_deg is not None:
+                    self._compass.set_bearing(self._legacy_bearing_deg)
+                if self.isVisible():
+                    self.reposition_to_target()
+            return
+
+        sub = str(nav.get("sub") or "").strip()
+        raw_d = nav.get("distance_m")
+        dist_m = float(raw_d) if isinstance(raw_d, (int, float)) and not isinstance(raw_d, bool) and math.isfinite(raw_d) else None
+        vertical = str(nav.get("vertical") or "").strip()
+        tone = str(nav.get("tone") or "accent").strip() or "accent"
+
+        dir_label = bearing_to_direction_label(bearing)
+        arrow = bearing_to_arrow(bearing)
+        dist_txt = (
+            "◎ 附近" if dist_m is not None and dist_m < 4.0
+            else f"{dist_m:.0f}m" if dist_m is not None and dist_m < 1000.0
+            else f"{dist_m / 1000.0:.1f}km" if dist_m is not None
+            else ""
+        )
+        text_key = (label, sub, dir_label, arrow, vertical, dist_txt, tone)
+        self._objective_nav = dict(nav)
+
+        was_visible = self._nav_bar.isVisible()
+        self._nav_compass.set_accent_override(self._resolve_nav_tone_color(tone))
+        self._nav_compass.set_bearing(bearing)
+        if self._compass.isVisible():
+            self._compass.setVisible(False)
+
+        if text_key == self._nav_render_key and was_visible:
+            return
+        self._nav_render_key = text_key
+
+        tone_color = self._resolve_nav_tone_color(tone)
+        t = self._theme
+        vert_html = ""
+        if vertical:
+            vert_arrow = "↑" if "上" in vertical else ("↓" if "下" in vertical else "")
+            vert_html = (
+                f"&nbsp;&nbsp;<span style='color:{t.warning.name()}; font-weight:bold;'>"
+                f"{vert_arrow} {html.escape(vertical)}</span>"
+            )
+        self._nav_title_label.setText(
+            f"<b style='color:{t.text_primary.name()};'>{html.escape(label)}</b>"
+            f"&nbsp;<span style='color:{t.text_muted.name()};'>·</span>&nbsp;"
+            f"<b style='color:{tone_color.name()};'>{html.escape(arrow)} {html.escape(dir_label)}</b>"
+            f"{vert_html}"
+        )
+        if sub:
+            self._nav_sub_label.setText(sub)
+            self._nav_sub_label.setVisible(True)
+        else:
+            self._nav_sub_label.setText("")
+            self._nav_sub_label.setVisible(False)
+
+        if dist_m is not None and dist_m < 4.0:
+            self._nav_dist_label.setStyleSheet(f"color: {t.safe.name()}; background: transparent; border: none;")
+        else:
+            self._nav_dist_label.setStyleSheet(f"color: {tone_color.name()}; background: transparent; border: none;")
+        self._nav_dist_label.setText(dist_txt)
+        self._apply_objective_nav_styles(tone)
+        if not was_visible:
+            self._nav_bar.setVisible(True)
+        if self.isVisible():
+            self.reposition_to_target()
+
     def apply_theme(
         self,
         game_id: str,
@@ -509,6 +731,7 @@ class HudOverlayWindow(QWidget):
         self._current_display_name = display_name or game_id
         self._theme = ThemeSpec(ui_theme)
         self._dynamic_accent_key = None
+        self.set_objective_nav(None)
         self._game_badge.setText(self._current_display_name.split("(")[0].strip() or game_id)
         self._apply_theme_styles()
         self._refresh_footer_text()
@@ -520,6 +743,7 @@ class HudOverlayWindow(QWidget):
         t = self._theme
         accent = t.resolve_accent(self._dynamic_accent_key)
         self._compass.set_theme(t, accent_key=self._dynamic_accent_key)
+        self._apply_objective_nav_styles(str((self._objective_nav or {}).get("tone") or "accent"))
 
         is_hybrid = t.style_preset == "tactical_hybrid"
         title_font = QFont(t.font_family, 12 if is_hybrid else 12, QFont.Weight.Bold)
@@ -531,6 +755,7 @@ class HudOverlayWindow(QWidget):
         self._tier_badge.setFont(meta_font)
         self._vlm_badge.setFont(meta_font)
         self._status_label.setFont(QFont(t.font_family, 9))
+        self._apply_voice_banner_styles()
         self._title_label.setFont(title_font)
         self._body_label.setFont(body_font)
         self._enemy_label.setFont(QFont(t.font_family, 9))
@@ -640,6 +865,7 @@ class HudOverlayWindow(QWidget):
         tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
         self._tier_badge.setText(tier_labels.get(level, level.upper()))
         self._vlm_badge.setVisible(used_screen)
+        self._legacy_bearing_deg = None
         self._compass.set_bearing(None)
         self._title_label.setText("正在分析当前局势...")
         self._body_label.setText(message)
@@ -919,7 +1145,8 @@ class HudOverlayWindow(QWidget):
                 live_bearing = None
             elif st["bearing_deg"] is not None:
                 live_bearing = st["bearing_deg"]
-        self._compass.set_bearing(live_bearing)
+        self._legacy_bearing_deg = live_bearing
+        self._compass.set_bearing(None if self._nav_bar.isVisible() else live_bearing)
         self._title_label.setText(hint.title)
 
         body_html = self._format_body_html(live_frame, zone_group_divisor)
@@ -980,8 +1207,10 @@ class HudOverlayWindow(QWidget):
                 zone_group_divisor=zone_group_divisor,
             )
             new_bearing = None if st["status"] == "collected" else st["bearing_deg"]
-            if new_bearing != self._compass._bearing_deg:
-                self._compass.set_bearing(new_bearing)
+            self._legacy_bearing_deg = new_bearing
+            display_bearing = None if self._nav_bar.isVisible() else new_bearing
+            if display_bearing != self._compass._bearing_deg:
+                self._compass.set_bearing(display_bearing)
                 changed = True
 
         if self._active_body_template and "{{loc:" in self._active_body_template:
@@ -1196,20 +1425,18 @@ def _fit_overlay_to_target(
     layout = widget.layout()
     if layout is not None:
         layout.activate()
-    calc_h = (
-        layout.totalHeightForWidth(hud_w)
-        if layout is not None and layout.hasHeightForWidth()
-        else widget.sizeHint().height()
-    )
-    req_h = max(
-        calc_h,
-        layout.sizeHint().height() if layout is not None else 0,
-        layout.minimumSize().height() if layout is not None else 0,
-        widget.sizeHint().height(),
-    )
+    if layout is not None and layout.hasHeightForWidth():
+        calc_h = layout.totalHeightForWidth(hud_w)
+        req_h = max(calc_h, layout.minimumSize().height())
+    else:
+        req_h = max(
+            layout.sizeHint().height() if layout is not None else 0,
+            layout.minimumSize().height() if layout is not None else 0,
+            widget.sizeHint().height(),
+        )
     eff_top = min(margin_top, max(16, int(target_logical.height() * 0.14)))
     max_h = max(180, target_logical.height() - eff_top - 16)
-    hud_h = max(96, min(req_h, max_h))
+    hud_h = max(64, min(req_h, max_h))
 
     if "left" in anchor:
         x = target_logical.left() + margin_side
@@ -1265,10 +1492,14 @@ class CollectiblesOverlayWindow(QWidget):
 
         header = QHBoxLayout()
         header.setSpacing(6)
+        header.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        badge_policy = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self._title_badge = QLabel("全收集导航")
         self._zone_badge = QLabel("")
         self._zone_badge.setVisible(False)
         self._count_badge = QLabel("0 项")
+        for badge in (self._title_badge, self._zone_badge, self._count_badge):
+            badge.setSizePolicy(badge_policy)
         header.addWidget(self._title_badge)
         header.addWidget(self._zone_badge)
         header.addStretch(1)
@@ -1283,6 +1514,7 @@ class CollectiblesOverlayWindow(QWidget):
         self._footer_label = QLabel("")
         self._footer_label.setWordWrap(True)
         self._footer_label.setTextFormat(Qt.TextFormat.RichText)
+        self._footer_label.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed))
         root.addWidget(self._footer_label)
         self._refresh_footer_text()
 
@@ -1524,6 +1756,7 @@ class QuickAskPopup(QWidget):
         self._game_id: str | None = None
         self._voice = VoiceInput(self)
         self._draft_generation = 0
+        self._pending_submit = False
         self._voice_target: QLineEdit | None = None
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
@@ -1647,7 +1880,7 @@ class QuickAskPopup(QWidget):
         self._send_btn.setEnabled(True)
         self._voice_btn.setEnabled(True)
         self._voice_btn.setText("中文语音 (F2)")
-        self._voice_status.setText("选中问题或纠偏框，按 F2 开始录音，再按一次停止。")
+        self._voice_status.setText("提示：游戏内按 F6 可不切出游戏直接语音提问；或在本框按 F2 语音输入。")
 
     def _finish_voice(self, text: str, error: str) -> None:
         target = self._voice_target
@@ -1724,10 +1957,15 @@ class QuickAskPopup(QWidget):
 
     def reset_context(self) -> None:
         self._draft_generation += 1
+        self._pending_submit = False
         if self.isVisible():
             self.close_and_return_focus()
         self._question_input.clear()
         self._correction_input.clear()
+
+    @property
+    def has_pending_submit(self) -> bool:
+        return self._pending_submit
 
     def _on_submit(self) -> None:
         if self._voice_target is not None:
@@ -1750,13 +1988,16 @@ class QuickAskPopup(QWidget):
         # Give the game a chance to regain foreground focus before capture.
         if include_screen:
             generation = self._draft_generation
+            self._pending_submit = True
 
             def submit_if_current() -> None:
                 if generation == self._draft_generation:
+                    self._pending_submit = False
                     self.submitted.emit(q, level, corr, True)
 
-            QTimer.singleShot(80, submit_if_current)
+            QTimer.singleShot(180, submit_if_current)
         else:
+            self._pending_submit = False
             self.submitted.emit(q, level, corr, False)
 
 
@@ -1788,6 +2029,7 @@ class HotkeySettingsDialog(QDialog):
         labels = {
             "progressive_guide": "渐进引导 + VLM (L1→L2→L3)",
             "toggle_collectibles": "全收集导航浮窗（常亮左侧）",
+            "voice_ask": "游戏内直接语音提问（不切出游戏）",
             "screen_analyze": "单独单帧截屏分析 (VLM)",
             "quick_ask": "唤出悬浮提问 / 玩家纠偏框",
             "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
@@ -1904,6 +2146,16 @@ class HudAppController(QObject):
         self._pending_waypoint: tuple[str, PoiEntry] | None = None
         self.quick_ask = QuickAskPopup()
         self.quick_ask.submitted.connect(self._on_quick_ask_submitted)
+        self._direct_voice = VoiceInput(self, stop_hotkey_label=HotkeyBindings().voice_ask)
+        self._direct_voice.progress.connect(self._on_direct_voice_progress)
+        self._direct_voice.finished.connect(self._on_direct_voice_finished)
+        self._voice_clear_timer = QTimer(self)
+        self._voice_clear_timer.setSingleShot(True)
+        self._voice_clear_timer.timeout.connect(lambda: self.hud.set_voice_banner(None))
+        self._quick_ask_origin_scope: str | None = None
+        self._preserve_ask_scope: tuple[str, float] | None = None
+        self._nav_unlocked_scope: str | None = None
+        self._latest_nav_payload: dict[str, Any] | None = None
 
         self._native_windows = app.platformName() == "windows"
         hwnd = int(self.hud.winId()) if self._native_windows else None
@@ -1953,6 +2205,7 @@ class HudAppController(QObject):
                         body=(
                             f"按 {self._bindings.progressive_guide} 获取指引 · "
                             f"{self._bindings.toggle_collectibles} 任务/收集 · "
+                            f"{self._bindings.voice_ask} 语音 · "
                             f"{self._bindings.screen_analyze} 识图 · "
                             f"{self._bindings.quick_ask} 提问 · "
                             f"{self._bindings.toggle_hud} 显隐"
@@ -1978,6 +2231,8 @@ class HudAppController(QObject):
         act_prog.triggered.connect(lambda: self._handle_hotkey_action("progressive_guide"))
         act_col = QAction(f"全收集导航浮窗 ({self._bindings.toggle_collectibles})", menu)
         act_col.triggered.connect(lambda: self._handle_hotkey_action("toggle_collectibles"))
+        act_voice = QAction(f"游戏内直接语音 ({self._bindings.voice_ask})", menu)
+        act_voice.triggered.connect(lambda: self._handle_hotkey_action("voice_ask"))
         act_scr = QAction(f"单帧画面分析 ({self._bindings.screen_analyze})", menu)
         act_scr.triggered.connect(lambda: self._handle_hotkey_action("screen_analyze"))
         act_ask = QAction(f"快捷提问 / 纠偏 ({self._bindings.quick_ask})", menu)
@@ -2004,6 +2259,7 @@ class HudAppController(QObject):
 
         menu.addAction(act_prog)
         menu.addAction(act_col)
+        menu.addAction(act_voice)
         menu.addAction(act_scr)
         menu.addAction(act_ask)
         menu.addAction(act_tog)
@@ -2060,6 +2316,7 @@ class HudAppController(QObject):
             self._fallback_timer.stop()
         self.hud.set_bindings(bindings)
         self.collectibles_hud.set_bindings(bindings)
+        self._direct_voice.set_stop_hotkey_label(bindings.voice_ask)
         if self._tray is not None:
             self._setup_tray()
 
@@ -2331,6 +2588,24 @@ class HudAppController(QObject):
         picker.activateWindow()
         return True
 
+    def _apply_objective_nav_with_gate(self, nav: dict[str, Any] | None) -> None:
+        self._latest_nav_payload = nav if isinstance(nav, dict) else None
+        if isinstance(nav, dict) and nav.get("requires_request") is True:
+            unlocked = (
+                self._nav_unlocked_scope is not None
+                and (
+                    self._guide_scope is None
+                    or self._nav_unlocked_scope in (self._guide_scope, "__unlocked__")
+                )
+            )
+            self.hud.set_objective_nav(nav if unlocked else None)
+            return
+        self.hud.set_objective_nav(nav if isinstance(nav, dict) else None)
+
+    def _unlock_gated_nav(self) -> None:
+        self._nav_unlocked_scope = self._guide_scope or "__unlocked__"
+        self._apply_objective_nav_with_gate(self._latest_nav_payload)
+
     def _waypoint_message(self, body: str) -> None:
         if not self._hud_suppressed:
             self.hud.render_hint(HudHint(game_id=self._active_game_id, title="地图导航", body=body, ttl_sec=6))
@@ -2365,8 +2640,24 @@ class HudAppController(QObject):
                 self._waypoint_picker.reject()
             return
         if action == "toggle_hud":
+            if self.hud.isVisible() and (self._direct_voice.recording or self._direct_voice._process is not None):
+                self._direct_voice.cancel()
+                self._voice_clear_timer.stop()
+                self.hud.set_voice_banner(None)
             self._auto_hidden = self.hud.isVisible()
             self.hud.toggle_visibility()
+            return
+        if action == "voice_ask":
+            if self.quick_ask.isVisible():
+                self.quick_ask._toggle_voice()
+                return
+            if self._direct_voice.recording:
+                self._direct_voice.stop()
+                return
+            if self._direct_voice._process is not None:
+                return
+            self._voice_clear_timer.stop()
+            self._direct_voice.start()
             return
         if action == "toggle_collectibles":
             self._resume_collectibles = False
@@ -2394,9 +2685,15 @@ class HudAppController(QObject):
             if self.quick_ask.isVisible():
                 self.quick_ask.close_and_return_focus()
             else:
+                if self._direct_voice.recording or self._direct_voice._process is not None:
+                    self._direct_voice.cancel()
+                self._voice_clear_timer.stop()
+                self.hud.set_voice_banner(None)
+                self._quick_ask_origin_scope = self._guide_scope
                 self.quick_ask.open_centered()
             return
         if action == "progressive_guide" and self._request_in_flight:
+            self._unlock_gated_nav()
             if self._preview_bundle is not None and self.hud.isVisible():
                 tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
                 self._desired_tier_idx = (self._desired_tier_idx + 1) % 3
@@ -2417,6 +2714,7 @@ class HudAppController(QObject):
             return
 
         if action == "progressive_guide":
+            self._unlock_gated_nav()
             tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
             # A pinned HUD can outlive the goal visible in its last screenshot.
             ext = (self._latest_frame.extensions or {}) if self._latest_frame else {}
@@ -2436,6 +2734,7 @@ class HudAppController(QObject):
             return
 
         if action == "screen_analyze":
+            self._unlock_gated_nav()
             self._dispatch_ask(
                 game_id=gid,
                 question="请重点分析当前游戏画面中的门锁、机关、物品或敌人状况，并结合遥测给出指引。",
@@ -2444,6 +2743,24 @@ class HudAppController(QObject):
                 player_correction=None,
                 source="hud_screen",
             )
+
+    def _on_direct_voice_progress(self, message: str) -> None:
+        self._voice_clear_timer.stop()
+        self.hud.set_voice_banner(f"语音：{message}", recording=self._direct_voice.recording)
+
+    def _on_direct_voice_finished(self, text: str, error: str) -> None:
+        self._voice_clear_timer.stop()
+        if error:
+            self.hud.set_voice_banner(f"语音：{error}", error=True)
+            self._voice_clear_timer.start(4000)
+            return
+        cleaned = (text or "").strip()
+        if not cleaned:
+            self.hud.set_voice_banner(None)
+            return
+        self.hud.set_voice_banner(f"语音提问：「{cleaned}」", recording=False)
+        self._voice_clear_timer.start(3500)
+        self._on_quick_ask_submitted(cleaned, "direction", "", self._guide_screen_mode != "never")
 
     def _on_quick_ask_submitted(
         self,
@@ -2455,6 +2772,11 @@ class HudAppController(QObject):
         gid = self._active_game_id
         if not gid or self._request_in_flight:
             return
+        self._unlock_gated_nav()
+        effective_scope = guide_scope(self._latest_frame) or self._quick_ask_origin_scope or self._guide_scope
+        self._quick_ask_origin_scope = None
+        if effective_scope:
+            self._preserve_ask_scope = (effective_scope, time.monotonic() + 30.0)
         if self._auto and gid == self._initial_auto_game:
             response = self._auto.command(question)
             if response:
@@ -2468,6 +2790,7 @@ class HudAppController(QObject):
             screen_mode="always" if include_screen else "never",
             player_correction=correction or None,
             source="hud_quick_ask",
+            scope_override=effective_scope,
         )
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
@@ -2509,6 +2832,7 @@ class HudAppController(QObject):
         screen_mode: str,
         player_correction: str | None,
         source: str = "hud_hotkey",
+        scope_override: str | None = None,
     ) -> None:
         self._request_in_flight = True
         self._request_scope = (self._last_context_key, self._suppression_generation)
@@ -2532,10 +2856,10 @@ class HudAppController(QObject):
             "push_to_hud": False,
             "source": source,
         }
-        self._send_guide("ask", payload)
+        self._send_guide("ask", payload, scope_override=scope_override)
 
-    def _send_guide(self, operation: str, payload: dict[str, Any]) -> None:
-        payload["guide_scope"] = guide_scope(self._latest_frame)
+    def _send_guide(self, operation: str, payload: dict[str, Any], *, scope_override: str | None = None) -> None:
+        payload["guide_scope"] = scope_override or guide_scope(self._latest_frame)
         self._guide_generation += 1
         asyncio.run_coroutine_threadsafe(self._post_guide(self._guide_generation, operation, payload), self._loop)
 
@@ -2738,6 +3062,9 @@ class HudAppController(QObject):
             self._hud_suppressed = suppressed
             self._suppression_generation += 1
             if suppressed:
+                self._direct_voice.cancel()
+                self._voice_clear_timer.stop()
+                self.hud.set_voice_banner(None)
                 self._resume_hud = self.hud.isVisible()
                 self._resume_collectibles |= self.collectibles_hud.isVisible()
                 self.hud.hide()
@@ -2754,7 +3081,13 @@ class HudAppController(QObject):
     def _expire_frame(self) -> None:
         print(f"[hud] {time.strftime('%H:%M:%S')} telemetry_timeout suppressed={self._hud_suppressed}", flush=True)
         self._latest_frame = None
-        if self._guide_scope is not None:
+        self._latest_nav_payload = None
+        asking_active = (
+            self.quick_ask.isVisible()
+            or self.quick_ask.has_pending_submit
+            or (self._preserve_ask_scope is not None and time.monotonic() <= self._preserve_ask_scope[1])
+        )
+        if self._guide_scope is not None and not asking_active:
             self._discard_guide()
         if self._auto:
             self._auto.cancel()
@@ -2768,8 +3101,15 @@ class HudAppController(QObject):
         if self._pinned:
             options = self._hud_options(self._active_game_id)
             if options.get("status_line_extension"):
-                self.hud.set_live_status("遥测已离线 · 等待重连", accent_key=None)
+                self.hud.set_live_status(
+                    "遥测暂停 · 返回游戏后自动恢复" if asking_active else "遥测已离线 · 等待重连",
+                    accent_key=None,
+                )
+            self.hud.set_objective_nav(None)
             self.collectibles_hud.set_dynamic_accent(None)
+            return
+        self.hud.set_objective_nav(None)
+        if asking_active:
             return
         was_visible = self.hud.isVisible()
         self.hud.hide()
@@ -2847,13 +3187,27 @@ class HudAppController(QObject):
             return
         scope = guide_scope(self._latest_frame)
         if scope != self._guide_scope:
+            self._preserve_ask_scope = None
+            self._quick_ask_origin_scope = None
+            self._nav_unlocked_scope = None
             self.quick_ask.reset_context()
             if self._guide_scope is not None or self._guide_generation or self._cached_bundle:
                 self._discard_guide()
             self._guide_scope = scope
         elif scope and was_offline:
-            # A question answered while disconnected belongs to the offline session.
-            self._discard_guide()
+            preserve_until = self._preserve_ask_scope[1] if self._preserve_ask_scope else 0.0
+            if self._preserve_ask_scope and scope == self._preserve_ask_scope[0] and time.monotonic() <= preserve_until:
+                self._preserve_ask_scope = None
+            else:
+                self._preserve_ask_scope = None
+                # A question answered while disconnected belongs to the offline session.
+                self._discard_guide()
+        if self._nav_unlocked_scope == "__unlocked__" and scope:
+            self._nav_unlocked_scope = scope
+        nav_key = options.get("objective_nav_extension")
+        if nav_key:
+            nav_val = ext.get(nav_key)
+            self._apply_objective_nav_with_gate(nav_val if isinstance(nav_val, dict) else None)
         if self._resume_collectibles and not suppressed and self._latest_frame is not None:
             self._resume_collectibles = False
             self.collectibles_hud.show_nav()
@@ -2987,6 +3341,9 @@ class HudAppController(QObject):
         self._stop_event.set()
         if self._waypoint_picker:
             self._waypoint_picker.reject()
+        self._direct_voice.cancel()
+        self._voice_clear_timer.stop()
+        self.hud.set_voice_banner(None)
         self._fallback_timer.stop()
         self._frame_timeout.stop()
         if self._native_windows:

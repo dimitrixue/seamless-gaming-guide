@@ -140,6 +140,34 @@ class TestAuto(unittest.TestCase):
         self.assertIsNone(self.tick(6))
         self.assertIsNone(self.auto.pending)
 
+    def test_stage_keyword_matching_and_deferred_objective_delivery(self):
+        self.frame = telemetry("family3")
+        self.tick(0)
+        self.auto.request_scan()
+        self.tick(2)
+        self.auto.pending = Future()
+        self.auto.pending.set_result({"page": "game", "objective": "追赶教练的房车", "hint": ""})
+        self.assertIsNone(self.tick(3, reading=True))
+        deferred = self.tick(4, reading=False)
+        self.assertIsNotNone(deferred)
+        self.assertIn("追赶教练的房车", deferred.body)
+        self.assertIn("开麦克驾皮卡", deferred.body)
+
+        # Route isolation: agency_heist3a must not borrow agency_heist3b's step tip
+        self.assertEqual(
+            self.auto._result({"page": "game", "objective": "在电脑上破解", "hint": ""}, "Franklin", 5, pending=True, script="agency_heist3a").body,
+            "在电脑上破解",
+        )
+        # Freeroam must not trigger pending objective mode (no Future shadowing)
+        self.frame = telemetry("freeroam")
+        self.tick(10)
+        self.auto.request_scan()
+        self.tick(12)
+        self.auto.pending = Future()
+        self.auto.pending.set_result({"page": "game", "objective": "自由目标", "hint": "保持车距"})
+        free_res = self.tick(13, reading=False)
+        self.assertIn("保持车距", free_res.body)
+
     def test_load_and_cutscene_discard_result(self):
         self.tick(0)
         self.auto.request_scan()

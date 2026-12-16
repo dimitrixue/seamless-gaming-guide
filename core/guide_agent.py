@@ -795,6 +795,60 @@ class LlmGuideAgent:
             return "pre_capture", "objective_pending"
         return "auto_defer", None
 
+    def _collect_visual_candidate_stages(
+        self,
+        frame: TelemetryFrame | None,
+    ) -> list[dict[str, str]]:
+        if frame is None or frame.objective is None or not frame.objective.sub_objectives:
+            return []
+        quest_ids = [
+            str(o["id"])
+            for o in frame.objective.sub_objectives
+            if isinstance(o, dict) and o.get("kind") == "quest" and o.get("id")
+        ]
+        if not quest_ids:
+            return []
+        scoped = [qid for qid in quest_ids if ":" in qid] or quest_ids
+        try:
+            pack = self.knowledge_engine.load_pack(frame.game_id)
+        except Exception:
+            return []
+        current_chapter = (
+            frame.region.chapter
+            if frame.region and isinstance(frame.region.chapter, int)
+            else pack.config.minimum_chapter_when_unknown
+        )
+        candidates: list[dict[str, str]] = []
+        for node in pack.story_nodes:
+            if current_chapter is not None and node.chapter > current_chapter:
+                continue
+            matched = False
+            for oid in node.objective_ids:
+                oid_s = str(oid)
+                for qid in scoped:
+                    if (
+                        oid_s == qid
+                        or oid_s.startswith(f"{qid}:")
+                        or oid_s.startswith(f"{qid.replace(':', '_')}_")
+                    ):
+                        matched = True
+                        break
+                if matched:
+                    break
+            if not matched:
+                continue
+            candidates.append(
+                {
+                    "stage_id": str(node.objective_ids[0]) if node.objective_ids else node.node_id,
+                    "title": node.title,
+                    "direction": node.hints.direction,
+                    "approach": node.hints.approach,
+                }
+            )
+            if len(candidates) >= 8:
+                break
+        return candidates
+
     def _build_user_prompt(
         self,
         request: GuideRequest,
@@ -805,6 +859,7 @@ class LlmGuideAgent:
         extra_screen_note: str | None = None,
         screen_status_note: str | None = None,
         include_enemies_catalog: bool = True,
+        visual_candidates: list[dict[str, str]] | None = None,
     ) -> str:
         sections: list[str] = [
             f"Game: {game_display_name} (`{request.game_id}`)",
@@ -879,6 +934,13 @@ class LlmGuideAgent:
                 indent=2,
             )
         )
+        if visual_candidates:
+            sections.append(
+                "[CANDIDATE STAGES FOR VISUAL MATCHING]\n"
+                "Match the attached screenshot's visible objective/scene against these unlocked stages of the active quest. "
+                "ONLY pick the single stage clearly shown on screen and never spoil later stages.\n"
+                + json.dumps(visual_candidates, ensure_ascii=False, indent=2)
+            )
         return "\n\n".join(sections)
 
     def _build_messages(
@@ -1307,6 +1369,12 @@ class LlmGuideAgent:
                 "Screen capture was attempted for this request but failed or was unavailable."
             )
 
+        used_screen_initial = bool(captured and captured.ok)
+        visual_candidates = (
+            self._collect_visual_candidate_stages(frame)
+            if used_screen_initial and context.get("active_story_node") is None
+            else None
+        )
         user_prompt = self._build_user_prompt(
             request,
             game_display_name,
@@ -1315,7 +1383,8 @@ class LlmGuideAgent:
             active_correction,
             extra_screen_note=extra_screen_note,
             screen_status_note=screen_status_note,
-            include_enemies_catalog=bool(captured and captured.ok),
+            include_enemies_catalog=used_screen_initial,
+            visual_candidates=visual_candidates,
         )
 
         try:
@@ -1407,6 +1476,11 @@ class LlmGuideAgent:
                     screen_status_note=(
                         "A single-frame game screenshot IS attached to this message. "
                         "Inspect it directly alongside telemetry and knowledge."
+                    ),
+                    visual_candidates=(
+                        self._collect_visual_candidate_stages(frame)
+                        if context.get("active_story_node") is None
+                        else None
                     ),
                 )
                 try:
@@ -1658,6 +1732,11 @@ class LlmGuideAgent:
             if used_screen
             else "No screenshot attached; use telemetry and unlocked knowledge only."
         )
+        visual_candidates = (
+            self._collect_visual_candidate_stages(frame)
+            if used_screen and context.get("active_story_node") is None
+            else None
+        )
         user_prompt = self._build_user_prompt(
             GuideRequest(
                 game_id=request.game_id,
@@ -1673,6 +1752,7 @@ class LlmGuideAgent:
             extra_screen_note=extra_screen_note,
             screen_status_note=screen_status_note,
             include_enemies_catalog=used_screen,
+            visual_candidates=visual_candidates,
         )
 
         messages: list[dict[str, Any]] = [{"role": "system", "content": _BUNDLE_SYSTEM_PROMPT}]
@@ -1695,10 +1775,20 @@ class LlmGuideAgent:
             resp = await self.llm_client.chat(
                 messages,
                 response_format={"type": "json_object"},
-                max_tokens=2048,
+                max_tokens=4096,
                 temperature=0.0,
             )
-            parsed = _extract_json_object(resp.content)
+            try:
+                parsed = _extract_json_object(resp.content)
+            except ValueError:
+                resp = await self.llm_client.chat(
+                    messages,
+                    response_format={"type": "json_object"},
+                    reasoning_effort="low",
+                    max_tokens=6144,
+                    temperature=0.0,
+                )
+                parsed = _extract_json_object(resp.content)
         except Exception as exc:
             return self._build_fallback_bundle(
                 request,

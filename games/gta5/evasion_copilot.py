@@ -947,39 +947,49 @@ def _select_nearby_cover(
     if norm.px is None or norm.py is None or norm.pz is None or norm.heading_deg is None:
         return None
 
-    best = None
-    best_score = math.inf
-    max_distance = 350.0 if norm.in_vehicle else 180.0
-    for spot in spots:
-        if spot.category == "mod_shop" or (spot.owner_protagonist and spot.owner_protagonist != norm.protagonist):
-            continue
-        if spot.requires_out_of_sight_vehicle and (not norm.in_vehicle or norm.in_sight is not False):
-            continue
-        if compromised_spot_ids and spot.spot_id in compromised_spot_ids:
-            continue
-        dx, dy, dz = spot.x - norm.px, spot.y - norm.py, spot.z - norm.pz
-        distance = math.hypot(dx, dy)
-        if not 5.0 <= distance <= max_distance or abs(dz) > 18.0:
-            continue
-        if any(math.hypot(spot.x - t.x, spot.y - t.y) <= 55.0 for t in norm.threats):
-            continue
+    deep_cover_categories = {"subway_tunnel", "road_tunnel", "parking_garage", "garage"}
 
-        bearing = compute_relative_bearing_deg_z_up(norm.px, norm.py, norm.heading_deg, spot.x, spot.y)
-        score = distance + abs(dz) * 3.0 + abs(bearing) * (0.35 if norm.in_vehicle else 0.1)
-        for threat in norm.threats:
-            tx, ty = threat.x - norm.px, threat.y - norm.py
-            along = (dx * tx + dy * ty) / distance
-            if 0 < along < distance:
-                across = abs(dx * ty - dy * tx) / distance
-                score += max(0.0, 90.0 - across) * 4.5 * _threat_weight(threat.kind, threat.in_sight)
-        if has_heli:
-            score += -70.0 if spot.overhead_cover else 150.0
-        if spot.spot_id == previous_spot_id:
-            score -= 30.0
-        if score < min(best_score, max_distance):
-            best_score = score
-            best = (spot, round(distance, 1), round(bearing, 1))
-    return best
+    def _search(max_distance: float, score_cap: float) -> tuple[EvasionSpot, float, float] | None:
+        best = None
+        best_score = math.inf
+        for spot in spots:
+            if spot.category == "mod_shop" or (spot.owner_protagonist and spot.owner_protagonist != norm.protagonist):
+                continue
+            if spot.requires_out_of_sight_vehicle and (not norm.in_vehicle or norm.in_sight is not False):
+                continue
+            if compromised_spot_ids and spot.spot_id in compromised_spot_ids:
+                continue
+            dx, dy, dz = spot.x - norm.px, spot.y - norm.py, spot.z - norm.pz
+            distance = math.hypot(dx, dy)
+            max_dz = 28.0 if spot.category in deep_cover_categories else 18.0
+            if not 5.0 <= distance <= max_distance or abs(dz) > max_dz:
+                continue
+            if any(math.hypot(spot.x - t.x, spot.y - t.y) <= 55.0 for t in norm.threats):
+                continue
+
+            bearing = compute_relative_bearing_deg_z_up(norm.px, norm.py, norm.heading_deg, spot.x, spot.y)
+            score = distance + abs(dz) * 3.0 + abs(bearing) * (0.35 if norm.in_vehicle else 0.1)
+            for threat in norm.threats:
+                tx, ty = threat.x - norm.px, threat.y - norm.py
+                along = (dx * tx + dy * ty) / distance
+                if 0 < along < distance:
+                    across = abs(dx * ty - dy * tx) / distance
+                    score += max(0.0, 90.0 - across) * 4.5 * _threat_weight(threat.kind, threat.in_sight)
+            if has_heli:
+                score += -70.0 if spot.overhead_cover else 150.0
+            if spot.spot_id == previous_spot_id:
+                score -= 30.0
+            if score < min(best_score, score_cap):
+                best_score = score
+                best = (spot, round(distance, 1), round(bearing, 1))
+        return best
+
+    primary_dist = 450.0 if norm.in_vehicle else 220.0
+    result = _search(primary_dist, primary_dist)
+    if result is not None:
+        return result
+    fallback_dist = 1200.0 if norm.in_vehicle else 500.0
+    return _search(fallback_dist, fallback_dist * 1.35)
 
 
 def _format_wheel_ids_zh(wheel_ids: tuple[int, ...] | None) -> str:
