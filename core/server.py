@@ -88,7 +88,7 @@ def create_app(
         return frame
 
     async def handle_health(_request: web.Request) -> web.Response:
-        return web.json_response(state_hub.health_snapshot())
+        return web.json_response({**state_hub.health_snapshot(), "features": ["voice"]})
 
     async def handle_games(_request: web.Request) -> web.Response:
         return web.json_response({"games": discover_manifests(resolved_games_dir)})
@@ -455,6 +455,10 @@ def create_app(
             state_hub.unsubscribe(push)
         return ws
 
+    async def handle_voice(request):
+        from core.voice import voice_socket
+        return await voice_socket(request, state_hub, agent, resolved_games_dir)
+
     app.add_routes(
         [
             web.get("/health", handle_health),
@@ -475,6 +479,7 @@ def create_app(
             web.post("/api/v1/screen/capture", handle_screen_capture),
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
+            web.get("/ws/voice", handle_voice),
         ]
     )
     return app

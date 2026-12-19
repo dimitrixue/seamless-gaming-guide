@@ -221,9 +221,9 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
                         ctl._handle_hotkey_action("toggle_collectibles")
                         self.assertFalse(ctl.collectibles_hud.isVisible())
                     ctl._handle_hotkey_action("progressive_guide")
-                    bundle = ctl._preview_bundle
+                    bundle = ctl._cached_bundle
+                    self.assertFalse(ctl._request_in_flight)
                     self.assertEqual(ctl.hud._compass._bearing_deg % 45, 0)
-                    ctl._on_bundle_finished(bundle)
                     ctl._handle_hotkey_action("progressive_guide")
                     self.assertNotIn("{{loc:", ctl.hud._body_label.text())
                     self.assertNotIn("奖励", ctl.hud._body_label.text())

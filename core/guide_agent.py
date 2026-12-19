@@ -1141,6 +1141,11 @@ class LlmGuideAgent:
         )
         return answer, parsed
 
+    async def ask_voice_stream(self, request: GuideRequest, frame: TelemetryFrame | None):
+        from core.voice_context import stream_answer
+        async for event in stream_answer(self, request, frame):
+            yield event
+
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
         session_id = self._prepare_session(request, frame)
         if self._can_use_local(request, session_id):

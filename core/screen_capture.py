@@ -153,6 +153,22 @@ def _find_matching_window_win32(
     return matches[0][1]
 
 
+def _foreground_game_window(process_names: list[str]) -> WindowMatch | None:
+    if sys.platform != "win32" or not process_names:
+        return None
+    import ctypes.wintypes as wt
+    user32 = ctypes.windll.user32
+    user32.GetForegroundWindow.restype = wt.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+    hwnd = user32.GetForegroundWindow()
+    pid = wt.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    if _get_process_name_win32(pid.value).lower() not in {name.lower() for name in process_names}:
+        return None
+    match = _find_matching_window_win32(process_names, [])
+    return match if match and match.hwnd == hwnd else None
+
+
 def find_game_window_rect(game_id: str, games_dir: Path | None = None) -> WindowMatch | None:
     """Locate the matching visible game window and return both window and client rects."""
     if sys.platform != "win32" or not game_id:
@@ -181,6 +197,16 @@ def _capture_hwnd_printwindow_win32(hwnd: int, rect: tuple[int, int, int, int]) 
 
     user32 = ctypes.windll.user32
     gdi32 = ctypes.windll.gdi32
+    user32.GetWindowDC.argtypes, user32.GetWindowDC.restype = [wt.HWND], wt.HDC
+    user32.ReleaseDC.argtypes = [wt.HWND, wt.HDC]
+    user32.PrintWindow.argtypes = [wt.HWND, wt.HDC, wt.UINT]
+    gdi32.CreateCompatibleDC.argtypes, gdi32.CreateCompatibleDC.restype = [wt.HDC], wt.HDC
+    gdi32.CreateCompatibleBitmap.argtypes = [wt.HDC, ctypes.c_int, ctypes.c_int]
+    gdi32.CreateCompatibleBitmap.restype = wt.HBITMAP
+    gdi32.SelectObject.argtypes, gdi32.SelectObject.restype = [wt.HDC, wt.HANDLE], wt.HANDLE
+    gdi32.DeleteObject.argtypes = [wt.HANDLE]
+    gdi32.DeleteDC.argtypes = [wt.HDC]
+    gdi32.GetDIBits.argtypes = [wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT, ctypes.c_void_p, ctypes.c_void_p, wt.UINT]
 
     class BITMAPINFOHEADER(ctypes.Structure):
         _fields_ = [
@@ -335,7 +361,21 @@ class ScreenCaptureService:
         image_path: str | Path | None = None,
         image_base64: str | None = None,
         save: bool = True,
+        game_only: bool = False,
     ) -> CapturedFrame:
+        if game_only:
+            procs, _ = self._window_hints(game_id)
+            win = _foreground_game_window(procs)
+            if win is None:
+                return CapturedFrame(ok=False, source="unavailable", error="foreground_game_required")
+            # PrintWindow reads the identified HWND rather than a desktop rectangle.
+            image = _capture_hwnd_printwindow_win32(win.hwnd, win.window_rect)
+            if image is None or _is_all_black(image):
+                return CapturedFrame(ok=False, source="unavailable", error="game_capture_unavailable")
+            wl, wt, _, _ = win.window_rect
+            cl, ct, cr, cb = win.client_rect
+            image = image.crop((cl - wl, ct - wt, cr - wl, cb - wt))
+            return self._encode_and_optionally_save(image, game_id, "game_window", save=False)
         if image_base64:
             try:
                 raw_b64 = image_base64.strip()

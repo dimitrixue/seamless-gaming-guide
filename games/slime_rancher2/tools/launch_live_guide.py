@@ -11,6 +11,7 @@ import sys
 import time
 from urllib.error import URLError
 from urllib.request import ProxyHandler, build_opener
+from core.hotkeys import load_hotkey_bindings
 
 ROOT = Path(__file__).resolve().parents[3]
 RUNTIME = ROOT / "data" / "runtime"
@@ -59,7 +60,13 @@ def launch(args) -> int:
             snapshot = read_snapshot(path)
         except (ValueError, OSError):
             snapshot = {}
-        print(json.dumps({"server": SERVER, "healthy": healthy, "snapshot_exists": path.is_file(),
+        from importlib.util import find_spec
+        print(json.dumps({"voice_supported": "voice" in status.get("features", []),
+                          "voice_dependencies": all(find_spec(name) for name in ("pyaudio", "sherpa_onnx", "numpy")),
+                          "asr_model_ready": all((RUNTIME / "voice" / name).is_file() for name in
+                                                 ("encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt")),
+                          "voice_key": load_hotkey_bindings().voice_ptt,
+                          "guide_key": load_hotkey_bindings().progressive_guide, "server": SERVER, "healthy": healthy, "snapshot_exists": path.is_file(),
                           "connected": bool(connection.get("connected")), "hz": connection.get("hz"),
                           "subscriber_count": status.get("subscriber_count"),
                           "logs": {name: str(log_path(name)) for name in ("server", "adapter", "hud")},
@@ -80,7 +87,7 @@ def launch(args) -> int:
             try:
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError:
-                print("引路人已运行：Alt+G 分层指引，Alt+H 藏宝球面板，F10 显隐。", flush=True)
+                print(f"引路人已运行：{load_hotkey_bindings().progressive_guide} 分层指引，F1 按住说话。", flush=True)
                 return 0
         logs = []
         children = []
@@ -100,7 +107,10 @@ def launch(args) -> int:
 
         signal.signal(signal.SIGTERM, interrupted)
         try:
-            if not health():
+            status = server_status()
+            if status and "voice" not in status.get("features", []):
+                raise RuntimeError("当前统一服务版本不支持语音，请关闭旧服务后重新启动助手。")
+            if not status:
                 server = spawn("core.server", ["--host", "127.0.0.1", "--port", "17890"], "server")
                 deadline = time.monotonic() + 15
                 while not health():
@@ -115,7 +125,7 @@ def launch(args) -> int:
                 bridge_options.extend(["--snapshot", str(args.snapshot)])
             bridge = spawn("games.slime_rancher2.bridge", bridge_options, "adapter")
             hud = None if args.no_hud else spawn("core.hud_overlay", ["--server", SERVER, "--game", "slime_rancher2"], "hud")
-            print("Alt+G 分层指引 | Alt+H 收集导航 | F8 看图 | F9 提问/纠偏 | F10 显隐", flush=True)
+            print(f"{load_hotkey_bindings().progressive_guide} 分层指引 | F1 按住说话 | F2 收起文字 | Alt+H 收集导航 | F10 显隐", flush=True)
             if args.cli:
                 return subprocess.call([sys.executable, "-m", "core.guide_cli", "--server", SERVER,
                                         "--game", "slime_rancher2", "--push-to-hud"], cwd=ROOT)

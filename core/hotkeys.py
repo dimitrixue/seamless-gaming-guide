@@ -80,6 +80,8 @@ class HotkeyBindings(BaseModel):
     screen_analyze: str = "F8"
     quick_ask: str = "F9"
     toggle_hud: str = "F10"
+    voice_ptt: str = "F1"
+    fade_hint: str = "F2"
 
 
 def load_hotkey_bindings(path: Path | None = None) -> HotkeyBindings:
@@ -224,6 +226,8 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "quick_ask": 0x4103,
         "toggle_hud": 0x4104,
         "toggle_collectibles": 0x4105,
+        "voice_ptt": 0x4106,
+        "fade_hint": 0x4107,
     }
 
     def __init__(self, on_action: Callable[[str], None]) -> None:
@@ -313,3 +317,10 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         except Exception:
             pass
         return False, 0
+
+
+def hotkey_held(spec: str) -> bool:
+    try:
+        return _is_combo_down_win32(*parse_hotkey(spec)) if sys.platform == "win32" else False
+    except (ValueError, OSError):
+        return False

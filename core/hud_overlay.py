@@ -22,6 +22,7 @@ from PyQt6.QtCore import (
     QRect,
     Qt,
     QTimer,
+    QPropertyAnimation,
     pyqtSignal,
 )
 from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QPixmap
@@ -52,6 +53,7 @@ from core.hotkeys import (
     HotkeyBindings,
     ProgressiveTriggerState,
     Win32HotkeyManager,
+    hotkey_held,
     load_hotkey_bindings,
     parse_hotkey,
     save_hotkey_bindings,
@@ -1467,6 +1469,8 @@ class HotkeySettingsDialog(QDialog):
             "screen_analyze": "单独单帧截屏分析 (VLM)",
             "quick_ask": "唤出悬浮提问 / 玩家纠偏框",
             "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
+            "voice_ptt": "按住语音提问",
+            "fade_hint": "收起主提示文字",
         }
         for key, label in labels.items():
             edit = QKeySequenceEdit(QKeySequence(getattr(bindings, key)))
@@ -1520,6 +1524,7 @@ class HudAppController(QObject):
     bundle_finished = pyqtSignal(dict, int)
     ask_failed = pyqtSignal(str, int)
     hotkey_action_signal = pyqtSignal(str)
+    voice_event = pyqtSignal(dict, int)
 
     def __init__(
         self,
@@ -1553,6 +1558,24 @@ class HudAppController(QObject):
         self._knowledge_engine = FileKnowledgeEngine(games_dir=games_dir)
         self._latest_frame: TelemetryFrame | None = None
         self._request_seq = 0
+        from core.voice import load_settings
+        from core.voice_audio import VoiceAudio
+        self._voice_settings = load_settings()
+        self._voice_audio = VoiceAudio()
+        self._voice_seq = 0
+        self._voice_release = threading.Event()
+        self._voice_interrupt = threading.Event()
+        self._voice_active = False
+        self._voice_ui_hidden = False
+        self._voice_text = ""
+        self._voice_answer = None
+        self._last_voice_reminder = -60.0
+        self._last_altg_hint = None
+        self._voice_timer = QTimer(self)
+        self._voice_timer.setInterval(15)
+        self._voice_timer.timeout.connect(self._poll_voice_release)
+        self.voice_event.connect(self._on_turn_event)
+        self._fade_animation = None
         self._context_changed = False
         self._expiry_timer = QTimer(self)
         self._expiry_timer.setSingleShot(True)
@@ -1613,6 +1636,22 @@ class HudAppController(QObject):
         act_ask.triggered.connect(lambda: self._handle_hotkey_action("quick_ask"))
         act_tog = QAction(f"显示 / 隐藏 HUD ({self._bindings.toggle_hud})", menu)
         act_tog.triggered.connect(lambda: self._handle_hotkey_action("toggle_hud"))
+        voice_menu = QMenu("语音设置", menu)
+        for field, label in (("auto_screen", "允许按需查看前台游戏画面"), ("reminders", "低生命值提醒")):
+            action = QAction(label, voice_menu)
+            action.setCheckable(True)
+            action.setChecked(getattr(self._voice_settings, field))
+            action.toggled.connect(lambda checked, key=field: self._set_voice_setting(key, checked))
+            voice_menu.addAction(action)
+        volume_menu = QMenu("播报时游戏音量", voice_menu)
+        for percent in (0, 30, 60, 100):
+            action = QAction(f"{percent}%", volume_menu)
+            action.triggered.connect(lambda checked=False, value=percent: self._set_voice_setting("duck_percent", value))
+            volume_menu.addAction(action)
+        voice_menu.addMenu(volume_menu)
+        voice_action = QAction(f"按住 {self._bindings.voice_ptt} 提问", voice_menu)
+        voice_action.setEnabled(False)
+        voice_menu.addAction(voice_action)
         act_hk = QAction("热键设置...", menu)
         act_hk.triggered.connect(self._open_hotkey_settings)
 
@@ -1634,6 +1673,7 @@ class HudAppController(QObject):
         menu.addAction(act_tog)
         menu.addSeparator()
         menu.addAction(act_hk)
+        menu.addMenu(voice_menu)
         menu.addMenu(theme_menu)
         menu.addSeparator()
         menu.addAction(act_quit)
@@ -1641,6 +1681,101 @@ class HudAppController(QObject):
         tray.setContextMenu(menu)
         tray.show()
         self._tray = tray
+
+    def _set_voice_setting(self, key, value):
+        from core.voice import VoiceSettings, save_settings
+        self._voice_settings = VoiceSettings.model_validate({**self._voice_settings.model_dump(), key: value})
+        save_settings(self._voice_settings)
+
+    def _cancel_voice(self):
+        self._voice_seq += 1
+        self._voice_release.set()
+        self._voice_interrupt.set()
+        self._voice_timer.stop()
+        self._voice_active = False
+        self._voice_answer = None
+        self._voice_text = ""
+
+    def _poll_voice_release(self):
+        if not hotkey_held(self._bindings.voice_ptt):
+            self._voice_release.set()
+            self._voice_timer.stop()
+
+    def _start_voice(self):
+        if not self._active_game_id or self._loop is None:
+            self.hud.show_status("请先启动采集服务并进入游戏。")
+            return
+        self._cancel_voice()
+        if self._fade_animation is not None:
+            self._fade_animation.stop()
+        self._invalidate_request()
+        self._voice_release = threading.Event()
+        self._voice_interrupt = threading.Event()
+        self._voice_active = True
+        self._voice_ui_hidden = False
+        seq = self._voice_seq
+        manifest = (self._games_catalog.get(self._active_game_id) or {}).get("manifest") or {}
+        names = (manifest.get("window_capture") or {}).get("process_names", [])
+        turn = {"game_id": self._active_game_id, "question": "语音提问",
+                "recent_hud_hint": self._last_altg_hint}
+        self._voice_timer.start()
+        self.hud.show_status(f"按住 {self._bindings.voice_ptt} 说话，松开发送。")
+        future = asyncio.run_coroutine_threadsafe(self._voice_audio.run(
+            self.server_url, turn, self._voice_settings, self._voice_release, self._voice_interrupt,
+            lambda event: self.voice_event.emit(event, seq), names,
+        ), self._loop)
+        future.add_done_callback(lambda result: self.voice_event.emit({"kind": "done"}, seq))
+
+    def _on_turn_event(self, event, seq):
+        if seq != self._voice_seq:
+            return
+        kind = event.get("kind")
+        if kind == "latency":
+            print("[voice] " + str({k: v for k, v in event.items() if k.endswith("_ms")}), flush=True)
+            return
+        if kind == "done":
+            self._voice_active = False
+            self._voice_timer.stop()
+            return
+        if kind == "cancelled":
+            if not self._voice_ui_hidden:
+                self.hud.show_status("已取消语音提问。")
+            return
+        if kind in {"listening", "partial", "recognized", "error"}:
+            text = event.get("text") or "正在听…"
+            if kind == "recognized":
+                text = f"你说：{text}"
+            if not self._voice_ui_hidden:
+                self.hud.show_status(text)
+            return
+        if kind == "reply":
+            if event.get("text_delta"):
+                self._voice_text += event["text_delta"]
+                if not self._voice_ui_hidden:
+                    self.hud.show_status(self._voice_text)
+            if event.get("answer"):
+                self._voice_answer = event["answer"]
+                if not self._voice_ui_hidden:
+                    self.hud.render_hint(HudHint.model_validate(self._voice_answer["hud_hint"]))
+            if event.get("error") and not self._voice_ui_hidden:
+                # Keep the answer visible when only speech synthesis failed.
+                self.hud.show_status(self._voice_text or event["error"])
+            if (event.get("metrics") or {}).get("code") == "tts_failed":
+                print("[voice] speech unavailable, text retained", flush=True)
+
+    def _fade_main_hint(self):
+        self._voice_ui_hidden = True
+        if not self.hud.isVisible():
+            return
+        self._fade_animation = QPropertyAnimation(self.hud, b"windowOpacity", self)
+        self._fade_animation.setDuration(320)
+        self._fade_animation.setStartValue(self.hud.windowOpacity())
+        self._fade_animation.setEndValue(0.0)
+        def hidden():
+            self.hud.hide_with_fade()
+            self.hud.setWindowOpacity(.98)
+        self._fade_animation.finished.connect(hidden)
+        self._fade_animation.start()
 
     def _preview_theme(self, game_id: str) -> None:
         self._apply_game_theme(game_id)
@@ -1685,6 +1820,8 @@ class HudAppController(QObject):
             self._tray.setIcon(_build_tray_icon(self.hud._theme.accent))
 
     def _expire_frame(self) -> None:
+        self._last_altg_hint = None
+        self._cancel_voice()
         self._latest_frame = None
         self._last_zone_label = None
         self._expiry_timer.stop()
@@ -1761,13 +1898,14 @@ class HudAppController(QObject):
         return self._request_seq
 
     def _on_hud_hidden(self) -> None:
+        self._voice_ui_hidden = True
         self._invalidate_request()
         self._cached_bundle = None
         self._cached_tier_idx = -1
         self._preview_bundle = None
         self._desired_tier_idx = 0
         self._progressive.reset()
-        print("[hud] hidden -> cache_cleared (next Alt+G starts fresh from L1)", flush=True)
+        print(f"[hud] hidden -> cache_cleared (next {self._bindings.progressive_guide} starts fresh from L1)", flush=True)
 
     def _build_instant_local_bundle(self, game_id: str) -> dict[str, Any] | None:
         frame = self._latest_frame
@@ -1849,7 +1987,18 @@ class HudAppController(QObject):
 
     def _handle_hotkey_action(self, action: str) -> None:
         print(f"[hud] hotkey_triggered={action}", flush=True)
+        if action == "voice_ptt":
+            self._start_voice()
+            return
+        if action == "fade_hint":
+            self._fade_main_hint()
+            return
         if action == "toggle_hud":
+            if self._voice_answer is not None and not self.hud.isVisible():
+                self._voice_ui_hidden = False
+                self.hud.render_hint(HudHint.model_validate(self._voice_answer["hud_hint"]))
+                return
+            self._voice_ui_hidden = self.hud.isVisible()
             if self.hud.isVisible():
                 self.hud.toggle_visibility()  # became_hidden invalidates pending requests
             elif self._latest_frame is None or not self._active_game_id:
@@ -1951,6 +2100,8 @@ class HudAppController(QObject):
         )
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
+        if self._fade_animation is not None:
+            self._fade_animation.stop()
         seq = self._begin_request()
         self._desired_tier_idx = 0
         preview = self._build_instant_local_bundle(game_id)
@@ -1964,6 +2115,12 @@ class HudAppController(QObject):
                 "正在融合实时遥测与按需画面生成 L1/L2/L3 渐进指引...",
                 used_screen=False,
             )
+        if preview is not None and (preview.get("llm_metrics") or {}).get("source") == "local_advisory":
+            self._cached_bundle = preview
+            self._cached_tier_idx = 0
+            self._preview_bundle = None
+            self._request_in_flight = False
+            return
         if self._loop is None:
             self._request_in_flight = False
             if preview is None:
@@ -2060,6 +2217,7 @@ class HudAppController(QObject):
         if not isinstance(tier_raw, dict) or not isinstance(tier_raw.get("hud_hint"), dict):
             return
         hint = HudHint.model_validate(tier_raw["hud_hint"])
+        self._last_altg_hint = (f"[{lvl} · {hint.title}] {hint.body}")[:300]
         ctx_sum = bundle_data.get("context_summary") or {}
         zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
         used_screen = bool(bundle_data.get("used_screen"))
@@ -2254,6 +2412,8 @@ class HudAppController(QObject):
         if ((recovered and timeout is not None) or self._last_context_key[-1] != epoch
                 or (epoch is not None and self._last_context_key[2] != raw_zid)
                 or self._last_context_key[0] != gid):
+            self._last_altg_hint = None
+            self._cancel_voice()
             self._context_changed = True
             self._invalidate_request()
             self.hud.hide()
@@ -2280,6 +2440,27 @@ class HudAppController(QObject):
             self._desired_tier_idx = 0
 
     def _on_event(self, event: dict[str, Any]) -> None:
+        frame = self._latest_frame
+        if (event.get("type") == "LOW_HEALTH" and self._voice_settings.reminders
+                and not self._voice_active and self._loop is not None and frame
+                and event.get("game_id", frame.game_id) == frame.game_id
+                and time.monotonic() - self._last_voice_reminder >= 60):
+            from core.freshness import is_frame_fresh
+            if is_frame_fresh(frame, 3) and not (frame.session and (
+                    frame.session.in_menu or frame.session.in_cutscene or frame.session.paused)):
+                self._last_voice_reminder = time.monotonic()
+                self._cancel_voice()
+                self._voice_interrupt = threading.Event()
+                self._voice_active = True
+                seq = self._voice_seq
+                manifest = (self._games_catalog.get(frame.game_id) or {}).get("manifest") or {}
+                turn = {"game_id": frame.game_id, "question": "生命值偏低", "reminder": True,
+                        "voice_id": self._voice_settings.voice_id, "auto_screen": False}
+                future = asyncio.run_coroutine_threadsafe(self._voice_audio.reminder(
+                    self.server_url, turn, self._voice_settings, self._voice_interrupt,
+                    lambda event: self.voice_event.emit(event, seq),
+                    (manifest.get("window_capture") or {}).get("process_names", [])), self._loop)
+                future.add_done_callback(lambda result: self.voice_event.emit({"kind": "done"}, seq))
         if event.get("type") in ("REGION_CHANGED", "OBJECTIVE_CHANGED", "GAME_CONNECTED"):
             self._progressive.reset()
             self._cached_bundle = None
@@ -2311,6 +2492,13 @@ class HudAppController(QObject):
     def start_background_ws(self) -> None:
         if self._ws_thread is not None:
             return
+        def warm():
+            try:
+                self._voice_audio.warmup()
+                print("[voice] local ASR ready", flush=True)
+            except Exception:
+                print("[voice] ASR unavailable; F9 text input remains available", flush=True)
+        self._voice_audio.worker.submit(warm)
         self._ws_thread = threading.Thread(target=self._run_ws_loop, daemon=True)
         self._ws_thread.start()
 
@@ -2362,6 +2550,8 @@ class HudAppController(QObject):
 
     def shutdown(self) -> None:
         self._stop_event.set()
+        self._cancel_voice()
+        self._voice_audio.shutdown()
         self._invalidate_request()
         self._fallback_timer.stop()
         self._expiry_timer.stop()

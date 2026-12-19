@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import json
 from pathlib import Path
 import time
 from typing import Any, Literal
@@ -143,6 +144,49 @@ class OpenAICompatibleLlmClient:
             reasoning_tokens=int(comp_details.get("reasoning_tokens") or 0),
             total_tokens=int(usage.get("total_tokens") or 0),
         )
+
+    async def chat_stream(self, messages, *, max_tokens=512):
+        """Yield OpenAI SSE text without waiting for the full response."""
+        if not self.config.api_key:
+            raise LlmClientError("LLM service is not configured")
+        payload = {"model": self.config.model, "messages": messages, "stream": True,
+                   "max_tokens": max_tokens, "temperature": 0.2, "thinking": {"type": "disabled"}}
+        headers = {"Authorization": f"Bearer {self.config.api_key}"}
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=self.config.timeout_sec)) as session:
+            async with session.post(self.config.base_url.rstrip("/") + "/chat/completions",
+                                    headers=headers, json=payload) as response:
+                if response.status >= 400:
+                    raise LlmClientError(f"LLM HTTP {response.status}")
+                while line := await response.content.readline():
+                    if not line.startswith(b"data:"):
+                        continue
+                    event = line[5:].strip()
+                    if event == b"[DONE]":
+                        break
+                    data = json.loads(event)
+                    if data.get("error"):
+                        raise LlmClientError("LLM stream error")
+                    for choice in data.get("choices", []):
+                        content = (choice.get("delta") or {}).get("content")
+                        if isinstance(content, str) and content:
+                            yield content
+
+    async def synthesize(self, text: str, voice_id: str = "default"):
+        """24 kHz mono PCM. Explicit cloud TTS or Windows local speech."""
+        endpoint = os.getenv("VOICE_TTS_BASE_URL", "").strip()
+        if not endpoint:
+            from core.voice_tts import synthesize_local
+            async for block in synthesize_local(text, voice_id):
+                yield block
+            return
+        headers = {"Authorization": "Bearer " + (os.getenv("VOICE_TTS_API_KEY") or self.config.api_key or "")}
+        payload = {"text": text, "voice": voice_id, "format": "pcm", "sample_rate": 24000}
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as session:
+            async with session.post(endpoint.rstrip("/") + "/v1/tools/tts", json=payload, headers=headers) as response:
+                if response.status >= 400:
+                    raise LlmClientError(f"TTS HTTP {response.status}")
+                async for block in response.content.iter_chunked(1920):
+                    yield block
 
     async def _post_with_retry(
         self,

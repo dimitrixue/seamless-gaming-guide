@@ -1,5 +1,8 @@
 {
   "game_id": "slime_rancher2",
+  "currency_names": {
+    "newbucks": "新币"
+  },
   "zone_names": {
     "grey-labyrinth": "灰色迷宫",
     "conservatory": "温室",

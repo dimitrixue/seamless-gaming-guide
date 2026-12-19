@@ -33,7 +33,7 @@ def export(destination: Path | None = None) -> None:
         "summary": "游戏原生藏宝球模型坐标；仅在遥测确认未开启时导航。", "trigger_radius": 5,
     } for pod in pods if pod.get("world_position") and pod.get("game_id")]
     config = {
-        "game_id": "slime_rancher2", "zone_names": {region["id"]: region["name"] for region in regions},
+        "game_id": "slime_rancher2", "currency_names": {"newbucks": "新币"}, "zone_names": {region["id"]: region["name"] for region in regions},
         "unknown_chapter_policy": "withhold",
         "collectible_kinds": ["treasure_pod", "gordo", "resource_node"],
         "collectible_kind_labels": {"treasure_pod": "藏宝球", "gordo": "戈多", "resource_node": "资源节点"},
