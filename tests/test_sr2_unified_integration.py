@@ -143,7 +143,7 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
         engine = FileKnowledgeEngine()
         pack = engine.load_pack("slime_rancher2")
         self.assertEqual(len(pack.pois), 46)
-        self.assertEqual(len(pack.cards), 10)
+        self.assertEqual(len(pack.cards), 12)
         self.assertEqual(pack.story_nodes, [])
         frame = SlimeRancher2Adapter().transform(raw_frame())
         result = engine.build_context(frame, query="太阳树液", hint_level="walkthrough")

@@ -223,5 +223,48 @@
     },
     "source_ref": "玩家反馈，机关效果待确认",
     "verification": "具体机关待辨认"
+  },
+  {
+    "card_id": "pink-gordo",
+    "card_type": "goal",
+    "title": "粉红戈多",
+    "chapter": 1,
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "粉红戈多",
+      "粉色戈多",
+      "粉红巨型史莱姆",
+      "粉色巨型史莱姆"
+    ],
+    "hints": {
+      "direction": "从彩虹原野的开阔小路找起。",
+      "approach": "粉红戈多在一条小路尽头的开阔处。它吃水果、蔬菜和肉，可以先带上手头容易获得的食物。",
+      "walkthrough": "在彩虹原野沿小路走到尽头。给粉红戈多喂水果、蔬菜或肉。它消失后，原地的间歇泉可将你弹上有传送装置的岩台。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "verification": "互动地图社区攻略核对 · 尚无原生坐标"
+  },
+  {
+    "card_id": "cotton-gordo",
+    "card_type": "goal",
+    "title": "棉花戈多",
+    "chapter": 1,
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "棉花戈多",
+      "棉花巨型史莱姆",
+      "兔子戈多"
+    ],
+    "hints": {
+      "direction": "在彩虹原野留意小丘顶部。",
+      "approach": "棉花戈多堵在一座小丘顶部的洞口。去之前带上蔬菜。",
+      "walkthrough": "爬上彩虹原野的小丘，找到堵住洞口的棉花戈多。用蔬菜喂它，等洞口打开后进入通道，寻找传送装置。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "verification": "互动地图社区攻略核对 · 尚无原生坐标"
   }
 ]

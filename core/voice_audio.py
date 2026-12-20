@@ -152,7 +152,10 @@ class VoiceAudio:
                     lambda text: emit({"kind": "partial", "text": text}))
                 if interrupted.is_set():
                     return
-                if not question or question.strip("，。！？ ") in {"停止", "别说了", "取消", "停", "算了"}:
+                if not question:
+                    emit({"kind": "empty"})
+                    return
+                if question.strip("，。！？ ") in {"停止", "别说了", "取消", "停", "算了"}:
                     emit({"kind": "cancelled"})
                     return
                 emit({"kind": "recognized", "text": question})

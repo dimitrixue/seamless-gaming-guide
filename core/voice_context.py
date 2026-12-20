@@ -38,7 +38,9 @@ def summarize_extensions(extensions):
 
 def voice_local(engine, request, frame):
     if frame is None:
-        return "游戏实时数据已断开，请进入存档后重试。"
+        if any(word in request.question for word in ("我在哪", "我在什么", "还有多少钱", "当前区域", "附近")):
+            return "当前没有游戏实时数据。进入存档后再问位置、余额或附近的目标。"
+        return None
     q = request.question
     if any(word in q for word in ("我在哪", "这是哪", "当前区域")) and frame.capabilities.region and frame.region:
         return "你现在位于" + (frame.region.zone_name or str(frame.region.zone_id)) + "。"
@@ -77,11 +79,26 @@ async def stream_answer(agent, request, frame):
         agent.reset_session(session)
         agent._voice_contexts[session] = key
     request.hint_level = voice_level(request.question)
-    text = voice_local(agent.knowledge_engine, request, frame)
+    explicit = any(word in request.question for word in ("联网", "搜一下", "搜索", "查一下"))
+    text = None if explicit else voice_local(agent.knowledge_engine, request, frame)
+    source_ref = None
+    display_text = None
     used_screen = False
-    if text is None and not agent.llm_client.is_configured:
-        local = build_local_advisory(frame, request.question, games_dir=agent.knowledge_engine.games_dir)
-        text = local.tiers[request.hint_level].body if local else "当前未配置AI服务。你可以先问当前位置、货币或附近收集点。"
+    if explicit or (text is None and (frame is None or not agent.llm_client.is_configured)):
+        local = None if explicit else build_local_advisory(frame, request.question, games_dir=agent.knowledge_engine.games_dir)
+        if local:
+            text = local.tiers[request.hint_level].body
+        else:
+            request.web_search = explicit
+            online = await agent.search_answer(request, session)
+            if online is not None:
+                text = online.hud_hint.body
+                source_ref = online.hud_hint.source_ref
+                if source_ref and not re.search(r"[\u3400-\u9fff]", text.split("\n")[0].removeprefix("Steam 社区 · ")):
+                    display_text = text
+                    text = "已查到社区攻略，原文和来源已显示在浮窗。"
+            else:
+                text = "请说出物品、区域或机关的具体名称。也可以按 F9 输入名称。"
     if text is None:
         context = agent.knowledge_engine.build_context(frame, query=request.question, hint_level=request.hint_level)
         summary = {
@@ -130,4 +147,5 @@ async def stream_answer(agent, request, frame):
     if text is not None:
         text = re.sub(r"\{\{loc:.*?\}\}", "", text)[:160]
         yield {"text_delta": text}
-    yield {"complete": {"session_id": session, "hint_level": request.hint_level, "used_screen": used_screen}}
+    yield {"complete": {"session_id": session, "hint_level": request.hint_level, "used_screen": used_screen,
+                        "source_ref": source_ref, "display_text": display_text}}

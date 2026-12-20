@@ -88,7 +88,7 @@ def create_app(
         return frame
 
     async def handle_health(_request: web.Request) -> web.Response:
-        return web.json_response({**state_hub.health_snapshot(), "features": ["voice"]})
+        return web.json_response({**state_hub.health_snapshot(), "features": ["voice", "guide_search"]})
 
     async def handle_games(_request: web.Request) -> web.Response:
         return web.json_response({"games": discover_manifests(resolved_games_dir)})
@@ -251,6 +251,7 @@ def create_app(
             image_base64=payload.get("image_base64"),
             session_id=payload.get("session_id"),
             push_to_hud=bool(payload.get("push_to_hud")),
+            web_search=payload.get("web_search") is True,
         )
         answer = await agent.ask(guide_req, frame)
         if guide_req.push_to_hud:

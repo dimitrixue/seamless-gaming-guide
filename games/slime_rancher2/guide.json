@@ -398,5 +398,66 @@
       "game_version": null
     },
     "sources": []
+  },
+  {
+    "id": "pink-gordo",
+    "type": "goal",
+    "name": "粉红戈多",
+    "english_name": "Pink Gordo",
+    "aliases": [
+      "粉色戈多",
+      "粉红巨型史莱姆",
+      "粉色巨型史莱姆"
+    ],
+    "regions": [
+      "rainbow-fields"
+    ],
+    "prerequisites": [],
+    "hints": {
+      "direction": "从彩虹原野的开阔小路找起。",
+      "approach": "粉红戈多在一条小路尽头的开阔处。它吃水果、蔬菜和肉，可以先带上手头容易获得的食物。",
+      "walkthrough": "在彩虹原野沿小路走到尽头。给粉红戈多喂水果、蔬菜或肉。它消失后，原地的间歇泉可将你弹上有传送装置的岩台。"
+    },
+    "verification": "互动地图社区攻略核对 · 尚无原生坐标",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map · Pink Gordo",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ]
+  },
+  {
+    "id": "cotton-gordo",
+    "type": "goal",
+    "name": "棉花戈多",
+    "english_name": "Cotton Gordo",
+    "aliases": [
+      "棉花巨型史莱姆",
+      "兔子戈多"
+    ],
+    "regions": [
+      "rainbow-fields"
+    ],
+    "prerequisites": [],
+    "hints": {
+      "direction": "在彩虹原野留意小丘顶部。",
+      "approach": "棉花戈多堵在一座小丘顶部的洞口。去之前带上蔬菜。",
+      "walkthrough": "爬上彩虹原野的小丘，找到堵住洞口的棉花戈多。用蔬菜喂它，等洞口打开后进入通道，寻找传送装置。"
+    },
+    "verification": "互动地图社区攻略核对 · 尚无原生坐标",
+    "evidence": {
+      "status": "community",
+      "game_version": null
+    },
+    "sources": [
+      {
+        "label": "SR2 Interactive Map · Cotton Gordo",
+        "url": "https://sr2interactivemap.com/"
+      }
+    ]
   }
 ]

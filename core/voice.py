@@ -250,7 +250,9 @@ async def voice_socket(request, hub, agent, games_dir=GAMES_DIR):
             for sentence in splitter.feed("", final=True):
                 await pipeline.put(sentence)
             level = metadata.get("hint_level", "approach")
-            hint = HudHint(game_id=turn.game_id, hint_level=level, title="语音指引", body=text or "暂无可用指引。")
+            hint = HudHint(game_id=turn.game_id, hint_level=level, title="语音指引",
+                           body=metadata.get("display_text") or text or "暂无可用指引。",
+                           source_ref=metadata.get("source_ref"))
             answer = {"game_id": turn.game_id, "hud_hint": hint.model_dump(mode="json"),
                       "used_screen": bool(metadata.get("used_screen"))}
             await ws.send_json({"answer": answer})

@@ -375,6 +375,7 @@ class HudOverlayWindow(QWidget):
         text_col.setSpacing(4)
         self._title_label = QLabel("")
         self._title_label.setWordWrap(True)
+        self._title_label.setTextFormat(Qt.TextFormat.PlainText)
         self._body_label = QLabel("")
         self._body_label.setWordWrap(True)
         self._body_label.setTextFormat(Qt.TextFormat.RichText)
@@ -410,7 +411,7 @@ class HudOverlayWindow(QWidget):
     def _refresh_footer_text(self) -> None:
         b = self._bindings
         self._footer_label.setText(
-            f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} 收集  ·  {b.screen_analyze} 看图  ·  {b.quick_ask} 提问  ·  {b.toggle_hud} 显隐"
+            f"{b.progressive_guide} 指路  ·  {b.quick_ask} 查攻略  ·  按住 {b.voice_ptt} 说话  ·  {b.toggle_collectibles} 收集"
         )
 
     def apply_theme(
@@ -532,7 +533,7 @@ class HudOverlayWindow(QWidget):
         self._vlm_badge.setVisible(used_screen)
         self._compass.set_bearing(None)
         self._title_label.setText("正在分析当前局势...")
-        self._body_label.setText(message)
+        self._body_label.setText(html.escape(message).replace("\n", "<br/>"))
         self._enemy_label.setVisible(False)
         self._missables_label.setVisible(False)
         self._ttl_timer.stop()
@@ -1291,6 +1292,7 @@ class QuickAskPopup(QWidget):
     """Floating quick-ask & player-correction input bar toggled by F9."""
 
     submitted = pyqtSignal(str, str, str, bool)  # question, hint_level, correction, include_screen
+    search_requested = pyqtSignal(str, str)
 
     def __init__(self) -> None:
         super().__init__(None)
@@ -1330,7 +1332,8 @@ class QuickAskPopup(QWidget):
         layout.addLayout(tier_row)
 
         self._question_input = QLineEdit()
-        self._question_input.setPlaceholderText("输入问题，例如：面前这扇门怎么开？ / 这关隐藏宝藏在哪？")
+        self._question_input.setPlaceholderText("输入物品、区域或机关名称")
+        self._question_input.setMaxLength(500)
         self._question_input.returnPressed.connect(self._on_submit)
         layout.addWidget(self._question_input)
 
@@ -1343,11 +1346,44 @@ class QuickAskPopup(QWidget):
         btn_row.addStretch(1)
         self._cancel_btn = QPushButton("取消")
         self._cancel_btn.clicked.connect(self.close_and_return_focus)
-        self._send_btn = QPushButton("发送指引")
+        self._search_btn = QPushButton("联网查攻略")
+        self._search_btn.hide()
+        self._search_btn.clicked.connect(self._on_search)
+        self._source_btn = QPushButton("复制最近来源")
+        self._source_btn.hide()
+        self._source_btn.clicked.connect(self._copy_source)
+        self._source_url = ""
+        self._send_btn = QPushButton("提问")
         self._send_btn.clicked.connect(self._on_submit)
         btn_row.addWidget(self._cancel_btn)
+        btn_row.addWidget(self._source_btn)
+        btn_row.addWidget(self._search_btn)
         btn_row.addWidget(self._send_btn)
         layout.addLayout(btn_row)
+
+    def set_search_enabled(self, enabled: bool) -> None:
+        self._search_btn.setVisible(enabled)
+        if enabled:
+            self._r2.setChecked(True)
+
+    def set_source_url(self, url: str | None) -> None:
+        self._source_btn.setText("复制最近来源")
+        self._source_url = url if isinstance(url, str) and url.startswith(("https://", "http://")) else ""
+        self._source_btn.setVisible(bool(self._source_url))
+
+    def _copy_source(self) -> None:
+        if self._source_url:
+            QApplication.clipboard().setText(self._source_url)
+            self._source_btn.setText("来源已复制")
+
+    def _on_search(self) -> None:
+        question = self._question_input.text().strip()
+        if not question:
+            self._question_input.setFocus()
+            return
+        level = "walkthrough" if self._r3.isChecked() else ("direction" if self._r1.isChecked() else "approach")
+        self.close_and_return_focus()
+        self.search_requested.emit(question, level)
 
     def set_include_screen(self, enabled: bool) -> None:
         self._screen_chk.setChecked(enabled)
@@ -1544,6 +1580,7 @@ class HudAppController(QObject):
         self._last_zone_label: str | None = None
         self._last_context_key: tuple[Any, ...] = (initial_game_id, None, None, None, None)
         self._request_in_flight = False
+        self._search_pending = False
         self._progressive = ProgressiveTriggerState(reset_timeout_sec=45.0)
         self._cached_bundle: dict[str, Any] | None = None
         self._cached_tier_idx: int = -1
@@ -1573,6 +1610,7 @@ class HudAppController(QObject):
         self._last_altg_hint = None
         self._voice_timer = QTimer(self)
         self._voice_timer.setInterval(15)
+        self._voice_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._voice_timer.timeout.connect(self._poll_voice_release)
         self.voice_event.connect(self._on_turn_event)
         self._fade_animation = None
@@ -1588,6 +1626,7 @@ class HudAppController(QObject):
         self.collectibles_hud.set_bindings(self._bindings)
         self.quick_ask = QuickAskPopup()
         self.quick_ask.submitted.connect(self._on_quick_ask_submitted)
+        self.quick_ask.search_requested.connect(self._on_search_requested)
 
         self.hotkey_mgr = Win32HotkeyManager(self._emit_hotkey_action)
         self._reg_status = self.hotkey_mgr.reload(self._bindings)
@@ -1595,7 +1634,8 @@ class HudAppController(QObject):
         self.hotkey_action_signal.connect(self._handle_hotkey_action)
 
         self._fallback_timer = QTimer(self)
-        self._fallback_timer.setInterval(30)
+        self._fallback_timer.setInterval(15)
+        self._fallback_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._fallback_timer.timeout.connect(self.hotkey_mgr.poll_fallback_hotkeys)
         if self.hotkey_mgr.has_fallback_bindings:
             self._fallback_timer.start()
@@ -1737,6 +1777,10 @@ class HudAppController(QObject):
             self._voice_active = False
             self._voice_timer.stop()
             return
+        if kind == "empty":
+            if not self._voice_ui_hidden:
+                self.hud.show_status(f"没有识别到语音。按住 {self._bindings.voice_ptt} 说完再松开，或按 {self._bindings.quick_ask} 打字。")
+            return
         if kind == "cancelled":
             if not self._voice_ui_hidden:
                 self.hud.show_status("已取消语音提问。")
@@ -1755,8 +1799,11 @@ class HudAppController(QObject):
                     self.hud.show_status(self._voice_text)
             if event.get("answer"):
                 self._voice_answer = event["answer"]
+                hint = HudHint.model_validate(self._voice_answer["hud_hint"])
+                if hint.source_ref:
+                    self.quick_ask.set_source_url(hint.source_ref)
                 if not self._voice_ui_hidden:
-                    self.hud.render_hint(HudHint.model_validate(self._voice_answer["hud_hint"]))
+                    self.hud.render_hint(hint)
             if event.get("error") and not self._voice_ui_hidden:
                 # Keep the answer visible when only speech synthesis failed.
                 self.hud.show_status(self._voice_text or event["error"])
@@ -1816,6 +1863,7 @@ class HudAppController(QObject):
         self.collectibles_hud.apply_theme(game_id, ui_theme)
         self.quick_ask.set_theme(game_id, self.hud._theme)
         self.quick_ask.set_include_screen(bool(manifest.get("quick_ask_include_screen", True)))
+        self.quick_ask.set_search_enabled(bool(manifest.get("guide_search")))
         if self._tray is not None:
             self._tray.setIcon(_build_tray_icon(self.hud._theme.accent))
 
@@ -1826,8 +1874,9 @@ class HudAppController(QObject):
         self._last_zone_label = None
         self._expiry_timer.stop()
         self._context_changed = True
-        self._on_hud_hidden()
-        self.hud.hide()
+        if not self._search_pending:
+            self._on_hud_hidden()
+            self.hud.hide()
         self.hud._compass.set_bearing(None)
         if self.collectibles_hud.isVisible():
             self._refresh_collectibles_hud()
@@ -1888,10 +1937,12 @@ class HudAppController(QObject):
         self.collectibles_hud.render_snapshot(snap)
 
     def _invalidate_request(self) -> None:
+        self._search_pending = False
         self._request_seq += 1
         self._request_in_flight = False
 
     def _begin_request(self) -> int:
+        self._search_pending = False
         self._request_seq += 1
         self._context_changed = False
         self._request_in_flight = True
@@ -1914,6 +1965,9 @@ class HudAppController(QObject):
         local = build_local_advisory(frame, games_dir=self._knowledge_engine.games_dir)
         if local is not None:
             return local.bundle(frame)
+        manifest = (self._games_catalog.get(game_id) or {}).get("manifest") or {}
+        if manifest.get("local_navigation_only"):
+            return None
         try:
             ctx_l1 = self._knowledge_engine.build_context(frame, hint_level="direction")
         except Exception:
@@ -2057,7 +2111,8 @@ class HudAppController(QObject):
 
         if action == "progressive_guide":
             tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")
-            if self.hud.isVisible() and self._cached_bundle is not None:
+            if (self.hud.isVisible() and self._cached_bundle is not None
+                    and (self._cached_bundle.get("llm_metrics") or {}).get("source") != "navigation_status"):
                 next_idx = (self._cached_tier_idx + 1) % 3
                 lvl = tiers_order[next_idx]
                 self._render_bundle_tier(self._cached_bundle, lvl, next_idx, cached=True)
@@ -2088,7 +2143,8 @@ class HudAppController(QObject):
         include_screen: bool,
     ) -> None:
         gid = self._active_game_id
-        if not gid or self._request_in_flight:
+        if not gid:
+            self.hud.show_status("请先启动对应游戏的助手。")
             return
         self._dispatch_ask(
             game_id=gid,
@@ -2098,6 +2154,13 @@ class HudAppController(QObject):
             player_correction=correction or None,
             source="hud_quick_ask",
         )
+
+    def _on_search_requested(self, question: str, hint_level: HintLevel) -> None:
+        if not self._active_game_id:
+            self.hud.show_status("请先启动对应游戏的助手。")
+            return
+        self._dispatch_ask(game_id=self._active_game_id, question=question, hint_level=hint_level,
+                           screen_mode="never", player_correction=None, source="hud_search", web_search=True)
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
         if self._fade_animation is not None:
@@ -2145,15 +2208,19 @@ class HudAppController(QObject):
         screen_mode: str,
         player_correction: str | None,
         source: str = "hud_hotkey",
+        web_search: bool = False,
     ) -> None:
+        self._cancel_voice()
         seq = self._begin_request()
+        self._search_pending = web_search
         self.hud.show_loading(
             hint_level,
-            "正在融合单帧截屏与实时遥测生成指引..." if screen_mode == "always" else "正在根据实时遥测生成指引...",
+            "正在联网查攻略…" if web_search else ("正在查看游戏画面…" if screen_mode == "always" else "正在查找相关指引…"),
             used_screen=(screen_mode == "always"),
         )
         if self._loop is None:
             self._request_in_flight = False
+            self._search_pending = False
             self.hud.render_hint(
                 HudHint(game_id=game_id, hint_level=hint_level, title="未连接服务", body="后台网络线程尚未就绪。")
             )
@@ -2166,6 +2233,7 @@ class HudAppController(QObject):
             "player_correction": player_correction,
             "push_to_hud": False,
             "source": source,
+            "web_search": web_search,
         }
         asyncio.run_coroutine_threadsafe(self._post_guide_ask(payload, seq), self._loop)
 
@@ -2310,6 +2378,7 @@ class HudAppController(QObject):
     def _on_ask_finished(self, data: dict[str, Any], seq: int | None = None) -> None:
         if seq is not None and seq != self._request_seq:
             return
+        self._search_pending = False
         self._request_in_flight = False
         self._cached_bundle = None
         self._cached_tier_idx = -1
@@ -2319,6 +2388,8 @@ class HudAppController(QObject):
         if not isinstance(hint_raw, dict):
             return
         hint = HudHint.model_validate(hint_raw)
+        if hint.source_ref:
+            self.quick_ask.set_source_url(hint.source_ref)
         ctx_sum = data.get("context_summary") or {}
         zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
         metrics = data.get("llm_metrics") or {}
@@ -2332,7 +2403,7 @@ class HudAppController(QObject):
             used_screen=bool(data.get("used_screen")),
             missables=data.get("missables") or [],
             zone_label=zone_label,
-            follow_up=data.get("follow_up_prompt"),
+            follow_up=data.get("follow_up_prompt") or (f"按 {self._bindings.quick_ask} 可复制最近来源" if hint.source_ref and metrics.get("source") == "guide_search" else None),
             enemy_tactics=data.get("enemy_tactics") or [],
             body_template=data.get("body_template"),
             spatial_anchors=data.get("spatial_anchors"),
@@ -2347,6 +2418,7 @@ class HudAppController(QObject):
     def _on_ask_failed(self, err: str, seq: int | None = None) -> None:
         if seq is not None and seq != self._request_seq:
             return
+        self._search_pending = False
         self._request_in_flight = False
         self._preview_bundle = None
         self._desired_tier_idx = 0
@@ -2415,8 +2487,9 @@ class HudAppController(QObject):
             self._last_altg_hint = None
             self._cancel_voice()
             self._context_changed = True
-            self._invalidate_request()
-            self.hud.hide()
+            if not self._search_pending or self._last_context_key[0] != gid:
+                self._invalidate_request()
+                self.hud.hide()
             self.hud._compass.set_bearing(None)
         if self.collectibles_hud.isVisible():
             self._refresh_collectibles_hud()

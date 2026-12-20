@@ -23,6 +23,7 @@ class GuideRequest:
     session_id: str | None = None
     push_to_hud: bool = False
     default_navigation: bool = False
+    web_search: bool = False
     voice: bool = False
     recent_hud_hint: str | None = None
 
