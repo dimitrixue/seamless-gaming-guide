@@ -11,6 +11,7 @@ from typing import Any
 from core.adapter_base import BaseGameAdapter
 from games.slime_rancher2.regions import REGIONAL_STAGE
 from core.models import (
+    CameraPose,
     Capabilities,
     CoordSystem,
     EconomyState,
@@ -107,6 +108,20 @@ def pod_telemetry(raw: dict) -> tuple[str | None, dict | None]:
     return save_key, {"captured_at": timestamp.isoformat(), "items": validated}
 
 
+def _read_vitals(data):
+    if not isinstance(data, dict):
+        return None
+    def valid(value, maximum):
+        return type(value) is int and type(maximum) is int and 0 <= value <= maximum and maximum > 0
+
+    hp, limit = data.get("health"), data.get("maxHealth")
+    if not valid(hp, limit):
+        return None
+    energy, capacity = data.get("energy"), data.get("maxEnergy")
+    return VitalsState(health=hp, max_health=limit, health_ratio=hp / limit,
+                       extra={"energy": energy, "max_energy": capacity} if valid(energy, capacity) else None)
+
+
 class SlimeRancher2Adapter(BaseGameAdapter):
     """Convert protocol 2 read-only plugins (0.3.8+) or legacy scaffold fields."""
 
@@ -139,6 +154,12 @@ class SlimeRancher2Adapter(BaseGameAdapter):
         yaw = player.get("yaw") if position is not None else None
         if yaw is not None and (type(yaw) not in (int, float) or not isfinite(yaw) or not 0 <= yaw <= 360):
             raise ValueError("Invalid player heading")
+
+        active = raw.get("status") == "in-game" and position and any(position[k] for k in "xyz")
+        camera_yaw = player.get("cameraYaw") if active else None
+        camera = (CameraPose(yaw_deg=camera_yaw)
+                  if type(camera_yaw) in (float, int) and 0 <= camera_yaw <= 360 else None)
+        vitals = _read_vitals(player.get("vitals")) if active else None
 
         slots = None
         if inventory.get("available") is True:
@@ -175,12 +196,14 @@ class SlimeRancher2Adapter(BaseGameAdapter):
             "source": SourceInfo(adapter="melonloader_read_only", transport="http_push", engine="Unity (IL2CPP)").model_dump(),
             "capabilities": Capabilities(
                 position=position is not None, heading=yaw is not None, economy=newbucks is not None,
+                camera=camera is not None, vitals=vitals is not None,
                 vacpack_inventory=slots is not None,
                 treasure_pods=pods is not None,
             ).model_dump(),
             "pose": Pose(
-                position=_vec3(position), heading_yaw_deg=yaw, coord_system=PLUGIN_COORD_SYSTEM,
+                position=_vec3(position), heading_yaw_deg=yaw, camera=camera, coord_system=PLUGIN_COORD_SYSTEM,
             ).model_dump() if position is not None else None,
+            "vitals": vitals.model_dump() if vitals else None,
             "economy": EconomyState(currencies={"newbucks": newbucks}).model_dump() if newbucks is not None else None,
             "extensions": {
                 "unity_scene": scene.get("name") if isinstance(scene.get("name"), str) else None,

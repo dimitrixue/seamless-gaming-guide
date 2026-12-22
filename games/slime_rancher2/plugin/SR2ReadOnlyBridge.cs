@@ -7,7 +7,7 @@ using MelonLoader;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.5.0", "YinLuRen")]
+[assembly: MelonInfo(typeof(YinLuRen.SR2ReadOnlyBridge), "YinLuRen SR2 Read-only Bridge", "0.5.1", "YinLuRen")]
 [assembly: MelonGame("MonomiPark", "SlimeRancher2")]
 
 namespace YinLuRen;
@@ -85,22 +85,25 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             if (!inGame && starlightLoaded) errors.Add("no-active-save-detected");
 
             var status = inGame && position.HasValue ? "in-game" : position.HasValue ? "partial" : "loading";
+            var cameraYaw = status == "in-game" ? ReadCameraYaw() : null;
+            var vitals = status == "in-game" ? ReadVitals() : null;
             var snapshot = new Snapshot(
                 2,
                 "slime-rancher-2",
-                "0.5.0",
+                "0.5.1",
                 DateTime.UtcNow.ToString("O"),
                 status,
                 new SceneData(scene.IsValid() ? scene.name : "unknown"),
                 new PlayerData(position.HasValue
                     ? new Position(position.Value.x, position.Value.y, position.Value.z)
-                    : null, yaw, "unity-world", player && StarlightReader.PlayerFromStarlight
+                    : null, yaw, cameraYaw, vitals, "unity-world", player && StarlightReader.PlayerFromStarlight
                         ? "starlight-scene-context-player"
                         : "unity-player-tag-fallback"),
                 new InventoryData(slots != null, slots),
                 new CurrencyData(newbucks.HasValue, newbucks),
                 saveId, _pods,
-                new CapabilityData(position.HasValue, slots != null, newbucks.HasValue, _pods != null),
+                new CapabilityData(position.HasValue, slots != null, newbucks.HasValue, _pods != null,
+                    cameraYaw.HasValue, vitals != null),
                 errors);
 
             var line = JsonSerializer.Serialize(snapshot, JsonOptions);
@@ -128,6 +131,33 @@ public sealed class SR2ReadOnlyBridge : MelonMod
             _outbox.Dispose();
             _shutdown.Dispose();
         }
+    }
+
+    private static float? ReadCameraYaw()
+    {
+        try
+        {
+            var camera = Camera.main;
+            if (!camera || !camera.isActiveAndEnabled) return null;
+            var yaw = camera.transform.eulerAngles.y;
+            return float.IsFinite(yaw) && yaw >= 0 && yaw <= 360 ? yaw : null;
+        }
+        catch { return null; }
+    }
+
+    private static VitalsData ReadVitals()
+    {
+        try
+        {
+            var state = StarlightReader.SceneContext?.PlayerState;
+            if (!state) return null;
+            int hp = state.GetCurrHealth(), maxHp = state.GetMaxHealth();
+            int energy = state.GetCurrEnergy(), maxEnergy = state.GetMaxEnergy();
+            if (maxHp <= 0 || hp < 0 || hp > maxHp) return null;
+            bool valid = maxEnergy > 0 && energy >= 0 && energy <= maxEnergy;
+            return new VitalsData(hp, maxHp, valid ? energy : null, valid ? maxEnergy : null);
+        }
+        catch { return null; }
     }
 
     private static GameObject FindPlayerByTag()
@@ -537,12 +567,24 @@ public sealed class SR2ReadOnlyBridge : MelonMod
         public string Name { get; }
     }
 
+    private sealed class VitalsData
+    {
+        public VitalsData(int health, int maxHealth, int? energy, int? maxEnergy)
+        { Health = health; MaxHealth = maxHealth; Energy = energy; MaxEnergy = maxEnergy; }
+        public int Health { get; }
+        public int MaxHealth { get; }
+        public int? Energy { get; }
+        public int? MaxEnergy { get; }
+    }
+
     private sealed class PlayerData
     {
-        public PlayerData(Position position, float? yaw, string positionSpace, string source)
-        { Position = position; Yaw = yaw; PositionSpace = positionSpace; Source = source; }
+        public PlayerData(Position position, float? yaw, float? cameraYaw, VitalsData vitals, string positionSpace, string source)
+        { Position = position; Yaw = yaw; CameraYaw = cameraYaw; Vitals = vitals; PositionSpace = positionSpace; Source = source; }
         public Position Position { get; }
         public float? Yaw { get; }
+        public float? CameraYaw { get; }
+        public VitalsData Vitals { get; }
         public string PositionSpace { get; }
         public string Source { get; }
     }
@@ -581,12 +623,14 @@ public sealed class SR2ReadOnlyBridge : MelonMod
 
     private sealed class CapabilityData
     {
-        public CapabilityData(bool position, bool inventory, bool currency, bool treasurePods)
-        { Position = position; Inventory = inventory; Currency = currency; TreasurePods = treasurePods; }
+        public CapabilityData(bool position, bool inventory, bool currency, bool treasurePods, bool camera, bool vitals)
+        { Position = position; Inventory = inventory; Currency = currency; TreasurePods = treasurePods; Camera = camera; Vitals = vitals; }
         public bool Position { get; }
         public bool Inventory { get; }
         public bool Currency { get; }
         public bool TreasurePods { get; }
+        public bool Camera { get; }
+        public bool Vitals { get; }
     }
 
     private sealed class PodData

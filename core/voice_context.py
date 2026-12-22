@@ -19,12 +19,15 @@ def summarize_extensions(extensions):
     result = {}
     blocked = ("path", "dir", "file", "error", "save", "context_epoch", "debug", "raw")
     def allowed(key):
-        return not any(part in key.lower() for part in blocked)
+        return not any(part in key.lower() for part in blocked) and not re.search(
+            r"position|coord|pose|camera|heading|yaw|pitch|bearing|(?:^|_)[xyz]$", key, re.I)
     def scalars(values):
         return {k: (v[:180] if isinstance(v, str) else v) for k, v in list(values.items())[:8]
                 if allowed(k) and isinstance(v, (str, bool, int, float))}
-    for key, value in extensions.items():
-        if any(part in key.lower() for part in blocked) or key in {"quest_progress", "collectibles", "files_summary"}:
+    for key, value in (extensions or {}).items():
+        if len(result) >= 12:
+            break
+        if not allowed(key) or key in {"quest_progress", "collectibles", "files_summary"}:
             continue
         if value is None or isinstance(value, (str, bool, int, float)):
             result[key] = value[:180] if isinstance(value, str) else value
@@ -34,6 +37,16 @@ def summarize_extensions(extensions):
             result[key] = [scalars(row)
                            for row in value[:12] if isinstance(row, dict) and row.get("name")]
     return result
+
+
+def relative_pois(match):
+    fields = ("name", "direction_label", "distance_m", "vertical_label")
+    return {
+        group: [{k: row[k] for k in fields if row.get(k) is not None}
+                for row in (match.get(group) or [])[:6] if isinstance(row, dict)]
+        for group in ("triggered_pois", "nearby_pois", "nearby_live_interactables")
+        if match and match.get(group)
+    }
 
 
 def voice_local(engine, request, frame):
@@ -50,12 +63,9 @@ def voice_local(engine, request, frame):
         if frame.vitals.health is not None:
             return f"当前生命值为{frame.vitals.health:g}。"
     if any(word in q for word in ("多少钱", "多少币", "当前货币")) and frame.capabilities.economy and frame.economy:
-        names = (engine.load_pack(frame.game_id).config.model_extra or {}).get("currency_names", {})
+        config = engine.load_pack(frame.game_id).config
+        names = getattr(config, "currency_names", None) or (getattr(config, "model_extra", None) or {}).get("currency_names", {})
         return "，".join(f"{names.get(key, key)}{value:g}" for key, value in (frame.economy.currencies or {}).items()) + "。"
-    if any(word in q for word in ("附近", "漏了什么")) and frame.capabilities.entities:
-        local = build_local_advisory(frame, q, games_dir=engine.games_dir)
-        if local:
-            return local.tiers[request.hint_level].body
     return None
 
 
@@ -72,7 +82,7 @@ async def stream_answer(agent, request, frame):
     key = (frame.region.chapter if frame and frame.region else None,
            frame.region.zone_id if frame and frame.region else None,
            frame.objective.current_id if frame and frame.objective else None,
-           frame.extensions.get("context_epoch") if frame else None)
+           (frame.extensions or {}).get("context_epoch") if frame else None)
     if not hasattr(agent, "_voice_contexts"):
         agent._voice_contexts = {}
     if agent._voice_contexts.get(session) != key:
@@ -84,33 +94,40 @@ async def stream_answer(agent, request, frame):
     source_ref = None
     display_text = None
     used_screen = False
-    if explicit or (text is None and (frame is None or not agent.llm_client.is_configured)):
-        local = None if explicit else build_local_advisory(frame, request.question, games_dir=agent.knowledge_engine.games_dir)
+    if text is None and not explicit:
+        local = build_local_advisory(frame, request.question, games_dir=agent.knowledge_engine.games_dir)
         if local:
-            text = local.tiers[request.hint_level].body
+            hint = local.tiers[request.hint_level]
+            text, source_ref = hint.body, hint.source_ref
+    if explicit or (text is None and (frame is None or not agent.llm_client.is_configured)):
+        request.web_search = explicit
+        online = await agent.search_answer(request, session)
+        if online is not None:
+            text = online.hud_hint.body
+            source_ref = online.hud_hint.source_ref
+            if source_ref and not re.search(r"[\u3400-\u9fff]", text.split("\n")[0].removeprefix("Steam 社区 · ")):
+                display_text = text
+                text = "已查到社区攻略，原文和来源已显示在浮窗。"
         else:
-            request.web_search = explicit
-            online = await agent.search_answer(request, session)
-            if online is not None:
-                text = online.hud_hint.body
-                source_ref = online.hud_hint.source_ref
-                if source_ref and not re.search(r"[\u3400-\u9fff]", text.split("\n")[0].removeprefix("Steam 社区 · ")):
-                    display_text = text
-                    text = "已查到社区攻略，原文和来源已显示在浮窗。"
-            else:
-                text = "请说出物品、区域或机关的具体名称。也可以按 F9 输入名称。"
+            text = "请说出物品、区域或机关的具体名称。也可以按 F9 输入名称。"
     if text is None:
         context = agent.knowledge_engine.build_context(frame, query=request.question, hint_level=request.hint_level)
         summary = {
             "question": request.question, "hint_level": request.hint_level,
             "region": frame.region.model_dump() if frame.region else None,
-            "pose": frame.pose.model_dump() if frame.pose else None,
             "economy": frame.economy.model_dump() if frame.economy else None,
-            "vitals": frame.vitals.model_dump() if frame.vitals else None,
+            "vitals": frame.vitals.model_dump(exclude={"extra"}) if frame.vitals else None,
             "session": frame.session.model_dump() if frame.session else None,
             "extensions": summarize_extensions(frame.extensions),
             "recent_hud_hint": request.recent_hud_hint,
-            "knowledge": {key: context.get(key) for key in ("matched_cards", "active_story_node", "poi_match")},
+            "knowledge": {
+                "matched_cards": context.get("matched_cards"),
+                "active_story_node": {k: v for k, v in (context.get("active_story_node") or {}).items()
+                                      if k in {"title", "hints", "missables"}} or None,
+                "matched_enemies": [{k: row.get(k) for k in ("name", "strategy")}
+                                    for row in (context.get("matched_enemies") or [])[:2]],
+                "poi_match": relative_pois(context.get("poi_match")),
+            },
         }
         messages = [{"role": "system", "content": SYSTEM}]
         messages.extend(list(agent._sessions.get(session, []))[-4:])

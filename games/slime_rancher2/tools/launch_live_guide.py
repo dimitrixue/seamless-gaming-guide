@@ -65,7 +65,7 @@ def launch(args) -> int:
                           "voice_dependencies": all(find_spec(name) for name in ("pyaudio", "sherpa_onnx", "numpy")),
                           "asr_model_ready": all((RUNTIME / "voice" / name).is_file() for name in
                                                  ("encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt")),
-                          "voice_key": load_hotkey_bindings().voice_ptt,
+                          "voice_key": load_hotkey_bindings().voice_assistant,
                           "guide_key": load_hotkey_bindings().progressive_guide, "server": SERVER, "healthy": healthy, "snapshot_exists": path.is_file(),
                           "connected": bool(connection.get("connected")), "hz": connection.get("hz"),
                           "subscriber_count": status.get("subscriber_count"),

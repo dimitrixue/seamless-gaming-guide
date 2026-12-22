@@ -20,7 +20,7 @@ def search(query: str, intent: str, level: str, slots: list[dict] | None, entry_
     for entry in CATALOG:
         if intent not in ("any", entry["type"]) or (entry_id and entry["id"] != entry_id):
             continue
-        aliases = (entry["name"], entry["english_name"], *entry["aliases"])
+        aliases = (entry["name"], entry["english_name"], *entry["aliases"], *entry.get("confirm_keywords", []))
         score = max((len(item_key(alias)) for alias in aliases if item_key(alias) in query_key), default=0)
         if score:
             matches.append((score, entry))

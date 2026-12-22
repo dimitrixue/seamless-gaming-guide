@@ -44,9 +44,11 @@ def export(destination: Path | None = None) -> None:
     sources = {"native": "仓库已有 treasure_pods.json 中具备游戏原生 ID 和三维位置的 46 个固定地标。",
                "community": "https://sr2interactivemap.com/ （来源点位目录；未打包网站图片、原始JS或无许可证的大型dump）",
                "guides": "各卡片 source_ref 保留 Wiki 来源，配方未核对部分继续标为待验证。"}
-    # No verified objective IDs/ordered unlock state yet: keep graph truly empty so
-    # the guide agent can detect knowledge gaps and use on-demand visual fallback.
-    for name, value in {"config": config, "cards": cards, "pois": pois, "story_graph": [], "enemies": [], "sources": sources}.items():
+    # Hand-authored, zone-scoped entries are canonical. Never overwrite them with empty exports.
+    tables = {"config": config, "cards": cards, "pois": pois, "sources": sources}
+    for name in ("story_graph", "enemies"):
+        tables[name] = json.loads((GAME / "knowledge" / f"{name}.json").read_text(encoding="utf-8"))
+    for name, value in tables.items():
         (destination / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

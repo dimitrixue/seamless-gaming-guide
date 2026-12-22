@@ -4,7 +4,7 @@
 
 | 快捷键 | 用法 |
 | --- | --- |
-| Alt+G | 有已确认的未开启藏宝球时，依次显示大致方向、接近方法、完整步骤。前两级使用八方向，最后一级精确指向。 |
+| Alt+Q（本机配置） | 有已确认的未开启藏宝球时，依次显示大致方向、接近方法、完整步骤。前两级使用八方向，最后一级精确指向。 |
 | Alt+H | 开关左侧收集面板。根据玩家移动和朝向刷新距离、方向和高度，自动移除已开启的球。 |
 | F1 | 按住说话，松开发送。再次按住可打断上一轮播报。 |
 | F2 | 收起主提示文字，继续播报。 |
@@ -30,7 +30,7 @@ python -m venv .venv
 dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj "-p:GameDir=D:/steam/steamapps/common/Slime Rancher 2"
 ~~~
 
-备份现有插件后，把 plugin/bin/Debug/net6.0/SR2ReadOnlyBridge.dll 放入游戏 Mods 目录。只部署该 DLL，工程与知识库留在仓库。Newbucks、存档身份和藏宝球同步需要 Starlight。新版启动器要求 0.5.0 的文件通道，0.4.0 的旧 HTTP 推送无法直接使用。
+备份现有插件后，把 plugin/bin/Debug/net6.0/SR2ReadOnlyBridge.dll 放入游戏 Mods 目录。只部署该 DLL，工程与知识库留在仓库。Newbucks、存档身份和藏宝球同步需要 Starlight。新版启动器要求 0.5.0 及以上的文件通道，0.4.0 的旧 HTTP 推送无法直接使用。
 
 ~~~powershell
 .venv/Scripts/python.exe -m games.slime_rancher2.tools.launch_live_guide
@@ -43,10 +43,10 @@ dotnet build games/slime_rancher2/plugin/SR2ReadOnlyBridge.csproj "-p:GameDir=D:
 
 ## 数据与覆盖范围
 
-- 只读插件在游戏线程读取原生模型，位置、朝向、背包与币值每 0.5 秒采样，藏宝球每 2 秒采样。后台线程以临时文件原子替换 %LOCALAPPDATA%/YinLuRen/sr2/snapshot.json。可在游戏与适配器设置相同的 SR2_BRIDGE_SNAPSHOT_PATH 绝对路径。
+- 只读插件在游戏线程读取原生模型，0.5.1 增加主镜头偏航角、血量与体力。镜头不可用时退回角色朝向，生命值或体力不可用时留空。位置、朝向、生命值、体力、背包与币值每 0.5 秒采样，藏宝球每 2 秒采样。后台线程以临时文件原子替换 %LOCALAPPDATA%/YinLuRen/sr2/snapshot.json。可在游戏与适配器设置相同的 SR2_BRIDGE_SNAPSHOT_PATH 绝对路径。
 - 本机原始文件含存档名。适配器验证身份、时间和数值，用哈希隔离存档，向 /api/v1/telemetry 发送标准 v1.0 帧。仅上报当前区域已确认未开启、具备三维坐标的候选及有限的开启摘要。缺失或过期不会认定已收集。超过 3 秒没有遥测，浮窗撤掉旧导航。
 - 社区目录有 107 项，其中温室 3、彩虹原野 16、灰烬山谷 27 具备原生坐标。共享知识库共 46 项。星光滨岸、粉雪崖及灰烬山谷余下 6 项仍需核对。箭头表示三维目标的水平方位，距离为直线距离，无法判断绕路、洞口和通行条件。
-- 温室和彩虹原野共享 Unity 场景。灰烬山谷使用 environmentGorge，灰色迷宫使用 coreSceneLabyrinth。未确认的场景不推断区域。chapter 仅表示当前区域能证明的最低知识阶段，未知时不释放攻略卡。未核实全局解锁顺序和目标 ID，故事图与敌人库保留空数组。
+- 温室和彩虹原野共享 Unity 场景。灰烬山谷使用 environmentGorge，灰色迷宫使用 coreSceneLabyrinth。未确认的场景不推断区域。chapter 仅表示当前区域能证明的最低知识阶段，未知时不释放攻略卡。故事图按五个探索区域提供分层建议，不推定任务 ID 和戈多完成状态。焦油怪和狂暴史莱姆支持按名称查询。彩虹原野与粉雪崖尚无独立验证的场景映射。
 - [地图校准](survey.py) 使用统一状态接口，本机底图仅覆盖温室和彩虹原野部分范围。至少 6 个拟合点和 3 个独立检查点，误差上限为图宽的 2%。不将这张底图外推至其他岛屿。
 
 ## 跑图与验收

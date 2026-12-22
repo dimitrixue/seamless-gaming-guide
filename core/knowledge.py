@@ -57,6 +57,7 @@ class KnowledgePackConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     game_id: str = Field(min_length=1)
+    currency_names: dict[str, str] = Field(default_factory=dict)
     unknown_chapter_policy: Literal["allow", "withhold"] = "allow"
     zone_group_divisor: int | None = None
     zone_names: dict[str, str] = Field(default_factory=dict)

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from math import dist
 
+from core.knowledge import FileKnowledgeEngine
+
 from core.advisory import LocalAdvisory
 from core.models import HudHint, TelemetryFrame, compute_relative_bearing_deg
 from core.poi_matcher import SpatialAnchor, render_inline_spatial_text
@@ -11,8 +13,25 @@ from games.slime_rancher2.regions import REGIONAL_STAGE
 from games.slime_rancher2.guide import catalog_entry, search
 
 
+_knowledge = FileKnowledgeEngine()
+
+
 def _catalog_answer(frame: TelemetryFrame, query: str) -> LocalAdvisory | None:
-    slots = frame.extensions.get("vacpack_slots")
+    if frame.region and isinstance(frame.region.chapter, int):
+        pack = _knowledge.load_pack(frame.game_id)
+        candidates = [(e, e.name, [e.name, *e.aliases]) for e in pack.enemies
+                      if frame.region.chapter >= e.first_chapter]
+        candidates.extend((node, node.title, getattr(node, "keywords", [])) for node in pack.story_nodes
+                          if frame.region.chapter >= node.chapter
+                          and frame.region.zone_id in (node.preferred_zone_ids or []))
+        for guide, title, terms in candidates:
+            if any(term.casefold() in query.casefold() for term in terms):
+                return LocalAdvisory(tiers={
+                    level: HudHint(game_id=frame.game_id, hint_level=level, title=title,
+                                   body=body, source_ref=guide.source_ref if level == "walkthrough" else None)
+                    for level, body in guide.hints.model_dump().items()
+                })
+    slots = (frame.extensions or {}).get("vacpack_slots")
     matches = search(query, "any", "direction", slots)
     if not matches:
         return None
@@ -30,7 +49,9 @@ def _catalog_answer(frame: TelemetryFrame, query: str) -> LocalAdvisory | None:
     current = frame.region.zone_id
     if zones and current not in zones and not ({"rainbow-fields", "conservatory"} & set(zones)):
         return None
-    confirmed = "三座石像" in query and current == "ember-valley"
+    confirmed = (current in entry.get("confirm_regions", ())
+                 and any(word and word.casefold() in query.casefold()
+                         for word in entry.get("confirm_keywords", ())))
     tiers = {}
     for level in ("direction", "approach", "walkthrough"):
         result = search(query, "any", level, slots, entry["id"], confirmed=confirmed)[0]
@@ -66,8 +87,11 @@ def build_local_advisory(frame: TelemetryFrame, query: str = "") -> LocalAdvisor
                                             (entity.position.x, entity.position.y, entity.position.z)))
     anchor_id = f"live:{pod.id}"
     bearing = None
-    if frame.pose.heading_yaw_deg is not None:
-        bearing = compute_relative_bearing_deg(player, frame.pose.heading_yaw_deg, pod.position, frame.pose.coord_system)
+    yaw = frame.pose.camera.yaw_deg if frame.pose.camera else None
+    if yaw is None:
+        yaw = frame.pose.heading_yaw_deg
+    if yaw is not None:
+        bearing = compute_relative_bearing_deg(player, yaw, pod.position, frame.pose.coord_system)
     coarse = ((round(bearing / 45) * 45 + 180) % 360) - 180 if bearing is not None else None
     bodies = {
         "direction": "附近有游戏确认未开启的藏宝球，可先观察周围可到达的平台。",

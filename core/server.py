@@ -62,6 +62,11 @@ def create_app(
     app[KNOWLEDGE_KEY] = knowledge_engine
     app[SCREEN_CAPTURE_KEY] = screen_service
     app[GUIDE_AGENT_KEY] = agent
+    if isinstance(agent, LlmGuideAgent):
+        async def close_search(_app):
+            await agent.guide_search.close()
+        app.on_cleanup.append(close_search)
+
     discovery: DiscoveryRecorder | None = None
     if discovery_dir is not None:
         discovery = DiscoveryRecorder(discovery_dir)

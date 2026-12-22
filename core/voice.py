@@ -3,6 +3,7 @@ import asyncio
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 import re
 import time
@@ -14,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from core.adapter_base import GAMES_DIR, discover_manifests
 from core.freshness import frame_age_sec, telemetry_timeout
 from core.interfaces import GuideRequest
-from core.models import HudHint
+from core.models import HudHint, MetaInfo
 
 RUNTIME = Path(__file__).resolve().parents[1] / "data/runtime"
 
@@ -59,9 +60,13 @@ def fresh_frame(hub, game_id, games_dir=GAMES_DIR):
     manifest = (discover_manifests(games_dir).get(game_id) or {}).get("manifest") or {}
     age = frame_age_sec(frame)
     received = hub.health_snapshot().get("connected_games", {}).get(game_id, {}).get("last_seen_age_sec")
-    source_age = (frame.meta or {}).get("source_age_sec", 0)
-    if ((frame.meta or {}).get("error") or age is None or received is None or age < -2
-            or not isinstance(source_age, (int, float)) or source_age < 0
+    if frame.meta is not None and not isinstance(frame.meta, MetaInfo):
+        return None
+    source_age = frame.meta.source_age_sec if frame.meta else None
+    if source_age is None:
+        source_age = 0.0
+    if ((frame.meta and frame.meta.error) or age is None or received is None or age < -2
+            or not math.isfinite(source_age) or source_age < 0
             or max(age, source_age + received) > min(5, telemetry_timeout(manifest))):
         return None
     return frame

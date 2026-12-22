@@ -24,7 +24,7 @@ def duck_game(process_names, percent):
                 if session.Process and session.Process.name().lower() in targets:
                     volume = session.SimpleAudioVolume
                     before = volume.GetMasterVolume()
-                    after = before * percent / 100
+                    after = before * (1 - percent / 100)
                     volume.SetMasterVolume(after, None)
                     changed.append((volume, before, after))
             except Exception:
@@ -47,6 +47,28 @@ class VoiceAudio:
         self.lock = None
         self.closing = False
         self.active = 0
+        self._audio = None
+        self._shutdown_queued = False
+
+    def _device(self):
+        import pyaudio
+        if self._audio is None:
+            self._audio = pyaudio.PyAudio()
+        return self._audio
+
+    def _terminate(self):
+        if self._audio is not None:
+            self._audio.terminate()
+            self._audio = None
+
+    def _finish_worker(self):
+        if not self._shutdown_queued:
+            self._shutdown_queued = True
+            self.worker.submit(self._terminate)
+            self.worker.shutdown(wait=False)
+
+    def _write(self, data):
+        self.output.write(data, exception_on_underflow=False)
 
     def warmup(self):
         import sherpa_onnx
@@ -82,10 +104,11 @@ class VoiceAudio:
             self.recognizer.decode_stream(stream)
         return self.recognizer.get_result(stream)
 
-    def record(self, release, interrupted, partial):
+    def record(self, release, interrupted, partial, peak=None):
+        import numpy as np
         import pyaudio
         self.warmup()
-        audio = pyaudio.PyAudio()
+        audio = self._device()
         stream = None
         try:
             if release.is_set() or interrupted.is_set():
@@ -95,13 +118,18 @@ class VoiceAudio:
             deadline = time.monotonic() + 30
             def blocks():
                 while not release.is_set() and not interrupted.is_set() and time.monotonic() < deadline:
-                    yield stream.read(640, exception_on_overflow=False)
+                    block = stream.read(640, exception_on_overflow=False)
+                    if peak and block:
+                        samples = np.frombuffer(block, dtype=np.int16).astype(np.int32)
+                        peak(float(np.abs(samples).max()) / 32768)
+                    yield block
             return self.transcribe(blocks(), partial).strip()
         finally:
             if stream:
-                stream.stop_stream()
-                stream.close()
-            audio.terminate()
+                try:
+                    stream.stop_stream()
+                finally:
+                    stream.close()
 
     def prepare(self):
         import pyaudio
@@ -110,8 +138,7 @@ class VoiceAudio:
         try:
             comtypes.CoInitialize()
             self.stack.callback(comtypes.CoUninitialize)
-            audio = pyaudio.PyAudio()
-            self.stack.callback(audio.terminate)
+            audio = self._device()
             self.output = audio.open(format=pyaudio.paInt16, channels=1, rate=24000, output=True,
                                      frames_per_buffer=480)
             self.stack.callback(self.output.close)
@@ -135,7 +162,7 @@ class VoiceAudio:
         finally:
             self.active -= 1
             if self.closing and not self.active:
-                self.worker.shutdown(wait=False, cancel_futures=True)
+                self._finish_worker()
 
     async def _run(self, server, turn, settings, release, interrupted, emit, process_names):
         # No recordings leave this process. Only the recognized question is sent.
@@ -149,7 +176,8 @@ class VoiceAudio:
             try:
                 question = await loop.run_in_executor(
                     self.worker, self.record, release, interrupted,
-                    lambda text: emit({"kind": "partial", "text": text}))
+                    lambda text: emit({"kind": "partial", "text": text}),
+                    lambda peak: emit({"kind": "peak", "value": peak}))
                 if interrupted.is_set():
                     return
                 if not question:
@@ -185,7 +213,10 @@ class VoiceAudio:
                 data = tail + block
                 tail = data[len(data) // 2 * 2:]
                 data = data[:len(data) // 2 * 2]
+                if not data:
+                    continue
                 if not started:
+                    emit({"kind": "speaking"})
                     started = True
                     emit({"kind": "latency", "first_audio_write_ms": round((time.monotonic() - request_started) * 1000)})
                     await loop.run_in_executor(self.worker, self.start_duck, process_names, settings.duck_percent)
@@ -193,7 +224,7 @@ class VoiceAudio:
                     if interrupted.is_set():
                         return
                     try:
-                        await loop.run_in_executor(self.worker, self.output.write, data[index:index + 960])
+                        await loop.run_in_executor(self.worker, self._write, data[index:index + 960])
                     except Exception:
                         enabled = False
                         break
@@ -246,9 +277,9 @@ class VoiceAudio:
         finally:
             self.active -= 1
             if self.closing and not self.active:
-                self.worker.shutdown(wait=False, cancel_futures=True)
+                self._finish_worker()
 
     def shutdown(self):
         self.closing = True
         if not self.active:
-            self.worker.shutdown(wait=False, cancel_futures=True)
+            self._finish_worker()

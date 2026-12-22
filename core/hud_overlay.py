@@ -16,7 +16,7 @@ from typing import Any
 
 import aiohttp
 from PyQt6.QtCore import (
-    QLockFile,
+    QLockFile, QEasingCurve, QSize, QPointF, QRectF,
     QObject,
     QPoint,
     QRect,
@@ -25,6 +25,7 @@ from PyQt6.QtCore import (
     QPropertyAnimation,
     pyqtSignal,
 )
+from PyQt6.QtGui import QBrush, QFontDatabase, QFontMetrics, QLinearGradient, QPainterPath, QRadialGradient
 from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
@@ -162,6 +163,18 @@ class ThemeSpec:
         self.danger = parse_css_color(pal.get("danger"), "#E05252")
         self.safe = parse_css_color(pal.get("safe"), "#4FB382")
 
+        self.background_bottom = self.background.darker(115)
+        self.background_bottom.setAlpha(min(255, self.background.alpha() + 18))
+        if pal.get("background_bottom"):
+            self.background_bottom = parse_css_color(pal["background_bottom"])
+        stops = pal.get("border_gradient")
+        if isinstance(stops, list) and len(stops) >= 2 and all(isinstance(s, str) for s in stops):
+            self.light_gradient = [parse_css_color(s, self.border.name()) for s in stops]
+            self.border_gradient = [_alpha(c, round(c.alpha() * .66)) for c in self.light_gradient]
+        else:
+            self.border_gradient = [self.border, self.border]
+            self.light_gradient = [self.accent, self.safe]
+
         self.font_family = _pick_primary_font(typo.get("font_family"), "Microsoft YaHei UI")
         self.mono_font = _pick_primary_font(typo.get("mono_font"), "Cascadia Mono")
         self.corner_radius_px = max(0, int(ov.get("corner_radius_px") or 0))
@@ -228,68 +241,285 @@ def _build_tray_icon(accent: QColor | None = None) -> QIcon:
     return QIcon(pm)
 
 
-class CompassArrowWidget(QWidget):
-    """Rotating directional bearing widget styled with the active game theme."""
+def _alpha(color, alpha):
+    result = QColor(color)
+    result.setAlpha(alpha)
+    return result
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+
+def _gradient(width, colors):
+    brush = QLinearGradient(0, 0, width, 0)
+    for i, color in enumerate(colors):
+        brush.setColorAt(i / (len(colors) - 1), color)
+    return brush
+
+
+class _OverlayWindow(QWidget):
+    """Shared glass, clipping and entrance animation for both click-through panels."""
+
+    def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedSize(46, 46)
-        self._bearing_deg: float | None = None
-        self._accent = QColor("#D49B38")
-        self._border = QColor("#594A32")
-        self._text = QColor("#ECE6DA")
+        # On Windows the offscreen backend can start with an empty font database.
+        if sys.platform == "win32" and QApplication.platformName() == "offscreen" and not QFontDatabase.families():
+            fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+            for file in ("msyh.ttc", "msyhbd.ttc", "consola.ttf", "consolab.ttf", "seguisym.ttf"):
+                QFontDatabase.addApplicationFont(str(fonts / file))
+        self._entrance = QPropertyAnimation(self, b"windowOpacity", self)
+        self._entrance.setDuration(180)
+        self._entrance.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._entrance.setStartValue(0.0)
+        self._entrance.setEndValue(.98)
+        self._divider = QWidget(self)
+        self._divider.setFixedHeight(1)
 
-    def set_theme(self, theme: ThemeSpec) -> None:
-        self._accent = theme.accent
-        self._border = theme.border
-        self._text = theme.text_primary
+    def showEvent(self, event):
+        super().showEvent(event)
+        _set_win32_clickthrough(int(self.winId()))
+        self._track_timer.start()
+        self._entrance.start()
+
+    def hideEvent(self, event):
+        self._entrance.stop()
+        self._track_timer.stop()
+        super().hideEvent(event)
+
+    def paintEvent(self, event):
+        t = self._theme
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        bw = t.border_width_px
+        r = QRectF(self.rect()).adjusted(bw / 2, bw / 2, -bw / 2, -bw / 2)
+        path = QPainterPath()
+        path.addRoundedRect(r, t.corner_radius_px, t.corner_radius_px)
+        p.save()
+        p.setClipPath(path)
+        fill = QLinearGradient(0, 0, 0, r.height())
+        fill.setColorAt(0, t.background)
+        fill.setColorAt(1, t.background_bottom)
+        p.fillRect(r, fill)
+        if t.scanline_opacity:
+            p.setPen(QColor(255, 255, 255, round(t.scanline_opacity * 120)))
+            for y in range(4, self.height() - 8, 4):
+                p.drawLine(0, y, self.width(), y)
+        p.fillRect(0, bw, self.width(), 1, QColor(255, 255, 255, 28))
+        line = self._divider.geometry()
+        clear = QColor(255, 255, 255, 0)
+        p.fillRect(line, _gradient(self.width(), [clear, QColor(255, 255, 255, 64), clear]))
+        if getattr(self, "_show_ttl_bar", False):
+            inset = max(18, t.corner_radius_px)
+            track = QRectF(inset, self.height() - 8, self.width() - inset * 2, 2.5)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(255, 255, 255, 28))
+            p.drawRoundedRect(track, 1.25, 1.25)
+            track.setWidth(track.width() * min(1, max(0, self._ttl_ratio)))
+            if track.width() > 0:
+                colors = ([t.warning, t.accent] if self._ttl_ratio * self._ttl_total_ms <= self._fade_window_ms
+                          else t.light_gradient)
+                p.setBrush(_gradient(track.right(), colors))
+                p.drawRoundedRect(track, 1.25, 1.25)
+        p.restore()
+        p.setPen(QPen(QBrush(_gradient(self.width(), t.border_gradient)), bw))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(path)
+        p.end()
+
+
+def _badge(label, theme, color, solid=False):
+    label.setFont(QFont(theme.font_family, 9, QFont.Weight.DemiBold))
+    label.setFixedHeight(max(22, label.fontMetrics().height() + 4))
+    fg = "#11162B" if solid else color.name()
+    bg = color.name() if solid else "rgba(255,255,255,20)"
+    label.setStyleSheet(f"color:{fg};background:{bg};padding:2px 9px;border-radius:9px;")
+
+
+class _DetailCard(QLabel):
+    def style_card(self, theme, accent):
+        self._stripe = accent
+        self.setFont(QFont(theme.font_family, 9))
+        self.setStyleSheet(f"color:{theme.text_primary.name()};background:rgba{theme.surface.getRgb()};"
+                           "border-radius:8px;padding:8px 10px;")
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(self._stripe)
+        p.drawRoundedRect(QRectF(0, 6, 3, self.height() - 12), 1.5, 1.5)
+        p.end()
+
+
+class _KeyBar(QWidget):
+    """Wrap whole shortcut/action pairs when a narrow window or long binding needs it."""
+
+    def set_keys(self, theme, pairs):
+        self.theme = theme
+        self.key_font = QFont(theme.mono_font, 9, QFont.Weight.DemiBold)
+        self.setFont(QFont(theme.font_family, 9))
+        fm = QFontMetrics(self.key_font)
+        self.row_height = max(fm.height(), self.fontMetrics().height()) + 8
+        self.keys = [(key, text, fm.horizontalAdvance(key) + 12, self.fontMetrics().horizontalAdvance(text))
+                     for key, text in pairs]
+        policy = self.sizePolicy()
+        policy.setHeightForWidth(True)
+        policy.setVerticalPolicy(policy.Policy.Preferred)
+        self.setSizePolicy(policy)
+        self.updateGeometry()
         self.update()
 
-    def set_bearing(self, bearing_deg: float | None) -> None:
+    def hasHeightForWidth(self):
+        return True
+
+    def sizeHint(self):
+        return QSize(200, self.row_height)
+
+    def heightForWidth(self, width):
+        return self._layout(width)
+
+    def _layout(self, width, p=None):
+        x = y = 0
+        for key, text, kw, tw in self.keys:
+            needed = kw + tw + 5
+            if x and x + needed > width:
+                x = 0
+                y += self.row_height + 4
+            if p:
+                rect = QRectF(x + .5, y + .5, kw - 1, self.row_height - 1)
+                p.setBrush(QColor(255, 255, 255, 22))
+                p.setPen(QPen(QColor(255, 255, 255, 52), 1))
+                p.drawRoundedRect(rect, 5, 5)
+                p.setFont(self.key_font)
+                p.setPen(self.theme.text_primary)
+                p.drawText(rect, Qt.AlignmentFlag.AlignCenter, key)
+                p.setFont(self.font())
+                p.setPen(self.theme.text_muted)
+                p.drawText(QRectF(x + kw + 5, y, tw + 1, self.row_height), Qt.AlignmentFlag.AlignCenter, text)
+            x += needed + 11
+        return y + self.row_height
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        self._layout(self.width(), p)
+        p.end()
+
+
+class CompassArrowWidget(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(58, 58)
+        self._bearing_deg = None
+        self._angle = 0.
+        self._timer = QTimer(self)
+        self._timer.setInterval(16)
+        self._timer.timeout.connect(self._step)
+        self.set_theme(ThemeSpec())
+
+    def set_theme(self, theme):
+        self._theme = theme
+        self.update()
+
+    def set_bearing(self, bearing_deg):
+        previous = self._bearing_deg
         self._bearing_deg = bearing_deg
         self.setVisible(bearing_deg is not None)
+        if bearing_deg is None:
+            self._timer.stop()
+        elif previous is None or not self.isVisible():
+            self._angle = bearing_deg
+        else:
+            self._timer.start()
         self.update()
 
-    def paintEvent(self, _event: Any) -> None:
+    def _step(self):
+        # Wrap the delta to take the short way across north.
+        delta = (self._bearing_deg - self._angle + 180) % 360 - 180
+        if abs(delta) < .25 or not self.isVisible():
+            self._angle = self._bearing_deg
+            self._timer.stop()
+        else:
+            self._angle += delta * .25
+        self.update()
+
+    def paintEvent(self, event):
         if self._bearing_deg is None:
             return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        cx, cy = self.width() / 2.0, self.height() / 2.0
-        radius = 19.0
-
-        ring_pen = QPen(self._border, 1.5)
-        painter.setPen(ring_pen)
-        painter.setBrush(QColor(0, 0, 0, 70))
-        painter.drawEllipse(QPoint(int(cx), int(cy)), int(radius), int(radius))
-
-        # Subtle forward tick at top
-        painter.setPen(QPen(self._text, 1.2))
-        painter.drawLine(int(cx), int(cy - radius), int(cx), int(cy - radius + 4))
-
-        # Arrow rotated by bearing_deg (0=up, +90=right, -90=left)
-        painter.save()
-        painter.translate(cx, cy)
-        painter.rotate(self._bearing_deg)
-        from PyQt6.QtGui import QPolygonF
-        from PyQt6.QtCore import QPointF
-
-        arrow = QPolygonF(
-            [
-                QPointF(0.0, -13.5),
-                QPointF(7.5, 10.0),
-                QPointF(0.0, 5.0),
-                QPointF(-7.5, 10.0),
-            ]
-        )
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(self._accent)
-        painter.drawPolygon(arrow)
-        painter.restore()
-        painter.end()
+        t = self._theme
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.translate(29, 29)
+        glow = QRadialGradient(0, 0, 27)
+        glow.setColorAt(0, _alpha(t.accent, 85))
+        glow.setColorAt(1, _alpha(t.accent, 0))
+        p.setBrush(glow)
+        p.setPen(QPen(_alpha(t.border, 126), 1))
+        p.drawEllipse(QPointF(), 24, 24)
+        for i in range(4):
+            p.setPen(QPen(_alpha(t.text_primary, 210 if i == 0 else 110), 1.5))
+            p.drawLine(0, -26, 0, -21)
+            p.rotate(90)
+        p.rotate(self._angle)
+        arrow = QPainterPath(QPointF(0, -17))
+        arrow.quadTo(6, -5, 10, 13)
+        arrow.lineTo(0, 7)
+        arrow.lineTo(-10, 13)
+        arrow.quadTo(-6, -5, 0, -17)
+        fill = QLinearGradient(0, -17, 0, 13)
+        fill.setColorAt(0, t.text_primary)
+        fill.setColorAt(.6, t.accent)
+        fill.setColorAt(1, t.light_gradient[1])
+        p.fillPath(arrow, fill)
+        p.end()
 
 
-class HudOverlayWindow(QWidget):
+class _VoiceWave(QWidget):
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setFixedSize(44, 24)
+        self.phase = None
+        self.peak = 0.
+        self._timer = QTimer(self)
+        self._timer.setInterval(33)
+        self._timer.timeout.connect(self._tick)
+        self.hide()
+
+    def set_phase(self, phase):
+        if phase != self.phase:
+            self.phase = phase
+            self.peak = 0.
+            self.setVisible(bool(phase))
+            self.update()
+
+    def showEvent(self, event):
+        self._timer.start()
+
+    def hideEvent(self, event):
+        self._timer.stop()
+
+    def _tick(self):
+        self.peak *= .86
+        self.update()
+
+    def paintEvent(self, event):
+        t = self.parentWidget()._theme
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(_gradient(self.width(), t.light_gradient))
+        now = time.monotonic()
+        for i in range(5):
+            if self.phase == "listening":
+                level = min(1., math.sqrt(self.peak) * 1.65) * (.78 + .22 * math.sin(now * 12 + i * 2))
+            elif self.phase == "thinking":
+                level = .34 + .24 * math.sin(now * 3)
+            else:
+                level = .55 + .43 * math.sin(now * 8 - i * 1.1)
+            height = 4 + 18 * level * (1 - abs(i - 2) * .16)
+            p.drawRoundedRect(QRectF(4 + 8 * i, 12 - height / 2, 4, height), 2, 2)
+        p.end()
+
+
+class HudOverlayWindow(_OverlayWindow):
     """Game-theme-adaptive, transparent, click-through overlay window."""
 
     became_hidden = pyqtSignal()
@@ -345,8 +575,8 @@ class HudOverlayWindow(QWidget):
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
-        root.setContentsMargins(14, 12, 14, 14)
-        root.setSpacing(6)
+        root.setContentsMargins(18, 16, 18, 18)
+        root.setSpacing(10)
 
         # Header badges
         header = QHBoxLayout()
@@ -360,9 +590,12 @@ class HudOverlayWindow(QWidget):
         header.addWidget(self._game_badge)
         header.addWidget(self._zone_badge)
         header.addStretch(1)
+        self._wave = _VoiceWave(self)
+        header.addWidget(self._wave)
         header.addWidget(self._vlm_badge)
         header.addWidget(self._tier_badge)
         root.addLayout(header)
+        root.addWidget(self._divider)
 
         # Content row: compass + title/body
         body_row = QHBoxLayout()
@@ -385,21 +618,27 @@ class HudOverlayWindow(QWidget):
         root.addLayout(body_row)
 
         # Dedicated Elite / Boss tactics block (hidden when no high-threat match)
-        self._enemy_label = QLabel("")
+        self._enemy_label = _DetailCard()
         self._enemy_label.setWordWrap(True)
         self._enemy_label.setTextFormat(Qt.TextFormat.RichText)
         self._enemy_label.setVisible(False)
         root.addWidget(self._enemy_label)
 
         # Missables strip
-        self._missables_label = QLabel("")
+        self._missables_label = _DetailCard()
         self._missables_label.setWordWrap(True)
         self._missables_label.setTextFormat(Qt.TextFormat.RichText)
         self._missables_label.setVisible(False)
         root.addWidget(self._missables_label)
 
+        self._source_label = _DetailCard()
+        self._source_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._source_label.setWordWrap(True)
+        self._source_label.hide()
+        root.addWidget(self._source_label)
+
         # Footer hotkey bar
-        self._footer_label = QLabel("")
+        self._footer_label = _KeyBar()
         root.addWidget(self._footer_label)
 
         self._refresh_footer_text()
@@ -410,9 +649,10 @@ class HudOverlayWindow(QWidget):
 
     def _refresh_footer_text(self) -> None:
         b = self._bindings
-        self._footer_label.setText(
-            f"{b.progressive_guide} 指路  ·  {b.quick_ask} 查攻略  ·  按住 {b.voice_ptt} 说话  ·  {b.toggle_collectibles} 收集"
-        )
+        self._footer_label.set_keys(self._theme, [
+            (b.progressive_guide, "指路"), (b.voice_assistant, "按住说话"),
+            (b.fade_hint, "收起"), (b.toggle_collectibles, "收集"), (b.quick_ask, "搜索"),
+        ])
 
     def apply_theme(
         self,
@@ -433,107 +673,45 @@ class HudOverlayWindow(QWidget):
         t = self._theme
         self._compass.set_theme(t)
 
-        title_font = QFont(t.font_family, 12, QFont.Weight.Bold)
-        body_font = QFont(t.font_family, 10)
-        meta_font = QFont(t.mono_font, 8)
+        _badge(self._game_badge, t, t.text_primary)
+        _badge(self._zone_badge, t, t.safe)
+        _badge(self._tier_badge, t, t.accent, solid=True)
+        _badge(self._vlm_badge, t, t.safe, solid=True)
+        self._title_label.setFont(QFont(t.font_family, 13, QFont.Weight.Bold))
+        self._body_label.setFont(QFont(t.font_family, 10))
+        for label in (self._title_label, self._body_label):
+            label.setStyleSheet(f"color:{t.text_primary.name()};background:transparent;")
+        self._enemy_label.style_card(t, t.danger)
+        self._missables_label.style_card(t, t.warning)
+        self._source_label.style_card(t, t.safe)
+        self._refresh_footer_text()
 
-        self._game_badge.setFont(meta_font)
-        self._zone_badge.setFont(meta_font)
-        self._tier_badge.setFont(meta_font)
-        self._vlm_badge.setFont(meta_font)
-        self._title_label.setFont(title_font)
-        self._body_label.setFont(body_font)
-        self._enemy_label.setFont(QFont(t.font_family, 9))
-        self._missables_label.setFont(QFont(t.font_family, 9))
-        self._footer_label.setFont(meta_font)
-
-        self._game_badge.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
-        self._zone_badge.setStyleSheet(
-            f"color: {t.accent.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
-        )
-        self._tier_badge.setStyleSheet(
-            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
-        )
-        self._vlm_badge.setStyleSheet(
-            f"color: #101216; background: {t.safe.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
-        )
-        self._title_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
-        self._body_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
-        self._enemy_label.setStyleSheet(
-            f"color: {t.text_primary.name()}; background: rgba(48, 14, 18, 170); padding: 6px 8px; "
-            f"border-left: 3px solid {t.danger.name()}; border-radius: 2px;"
-        )
-        self._missables_label.setStyleSheet(
-            f"color: {t.warning.name()}; background: rgba(0,0,0,55); padding: 4px 6px; "
-            f"border-left: 2px solid {t.warning.name()};"
-        )
-        self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
-
-    def showEvent(self, event: Any) -> None:
-        super().showEvent(event)
-        _set_win32_clickthrough(int(self.winId()))
-        if not self._track_timer.isActive():
-            self._track_timer.start()
-
-    def hideEvent(self, event: Any) -> None:
-        super().hideEvent(event)
-        self._track_timer.stop()
-
-    def paintEvent(self, _event: Any) -> None:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        t = self._theme
-        bw = t.border_width_px
-        rect = self.rect().adjusted(bw, bw, -bw, -bw)
-        radius = float(t.corner_radius_px)
-
-        painter.setBrush(t.background)
-        painter.setPen(QPen(t.border, bw))
-        painter.drawRoundedRect(rect, radius, radius)
-
-        # Accent top bar
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(t.accent)
-        painter.drawRect(rect.left() + 1, rect.top() + 1, max(1, rect.width() - 2), 2)
-
-        # Optional subtle scanlines (e.g., RE4 attache theme)
-        if t.scanline_opacity > 0:
-            line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
-            painter.setPen(line_color)
-            for y in range(rect.top() + 4, rect.bottom() - 8, 4):
-                painter.drawLine(rect.left() + 2, y, rect.right() - 2, y)
-
-        # Countdown light bar drawn cleanly inside bottom padding
-        if self._show_ttl_bar:
-            bar_x = rect.left() + 4
-            bar_w = max(1, rect.width() - 8)
-            bar_y = rect.bottom() - 5
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(255, 255, 255, 32))
-            painter.drawRoundedRect(bar_x, bar_y, bar_w, 3, 1.5, 1.5)
-            clamped_ratio = max(0.0, min(1.0, self._ttl_ratio))
-            fill_w = int(round(bar_w * clamped_ratio))
-            if fill_w > 0:
-                rem_ms = clamped_ratio * self._ttl_total_ms
-                bar_color = t.warning if rem_ms <= self._fade_window_ms else t.accent
-                painter.setBrush(bar_color)
-                painter.drawRoundedRect(bar_x, bar_y, fill_w, 3, 1.5, 1.5)
-        painter.end()
+    def set_voice_phase(self, phase):
+        self._wave.set_phase(phase)
+        if phase and not self._show_ttl_bar:
+            self._title_label.setText({"listening": "正在听", "thinking": "正在思考", "speaking": "正在播报"}[phase])
+        if self.isVisible():
+            self.reposition_to_target()
 
     def show_status(self, message: str) -> None:
         """Display an empty state without assigning an artificial game identity."""
         self.show_loading("direction", message)
         self._title_label.setText("引路人")
         self._zone_badge.hide()
-        self._tier_badge.clear()
+        self._tier_badge.hide()
+        self.reposition_to_target()
 
     def show_loading(self, level: HintLevel, message: str, *, used_screen: bool = False) -> None:
         tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
+        self._tier_badge.show()
         self._tier_badge.setText(tier_labels.get(level, level.upper()))
         self._vlm_badge.setVisible(used_screen)
         self._compass.set_bearing(None)
-        self._title_label.setText("正在分析当前局势...")
-        self._body_label.setText(html.escape(message).replace("\n", "<br/>"))
+        self._source_label.hide()
+        self._zone_badge.hide()
+        self._title_label.setText("正在分析当前局势…")
+        body = html.escape(message).replace("\n", "<br/>")
+        self._body_label.setText(f'<div style="line-height:150%">{body}</div>')
         self._enemy_label.setVisible(False)
         self._missables_label.setVisible(False)
         self._ttl_timer.stop()
@@ -598,7 +776,7 @@ class HudOverlayWindow(QWidget):
             body_html = html.escape(self._active_raw_body).replace("\n", "<br/>")
         if self._active_follow_up and self._active_hint_level != "walkthrough":
             body_html = f"{body_html}<br/><span style='color:{t.text_muted.name()};'>[提示] {html.escape(self._active_follow_up)}</span>"
-        return body_html
+        return f'<div style="line-height:150%">{body_html}</div>'
 
     def _format_missables_html(
         self,
@@ -747,6 +925,7 @@ class HudOverlayWindow(QWidget):
         zone_group_divisor: int | None = None,
     ) -> None:
         tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
+        self._tier_badge.show()
         self._tier_badge.setText(tier_labels.get(hint.hint_level, hint.hint_level.upper()))
         self._vlm_badge.setVisible(used_screen)
         if zone_label:
@@ -783,6 +962,15 @@ class HudOverlayWindow(QWidget):
                 live_bearing = st["bearing_deg"]
         self._compass.set_bearing(live_bearing)
         self._title_label.setText(hint.title)
+        source = (hint.source_ref or "").strip()
+        if source.startswith(("http://", "https://")):
+            from urllib.parse import urlsplit
+            try:
+                source = urlsplit(source).hostname or ""
+            except ValueError:
+                source = ""
+        self._source_label.setText("来源  ·  " + source[:90])
+        self._source_label.setVisible(bool(source))
 
         body_html = self._format_body_html(live_frame, zone_group_divisor)
         self._last_body_html = body_html
@@ -930,7 +1118,8 @@ class HudOverlayWindow(QWidget):
                 self.reposition_to_target()
 
     def _show_animated(self) -> None:
-        self.setWindowOpacity(0.98)
+        if self.isVisible() and self._entrance.state() != QPropertyAnimation.State.Running:
+            self.setWindowOpacity(.98)
         self.reposition_to_target()
         if not self.isVisible():
             self.show()
@@ -961,7 +1150,7 @@ class HudOverlayWindow(QWidget):
             return 0.0
         if remaining_ms <= self._fade_window_ms:
             self.setWindowOpacity(round(0.98 * (remaining_ms / self._fade_window_ms), 3))
-        elif abs(self.windowOpacity() - 0.98) > 0.01:
+        elif (now_mono is not None or self._entrance.state() != QPropertyAnimation.State.Running) and abs(self.windowOpacity() - 0.98) > 0.01:
             self.setWindowOpacity(0.98)
         self.update()
         return remaining_ms
@@ -1051,6 +1240,10 @@ def _fit_overlay_to_target(
         widget.setMaximumHeight(16777215)
     layout = widget.layout()
     if layout is not None:
+        footer = getattr(widget, "_footer_label", None)
+        if isinstance(footer, _KeyBar):
+            margins = layout.contentsMargins()
+            footer.setFixedHeight(footer.heightForWidth(hud_w - margins.left() - margins.right()))
         layout.activate()
     calc_h = (
         layout.totalHeightForWidth(hud_w)
@@ -1059,9 +1252,7 @@ def _fit_overlay_to_target(
     )
     req_h = max(
         calc_h,
-        layout.sizeHint().height() if layout is not None else 0,
         layout.minimumSize().height() if layout is not None else 0,
-        widget.sizeHint().height(),
     )
     max_h = max(180, target_logical.height() - 24)
     hud_h = max(96, min(req_h, max_h))
@@ -1085,7 +1276,7 @@ def _fit_overlay_to_target(
     return target_rect
 
 
-class CollectiblesOverlayWindow(QWidget):
+class CollectiblesOverlayWindow(_OverlayWindow):
     """Always-on, left-anchored live dynamic collectible navigator toggled by Alt+H."""
 
     def __init__(self, games_dir: Path | None = None) -> None:
@@ -1115,8 +1306,8 @@ class CollectiblesOverlayWindow(QWidget):
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
-        root.setContentsMargins(12, 10, 12, 10)
-        root.setSpacing(6)
+        root.setContentsMargins(16, 16, 16, 16)
+        root.setSpacing(10)
 
         header = QHBoxLayout()
         header.setSpacing(6)
@@ -1129,13 +1320,14 @@ class CollectiblesOverlayWindow(QWidget):
         header.addStretch(1)
         header.addWidget(self._count_badge)
         root.addLayout(header)
+        root.addWidget(self._divider)
 
-        self._list_label = QLabel("")
+        self._list_label = _DetailCard()
         self._list_label.setWordWrap(True)
         self._list_label.setTextFormat(Qt.TextFormat.RichText)
         root.addWidget(self._list_label)
 
-        self._footer_label = QLabel("")
+        self._footer_label = _KeyBar()
         root.addWidget(self._footer_label)
         self._refresh_footer_text()
 
@@ -1144,7 +1336,7 @@ class CollectiblesOverlayWindow(QWidget):
         self._refresh_footer_text()
 
     def _refresh_footer_text(self) -> None:
-        self._footer_label.setText(f"{self._bindings.toggle_collectibles} 关闭  ·  动态实时方位")
+        self._footer_label.set_keys(self._theme, [(self._bindings.toggle_collectibles, "收起导航")])
 
     def apply_theme(self, game_id: str, ui_theme: dict[str, Any] | None) -> None:
         self._current_game_id = game_id
@@ -1156,59 +1348,15 @@ class CollectiblesOverlayWindow(QWidget):
 
     def _apply_theme_styles(self) -> None:
         t = self._theme
-        meta_font = QFont(t.mono_font, 8)
-        self._title_badge.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
-        self._zone_badge.setFont(meta_font)
-        self._count_badge.setFont(meta_font)
-        self._list_label.setFont(QFont(t.font_family, 9))
-        self._footer_label.setFont(meta_font)
-
-        self._title_badge.setStyleSheet(f"color: {t.accent.name()}; background: transparent;")
-        self._zone_badge.setStyleSheet(
-            f"color: {t.text_primary.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
-        )
-        self._count_badge.setStyleSheet(
-            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
-        )
-        self._list_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
-        self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
-
-    def showEvent(self, event: Any) -> None:
-        super().showEvent(event)
-        _set_win32_clickthrough(int(self.winId()))
-        if not self._track_timer.isActive():
-            self._track_timer.start()
-
-    def hideEvent(self, event: Any) -> None:
-        super().hideEvent(event)
-        self._track_timer.stop()
+        _badge(self._title_badge, t, t.text_primary)
+        _badge(self._zone_badge, t, t.safe)
+        _badge(self._count_badge, t, t.accent, solid=True)
+        self._list_label.style_card(t, t.safe)
+        self._refresh_footer_text()
 
     def _track_game_window(self) -> None:
         if self.isVisible():
             self.reposition_to_target()
-
-    def paintEvent(self, _event: Any) -> None:
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        t = self._theme
-        bw = t.border_width_px
-        rect = self.rect().adjusted(bw, bw, -bw, -bw)
-        radius = float(t.corner_radius_px)
-
-        painter.setBrush(t.background)
-        painter.setPen(QPen(t.border, bw))
-        painter.drawRoundedRect(rect, radius, radius)
-
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(t.accent)
-        painter.drawRect(rect.left() + 1, rect.top() + 1, max(1, rect.width() - 2), 2)
-
-        if t.scanline_opacity > 0:
-            line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
-            painter.setPen(line_color)
-            for y in range(rect.top() + 4, rect.bottom() - 8, 4):
-                painter.drawLine(rect.left() + 2, y, rect.right() - 2, y)
-        painter.end()
 
     def render_snapshot(self, snapshot: CollectibleNavSnapshot | None) -> None:
         t = self._theme
@@ -1240,6 +1388,8 @@ class CollectiblesOverlayWindow(QWidget):
         for item in snapshot.items[:max_rows]:
             kind_txt = html.escape(item.kind_label)
             name_txt = html.escape(item.name)
+            kind_prefix = ("" if kind_txt in name_txt else
+                           f"<span style='color:{t.text_muted.name()};'>[{kind_txt}]</span> ")
             tag = format_compact_nav_tag(
                 item.distance_m,
                 item.arrow,
@@ -1252,8 +1402,7 @@ class CollectiblesOverlayWindow(QWidget):
             else:
                 nav_html = f"<b style='color:{t.accent.name()};'>{html.escape(tag)}</b>"
             rows.append(
-                f"<span style='color:{t.text_muted.name()};'>[{kind_txt}]</span> "
-                f"<b style='color:{t.text_primary.name()};'>{name_txt}</b> — {nav_html}"
+                f"{kind_prefix}<b style='color:{t.text_primary.name()};'>{name_txt}</b> · {nav_html}"
             )
         overflow = len(snapshot.items) - max_rows
         if overflow > 0:
@@ -1266,7 +1415,7 @@ class CollectiblesOverlayWindow(QWidget):
                 f"<span style='color:{t.warning.name()};'>×{ctr.remaining_count} 本区未收集</span>"
             )
 
-        self._list_label.setText("<br/>".join(rows))
+        self._list_label.setText('<div style="line-height:160%">' + "<br/>".join(rows) + "</div>")
         self.reposition_to_target()
 
     def reposition_to_target(self, rect_override: tuple[int, int, int, int] | None = None) -> QRect:
@@ -1505,7 +1654,7 @@ class HotkeySettingsDialog(QDialog):
             "screen_analyze": "单独单帧截屏分析 (VLM)",
             "quick_ask": "唤出悬浮提问 / 玩家纠偏框",
             "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
-            "voice_ptt": "按住语音提问",
+            "voice_assistant": "按住语音提问",
             "fade_hint": "收起主提示文字",
         }
         for key, label in labels.items():
@@ -1683,13 +1832,13 @@ class HudAppController(QObject):
             action.setChecked(getattr(self._voice_settings, field))
             action.toggled.connect(lambda checked, key=field: self._set_voice_setting(key, checked))
             voice_menu.addAction(action)
-        volume_menu = QMenu("播报时游戏音量", voice_menu)
+        volume_menu = QMenu("播报时降低游戏音量", voice_menu)
         for percent in (0, 30, 60, 100):
-            action = QAction(f"{percent}%", volume_menu)
+            action = QAction(f"降低 {percent}%", volume_menu)
             action.triggered.connect(lambda checked=False, value=percent: self._set_voice_setting("duck_percent", value))
             volume_menu.addAction(action)
         voice_menu.addMenu(volume_menu)
-        voice_action = QAction(f"按住 {self._bindings.voice_ptt} 提问", voice_menu)
+        voice_action = QAction(f"按住 {self._bindings.voice_assistant} 提问", voice_menu)
         voice_action.setEnabled(False)
         voice_menu.addAction(voice_action)
         act_hk = QAction("热键设置...", menu)
@@ -1732,14 +1881,16 @@ class HudAppController(QObject):
         self._voice_release.set()
         self._voice_interrupt.set()
         self._voice_timer.stop()
+        self.hud.set_voice_phase(None)
         self._voice_active = False
         self._voice_answer = None
         self._voice_text = ""
 
     def _poll_voice_release(self):
-        if not hotkey_held(self._bindings.voice_ptt):
+        if not hotkey_held(self._bindings.voice_assistant):
             self._voice_release.set()
             self._voice_timer.stop()
+            self.hud.set_voice_phase("thinking")
 
     def _start_voice(self):
         if not self._active_game_id or self._loop is None:
@@ -1759,7 +1910,8 @@ class HudAppController(QObject):
         turn = {"game_id": self._active_game_id, "question": "语音提问",
                 "recent_hud_hint": self._last_altg_hint}
         self._voice_timer.start()
-        self.hud.show_status(f"按住 {self._bindings.voice_ptt} 说话，松开发送。")
+        self.hud.show_status(f"按住 {self._bindings.voice_assistant} 说话，松开发送。")
+        self.hud.set_voice_phase("listening")
         future = asyncio.run_coroutine_threadsafe(self._voice_audio.run(
             self.server_url, turn, self._voice_settings, self._voice_release, self._voice_interrupt,
             lambda event: self.voice_event.emit(event, seq), names,
@@ -1770,16 +1922,25 @@ class HudAppController(QObject):
         if seq != self._voice_seq:
             return
         kind = event.get("kind")
+        if kind == "peak":
+            wave = self.hud._wave
+            if wave.phase == "listening":
+                wave.peak = max(wave.peak, event["value"])
+            return
+        if kind == "speaking":
+            self.hud.set_voice_phase("speaking")
+            return
         if kind == "latency":
             print("[voice] " + str({k: v for k, v in event.items() if k.endswith("_ms")}), flush=True)
             return
         if kind == "done":
+            self.hud.set_voice_phase(None)
             self._voice_active = False
             self._voice_timer.stop()
             return
         if kind == "empty":
             if not self._voice_ui_hidden:
-                self.hud.show_status(f"没有识别到语音。按住 {self._bindings.voice_ptt} 说完再松开，或按 {self._bindings.quick_ask} 打字。")
+                self.hud.show_status(f"没有识别到语音。按住 {self._bindings.voice_assistant} 说完再松开，或按 {self._bindings.quick_ask} 打字。")
             return
         if kind == "cancelled":
             if not self._voice_ui_hidden:
@@ -1791,12 +1952,15 @@ class HudAppController(QObject):
                 text = f"你说：{text}"
             if not self._voice_ui_hidden:
                 self.hud.show_status(text)
+                if kind != "error":
+                    self.hud.set_voice_phase("thinking" if self._voice_release.is_set() or kind == "recognized" else "listening")
             return
         if kind == "reply":
             if event.get("text_delta"):
                 self._voice_text += event["text_delta"]
                 if not self._voice_ui_hidden:
                     self.hud.show_status(self._voice_text)
+                    self.hud.set_voice_phase(self.hud._wave.phase)
             if event.get("answer"):
                 self._voice_answer = event["answer"]
                 hint = HudHint.model_validate(self._voice_answer["hud_hint"])
@@ -1814,6 +1978,8 @@ class HudAppController(QObject):
         self._voice_ui_hidden = True
         if not self.hud.isVisible():
             return
+        self.hud._ttl_timer.stop()
+        self.hud._entrance.stop()
         self._fade_animation = QPropertyAnimation(self.hud, b"windowOpacity", self)
         self._fade_animation.setDuration(320)
         self._fade_animation.setStartValue(self.hud.windowOpacity())
@@ -2041,7 +2207,7 @@ class HudAppController(QObject):
 
     def _handle_hotkey_action(self, action: str) -> None:
         print(f"[hud] hotkey_triggered={action}", flush=True)
-        if action == "voice_ptt":
+        if action == "voice_assistant":
             self._start_voice()
             return
         if action == "fade_hint":

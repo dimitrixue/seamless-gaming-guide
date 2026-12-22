@@ -144,7 +144,9 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
         pack = engine.load_pack("slime_rancher2")
         self.assertEqual(len(pack.pois), 46)
         self.assertEqual(len(pack.cards), 12)
-        self.assertEqual(pack.story_nodes, [])
+        self.assertEqual({n.preferred_zone_ids[0] for n in pack.story_nodes},
+                         {"rainbow-fields", "ember-valley", "starlight-strand", "powderfall-bluffs", "grey-labyrinth"})
+        self.assertEqual({enemy.enemy_id for enemy in pack.enemies}, {"tarr", "feral"})
         frame = SlimeRancher2Adapter().transform(raw_frame())
         result = engine.build_context(frame, query="太阳树液", hint_level="walkthrough")
         self.assertFalse(any(card["card_id"] == "sun-sap" for card in result["matched_cards"]))
@@ -160,6 +162,29 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(json.loads((destination / (name + ".json")).read_text(encoding="utf-8")),
                                  json.loads((GAME / "knowledge" / (name + ".json")).read_text(encoding="utf-8")))
 
+
+    def test_camera_vitals_and_local_threats(self):
+        raw = raw_frame()
+        adapter = SlimeRancher2Adapter()
+        legacy = adapter.transform(raw)
+        self.assertFalse(legacy.capabilities.vitals or legacy.capabilities.camera)
+        raw["player"].update(cameraYaw=90, yaw=0, vitals={"health": 70, "maxHealth": 100,
+                                                       "energy": 30, "maxEnergy": 150})
+        frame = adapter.transform(raw)
+        self.assertTrue(frame.capabilities.camera and frame.capabilities.vitals)
+        self.assertEqual(frame.pose.camera.yaw_deg, 90)
+        self.assertEqual(frame.vitals.health_ratio, .7)
+        self.assertEqual(frame.vitals.extra["energy"], 30)
+        self.assertIn("清水", build_local_advisory(frame, "焦油怪怎么办").tiers["approach"].body)
+        self.assertIn("食物", build_local_advisory(frame, "狂暴史莱姆").tiers["approach"].body)
+        self.assertIsNone(build_local_advisory(frame, "爆炸戈多吃什么"))
+        frame.region.zone_id = "ember-valley"
+        frame.region.chapter = 2
+        self.assertIn("肉", build_local_advisory(frame, "爆炸戈多吃什么").tiers["approach"].body)
+        self.assertIsNone(build_local_advisory(frame, "蝴蝶戈多吃什么"))
+        raw["player"].update(cameraYaw=361, vitals={"health": 77, "maxHealth": 0})
+        invalid = adapter.transform(raw)
+        self.assertFalse(invalid.capabilities.camera or invalid.capabilities.vitals)
 
     def test_offline_frames_and_invalid_input(self):
         for fixture in ("conservatory", "ember-valley"):

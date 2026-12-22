@@ -11,6 +11,42 @@ from core.server import create_app
 
 
 class GuideSearchTests(unittest.IsolatedAsyncioTestCase):
+    async def test_session_cache_expiry_and_spoiler_isolation(self):
+        from aiohttp import web
+        from core.guide_search import GuideSearchClient, search_game_guides
+        import asyncio
+        calls = []
+        async def page(request):
+            calls.append(request.query["searchText"])
+            return web.Response(text=(
+                '<a class="workshopItemCollection" href="https://steamcommunity.com/sharedfiles/filedetails/?id=5">'
+                '<div class="workshopItemTitle">Sample spoilers</div></a>'))
+        app = web.Application()
+        app.router.add_get("/app/1/guides/", page)
+        lookup = GuideSearchClient()
+        async with TestServer(app) as server:
+            with patch("core.guide_search.STEAM", str(server.make_url("")).rstrip("/")), patch(
+                "core.guide_search.search_config", return_value={"steam_app_id": 1}
+            ):
+                async def ask(game, level="approach"):
+                    return await search_game_guides(None, game, "Sample", explicit=True, level=level, client=lookup)
+                try:
+                    detailed, safe = await asyncio.gather(ask("a", "walkthrough"), ask("a"))
+                    self.assertEqual(detailed.status, "ok")
+                    self.assertEqual(safe.status, "empty")
+                    self.assertEqual(len(calls), 1)
+                    session = lookup.session
+                    await ask("b")
+                    self.assertEqual(len(calls), 2)
+                    self.assertIs(session, lookup.session)
+                    key = ("a", "sample")
+                    lookup.pages[key] = (0, lookup.pages[key][1])
+                    await ask("a")
+                    self.assertEqual(len(calls), 3)
+                finally:
+                    await lookup.close()
+                self.assertTrue(session.closed)
+
     def test_filters_default_spoilers_and_prefers_current_guides(self):
         page = """
         <a class="workshopItemCollection" href="https://steamcommunity.com/sharedfiles/filedetails/?id=1&searchtext=Silky+Sand">

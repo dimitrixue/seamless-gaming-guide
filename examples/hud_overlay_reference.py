@@ -335,12 +335,46 @@ class _EmbeddedDemoServer:
             await runner.cleanup()
 
 
-def run_self_test() -> int:
+def run_self_test(game_id: str = "re4_remake") -> int:
     """Headless end-to-end verification of HUD features against an embedded server."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtWidgets import QApplication
 
     app = QApplication.instance() or QApplication([])
+    # Exercise the selected game's adapter fixtures as well as the scripted reference flow.
+    catalog = discover_manifests()
+    if game_id not in catalog:
+        raise ValueError(f"Unknown game: {game_id}")
+    from core.advisory import build_local_advisory
+    from core.hud_overlay import CollectiblesOverlayWindow, HudOverlayWindow
+    from core.poi_matcher import build_collectible_navigation
+    hud, panel = HudOverlayWindow(), CollectiblesOverlayWindow()
+    hud.apply_theme(game_id, catalog[game_id].get("ui_theme"), catalog[game_id]["manifest"]["display_name"])
+    panel.apply_theme(game_id, catalog[game_id].get("ui_theme"))
+    config = FileKnowledgeEngine().load_pack(game_id).config
+    for path in sorted((REPO_ROOT / "games" / game_id / "fixtures").glob("*.v1.json")):
+        frame = validate_telemetry_dict(json.loads(path.read_text(encoding="utf-8")))
+        assert frame.game_id == game_id
+        frame.timestamp = datetime.now(timezone.utc).isoformat()
+        if frame.pose:
+            frame.pose.heading_yaw_deg = 0
+            frame.capabilities.heading = True
+        local = build_local_advisory(frame)
+        if local:
+            hud.render_hint(local.tiers["approach"], live_frame=frame, zone_label=frame.region.zone_name)
+            assert hud._title_label.text() and hud._body_label.text()
+        panel.render_snapshot(build_collectible_navigation(
+            frame, config.collectible_kinds, config.collectible_kind_labels, config.zone_names))
+        panel.show_nav()
+        hud.show_status("语音输入")
+        hud.set_voice_phase("listening")
+        hud._wave.peak = .5
+        app.processEvents()
+        for widget in (hud, panel):
+            assert not widget.grab().isNull()
+        print(f"HUD fixture passed: {game_id}/{path.name}")
+    hud.hide()
+    panel.hide()
     port = _pick_free_port(0)
     server = _EmbeddedDemoServer(game_id="re4_remake", port=port, llm_delay_sec=0.35)
     server.start()
@@ -430,7 +464,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.self_test:
-        return run_self_test()
+        return run_self_test(args.game)
 
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication

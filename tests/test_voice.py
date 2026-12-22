@@ -18,7 +18,7 @@ from core.guide_agent import LlmGuideAgent
 from core.hotkeys import HotkeyBindings, load_hotkey_bindings
 from core.interfaces import GuideRequest
 from core.knowledge import FileKnowledgeEngine
-from core.models import HudHint
+from core.models import HudHint, MetaInfo
 from core.screen_capture import ScreenCaptureService
 from core.server import create_app
 from core.state_hub import StateHub
@@ -56,6 +56,10 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
             bindings = load_hotkey_bindings(path)
             self.assertEqual(bindings.progressive_guide, "Alt+Q")
             self.assertEqual(bindings.voice_ptt, "F1")
+            old = HotkeyBindings(voice_ptt="F6", progressive_guide="Alt+Q")
+            self.assertEqual(old.voice_assistant, "F6")
+            self.assertNotIn("voice_ptt", old.model_dump())
+            self.assertEqual(HotkeyBindings(voice_assistant="F3", voice_ptt="F4").voice_assistant, "F3")
             self.assertEqual(bindings.fade_hint, "F2")
             path = Path(folder) / "voice.json"
             settings = VoiceSettings(auto_screen=False, duck_percent=60)
@@ -107,7 +111,11 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
         frame = live_frame()
         await hub.ingest(frame)
         self.assertIsNotNone(fresh_frame(hub, frame.game_id))
-        frame.meta = {"source_age_sec": 8}
+        frame.meta = MetaInfo(source_age_sec=.1)
+        self.assertIsNotNone(fresh_frame(hub, frame.game_id))
+        frame.meta = MetaInfo(error="not connected")
+        self.assertIsNone(fresh_frame(hub, frame.game_id))
+        frame.meta = MetaInfo(source_age_sec=8)
         self.assertIsNone(fresh_frame(hub, frame.game_id))
         frame.meta = None
         frame.timestamp = (datetime.now(timezone.utc) - timedelta(seconds=4)).isoformat()
@@ -196,6 +204,72 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("raw_snapshot", result)
         self.assertNotIn("debug_path", result)
 
+    async def test_voice_prompt_relative_positions_only(self):
+        frame = live_frame()
+        fake = FakeClient()
+        engine = FileKnowledgeEngine()
+        agent = LlmGuideAgent(engine, fake, None)
+        request = GuideRequest(frame.game_id, "下一步做什么", voice=True, screen_mode="never")
+        point = {"position": {"x": 5687, "y": 42, "z": 8965}, "relative_bearing_deg": 23,
+                 "name": "目标", "direction_label": "前方", "vertical_label": "上方", "distance_m": 42}
+        frame.extensions["position"] = point["position"]
+        context = {"poi_match": {"nearby_pois": [point]}, "active_story_node": {"recommended_pois": [point]}}
+        with patch.object(engine, "build_context", return_value=context):
+            _ = [event async for event in agent.ask_voice_stream(request, frame)]
+        raw = fake.messages[-1][-1]["content"]
+        self.assertNotIn("position", raw)
+        self.assertNotIn("bearing_deg", raw)
+        self.assertNotIn("pose", json.loads(raw))
+        self.assertIn("上方", raw)
+
+    def test_currency_field_and_legacy_extra(self):
+        from core.models import EconomyState
+        from core.voice_context import voice_local
+        frame = live_frame()
+        frame.capabilities.economy = True
+        frame.economy = EconomyState(currencies={"coin": 6})
+        config = SimpleNamespace(currency_names={"coin": "金币"}, model_extra={"currency_names": {"coin": "硬币"}})
+        engine = SimpleNamespace(load_pack=lambda _: SimpleNamespace(config=config))
+        request = GuideRequest(frame.game_id, "还有多少钱")
+        self.assertEqual(voice_local(engine, request, frame), "金币6。")
+        del config.currency_names
+        self.assertEqual(voice_local(engine, request, frame), "硬币6。")
+
+    def test_single_portaudio_instance_and_peak(self):
+        from unittest.mock import MagicMock
+        audio = VoiceAudio()
+        release = threading.Event()
+        peaks = []
+        device = MagicMock()
+        def read(*args, **kwargs):
+            release.set()
+            return bytes([0, 128])
+        device.open.return_value.read.side_effect = read
+        with patch.dict("sys.modules", {"pyaudio": SimpleNamespace(paInt16=8, PyAudio=MagicMock(return_value=device))}):
+            import pyaudio
+            with patch.object(audio, "warmup"), patch.object(audio, "transcribe", side_effect=lambda it, cb: str(list(it))):
+                for _ in range(2):
+                    release.clear()
+                    audio.worker.submit(audio.record, release, threading.Event(), None, peaks.append).result()
+            audio.shutdown()
+            audio.worker.shutdown(wait=True)
+            pyaudio.PyAudio.assert_called_once()
+            device.terminate.assert_called_once()
+            self.assertEqual(peaks, [1., 1.])
+
+    def test_duck_percent_means_reduction(self):
+        from core.voice_audio import duck_game
+        from unittest.mock import MagicMock
+        volume = MagicMock()
+        volume.GetMasterVolume.side_effect = [.8, .56]
+        session = MagicMock(SimpleAudioVolume=volume)
+        session.Process.name.return_value = "game.exe"
+        api = SimpleNamespace(AudioUtilities=SimpleNamespace(GetAllSessions=lambda: [session]))
+        with patch.dict("sys.modules", {"pycaw.pycaw": api}):
+            with duck_game(["game.exe"], 30):
+                self.assertAlmostEqual(volume.SetMasterVolume.call_args.args[0], .56)
+            volume.SetMasterVolume.assert_called_with(.8, None)
+
     async def test_cancelled_input_never_uploads_audio_or_text(self):
         audio = VoiceAudio()
         release, interrupted = threading.Event(), threading.Event()
@@ -211,7 +285,10 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
         audio = VoiceAudio()
         written, cleaned = [], []
         audio.stack = SimpleNamespace(close=lambda: cleaned.append(True))
-        audio.output = SimpleNamespace(write=lambda data: written.append(data))
+        def write(data, *, exception_on_underflow):
+            self.assertFalse(exception_on_underflow)
+            written.append(data)
+        audio.output = SimpleNamespace(write=write)
         interrupted = threading.Event()
         async def endpoint(request):
             ws = web.WebSocketResponse()
@@ -274,6 +351,27 @@ class HudVoiceTests(unittest.TestCase):
         ctl._on_telemetry(frame.model_dump(mode="json"))
         self.assertTrue(ctl._voice_interrupt.is_set())
         self.assertIsNone(ctl._last_altg_hint)
+
+    def test_wave_and_short_compass_turn(self):
+        ctl = self.ctl
+        hud = ctl.hud
+        hud.show_status("测试")
+        hud.set_voice_phase("listening")
+        ctl._on_turn_event({"kind": "peak", "value": .6}, ctl._voice_seq)
+        self.assertEqual(hud._wave.peak, .6)
+        ctl._on_turn_event({"kind": "speaking"}, ctl._voice_seq)
+        self.assertEqual(hud._wave.phase, "speaking")
+        ctl._on_turn_event({"kind": "done"}, ctl._voice_seq)
+        self.assertTrue(hud._wave.isHidden())
+        compass = hud._compass
+        compass.set_bearing(179)
+        compass.set_bearing(-179)
+        compass._step()
+        self.assertTrue(179 < compass._angle < 181)
+        hud.reposition_to_target((0, 0, 800, 600))
+        bar = hud._footer_label
+        self.assertGreaterEqual(bar.height(), bar.heightForWidth(bar.width()))
+        self.assertEqual(hud.grab().toImage().pixelColor(0, 0).alpha(), 0)
 
     def test_stale_voice_event_is_ignored(self):
         seq = self.ctl._voice_seq

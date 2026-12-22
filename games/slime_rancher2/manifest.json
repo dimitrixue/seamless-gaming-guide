@@ -46,8 +46,8 @@
   "capabilities": {
     "position": true,
     "heading": true,
-    "camera": false,
-    "vitals": false,
+    "camera": true,
+    "vitals": true,
     "objective": false,
     "region": true,
     "economy": true,
@@ -56,5 +56,5 @@
     "vacpack_inventory": true,
     "treasure_pods": true
   },
-  "notes": "Plugin 0.5.0 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable."
+  "notes": "Plugin 0.5.1 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable."
 }

@@ -132,6 +132,8 @@
   },
   {
     "id": "powderfall-statues",
+    "confirm_keywords": ["三座石像", "3座石像"],
+    "confirm_regions": ["ember-valley"],
     "confirmation": {
       "name": "三座石像的机关",
       "message": "如果你在灰烬山谷的瀑布洞穴里，先确认眼前是否有三座石像。",

@@ -1,5 +1,8 @@
 """Lookup published, game-scoped guide summaries without sending telemetry."""
+from collections import OrderedDict
 from dataclasses import dataclass
+import asyncio
+import time
 import re
 from urllib.parse import urlsplit, parse_qs
 
@@ -103,7 +106,48 @@ def parse_steam_guides(page, term, *, allow_spoilers=False, allow_index_match=Fa
     return tuple(source for _, source in sorted(results, key=lambda pair: -pair[0])[:4])
 
 
-async def search_game_guides(games_dir, game_id, question, *, level="approach", explicit=False):
+class GuideSearchClient:
+    """One lazy HTTP session per gateway. Cache pages, never tier-specific results."""
+    def __init__(self):
+        self.session = None
+        self.pages = OrderedDict()
+        self.lock = asyncio.Lock()
+
+    async def close(self):
+        if self.session is not None:
+            await self.session.close()
+            self.session = None
+        self.pages.clear()
+
+    async def page(self, game_id, app_id, term):
+        key = (game_id, term.casefold())
+        async with self.lock:
+            cached = self.pages.get(key)
+            if cached and cached[0] > time.monotonic():
+                return cached[1]
+            if self.session is None or self.session.closed:
+                self.session = aiohttp.ClientSession(
+                    timeout=aiohttp.ClientTimeout(total=6), trust_env=True,
+                    cookie_jar=aiohttp.DummyCookieJar())
+            async with self.session.get(f"{STEAM}/app/{app_id}/guides/",
+                                        params={"browsefilter": "trend", "searchText": term},
+                                        allow_redirects=False) as response:
+                if response.status != 200:
+                    return None
+                data = bytearray()
+                async for chunk in response.content.iter_chunked(65536):
+                    data.extend(chunk)
+                    if len(data) > _LIMIT:
+                        return None
+            page = bytes(data)
+            self.pages[key] = (time.monotonic() + 300, page)
+            self.pages.move_to_end(key)
+            if len(self.pages) > 24:
+                self.pages.popitem(last=False)
+            return page
+
+
+async def search_game_guides(games_dir, game_id, question, *, level="approach", explicit=False, client=None):
     config = search_config(games_dir, game_id)
     app_id = config.get("steam_app_id")
     if type(app_id) is not int or app_id <= 0:
@@ -119,20 +163,16 @@ async def search_game_guides(games_dir, game_id, question, *, level="approach", 
         return SearchResult("skipped")
     # The remote site only receives the search term. No location, inventory,
     # correction, session ID, or image is added.
+    lookup = client or GuideSearchClient()
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=6), trust_env=True) as client:
-            async with client.get(f"{STEAM}/app/{app_id}/guides/",
-                                  params={"browsefilter": "trend", "searchText": term},
-                                  allow_redirects=False) as response:
-                if response.status != 200:
-                    return SearchResult("unavailable")
-                data = bytearray()
-                async for chunk in response.content.iter_chunked(65536):
-                    data.extend(chunk)
-                    if len(data) > _LIMIT:
-                        return SearchResult("unavailable")
+        data = await lookup.page(game_id, app_id, term)
+        if data is None:
+            return SearchResult("unavailable")
     except (aiohttp.ClientError, TimeoutError, OSError):
         return SearchResult("unavailable")
+    finally:
+        if client is None:
+            await lookup.close()
     allow_spoilers = level == "walkthrough" and "剧透" not in question
     indexed_resources = {str(value).casefold() for value in config.get("indexed_resource_terms", [])}
     hits = parse_steam_guides(bytes(data), term, allow_spoilers=allow_spoilers,

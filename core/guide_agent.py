@@ -598,6 +598,8 @@ class LlmGuideAgent:
         corrections_log_path: Path | None = None,
         max_history_turns: int = 6,
     ) -> None:
+        from core.guide_search import GuideSearchClient
+        self.guide_search = GuideSearchClient()
         self.knowledge_engine = knowledge_engine
         self.llm_client = llm_client
         self.screen_capture = screen_capture
@@ -1167,7 +1169,7 @@ class LlmGuideAgent:
         from core.guide_search import search_game_guides
         result = await search_game_guides(self.knowledge_engine.games_dir, request.game_id,
                                           request.question, level=request.hint_level,
-                                          explicit=request.web_search)
+                                          explicit=request.web_search, client=self.guide_search)
         if result.status in {"skipped", "disabled"}:
             return None
         source = result.sources[0] if result.sources and request.hint_level != "direction" else None
