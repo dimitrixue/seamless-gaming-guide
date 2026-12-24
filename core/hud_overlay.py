@@ -83,6 +83,8 @@ from core.poi_matcher import (
     render_inline_spatial_text,
     resolve_anchor_state,
     resolve_zone_display_name,
+    completed_item_ids,
+    zones_match,
 )
 from core.screen_capture import find_game_window_rect
 
@@ -1480,6 +1482,9 @@ class HudAppController(QObject):
         self._games_catalog: dict[str, dict[str, Any]] = discover_manifests(games_dir)
         self._active_game_id: str | None = initial_game_id
         self._last_zone_label: str | None = None
+        self._voice_context_key = (initial_game_id, None, None)
+        self._bundle_pending = False
+        self._bundle_items = None
         self._last_context_key: tuple[Any, ...] = (initial_game_id, None, None, None)
         self._request_in_flight = False
         self._turn = 0
@@ -1708,7 +1713,24 @@ class HudAppController(QObject):
         snap = self._compute_collectibles_snapshot()
         self.collectibles_hud.render_snapshot(snap)
 
+    def _item_key(self):
+        frame = self._latest_frame
+        if frame is None:
+            return None
+        try:
+            pack = self._knowledge_engine.load_pack(frame.game_id)
+        except (OSError, ValueError):
+            return None
+        return completed_item_ids(frame, pack.pickups, pack.config.zone_group_divisor) & pack.tracked_items
+
     def _clear_bundle(self) -> None:
+        if self._bundle_pending:
+            self._turn += 1  # Ignore already queued results from the previous context.
+            if self._guide_future:
+                self._guide_future.cancel()
+                self._guide_future = None
+            self._request_in_flight = self._bundle_pending = False
+        self._bundle_items = None
         self._cached_bundle = None
         self._cached_tier_idx = -1
         self._preview_bundle = None
@@ -1798,6 +1820,7 @@ class HudAppController(QObject):
         if self._guide_future:
             self._guide_future.cancel()
             self._guide_future = None
+        self._bundle_pending = False
         self._voice_active = self._request_in_flight = self._reminding = False
         self._hidden_reply = None
 
@@ -1900,6 +1923,8 @@ class HudAppController(QObject):
             self._start_voice()
             return
         if action == "fade_hint":
+            if self._voice_active:
+                self._cancel_turn()
             self._dismissed = True
             self.hud.fade_hint()
             return
@@ -2000,26 +2025,19 @@ class HudAppController(QObject):
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
         local_bundle = self._build_instant_local_bundle(game_id)
-        if local_bundle is not None:
-            self._request_in_flight = False
-            self._preview_bundle = None
-            self._cached_bundle = local_bundle
-            self._desired_tier_idx = 0
-            self._render_bundle_tier(local_bundle, "direction", 0, cached=True, log_switch=True)
-            return
-        self._request_in_flight = True
+        self._request_in_flight = self._bundle_pending = True
         self._desired_tier_idx = 0
-        self._preview_bundle = None
-        self.hud.show_loading(
-            "direction",
-            "本地知识库未覆盖当前区域，正在调用 AI 生成 L1/L2/L3 渐进指引...",
-            used_screen=False,
-        )
-        if self._loop is None:
-            self._request_in_flight = False
-            self.hud.render_hint(
-                HudHint(game_id=game_id, hint_level="direction", title="未连接服务", body="后台网络线程尚未就绪。")
+        self._preview_bundle = local_bundle
+        self._bundle_items = self._item_key()
+        if local_bundle is not None:
+            self._render_bundle_tier(local_bundle, "direction", 0, cached=True, log_switch=False)
+        else:
+            self.hud.show_loading(
+                "direction", "本地知识库未覆盖当前区域，正在调用 AI 生成 L1/L2/L3 渐进指引...",
+                used_screen=False,
             )
+        if self._loop is None:
+            self._on_ask_failed("后台网络线程尚未就绪。")
             return
         payload = {
             "game_id": game_id,
@@ -2156,6 +2174,7 @@ class HudAppController(QObject):
             )
 
     def _on_bundle_finished(self, data: dict[str, Any]) -> None:
+        self._bundle_pending = False
         was_previewing = self._preview_bundle is not None
         self._request_in_flight = False
         self._preview_bundle = None
@@ -2213,8 +2232,10 @@ class HudAppController(QObject):
         )
 
     def _on_ask_failed(self, err: str) -> None:
-        self._request_in_flight = False
-        self._preview_bundle = None
+        self._request_in_flight = self._bundle_pending = False
+        if self._preview_bundle is not None:
+            self._cached_bundle, self._preview_bundle = self._preview_bundle, None
+            return
         self._desired_tier_idx = 0
         gid = self._active_game_id or "guide"
         self.hud.render_hint(
@@ -2269,12 +2290,27 @@ class HudAppController(QObject):
                 **self._navigation(),
             )
 
-        new_key = (gid, region.get("chapter"), region.get("zone_id"), obj.get("current_id"))
-        if new_key != self._last_context_key:
-            if self._voice_active and (gid != self._last_context_key[0] or any(self._last_context_key[1:])):
-                if not self._reminding:
-                    self.hud.fade_hint()
-                self._cancel_turn()
+        chapter = region.get("chapter")
+        prev_gid, prev_chapter, prev_zone = self._voice_context_key
+        same_game = gid == prev_gid
+        chapter_changed = chapter is not None and prev_chapter is not None and str(chapter) != str(prev_chapter)
+        zone_changed = (raw_zid is not None and prev_zone is not None
+                        and not zones_match(raw_zid, prev_zone, self._active_zone_divisor()))
+        if self._voice_active and ((prev_gid and not same_game) or chapter_changed or zone_changed):
+            if not self._reminding:
+                self.hud.fade_hint()
+            self._cancel_turn()
+        # Missing fields in a transient frame do not establish a move.
+        self._voice_context_key = (
+            gid, chapter if chapter is not None or not same_game else prev_chapter,
+            raw_zid if raw_zid is not None or not same_game or chapter_changed else prev_zone,
+        )
+        new_key = (gid, chapter, raw_zid, obj.get("current_id"))
+        pickups_changed = self._bundle_items is not None and self._bundle_items != self._item_key()
+        if pickups_changed and self.hud._active_target_poi_id:
+            self.hud._active_target_poi_id = None
+            self.hud._compass.set_bearing(None)
+        if new_key != self._last_context_key or pickups_changed:
             self._hidden_reply = None
             self._last_altg_hint = None
             self._last_context_key = new_key

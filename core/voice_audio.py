@@ -288,7 +288,7 @@ class VoiceAudio:
             answered = received_pcm = False
             tail = b""
             while True:
-                msg = await ws.receive(timeout=18)
+                msg = await ws.receive(timeout=45)
                 if msg.type == aiohttp.WSMsgType.TEXT:
                     data = msg.json()
                     if "metrics" in data:

@@ -227,6 +227,35 @@ class VoiceServerTests(HttpTestCase):
         self.assertTrue(self.calls[0]["stream"])
         self.assertNotIn("response_format", self.calls[0])
 
+    async def test_slow_audio_does_not_hold_sse_or_final_answer(self):
+        self.tokens = ["先沿着小路向前走，", "再过桥。", "检查路口。", "进入大厅。", "沿楼梯上楼。"]
+        original = web.WebSocketResponse.send_bytes
+        started = asyncio.Event()
+        calls = []
+
+        async def slow_send(ws, data, *args, **kwargs):
+            if not started.is_set():
+                started.set()
+                await asyncio.sleep(8.2)
+            await original(ws, data, *args, **kwargs)
+
+        async def synth(text, voice):
+            calls.append(text)
+            yield bytes([self.tokens.index(text), 0])
+
+        self.agent.llm_client.synthesize = synth
+        with patch.object(web.WebSocketResponse, "send_bytes", slow_send):
+            ws = await self.connect("怎么走")
+            await asyncio.wait_for(started.wait(), 2)
+            answer = await asyncio.wait_for(self.answer(ws), 2)
+            self.assertEqual(answer["hud_hint"]["body"], "".join(self.tokens))
+            self.assertFalse(answer["fallback_used"])
+            self.assertEqual(len(calls), 2)
+            events, pcm = await asyncio.wait_for(self.collect(ws), 12)
+        self.assertEqual(calls, self.tokens)
+        self.assertEqual(pcm, [bytes([i, 0]) for i in range(len(self.tokens))])
+        self.assertFalse(any("error" in event for event in events))
+
     async def test_screen_signal_cache_and_privacy(self):
         self.tokens = {False: [" [NE", "ED_SCREEN]"], True: ["往前走。"]}
         for cached in (False, True):
@@ -553,6 +582,10 @@ class VoicePolicyTests(unittest.TestCase):
         self.assertEqual(len(parts[0]), 18)
         self.assertLessEqual(len("".join(parts)), 160)
         self.assertTrue(parts[-1].endswith("。"))
+        splitter = SentenceSplitter()
+        parts = list(splitter.feed("字" * 120)) + list(splitter.feed("字" * 60, final=True))
+        self.assertEqual(len("".join(parts)), 160)
+        self.assertTrue(parts[-1].endswith("。"))
 
     def test_bundled_sample_streams_locally_when_installed(self):
         from core.voice_audio import MODEL, transcribe
@@ -630,7 +663,7 @@ class VoicePolicyTests(unittest.TestCase):
 
 
 class VoiceHudTests(unittest.TestCase):
-    def test_fade_while_listening_and_replay_late_answer(self):
+    def test_hide_while_listening_and_replay_late_answer(self):
         from PyQt6.QtTest import QTest
         from PyQt6.QtWidgets import QApplication
         from core.hud_overlay import HudAppController
@@ -655,7 +688,7 @@ class VoiceHudTests(unittest.TestCase):
             c._on_turn_event(first, "text_delta", "两步")
             self.assertEqual(c.hud._body_label.text(), "先走两步")
             self.assertEqual(c.hud._title_label.text(), "自定义标题")
-            c._handle_hotkey_action("fade_hint")
+            c._handle_hotkey_action("toggle_hud")
             QTest.qWait(420)
             self.assertFalse(c.hud.isVisible())
             self.assertTrue(c.collectibles_hud.isVisible())

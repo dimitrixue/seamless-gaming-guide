@@ -112,7 +112,13 @@ class SentenceSplitter:
                 continue
             if self.used + len(self.buffer) >= 160:
                 end = max(self.buffer.rfind(c) for c in "，、。！？；\n")
-                self.buffer = self.buffer[:end + 1] if end >= 0 else ""
+                if end >= 0:
+                    self.buffer = self.buffer[:end + 1]
+                elif len(self.buffer) <= 3 and self.used:
+                    # Drop only a dangling fragment after a complete sentence.
+                    self.buffer = ""
+                else:
+                    self.buffer = self.buffer[:-1] + "。" if len(self.buffer) > 1 else self.buffer
                 self.used = 160
                 break
             self.buffer += ch
@@ -157,12 +163,19 @@ class SpeechPipeline:
     """Two ordered slots, each holding at most ~320 ms of queued audio."""
     def __init__(self, ws, client, voice, metrics):
         self.ws, self.client, self.voice, self.metrics = ws, client, voice, metrics
+        # At most 160 spoken characters plus a bridge and a terminator.
+        self.sentences = asyncio.Queue(maxsize=162)
         self.slots = asyncio.Semaphore(2)
         self.order = asyncio.Queue(maxsize=2)
         self.tasks = set()
         self.failed = False
         self.first = True
         self.started = time.monotonic()
+
+    async def schedule(self):
+        while (text := await self.sentences.get()) is not None:
+            await self.enqueue(text)
+        await self.order.put(None)
 
     async def enqueue(self, text):
         if self.failed:
@@ -219,7 +232,7 @@ class SpeechPipeline:
             while (chunk := await chunks.get()) is not None:
                 if "first_pcm_ms" not in self.metrics:
                     self.metrics["first_pcm_ms"] = round(1000 * (time.monotonic() - self.started))
-                await self.ws.send_bytes(chunk)
+                await asyncio.wait_for(self.ws.send_bytes(chunk), timeout=45)
             await task
             self.tasks.remove(task)
             self.slots.release()
@@ -230,9 +243,14 @@ class SpeechPipeline:
         await asyncio.gather(*self.tasks, return_exceptions=True)
 
 
-async def _generate(ws, turn, frame, agent, speech):
+async def _send_text(ws, messages):
+    while (message := await messages.get()) is not None:
+        await asyncio.wait_for(ws.send_json(message), timeout=45)
+
+
+async def _generate(messages, turn, frame, agent, speech):
     if turn.reminder:
-        await speech.enqueue(REMINDER)
+        speech.sentences.put_nowait(REMINDER)
     else:
         req = turn.request()
         if not frame:
@@ -242,22 +260,23 @@ async def _generate(ws, turn, frame, agent, speech):
         async with aclosing(agent.ask_voice_stream(req, frame, metrics=speech.metrics)) as events:
             async for event in events:
                 if not streamed and event == NEED_SCREEN:
-                    await speech.enqueue(BRIDGE)
+                    speech.sentences.put_nowait(BRIDGE)
                 elif isinstance(event, GuideAnswer):
                     data = event.model_dump(mode="json", exclude={"capture_info", "fallback_reason"})
                     if event.fallback_used:
                         data["follow_up_prompt"] = "AI 回答未完成，请稍后重试"
                     elif event.capture_info and not event.used_screen:
                         data["follow_up_prompt"] = "未获取有效游戏画面，已跳过看图"
-                    await ws.send_json({"answer": data})
+                    await messages.put({"answer": data})
                     for text in splitter.feed("" if streamed else event.hud_hint.body, final=True):
-                        await speech.enqueue(text)
+                        speech.sentences.put_nowait(text)
                 else:
                     streamed = True
-                    await ws.send_json({"text_delta": event})
+                    await messages.put({"text_delta": event})
                     for text in splitter.feed(event):
-                        await speech.enqueue(text)
-    await speech.order.put(None)
+                        speech.sentences.put_nowait(text)
+    speech.sentences.put_nowait(None)
+    await messages.put(None)
 
 
 async def respond(ws, turn: VoiceTurn, hub: StateHub, agent: LlmGuideAgent):
@@ -269,9 +288,16 @@ async def respond(ws, turn: VoiceTurn, hub: StateHub, agent: LlmGuideAgent):
             return
     metrics = dict(fast_path=turn.reminder, tts_cache_hit=False)
     speech = SpeechPipeline(ws, agent.llm_client, turn.voice_id, metrics)
-    tasks = [asyncio.create_task(_generate(ws, turn, frame, agent, speech)), asyncio.create_task(speech.drain())]
+    # Both frame types share one socket. A blocked writer must not stall the SSE reader.
+    messages = asyncio.Queue(maxsize=512)
+    tasks = [
+        asyncio.create_task(_generate(messages, turn, frame, agent, speech)),
+        asyncio.create_task(_send_text(ws, messages)),
+        asyncio.create_task(speech.schedule()),
+        asyncio.create_task(speech.drain()),
+    ]
     try:
-        await asyncio.wait_for(asyncio.gather(*tasks), timeout=30)
+        await asyncio.gather(*tasks)
         result = {"metrics": metrics}
         if speech.failed:
             result.update(code="tts_failed", error="语音合成不可用，已保留文字提示")

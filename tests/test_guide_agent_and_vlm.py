@@ -101,6 +101,48 @@ class _FakeScreenCapture(ScreenCaptureService):
 
 
 class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
+    async def test_stale_model_pickup_target_uses_filtered_local_tiers(self):
+        frame = _ch1_village_frame()
+        frame.objective.current_id = 1105
+        frame.extensions["inventory"] = [{"item_id": 274995456, "name": "W-870"}]
+        stale = {"target_poi_id": "poi_ch1_w870_house", "direction_deg": 55,
+                 "direction": {"title": "拿枪", "body": "先上楼拿W-870。"}}
+        agent = LlmGuideAgent(FileKnowledgeEngine(), _FakeLlmClient([stale]), _FakeScreenCapture())
+        result = await agent.ask_progressive_bundle(
+            GuideRequest(game_id=frame.game_id, question="接下来怎么走？", screen_mode="never"), frame)
+        self.assertTrue(result.fallback_used)
+        for tier in result.tiers.values():
+            self.assertNotIn("W-870", tier.model_dump_json())
+            self.assertIn("井", tier.hud_hint.body)
+
+    async def test_inventory_changes_bundle_key_and_reaches_both_prompts(self):
+        frame = _ch1_village_frame()
+        frame.objective.current_id = 1105
+        req = GuideRequest(game_id=frame.game_id, question="接下来怎么走？", screen_mode="never")
+        response = {level: {"title": "路线", "body": "检查水井。"}
+                    for level in ("direction", "approach", "walkthrough")}
+        llm = _FakeLlmClient([response, response, response["direction"]])
+        agent = LlmGuideAgent(FileKnowledgeEngine(), llm, _FakeScreenCapture())
+        await agent.ask_progressive_bundle(req, frame)
+        gun = {"name": "W-870", "item_id": 274995456}
+        frame.extensions.update(weapons=[gun], current_weapon=gun, inventory=[{"name": "补给"}] * 15 + [gun],
+                                owned_item_ids=["274995456"], owned_item_names=["W-870"])
+        await agent.ask_progressive_bundle(req, frame)
+        cached = await agent.ask_progressive_bundle(req, frame)
+        self.assertTrue(cached.llm_metrics["cache_hit"])
+        await agent.ask(req, frame)
+        self.assertEqual(len(llm.calls), 3)
+        for messages in llm.calls[1:]:
+            self.assertIn("状态核对规则", messages[0]["content"])
+            prompt = messages[-1]["content"]
+            summary = json.JSONDecoder().raw_decode(prompt.split("[TELEMETRY SUMMARY]")[1].lstrip())[0]
+            ext = summary["extensions_summary"]
+            self.assertEqual(ext["inventory"][-1], gun)
+            self.assertEqual(ext["current_weapon"], gun)
+            self.assertEqual(ext["weapons"], [gun])
+            self.assertEqual(ext["owned_item_ids"], ["274995456"])
+            self.assertNotIn("poi_ch1_w870_house", prompt)
+
     def test_core_zero_hardcoding_guard(self) -> None:
         forbidden = ("re4_remake", "gta5", "bannerlord2", "slime_rancher2")
         core_files = [

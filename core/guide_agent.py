@@ -20,6 +20,7 @@ from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import LlmResponse, OpenAICompatibleLlmClient, extract_json_object
 from core.models import HudHint, TelemetryFrame
 from core.poi_matcher import (
+    owned_items,
     SpatialAnchor, build_collectible_navigation, render_inline_spatial_text, resolve_zone_display_name,
 )
 from core.screen_capture import CapturedFrame, ScreenCaptureService
@@ -57,7 +58,14 @@ _VISUAL_CUE_KEYWORDS = (
     "screenshot",
 )
 
-_SYSTEM_PROMPT = """\
+_ITEM_RULE = """【状态核对规则】生成各层指引前先核对 [TELEMETRY SUMMARY] 的 weapons、equipped_weapons、
+current_weapon、inventory、owned_item_ids、owned_item_names、collected_item_ids 和 nearby_interactables。
+若静态节点或卡片要求拾取已拥有或已收集的武器、关键物品，或同区有效实机列表表明该掉落已不存在，
+跳过该步骤、罗盘目标和防漏提醒。优先给出下一步路线、剩余高价值目标或当前战术。
+completed_item_ids 已汇总持有及点位完成证据。缺失数据或经过筛选的摘要本身不能证明已拾取。
+"""
+
+_SYSTEM_PROMPT = _ITEM_RULE + """\
 You are "引路人 (Seamless Gaming Guide)", an anti-spoiler, low-latency real-time co-pilot for single-player games.
 
 Strict rules (MUST obey every single one):
@@ -172,7 +180,7 @@ class ProgressiveBundle(BaseModel):
     context_summary: dict[str, Any] = Field(default_factory=dict)
 
 
-_BUNDLE_SYSTEM_PROMPT = """\
+_BUNDLE_SYSTEM_PROMPT = _ITEM_RULE + """\
 You are "引路人 (Seamless Gaming Guide)", an anti-spoiler, low-latency real-time co-pilot for single-player games.
 
 Generate ALL THREE progressive hint tiers (`direction`, `approach`, `walkthrough`) in ONE JSON response based ONLY on the provided telemetry, unlocked knowledge context, and (if attached) single screenshot:
@@ -613,6 +621,14 @@ def _summarize_voice_extensions(extensions: dict[str, Any] | None) -> dict[str, 
     return summary
 
 
+_ITEM_FIELDS = {"item_id", "weapon_id", "name", "count", "ammo_loaded", "ammo_disp", "ammo_in_case",
+                "ammo_name", "ammo_max", "durability", "broken", "equip_type"}
+
+
+def _compact_item(record):
+    return {k: v for k, v in record.items() if k in _ITEM_FIELDS} if isinstance(record, dict) else record
+
+
 def _summarize_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
     if not extensions:
         return {}
@@ -620,7 +636,11 @@ def _summarize_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
     for key, val in extensions.items():
         if val is None:
             continue
-        if isinstance(val, (str, int, float, bool)):
+        if key in {"owned_item_ids", "owned_item_names", "collected_item_ids"}:
+            summary[key] = val
+        elif key in {"weapons", "inventory", "current_weapon", "equipped_weapons"}:
+            summary[key] = [_compact_item(r) for r in val] if isinstance(val, list) else _compact_item(val)
+        elif isinstance(val, (str, int, float, bool)):
             summary[key] = val
         elif isinstance(val, dict):
             if "name" in val:
@@ -676,16 +696,16 @@ def _summarize_frame(
         for item in entities.nearby_interactables:
             kind = str(item.kind or "").strip().lower()
             name_low = str(item.name or "").lower()
-            if kind in prog_kinds or (q_tokens and any(tok in name_low for tok in q_tokens)):
+            if kind in prog_kinds or kind in {"weapon", "key_item"} or (q_tokens and any(tok in name_low for tok in q_tokens)):
                 interactables_summary.append(
                     {
+                        "item_id": item.id,
+                        "stage_id": getattr(item, "stage_id", None),
                         "name": item.name,
                         "kind": item.kind,
                         "distance": item.distance,
                     }
                 )
-                if len(interactables_summary) >= 8:
-                    break
     return {
         "game_id": frame.game_id,
         "timestamp": frame.timestamp,
@@ -813,6 +833,10 @@ class LlmGuideAgent:
             bool(session.in_combat) if session is not None and session.in_combat is not None else False,
             enemy_ids,
             prog_items,
+            owned_items(frame),
+            tuple(sorted(str(w["weapon_id"]) for w in (ext.get("weapons") or [])
+                         if isinstance(w, dict) and w.get("weapon_id") is not None)),
+            tuple(context.get("completed_item_ids", [])),
             active_correction or "",
             request.question.strip(),
         )
@@ -914,6 +938,8 @@ class LlmGuideAgent:
             progression_kinds=highlight_kinds,
             query_tokens=query_tokens,
         )
+        if telemetry_summary and not request.voice:
+            telemetry_summary["completed_item_ids"] = context.get("completed_item_ids", [])
         if request.voice and telemetry_summary:
             for key in ("capabilities", "timestamp", "economy"):
                 telemetry_summary.pop(key, None)
@@ -1271,6 +1297,9 @@ class LlmGuideAgent:
             lvl: _sanitize_spatial_text(str(sec.get("body") or "").strip()) or default_body
             for lvl, sec in sections.items()
         }
+        if parsed.get("target_poi_id") in context.get("completed_poi_ids", ()):
+            # A stale model target must not restore the compass bearing or pickup instructions.
+            raise ValueError("model recommended a completed pickup")
         target = _resolve_target_poi_id(parsed, all_anchors, list(templates.values()))
         direction = _resolve_direction_deg(parsed, context)
         raw_missables = parsed.get("missables")

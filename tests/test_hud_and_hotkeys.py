@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import copy
+from unittest.mock import Mock, patch
 import os
 from pathlib import Path
 import tempfile
@@ -1480,8 +1482,7 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
 
         asyncio.run(_check_smart_auto())
 
-        # 3) HUD Alt+G locks strictly to local bundle when knowledge matches (0 AI calls, no mutation)
-        #    and only falls back to AI when local knowledge misses completely.
+        # 3) Show the local preview immediately while fetching one customized bundle.
         app = QApplication.instance() or QApplication([])
         controller = HudAppController(app=app, server_url="http://127.0.0.1:17899", initial_game_id="re4_remake")
         controller._loop = type("_DummyLoop", (), {"is_running": lambda _self: False})()  # type: ignore[assignment]
@@ -1490,24 +1491,39 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         dispatched_ai = []
 
         def _fake_submit(coro, _loop):
-            dispatched_ai.append(coro)
+            if coro.cr_code.co_name == "_post_guide":
+                dispatched_ai.append(coro.cr_frame.f_locals["endpoint"])
             coro.close()
 
         with patch("core.hud_overlay.asyncio.run_coroutine_threadsafe", side_effect=_fake_submit):
             controller._handle_hotkey_action("progressive_guide")
-            self.assertFalse(controller._request_in_flight)
+            self.assertTrue(controller._request_in_flight)
             self.assertTrue(controller.hud.isVisible())
             self.assertEqual(controller._cached_tier_idx, 0)
             self.assertEqual(controller.hud._title_label.text(), "山路伏击与秘藏")
-            self.assertIsNotNone(controller._last_altg_hint)
             self.assertEqual(controller._last_altg_hint["title"], "山路伏击与秘藏")
+            self.assertEqual(dispatched_ai, ["progressive"])
+            body = controller.hud._body_label.text()
+            tailored = copy.deepcopy(controller._preview_bundle)
+            for level, tier in tailored["tiers"].items():
+                tier["hud_hint"].update(title="定制" + level, body="新路线")
+            controller._on_turn_event(controller._turn, "bundle", tailored)
+            self.assertFalse(controller._request_in_flight)
+            self.assertEqual(controller.hud._title_label.text(), "山路伏击与秘藏")
+            self.assertEqual(controller.hud._body_label.text(), body)
+            for level in ("approach", "walkthrough", "direction"):
+                controller._handle_hotkey_action("progressive_guide")
+                self.assertEqual(controller.hud._title_label.text(), "定制" + level)
+            self.assertEqual(dispatched_ai, ["progressive"])
 
-            # Pressing Alt+G steps L1 -> L2 -> L3 purely from local bundle without calling AI
+            controller._clear_bundle()
             controller._handle_hotkey_action("progressive_guide")
+            controller._handle_hotkey_action("progressive_guide")
+            preview = controller._preview_bundle
+            controller._on_turn_event(controller._turn, "error", "offline")
+            self.assertIs(controller._cached_bundle, preview)
             self.assertEqual(controller._cached_tier_idx, 1)
-            self.assertEqual(controller.hud._tier_badge.text(), "L2 · 思路")
-            self.assertEqual(controller._last_altg_hint["hint_level"], "approach")
-            self.assertFalse(any("_post_guide(" in repr(c) for c in dispatched_ai))
+            self.assertNotEqual(controller.hud._title_label.text(), "请求失败")
 
             # Unmapped area with empty local knowledge falls back to AI progressive endpoint
             unmapped_hud_frame = Re4RemakeAdapter().transform(
@@ -1528,6 +1544,70 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             self.assertTrue(controller._request_in_flight)
             self.assertEqual(len(dispatched_ai), 1)
         controller.shutdown()
+
+    def test_pickup_invalidates_inflight_preview_and_late_bundle(self):
+        app = QApplication.instance() or QApplication([])
+        with patch("core.hud_overlay.Win32HotkeyManager.reload", return_value={}), \
+             patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+            c = HudAppController(app, "http://127.0.0.1", "re4_remake")
+        self.addCleanup(c.shutdown)
+        frame = _make_re4_frame("40200", 1105)
+        frame.region.chapter = 1
+        frame.capabilities.entities = False
+        c._on_telemetry(frame.model_dump(mode="json"))
+        c._loop = Mock()
+        with patch("core.hud_overlay.asyncio.run_coroutine_threadsafe",
+                   side_effect=lambda coro, _: coro.close()):
+            c._handle_hotkey_action("progressive_guide")
+            old_turn, old_preview = c._turn, c._preview_bundle
+            self.assertIn("W-870", c.hud._active_raw_body)
+            frame.extensions["owned_item_ids"] = ["274995456"]
+            c._on_telemetry(frame.model_dump(mode="json"))
+            c._on_turn_event(old_turn, "bundle", old_preview)
+            self.assertIsNone(c._cached_bundle)
+            c._handle_hotkey_action("progressive_guide")
+            self.assertTrue(c._request_in_flight)
+            self.assertIn("水井", c.hud._active_raw_body)
+            self.assertNotIn("W-870", str(c._preview_bundle["tiers"]))
+        c._loop = None
+
+    def test_voice_interrupt_boundaries_and_manual_cancel(self):
+        app = QApplication.instance() or QApplication([])
+        with patch("core.hud_overlay.Win32HotkeyManager.reload", return_value={}), \
+             patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+            c = HudAppController(app, "http://127.0.0.1", "re4_remake")
+        self.addCleanup(c.shutdown)
+        c._loop = Mock()
+        frame = _make_re4_frame("40200", 1103).model_dump(mode="json")
+        frame["region"]["chapter"] = 1
+        c._on_telemetry(frame)
+        with patch.object(c._voice, "cancel") as cancel, patch.object(c._voice, "start"):
+            c._voice_active = True
+            for zone, objective, combat in [(40210, 1104, True), (40200, 1105, False)]:
+                frame["region"]["zone_id"] = zone
+                frame["objective"]["current_id"] = objective
+                frame["session"]["in_combat"] = combat
+                c._cached_bundle = {}
+                c._on_telemetry(frame)
+                c._on_event({"type": "OBJECTIVE_CHANGED"})
+                self.assertIsNone(c._cached_bundle)
+                self.assertTrue(c._voice_active)
+                cancel.assert_not_called()
+            for field, value in [("zone_id", 40300), ("chapter", 2), ("game_id", "other")]:
+                c._voice_active = True
+                (frame if field == "game_id" else frame["region"])[field] = value
+                c._on_telemetry(frame)
+                cancel.assert_called_once()
+                self.assertFalse(c._voice_active)
+                cancel.reset_mock()
+            c._voice_active = True
+            c._handle_hotkey_action("voice_assistant")
+            cancel.assert_called_once()
+            self.assertTrue(c._voice_active)
+            c._handle_hotkey_action("fade_hint")
+            self.assertEqual(cancel.call_count, 2)
+            self.assertFalse(c._voice_active)
+        c._loop = None
 
     def test_dedup_ghost_partner_ch2_factory_and_ch6_subzones(self) -> None:
         engine = FileKnowledgeEngine()

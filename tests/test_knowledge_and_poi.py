@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from core.guide_agent import LlmGuideAgent
 from core.interfaces import DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION
 from core.knowledge import FileKnowledgeEngine
 from core.models import TelemetryFrame
@@ -97,6 +98,39 @@ def _village_square_raw() -> dict:
 
 
 class TestPoiMatcherAndKnowledge(unittest.TestCase):
+    def test_completed_pickup_filters_all_tiers_without_mutating_pack(self):
+        raw = _village_square_raw()
+        raw["objective"]["purpose_id"] = 1105
+        engine = FileKnowledgeEngine()
+        adapter = Re4RemakeAdapter()
+        gun = {"item_id": 274995456, "name": "W-870"}
+        owned = adapter.transform(dict(raw, inventory=[gun], weapons=[gun], equipped_weapons=[gun]))
+        self.assertEqual(owned.extensions["owned_item_ids"], ["274995456"])
+        self.assertEqual(owned.extensions["owned_item_names"], ["W-870"])
+        self.assertEqual(owned.extensions["weapons"], [gun])
+        missing = adapter.transform(raw)
+        missing.entities.nearby_interactables = missing.entities.nearby_interactables[:1]
+        for frame in (owned, missing, adapter.transform(raw).model_copy(update={"extensions": {
+                "collected_item_ids": ["274995456"]}}), adapter.transform(raw).model_copy(update={
+                    "extensions": {"owned_item_names": ["w-870"]}})):
+            for level in ("direction", "approach", "walkthrough"):
+                ctx = engine.build_context(frame, hint_level=level)
+                self.assertEqual(ctx["active_story_node"]["node_id"], "re4_ch1_1105_village_cleanup")
+                self.assertNotEqual(ctx["suggested_target_poi_id"], "poi_ch1_w870_house")
+                self.assertNotIn("poi_ch1_w870_house", str(ctx["poi_match"]))
+                self.assertNotIn("w870_shotgun_village", str(ctx["matched_cards"]))
+                tier = LlmGuideAgent.local_tier(frame.game_id, level, ctx)
+                self.assertNotIn("W-870", tier.model_dump_json())
+                self.assertIn("井", tier.hud_hint.body)
+        # An empty or unrelated area report cannot establish completion.
+        for stage in (None, 49900):
+            frame = adapter.transform(raw)
+            frame.entities.nearby_interactables = frame.entities.nearby_interactables[:1] if stage else []
+            if stage:
+                frame.entities.nearby_interactables[0].stage_id = stage
+            self.assertIn("W-870", engine.build_context(frame)["active_story_node"]["hints"]["direction"])
+        self.assertIn("W-870", engine.build_context(adapter.transform(raw))["active_story_node"]["hints"]["direction"])
+
     def setUp(self) -> None:
         self.engine = FileKnowledgeEngine()
         self.frame: TelemetryFrame = Re4RemakeAdapter().transform(_village_square_raw())

@@ -47,6 +47,14 @@
   },
   {
     "card_id": "re4_remake_ch1_village_square_siege",
+    "item_ids": [
+      274995456
+    ],
+    "hints_when_owned": {
+      "direction": "利用双层屋和屋顶周旋，撑到钟声响起。",
+      "approach": "用书架堵窗，借楼梯限制敌群，遇到电锯声就预留撤退路线。",
+      "walkthrough": "1. 进入双层屋，用书架堵住一楼窗户。\n2. 守住楼梯，敌群聚集时用手雷解围，必要时经屋顶脱身。\n3. 钟响后等村民撤离再搜刮。"
+    },
     "card_type": "encounter",
     "chapter": 1,
     "title": "村庄广场围攻",
@@ -328,6 +336,9 @@
   },
   {
     "card_id": "re4_remake_ch1_w870_shotgun_village",
+    "item_ids": [
+      274995456
+    ],
     "card_type": "weapon",
     "chapter": 1,
     "title": "W-870霰弹枪",
@@ -446,6 +457,14 @@
   },
   {
     "card_id": "re4_remake_ch1_village_roof_velvet_blue",
+    "item_ids": [
+      274995456
+    ],
+    "hints_when_owned": {
+      "direction": "检查双层屋楼梯口窗外的屋顶。",
+      "approach": "从双层屋二楼楼梯口翻窗，沿屋顶寻找珍宝。",
+      "walkthrough": "1. 从双层屋二楼楼梯口的窗户翻出。\n2. 检查屋顶高处的紫馨石，再返回广场。"
+    },
     "card_type": "treasure",
     "chapter": 1,
     "title": "霰弹枪屋顶紫馨石",

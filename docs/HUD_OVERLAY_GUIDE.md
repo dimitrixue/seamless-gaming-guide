@@ -28,7 +28,7 @@ flowchart TB
     CTRL --> MAIN["HudOverlayWindow (主引导浮窗)<br/>方向罗盘 / L1-L3 / 精英战术 / 物资防漏 / TTL 淡出"]
     CTRL --> COL["CollectiblesOverlayWindow (左侧全收集面板)<br/>Alt+H 常亮切换 / 同区动态方位"]
     CTRL --> VOICE["F1 按住说话 / 松开提问 / 再按打断<br/>本地流式识别 → /ws/voice → HUD + PCM 播报"]
-    CTRL --> FADE["F2 只渐隐主提示，F10 即时显隐"]
+    CTRL --> FADE["F2 取消语音并渐隐主提示，F10 即时显隐"]
     CTRL --> ASK["QuickAskPopup (托盘文字提问与玩家纠偏窗)<br/>抢占输入焦点并在提交/Esc 后归还游戏焦点"]
     CTRL --> TRAY["QSystemTrayIcon + HotkeySettingsDialog<br/>热键可视化改绑 + hotkeys.json 持久化 + 主题预览"]
 ```

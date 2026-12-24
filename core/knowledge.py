@@ -19,6 +19,7 @@ from core.poi_matcher import (
     PoiEntry,
     PoiMatchResult,
     bearing_to_direction_label,
+    completed_item_ids,
     match_pois,
     observer_yaw_deg,
     zones_match,
@@ -43,7 +44,10 @@ class StoryNode(BaseModel):
     preferred_zone_ids: list[int | str] | None = None
     allowed_zone_groups: list[int] | None = None
     hints: ProgressiveHints
+    item_ids: list[int | str] = Field(default_factory=list)
+    hints_when_owned: ProgressiveHints | None = None
     missables: list[str] = Field(default_factory=list)
+    missables_when_owned: list[str] | None = None
     recommended_poi_ids: list[str] = Field(default_factory=list)
     source_ref: str | None = None
 
@@ -62,6 +66,8 @@ class KnowledgeCard(BaseModel):
     requires_partner: bool = False
     difficulty_variants: dict[str, str] | None = None
     hints: ProgressiveHints
+    item_ids: list[int | str] = Field(default_factory=list)
+    hints_when_owned: ProgressiveHints | None = None
     source_ref: str | None = None
 
 
@@ -184,6 +190,9 @@ class _LoadedPack:
         self.story_nodes = story_nodes
         self.cards = cards
         self.pois = pois
+        self.pickups = [p for p in pois if p.item_ids]
+        self.tracked_items = frozenset(str(i) for entry in (*self.pickups, *cards, *story_nodes)
+                                       for i in entry.item_ids)
         self.enemies = enemies or []
         self.cards_by_id = {c.card_id: c for c in cards}
         self.pois_by_id = {p.poi_id: p for p in pois}
@@ -557,10 +566,20 @@ class FileKnowledgeEngine:
             card for card in pack.cards if current_chapter is None or card.chapter <= current_chapter
         ]
 
+        completed = completed_item_ids(frame, pack.pickups, divisor)
+        available_cards = []
+        for card in unlocked_cards:
+            if any(str(i) in completed for i in card.item_ids):
+                if card.hints_when_owned is None:
+                    continue
+                card = card.model_copy(update={"hints": card.hints_when_owned})
+            available_cards.append(card)
+
         # 3D POI & live interactable matching
         poi_match = match_pois(
             frame=frame,
             pois=pack.pois,
+            completed=completed,
             zone_names=pack.config.zone_names,
             zone_group_divisor=divisor,
         )
@@ -571,7 +590,7 @@ class FileKnowledgeEngine:
         tokens = _tokenize_query(query)
         triggered_card_ids = {p.ref_card_id for p in poi_match.triggered_pois if p.ref_card_id}
         top_cards = _rank_cards(
-            frame, unlocked_cards, current_chapter, divisor, tokens, poi_match, triggered_card_ids,
+            frame, available_cards, current_chapter, divisor, tokens, poi_match, triggered_card_ids,
         )[:card_limit]
 
         # Match live drops / nearby POIs against query if provided
@@ -589,6 +608,12 @@ class FileKnowledgeEngine:
         # Serialize with strict progressive hint slicing
         serialized_node = None
         if active_node is not None:
+            if any(str(i) in completed for i in active_node.item_ids):
+                active_node = active_node.model_copy(update={
+                    "hints": active_node.hints_when_owned or active_node.hints,
+                    "missables": (active_node.missables_when_owned if active_node.missables_when_owned is not None
+                                  else active_node.missables),
+                })
             serialized_node = {
                 "node_id": active_node.node_id,
                 "chapter": active_node.chapter,
@@ -658,6 +683,8 @@ class FileKnowledgeEngine:
             "objective_text": frame.objective.current_text if frame.objective else None,
             "hint_level": hint_level,
             "query": query,
+            "completed_item_ids": sorted(completed),
+            "completed_poi_ids": [p.poi_id for p in pack.pickups if any(str(i) in completed for i in p.item_ids)],
             "active_story_node": serialized_node,
             "matched_cards": serialized_cards,
             "matched_enemies": serialized_enemies,

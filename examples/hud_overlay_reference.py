@@ -361,28 +361,27 @@ def run_self_test() -> int:
                 time.sleep(0.05)
             assert controller._latest_frame is not None, "Expected telemetry frame via WS /ws/stream"
 
-            # 2. Trigger Alt+G: 0ms local L1 renders immediately and stays locked to local bundle (0 LLM calls)
+            # A real POST runs in the background while the local L1 remains readable.
             controller._handle_hotkey_action("progressive_guide")
-            app.processEvents()
-            assert controller.hud.isVisible(), "HUD should become visible immediately on local L1"
-            assert not controller._request_in_flight, "Mapped region should lock to local bundle without calling LLM"
-            assert controller._cached_bundle is not None, "Local progressive bundle should be cached immediately"
-            assert len(server.llm.calls) == 0, "Mapped Alt+G must not invoke LLM"
+            assert controller.hud.isVisible()
+            assert controller._request_in_flight and controller._preview_bundle is not None
             initial_l1_title = controller.hud._title_label.text()
-            assert initial_l1_title, "0ms local L1 must provide a non-empty title"
-            assert controller._last_altg_hint is not None
-
-            # 3. Second & third Alt+G switch cleanly through local L2 and L3 with zero mutation
-            controller._handle_hotkey_action("progressive_guide")
-            app.processEvents()
-            assert controller._cached_tier_idx == 1
-            assert controller.hud._tier_badge.text() == "L2 · 思路"
-            assert len(server.llm.calls) == 0
-
-            controller._handle_hotkey_action("progressive_guide")
-            app.processEvents()
-            assert controller._cached_tier_idx == 2
-            assert controller.hud._tier_badge.text() == "L3 · 步骤"
+            initial_l1_body = controller.hud._active_raw_body
+            assert initial_l1_title and initial_l1_body
+            deadline = time.monotonic() + 4.0
+            while controller._request_in_flight and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.02)
+            assert not controller._request_in_flight and controller._cached_bundle is not None
+            assert controller.hud._title_label.text() == initial_l1_title
+            assert controller.hud._active_raw_body == initial_l1_body  # Follow-up shares the rich text label.
+            assert initial_l1_body in controller.hud._body_label.text()
+            for idx, title in enumerate(("风车机关思路", "风车齿轮分步解法"), start=1):
+                controller._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                assert controller._cached_tier_idx == idx
+                assert controller.hud._title_label.text() == title
+            assert len(server.llm.calls) == 1
 
             # 4. Live telemetry yaw change updates HUD compass / supplies state cleanly
             turned_frame = build_demo_telemetry_frame("re4_remake", step=15)

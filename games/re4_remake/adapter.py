@@ -434,6 +434,16 @@ class Re4RemakeAdapter(BaseGameAdapter):
             floor_val = map_state.get("floor_id")
 
         low_kinds, urgent_supply_ids, deprioritized_supply_ids = _analyze_re4_supply_priorities(raw)
+        owned = [
+            entry for key in ("weapons", "equipped_weapons", "inventory")
+            for entry in _records(raw.get(key))
+            if not _is_number(entry.get("count")) or entry["count"] > 0
+        ]
+        if current := _section(raw, "current_weapon"):
+            owned.append(current)
+        owned_ids = sorted({str(entry["item_id"]) for entry in owned if entry.get("item_id") is not None})
+        owned_names = sorted({entry["name"].strip() for entry in owned
+                              if isinstance(entry.get("name"), str) and entry["name"].strip()})
         frame = TelemetryFrame(
             game_id=self.game_id,
             timestamp=raw.get("timestamp") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -502,6 +512,8 @@ class Re4RemakeAdapter(BaseGameAdapter):
             economy=EconomyState(currencies=currencies),
             entities=entities,
             extensions={
+                "owned_item_ids": owned_ids,
+                "owned_item_names": owned_names,
                 "inventory": raw.get("inventory"),
                 "weapons": raw.get("weapons"),
                 "current_weapon": raw.get("current_weapon"),

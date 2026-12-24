@@ -95,6 +95,13 @@
   },
   {
     "poi_id": "poi_ch1_w870_house",
+    "item_ids": [
+      274995456
+    ],
+    "item_names": [
+      "W-870",
+      "W-870 霰弹枪"
+    ],
     "name": "双层屋二楼（W-870 霰弹枪）",
     "category": "weapon",
     "chapter": 1,

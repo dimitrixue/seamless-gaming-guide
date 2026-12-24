@@ -122,7 +122,7 @@ class OpenAICompatibleLlmClient:
         base = self.config.base_url.rstrip("/").removesuffix("/v1")
         headers = {"Authorization": f"Bearer {self.config.api_key}"}
         payload = {"text": text, "voice_id": voice_id, "format": "pcm"}
-        timeout = aiohttp.ClientTimeout(total=18, sock_read=6)
+        timeout = aiohttp.ClientTimeout(total=None, connect=10, sock_read=25)
         async with self._http().post(f"{base}/v1/tools/tts", headers=headers, json=payload, timeout=timeout) as response:
             response.raise_for_status()
             if not (response.content_type.startswith("audio/") or response.content_type == "application/octet-stream"):

@@ -18,6 +18,8 @@ class PoiEntry(BaseModel):
     poi_id: str = Field(min_length=1)
     name: str = Field(min_length=1)
     category: str = "landmark"
+    item_ids: list[int | str] = Field(default_factory=list)
+    item_names: list[str] = Field(default_factory=list)
     chapter: int | None = None
     zone_id: str | int
     position: Vec3
@@ -218,6 +220,52 @@ def observer_yaw_deg(frame: TelemetryFrame) -> float | None:
     return frame.pose.heading_yaw_deg
 
 
+def owned_items(frame: TelemetryFrame) -> tuple[frozenset[str], frozenset[str]]:
+    """Normalize adapter summaries and older frames that only contain item records."""
+    ext = frame.extensions or {}
+    ids = {str(i).strip() for key in ("owned_item_ids", "collected_item_ids")
+           for i in (ext.get(key) or []) if i is not None}
+    names = {str(n).strip().casefold() for n in (ext.get("owned_item_names") or []) if n}
+    for key in ("current_weapon", "weapons", "equipped_weapons", "inventory"):
+        records = ext.get(key)
+        for item in records if isinstance(records, list) else [records]:
+            if not isinstance(item, dict):
+                continue
+            if isinstance(item.get("count"), (int, float)) and item["count"] <= 0:
+                continue
+            if item.get("item_id") is not None:
+                ids.add(str(item["item_id"]))
+            if item.get("name"):
+                names.add(str(item["name"]).strip().casefold())
+    return frozenset(ids), frozenset(names)
+
+
+def completed_item_ids(frame: TelemetryFrame, pois: list[PoiEntry], divisor: int | None) -> frozenset[str]:
+    """Missing drops are evidence only with a positive, same-area item observation."""
+    owned, names = owned_items(frame)
+    completed = set(owned)
+    zone = frame.region.zone_id if frame.region else None
+    live = set()
+    if frame.capabilities and frame.capabilities.entities and frame.entities:
+        for item in frame.entities.nearby_interactables or []:
+            stage = getattr(item, "stage_id", None)
+            if item.id is None or (stage is not None and not zones_match(zone, stage, divisor)):
+                continue
+            if item.status == "collected":
+                completed.add(str(item.id))
+            elif item.position is not None or stage is not None:
+                live.add(str(item.id))
+    for poi in pois:
+        if not poi.item_ids:
+            continue
+        linked = {str(i) for i in poi.item_ids}
+        if (linked & owned or any(name.strip().casefold() in names for name in poi.item_names)
+                or (live and poi.category in {"weapon", "key_item"}
+                    and zones_match(zone, poi.zone_id, divisor) and not linked & live)):
+            completed.update(linked)
+    return frozenset(completed)
+
+
 def match_pois(
     frame: TelemetryFrame,
     pois: list[PoiEntry],
@@ -225,6 +273,7 @@ def match_pois(
     zone_group_divisor: int | None = None,
     max_distance: float = 120.0,
     limit: int = 12,
+    *, completed: frozenset[str] | None = None,
 ) -> PoiMatchResult:
     """Match static POIs and live interactables with anti-spoiler chapter and zone filtering."""
     zone_id = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
@@ -243,11 +292,15 @@ def match_pois(
     if frame.region and isinstance(frame.region.chapter, int):
         current_chapter = frame.region.chapter
 
+    if completed is None:
+        completed = completed_item_ids(frame, pois, zone_group_divisor)
     triggered: list[MatchedPoi] = []
     nearby: list[MatchedPoi] = []
 
     if observer_pos is not None:
         for poi in pois:
+            if any(str(i) in completed for i in poi.item_ids):
+                continue
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
             if zone_id is not None and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
@@ -293,7 +346,9 @@ def match_pois(
     live_matches: list[MatchedPoi] = []
     if observer_pos is not None and frame.entities and frame.entities.nearby_interactables:
         for idx, entity in enumerate(frame.entities.nearby_interactables):
-            if entity.position is None:
+            if entity.position is None or entity.status == "collected":
+                continue
+            if entity.kind in {"weapon", "key_item"} and str(entity.id) in completed:
                 continue
             ent_zone = getattr(entity, "stage_id", None)
             if zone_id is not None and ent_zone is not None and not zones_match(zone_id, ent_zone, zone_group_divisor):
