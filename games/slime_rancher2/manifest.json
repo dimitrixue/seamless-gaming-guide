@@ -1,6 +1,12 @@
 {
   "game_id": "slime_rancher2",
   "display_name": "史莱姆农场 2 (Slime Rancher 2)",
+  "desktop": {
+    "title": "史莱姆农场 2",
+    "description": "一起巡查温室，整理采集物资。",
+    "scene": "garden",
+    "order": 2
+  },
   "engine": "Unity (IL2CPP)",
   "adapter_type": "unity_mod_or_screen_fallback",
   "transport": "http_push",

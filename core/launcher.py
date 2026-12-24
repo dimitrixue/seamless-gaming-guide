@@ -3,11 +3,11 @@ import argparse
 import asyncio
 from concurrent.futures import Future
 from contextlib import contextmanager
-from pathlib import Path
 from threading import Thread
 
 from aiohttp import ClientTimeout, web
 
+from core.runtime_paths import ROOT
 from core.http_client import client_session
 
 from core.server import create_app
@@ -17,7 +17,7 @@ URL = f"http://{HOST}:{PORT}"
 
 
 async def _serve(ready, port):
-    app = create_app(discovery_dir=Path(__file__).resolve().parents[1] / "data/runtime/discovery")
+    app = create_app(discovery_dir=ROOT / "data/runtime/discovery")
     runner = web.AppRunner(app, shutdown_timeout=2)
     await runner.setup()
     try:
@@ -69,12 +69,15 @@ def gateway(port=PORT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--include-in-capture", action="store_true")
+    parser.add_argument("--always-on", action="store_true")
     parser.add_argument("--no-voice", action="store_true")
     args = parser.parse_args()
     from core import hud_overlay
     flags = ["--auto-switch", "--server", URL]
     if args.include_in_capture:
         flags.append("--include-in-capture")
+    if args.always_on:
+        flags.append("--always-on")
     if args.no_voice:
         flags.append("--no-voice")
     with gateway() as owned:

@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import asyncio
 from contextlib import aclosing
 import math
@@ -14,6 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.runtime_paths import ROOT
 from core.adapter_base import discover_manifests
 from core.interfaces import GuideRequest, HintLevel
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
@@ -25,7 +25,7 @@ from core.poi_matcher import (
 )
 from core.screen_capture import CapturedFrame, ScreenCaptureService
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = ROOT
 NEED_SCREEN = "[NEED_SCREEN]"
 DEFAULT_CORRECTIONS_LOG = REPO_ROOT / "data" / "runtime" / "corrections.jsonl"
 

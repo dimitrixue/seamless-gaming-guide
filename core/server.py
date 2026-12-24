@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import argparse
 import asyncio
 from datetime import datetime, timezone
@@ -11,6 +10,7 @@ from aiohttp import WSMsgType, web
 from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
+from core.runtime_paths import ROOT
 from core.adapter_base import GAMES_DIR, discover_manifests
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
@@ -410,7 +410,7 @@ def create_app(
 
 
 def main() -> None:
-    repo_root = Path(__file__).resolve().parents[1]
+    repo_root = ROOT
     parser = argparse.ArgumentParser(description="Seamless Gaming Guide unified telemetry server")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=17890)

@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import asyncio
 import base64
 import ctypes
@@ -13,11 +12,12 @@ from typing import Any, Literal
 from PIL import Image, ImageGrab
 from pydantic import BaseModel, ConfigDict
 
+from core.runtime_paths import ROOT
 from core.adapter_base import GAMES_DIR, discover_manifests
 from core.llm_client import OpenAICompatibleLlmClient
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = ROOT
 DEFAULT_CAPTURES_DIR = REPO_ROOT / "data" / "runtime" / "captures"
 
 _DPI_INITIALIZED = False

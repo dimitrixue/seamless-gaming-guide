@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 from contextlib import asynccontextmanager
 import json
 import os
@@ -12,9 +11,10 @@ import aiohttp
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict
 
+from core.runtime_paths import ROOT
 from core.http_client import http_connector
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = ROOT
 
 
 def extract_json_object(raw_text: str) -> dict[str, Any]:

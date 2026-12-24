@@ -1,16 +1,15 @@
 from __future__ import annotations
-
 import json
 import math
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Literal
 
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field
 
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "telemetry.schema.json"
+from core.runtime_paths import ROOT
+SCHEMA_PATH = ROOT / "schemas" / "telemetry.schema.json"
 
 
 class Vec3(BaseModel):

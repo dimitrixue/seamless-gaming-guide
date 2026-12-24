@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import ctypes
 import json
 from pathlib import Path
@@ -9,10 +8,11 @@ from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
+from core.runtime_paths import ROOT
 from core.interfaces import HintLevel
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = ROOT
 DEFAULT_HOTKEYS_PATH = REPO_ROOT / "data" / "runtime" / "hotkeys.json"
 
 MOD_ALT = 0x0001

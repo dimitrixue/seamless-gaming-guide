@@ -1,6 +1,12 @@
 {
   "game_id": "re4_remake",
   "display_name": "生化危机 4 重制版 (Resident Evil 4 Remake)",
+  "desktop": {
+    "title": "生化危机 4 重制版",
+    "description": "标记沿途宝物，陪你探索村庄。",
+    "scene": "forest",
+    "order": 0
+  },
   "engine": "RE Engine",
   "adapter_type": "reframework_lua_bridge",
   "transport": "file_bridge -> http_push",

@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import json
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -7,10 +6,11 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.runtime_paths import ROOT
 from core.models import Capabilities, CoordSystem, TelemetryFrame
 
 
-GAMES_DIR = Path(__file__).resolve().parent.parent / "games"
+GAMES_DIR = ROOT / "games"
 
 
 class GameManifest(BaseModel):

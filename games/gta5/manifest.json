@@ -1,6 +1,12 @@
 {
   "game_id": "gta5",
   "display_name": "Grand Theft Auto V",
+  "desktop": {
+    "title": "侠盗猎车手 V",
+    "description": "跟进任务目标，畅游洛圣都。",
+    "scene": "city",
+    "order": 1
+  },
   "engine": "RAGE",
   "adapter_type": "scripthookv_bridge",
   "transport": "http_push / ws_ingest",

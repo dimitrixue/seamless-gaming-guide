@@ -1,7 +1,6 @@
 """One push-to-talk turn on the guide server. Only text enters this channel."""
 
 from __future__ import annotations
-
 import asyncio
 from contextlib import aclosing, suppress
 from hashlib import sha256
@@ -15,12 +14,13 @@ from typing import Literal
 from aiohttp import web
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from core.runtime_paths import ROOT
 from core.guide_agent import GuideAnswer, LlmGuideAgent, NEED_SCREEN
 from core.interfaces import GuideRequest
 from core.models import TelemetryFrame
 from core.state_hub import StateHub
 
-RUNTIME = Path(__file__).resolve().parents[1] / "data" / "runtime"
+RUNTIME = ROOT / "data" / "runtime"
 SETTINGS = RUNTIME / "voice.json"
 VoiceId = Literal["stella", "tide"]
 

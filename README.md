@@ -4,19 +4,25 @@
 
 ---
 
-## 统一启动与四游戏回放
+## 桌面客户端与四游戏巡演
 
-在仓库根目录双击 `start_guide_unified.bat`，或运行 `python -m core.launcher`。批处理优先使用项目 `.venv`。启动器在同一进程的后台线程运行 `core.server`，若 127.0.0.1:17890 已有兼容服务则复用。托盘退出时只关闭自己启动的服务。实机仍需游戏插件或桥接器推帧，多个来源同时推送时以最后收到的有效帧为准。
+双击 `dist/引路人/引路人.exe`，携带时复制整个 `dist/引路人/` 目录。根目录 `start_guide_unified.bat` 优先打开打包版，没有构建产物时使用项目 `.venv` 的 pythonw 启动源码版。直接运行源码可用 `python -m core.desktop_app`。关闭窗口会收入托盘，从托盘菜单选择「退出引路人」才结束服务。
 
-录屏时先运行 `.\start_guide_unified.bat --include-in-capture --no-voice`。前者允许录制 HUD，默认开启防自拍。后者停用 HUD 语音、F1 和自动播报。等待控制台显示 `ws_connected`，在第二个终端执行以下命令之一。回放时暂停其它推流，避免交替抢占。
+点击卡片立即切换角落的常伴悬浮窗，点击「试试看指引」逐层展开 L1、L2、L3，「打开收集罗盘」显示附近物资（无数据时显示空状态）。巡演每 4 秒切换一次，点击停止或选择任一卡片可结束。卡片使用本地样例，遇到新的实机推帧自动停止巡演并切换游戏，实机仍需要对应插件或桥接器。多个来源并发时以最后收到的有效帧为准。
+
+- 顶栏可切换常伴悬浮窗、OBS 录屏可见、语音陪玩。录制前打开 OBS 录屏可见，结束后关闭以恢复防自拍。
+- Alt+G 逐层指引，Alt+H 收集，F1 按住提问，F2 收起至待命条，F8 看图，F9 纠偏，F10 完全隐藏或显示主提示。
+- 打包时只复制 `.env.example`，不会带入开发机密钥。需要云服务时在 exe 旁配置自己的 `.env`。无云端 TTS 时尝试 Windows SAPI。SR2 通过 F9 输入 `/search 喷气背包` 可显式查询 Steam 社区，只外发搜索词。
+- 在仓库根目录运行 `.\tools\build_desktop_exe.ps1` 重新打包。脚本使用 `.venv` 的 pip 将依赖安装到隔离的 `build/desktop-env`，需要本地 `data/runtime/voice` 下的三个 ONNX 文件和 tokens.txt。重建前请从托盘退出。
+- 保留终端模式 `python -m core.launcher --always-on` 和独立 HUD 模式 `python -m core.hud_overlay --auto-switch --always-on`。支持 `--include-in-capture`、`--no-voice`。启动器会复用本机兼容服务，退出时只关闭自己启动的服务。
+
+如需显式向 17890 推送回放帧，可在服务就绪后运行以下任一命令。默认间隔 4 秒，手动模式按 Enter 继续。
 
 ```powershell
-.\.venv\Scripts\python.exe -m examples.demo_four_games_switch
-.\.venv\Scripts\python.exe -m examples.demo_four_games_switch --interval 8
-.\.venv\Scripts\python.exe -m examples.demo_four_games_switch --manual
+python -m examples.demo_four_games_switch
+python -m examples.demo_four_games_switch --interval 8
+python -m examples.demo_four_games_switch --manual
 ```
-
-每款游戏自动展示 L1，默认间隔 4 秒，手动模式按 Enter 继续。Alt+G 切换提示层级，Alt+H 开关收集面板（缺数据时显示空状态），F1 按住提问，F2 淡出，F8 看图，F9 纠偏，F10 显隐。Windows 云端 TTS 未配置或首段音频前失败时尝试本机 SAPI。SR2 可通过 F9 输入 `/search 喷气背包` 显式查询 Steam 社区，查询词会发往站外，默认不主动搜索。
 
 四份 `games/*/fixtures/demo_replay.json` 保留样例场景，清除原时间和私有扩展。RE4 来自本机 11 月 27 日实采帧，GTA V 来自 `d1c86d7` 的 legacy_active_mission，SR2 来自 `5436174` 的 sample_snapshot，骑砍 2 来自 `eab27f8` 的 sample_campaign。后两者用各自分支的适配器转换。队友样例未经独立实机核验。`demo_replay` 使用预写的三级文案，跳过 discovery 写入，不触发 Alt+G 云端生成，不能作为游戏策略或实机覆盖率证据。
 
