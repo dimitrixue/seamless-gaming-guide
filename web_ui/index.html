@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>引路人 · 你的单机游戏随行伙伴</title>
+  <link rel="stylesheet" href="/app/styles.css" />
+  <link rel="icon" href="/app/assets/mascot.png" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar (Pudding #F7F7F7 Calm Rail) -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <img class="brand-mascot" src="/app/assets/mascot.png" alt="引路人" />
+        <div class="brand-meta">
+          <div class="brand-name">引路人</div>
+          <div class="brand-sub" id="sidebar-status">
+            <span class="status-dot" id="sidebar-dot"></span>
+            <span id="sidebar-status-text">准备就绪</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-page="home">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+          <span>首页与今日建议</span>
+        </button>
+        <button class="nav-item" data-page="wiki">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6M9 11h4"/></svg>
+          <span>随行百科问答</span>
+        </button>
+        <button class="nav-item" data-page="persona">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+          <span>定制引路人</span>
+        </button>
+        <button class="nav-item" data-page="workshop">
+          <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+          <span>创意工坊</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置中心</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="active-card" id="sidebar-active-card">
+          <div class="active-card-top">
+            <span class="active-kicker">正在陪伴</span>
+            <span class="active-hz" id="sidebar-hz">0.0 Hz</span>
+          </div>
+          <div class="active-game-name" id="sidebar-game-name">加载中…</div>
+          <div class="active-shortcuts" id="sidebar-shortcuts">Alt+G 指引 · F1 说话</div>
+        </div>
+        <div class="sidebar-foot-row">
+          <span class="port-hint" id="sidebar-port">127.0.0.1:17890</span>
+          <button class="icon-btn" id="btn-theme-toggle" title="切换浅色/深色外观" aria-label="切换浅色/深色外观">
+            <svg id="icon-theme" class="nav-icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="workspace">
+      <!-- Slim Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="topbar-title" id="topbar-title">首页与今日建议</h1>
+          <span class="topbar-pill" id="topbar-hud-pill">HUD 同步中</span>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="switch-row" title="开启后透明悬浮窗常驻屏幕角落，切游戏肉眼立见换肤">
+            <span class="switch-label">常伴悬浮窗</span>
+            <input type="checkbox" id="toggle-always-on" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </label>
+
+          <label class="switch-row" title="默认关闭防自拍；需要 OBS 录屏演示 HUD 时一键开启">
+            <span class="switch-label">OBS 录屏可见</span>
+            <input type="checkbox" id="toggle-capture" />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </label>
+
+          <label class="switch-row" title="启停 F1 全双工实时语音副驾">
+            <span class="switch-label" id="label-voice-switch">F1 语音陪玩</span>
+            <input type="checkbox" id="toggle-voice" checked />
+            <span class="switch-track"><span class="switch-knob"></span></span>
+          </label>
+
+          <span class="voice-chip" id="topbar-voice-state">语音就绪</span>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Viewport -->
+      <main class="page-scroll" id="page-scroll">
+        <div class="page-container" id="page-container">
+
+          <!-- ==================== PAGE 1: HOME ==================== -->
+          <section class="page active" data-page="home">
+            <div class="home-top-grid">
+              <!-- Companion Spotlight Card -->
+              <div class="card hero-card">
+                <div class="hero-greeting-row">
+                  <img class="hero-mascot" src="/app/assets/mascot.png" alt="伙伴" />
+                  <div>
+                    <div class="hero-greeting" id="home-greeting">嗨，我是小引，陪你慢慢走。</div>
+                    <div class="hero-persona-meta" id="home-persona-meta">暖心老友 · 严格防剧透</div>
+                  </div>
+                </div>
+
+                <div class="hero-game-block">
+                  <div class="hero-game-title-row">
+                    <h2 class="hero-game-title" id="home-game-title">—</h2>
+                    <span class="status-badge" id="home-game-badge">样例预览</span>
+                  </div>
+                  <p class="hero-game-desc" id="home-game-desc">—</p>
+                </div>
+
+                <div class="hero-actions">
+                  <button class="btn primary" id="btn-home-guide">
+                    <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.6l-4.7 1.8L12 16.2l-1.8-4.8-4.7-1.8 4.7-1.8z"/></svg>
+                    <span id="lbl-btn-guide">试试看指引 Alt+G</span>
+                  </button>
+                  <button class="btn" id="btn-home-compass">
+                    <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
+                    <span id="lbl-btn-compass">打开收集罗盘 Alt+H</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Daily Advice & Progress Card -->
+              <div class="card diary-card">
+                <div class="card-head">
+                  <h3>今日建议与冒险足迹</h3>
+                  <span class="meta-chip" id="diary-stage">待机中</span>
+                </div>
+
+                <div class="diary-progress-group">
+                  <div class="prog-row">
+                    <span class="prog-label" id="diary-zone">区域待同步</span>
+                    <span class="prog-val" id="diary-chapter-pct">—</span>
+                  </div>
+                  <div class="prog-track"><div class="prog-fill" id="diary-chapter-bar" style="width:0%"></div></div>
+                </div>
+
+                <div class="diary-stats-row">
+                  <div class="mini-stat">
+                    <span class="mini-stat-val" id="diary-cards">0</span>
+                    <span class="mini-stat-lbl">攻略知识卡</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="mini-stat-val" id="diary-pois">0</span>
+                    <span class="mini-stat-lbl">3D 点位库</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="mini-stat-val" id="diary-collected">—</span>
+                    <span class="mini-stat-lbl">当前收集</span>
+                  </div>
+                </div>
+
+                <div class="advice-callout" id="diary-advice">
+                  点选下方任意游戏卡片，就能查看对应进度与防剧透建议。
+                </div>
+
+                <div class="diary-foot">
+                  <button class="link-btn" id="btn-goto-wiki">去随行百科问一问 →</button>
+                  <button class="link-btn subtle" id="btn-goto-persona">调整伙伴性格</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Game Library Section -->
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">我的游戏库</h2>
+                <p class="section-sub">点击卡片立刻切换当前陪伴游戏与真实悬浮 HUD 主题；实机启动游戏后自动接管</p>
+              </div>
+              <button class="btn small" id="btn-tour">四游戏换肤巡演</button>
+            </div>
+
+            <div class="games-grid" id="games-grid"></div>
+          </section>
+
+          <!-- ==================== PAGE 2: WIKI CHAT ==================== -->
+          <section class="page" data-page="wiki">
+            <div class="wiki-shell">
+              <div class="wiki-toolbar">
+                <div class="pill-group" id="wiki-game-pills"></div>
+                <div class="wiki-toolbar-right">
+                  <select id="wiki-stage" aria-label="百科进度上限"></select>
+                  <label class="switch-row" id="wiki-spoiler-wrap" title="开启后自动按当前游戏存档进度屏蔽后续剧透；关闭可自由查询全百科">
+                    <svg class="btn-icon accent" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <span class="switch-label" id="wiki-spoiler-label">防剧透保护</span>
+                    <input type="checkbox" id="toggle-wiki-spoiler" checked />
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="wiki-messages" id="wiki-messages"></div>
+
+              <div class="wiki-composer-wrap">
+                <div class="quick-chips" id="wiki-quick-chips"></div>
+                <form class="composer-box" id="wiki-form">
+                  <select id="wiki-level" aria-label="回答详略"><option value="direction">L1 方向</option><option value="approach" selected>L2 思路</option><option value="walkthrough">L3 步骤</option></select>
+                  <input type="text" id="wiki-input" placeholder="不用进游戏也能直接问：例如「村庄广场电锯怎么打？」" autocomplete="off" />
+                  <button type="submit" class="send-btn" id="wiki-send-btn" aria-label="发送问题">
+                    <svg class="btn-icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== PAGE 3: PERSONA & VOICE ==================== -->
+          <section class="page" data-page="persona">
+            <div class="page-intro-bar">
+              <div>
+                <h2 class="section-title">定制你的专属引路人</h2>
+                <p class="section-sub">这里的性格、称呼与音色会真实注入桌面百科和游戏内 F1 实时语音对话</p>
+              </div>
+              <button class="btn primary" id="btn-save-persona">保存并立即生效</button>
+            </div>
+
+            <!-- Live Audition Preview Card -->
+            <div class="card preview-banner">
+              <img class="preview-mascot" src="/app/assets/mascot.png" alt="伙伴形象" />
+              <div class="preview-copy">
+                <div class="preview-name-line">
+                  <strong id="pv-partner-name">小引</strong>
+                  <span class="meta-chip accent" id="pv-persona-name">暖心老友</span>
+                  <span class="meta-chip" id="pv-spoiler-label">严格防剧透</span>
+                </div>
+                <p class="preview-quote" id="pv-quote">“陪你慢慢走，把惊喜留给你。”</p>
+              </div>
+              <button class="btn" id="btn-audition-voice">
+                <svg class="btn-icon accent" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+                <span id="lbl-audition">点击试听一句</span>
+              </button>
+            </div>
+
+            <!-- 4 Persona Cards -->
+            <div class="persona-grid" id="persona-grid"></div>
+
+            <!-- Detail Customization Split -->
+            <div class="two-col-grid">
+              <div class="card form-card">
+                <h3>伙伴称呼与防剧透偏好</h3>
+                <div class="field">
+                  <label for="input-partner-name">伙伴昵称</label>
+                  <input type="text" id="input-partner-name" maxlength="24" placeholder="例如：小引、阿策、老铁" />
+                </div>
+                <div class="field">
+                  <label>防剧透洁癖度</label>
+                  <div class="segmented full" id="spoiler-mode-seg">
+                    <button type="button" class="seg-btn active" data-mode="strict">严格防剧透</button>
+                    <button type="button" class="seg-btn" data-mode="balanced">平衡引导</button>
+                    <button type="button" class="seg-btn" data-mode="open">直给详步</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="input-custom-prompt">自定义口吻补充（可选）</label>
+                  <textarea id="input-custom-prompt" rows="3" maxlength="400" placeholder="例如：说话多一点轻松鼓励，不要太长，帮我多提醒容易漏掉的收集品"></textarea>
+                </div>
+              </div>
+
+              <div class="card form-card">
+                <h3>语音播报与陪伴习惯</h3>
+                <div class="field">
+                  <label>选择音色</label>
+                  <div class="segmented full" id="voice-id-seg">
+                    <button type="button" class="seg-btn active" data-voice="stella">Stella 温暖女声</button>
+                    <button type="button" class="seg-btn" data-voice="tide">Tide 沉稳男声</button>
+                    <button type="button" class="seg-btn" data-voice="local">本地离线语音</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="field-label-row">
+                    <label for="range-duck">说话时自动压低游戏音量</label>
+                    <strong class="accent-num" id="lbl-duck-val">35%</strong>
+                  </div>
+                  <input type="range" id="range-duck" min="0" max="100" step="5" value="35" />
+                  <span class="field-help">数值越低，AI 说话时游戏声音压得越安静</span>
+                </div>
+                <div class="switch-setting-row">
+                  <div>
+                    <div class="setting-title">语音需要时自动看游戏画面</div>
+                    <div class="setting-desc">仅在当前文字上下文不足时按需截一帧辅助判断</div>
+                  </div>
+                  <label class="switch-row">
+                    <input type="checkbox" id="chk-auto-screen" checked />
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                </div>
+                <div class="switch-setting-row">
+                  <div>
+                    <div class="setting-title">低血量主动暖心提醒</div>
+                    <div class="setting-desc">血量低于 30% 时轻声提醒回血（每分钟最多 1 次）</div>
+                  </div>
+                  <label class="switch-row">
+                    <input type="checkbox" id="chk-reminders" />
+                    <span class="switch-track"><span class="switch-knob"></span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== PAGE 4: WORKSHOP ==================== -->
+          <section class="page" data-page="workshop">
+            <div class="page-intro-bar">
+              <div>
+                <h2 class="section-title">创意工坊与游戏插件</h2>
+                <p class="section-sub">一套底座扩展多款单机游戏：管理本地已安装插件，浏览社区共创助手蓝图</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn" id="btn-import-plugin">导入插件包 (.zip)</button>
+                <button class="btn primary" id="btn-submit-plugin">投稿我的助手</button>
+              </div>
+            </div>
+
+            <div class="workshop-toolbar">
+              <div class="segmented" id="workshop-tab-seg">
+                <button class="seg-btn active" data-wtab="community">精选社区助手</button>
+                <button class="seg-btn" data-wtab="installed">已安装本地插件 (<span id="installed-count">4</span>)</button>
+              </div>
+              <div class="workshop-filters" id="workshop-filters">
+                <div class="search-box">
+                  <svg class="btn-icon muted" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="text" id="workshop-search" placeholder="搜索游戏或玩法关键词…" />
+                </div>
+                <div class="pill-group" id="workshop-cat-pills">
+                  <button class="chip-btn active" data-cat="all">全部</button>
+                  <button class="chip-btn" data-cat="动作">动作</button>
+                  <button class="chip-btn" data-cat="角色扮演">角色扮演</button>
+                  <button class="chip-btn" data-cat="模拟经营">模拟经营</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="workshop-grid" id="workshop-grid"></div>
+          </section>
+
+          <!-- ==================== PAGE 5: SETTINGS ==================== -->
+          <section class="page" data-page="settings">
+            <div class="settings-header">
+              <div class="segmented" id="settings-sub-seg">
+                <button class="seg-btn active" data-stab="api">模型与 API 接入</button>
+                <button class="seg-btn" data-stab="monitor">运行状态监控</button>
+                <button class="seg-btn" data-stab="guide">新手引导教程</button>
+                <button class="seg-btn" data-stab="feedback">快捷键与反馈区</button>
+              </div>
+            </div>
+
+            <!-- Sub-tab 1: Model & API -->
+            <div class="settings-panel active" data-stab="api">
+              <div class="card form-card">
+                <div class="card-head">
+                  <div>
+                    <h3>AI 模型服务商快捷预设</h3>
+                    <p class="section-sub">参考 Pudding 本地优先理念：配置仅保存在本机 <code>.env</code>，不配置也可正常使用本地 0ms 知识库</p>
+                  </div>
+                  <span class="meta-chip" id="api-status-chip">检测中</span>
+                </div>
+
+                <div class="preset-grid" id="api-preset-grid"></div>
+
+                <div class="two-col-inputs">
+                  <div class="field">
+                    <label for="api-base-url">接口地址（Base URL）</label>
+                    <input type="text" id="api-base-url" placeholder="https://api.deepseek.com" />
+                  </div>
+                  <div class="field">
+                    <label for="api-model">模型名称（Model）</label>
+                    <input type="text" id="api-model" placeholder="deepseek-chat" />
+                  </div>
+                </div>
+
+                <div class="two-col-inputs">
+                  <div class="field">
+                    <label for="api-key">API Key（留空表示保持原有密钥或纯本地模式）</label>
+                    <div class="password-wrap">
+                      <input type="password" id="api-key" placeholder="粘贴你的 sk-... 密钥" autocomplete="off" />
+                      <button type="button" class="icon-btn" id="btn-toggle-key" title="显示或隐藏密钥">
+                        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="api-effort">思考深度（Reasoning Effort）</label>
+                    <select id="api-effort">
+                      <option value="low">low（快速响应，推荐游戏陪玩）</option>
+                      <option value="high">high（深度推理）</option>
+                      <option value="off">off（关闭思考）</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="api-actions">
+                  <button class="btn" id="btn-test-api">测试连接</button>
+                  <button class="btn primary" id="btn-save-api">保存配置并热生效</button>
+                  <span class="test-result" id="api-test-result"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-tab 2: Runtime Monitor -->
+            <div class="settings-panel" data-stab="monitor">
+              <div class="kpi-grid">
+                <div class="card kpi-card">
+                  <span class="kpi-label">本地网关状态</span>
+                  <strong class="kpi-val" id="mon-gateway">在线</strong>
+                  <span class="kpi-sub" id="mon-uptime">127.0.0.1:17890</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label">插件与游戏进程</span>
+                  <strong class="kpi-val" id="mon-process">待机</strong>
+                  <span class="kpi-sub" id="mon-process-sub">自动检测 4 款游戏</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label">实时坐标刷新率</span>
+                  <strong class="kpi-val" id="mon-hz">0.0 Hz</strong>
+                  <span class="kpi-sub" id="mon-hz-sub">活跃游戏遥测</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label">最近语音响应延迟</span>
+                  <strong class="kpi-val" id="mon-voice-ms">—</strong>
+                  <span class="kpi-sub" id="mon-voice-sub">ASR / LLM / TTS</span>
+                </div>
+              </div>
+
+              <div class="card form-card">
+                <div class="card-head">
+                  <h3>运行详情与自检</h3>
+                  <button class="btn" id="btn-run-selfcheck">运行自检</button>
+                </div>
+                <div class="check-list" id="selfcheck-list">
+                  <p id="mon-summary" class="muted-note"></p>
+                <p class="muted-note">点击「运行自检」核验本地网关、4 款游戏插件、离线中文 ASR 模型、API 状态与悬浮窗连接。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-tab 3: Onboarding & Tutorial -->
+            <div class="settings-panel" data-stab="guide">
+              <div class="card guide-hero">
+                <img class="preview-mascot" src="/app/assets/mascot.png" alt="新手引导" />
+                <div class="preview-copy">
+                  <h3>30 秒重新认识「引路人」</h3>
+                  <p class="section-sub">随时可以重新体验初次启动的 3 步引导向导，挑选伙伴性格、配置模型并温习快捷键。</p>
+                </div>
+                <button class="btn primary" id="btn-replay-onboarding">重新打开 3 步引导向导</button>
+              </div>
+
+              <div class="tutorial-grid">
+                <div class="card tut-card">
+                  <span class="tut-num">01</span>
+                  <h4>打开游戏，自动切肤</h4>
+                  <p>只需启动「引路人」一个软件；进任意已适配游戏时，透明悬浮窗会自动识别进度并切换原生风格主题。</p>
+                </div>
+                <div class="card tut-card">
+                  <span class="tut-num">02</span>
+                  <h4>Alt+G 三层防剧透</h4>
+                  <p>卡关时连按 <code>Alt+G</code>：第 1 次仅指方向，第 2 次给思路，第 3 次才给详细步骤，本地 0ms 响应不跳屏。</p>
+                </div>
+                <div class="card tut-card">
+                  <span class="tut-num">03</span>
+                  <h4>F1 边玩边问，游戏自动压音</h4>
+                  <p>按住 <code>F1</code> 直接开口问（AI 知道你手上的武器、当前区域和收集情况），说完自动压低游戏音量语音回答，<code>F2</code> 淡出。</p>
+                </div>
+                <div class="card tut-card">
+                  <span class="tut-num">04</span>
+                  <h4>防自拍与 OBS 录屏切换</h4>
+                  <p>平时默认隐藏悬浮窗防止 VLM 识图自拍；需要用 OBS 录屏或做汇报演示时，打开顶栏「OBS 录屏可见」即可。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-tab 4: Hotkeys & Feedback -->
+            <div class="settings-panel" data-stab="feedback">
+              <div class="two-col-grid">
+                <div class="card form-card">
+                  <div class="card-head">
+                    <h3>全局快捷键一览</h3>
+                    <button class="btn" id="btn-edit-hotkeys">自定义快捷键</button>
+                  </div>
+                  <div class="hotkey-table" id="hotkey-table"></div>
+                </div>
+
+                <div class="card form-card">
+                  <div class="card-head">
+                    <h3>反馈与共创区</h3>
+                    <button class="link-btn" id="btn-open-github">打开 GitHub Issues ↗</button>
+                  </div>
+                  <div class="field">
+                    <label>反馈类型</label>
+                    <div class="pill-group" id="fb-cat-pills">
+                      <button type="button" class="chip-btn active" data-fb="功能建议">功能建议</button>
+                      <button type="button" class="chip-btn" data-fb="攻略纠偏">攻略纠偏</button>
+                      <button type="button" class="chip-btn" data-fb="问题反馈">问题反馈</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="fb-text">告诉我们你的想法或哪里提示得不够准</label>
+                    <textarea id="fb-text" rows="3" placeholder="输入反馈内容，会保存在本机 data/runtime/feedback.jsonl 中…"></textarea>
+                  </div>
+                  <div class="api-actions">
+                    <button class="btn primary" id="btn-submit-fb">提交到本地记录</button>
+                  </div>
+                  <div class="fb-recent" id="fb-recent"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 3-Step Pudding Onboarding Modal -->
+  <div class="modal-backdrop" id="onboarding-modal" hidden>
+    <div class="modal-card onboarding-card" role="dialog" aria-modal="true" aria-label="欢迎使用引路人">
+      <div class="ob-head">
+        <div class="ob-steps" id="ob-steps">
+          <span class="ob-dot active"></span>
+          <span class="ob-dot"></span>
+          <span class="ob-dot"></span>
+        </div>
+        <button class="link-btn subtle" id="ob-skip">跳过引导</button>
+      </div>
+
+      <div class="ob-body" id="ob-body"></div>
+
+      <div class="ob-foot">
+        <button class="btn" id="ob-prev" hidden>上一步</button>
+        <div class="ob-foot-spacer"></div>
+        <button class="btn primary" id="ob-next">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Workshop / Submission Modal -->
+  <div class="modal-backdrop" id="info-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="card-head">
+        <h3 id="info-modal-title">提示</h3>
+        <button class="icon-btn" id="info-modal-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="info-modal-body" id="info-modal-body"></div>
+      <div class="ob-foot">
+        <div class="ob-foot-spacer"></div>
+        <button class="btn primary" id="info-modal-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Shared Audio Element for Audition / Read-aloud -->
+  <audio id="tts-audio" hidden></audio>
+
+  <script src="/app/app.js"></script>
+</body>
+</html>

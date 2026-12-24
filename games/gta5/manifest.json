@@ -1,7 +1,19 @@
 {
   "game_id": "gta5",
   "display_name": "Grand Theft Auto V",
+  "window_capture": {"require_process": true, "window_only": true, "process_names": ["GTA5.exe", "GTA5_Enhanced.exe"], "window_titles": ["Grand Theft Auto V", "Grand Theft Auto V Enhanced"]},
   "desktop": {
+    "integration": "C# · ScriptHookVDotNet",
+    "questions": [
+      "三星通缉警车围堵怎么最快甩掉？",
+      "莱斯特暗杀任务股票怎么买最赚？",
+      "难兄难弟任务怎么触发？",
+      "三位主角的特殊能力怎么用最顺手？",
+      "前期怎么安稳攒第一桶金？",
+      "抢劫任务队员怎么挑性价比最高？",
+      "防弹衣和零食去哪里补最方便？",
+      "做任务前为什么最好单独存个档？"
+    ],
     "title": "侠盗猎车手 V",
     "description": "跟进任务目标，畅游洛圣都。",
     "scene": "city",

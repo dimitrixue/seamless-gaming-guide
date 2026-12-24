@@ -14,6 +14,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.runtime_paths import ROOT
+from core.companion_config import CompanionConfig
 from core.adapter_base import discover_manifests
 from core.interfaces import GuideRequest, HintLevel
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
@@ -839,6 +840,9 @@ class LlmGuideAgent:
             tuple(context.get("completed_item_ids", [])),
             active_correction or "",
             request.question.strip(),
+            CompanionConfig.load().prompt(),
+            getattr(getattr(self.llm_client, "config", None), "model", None),
+            getattr(getattr(self.llm_client, "config", None), "base_url", None),
         )
 
     def _log_correction(
@@ -1264,6 +1268,7 @@ class LlmGuideAgent:
                 )
             if len(messages) > 6:
                 messages = [messages[0], *messages[-5:]]
+        messages[0]["content"] += CompanionConfig.load().prompt()
         return messages
 
     def _render_tiers(

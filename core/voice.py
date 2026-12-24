@@ -22,7 +22,7 @@ from core.state_hub import StateHub
 
 RUNTIME = ROOT / "data" / "runtime"
 SETTINGS = RUNTIME / "voice.json"
-VoiceId = Literal["stella", "tide"]
+VoiceId = Literal["stella", "tide", "local"]
 
 
 class VoiceSettings(BaseModel):
@@ -39,8 +39,8 @@ class VoiceSettings(BaseModel):
             return cls()
 
     def save(self):
-        SETTINGS.parent.mkdir(exist_ok=True, parents=True)
-        SETTINGS.write_text(self.model_dump_json(indent=2), encoding="utf-8")
+        from core.companion_config import atomic_text
+        atomic_text(SETTINGS, self.model_dump_json(indent=2))
 
 
 class VoiceTurn(BaseModel):
@@ -298,6 +298,9 @@ async def respond(ws, turn: VoiceTurn, hub: StateHub, agent: LlmGuideAgent):
     ]
     try:
         await asyncio.gather(*tasks)
+        for source, target in (("llm_ttft_ms","llm_first_ms"), ("tts_ttfb_ms","tts_first_ms")):
+            if source in metrics:
+                metrics[target] = metrics[source]
         result = {"metrics": metrics}
         if speech.failed:
             result.update(code="tts_failed", error="语音合成不可用，已保留文字提示")

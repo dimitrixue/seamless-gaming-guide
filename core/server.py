@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse
 import asyncio
+import time
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
 from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest
 from core.knowledge import FileKnowledgeEngine
-from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
+from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
@@ -43,7 +44,7 @@ def create_app(
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
     if screen_capture is None or guide_agent is None:
-        llm_client = OpenAICompatibleLlmClient(load_llm_config())
+        llm_client = OpenAICompatibleLlmClient()
         screen_service = screen_capture or ScreenCaptureService(
             games_dir=resolved_games_dir,
             llm_client=llm_client,
@@ -81,8 +82,15 @@ def create_app(
 
         app.on_cleanup.append(_flush_discovery_on_cleanup)
 
+    started = time.monotonic()
+
     async def handle_health(_request: web.Request) -> web.Response:
-        return web.json_response(state_hub.health_snapshot())
+        return web.json_response(
+            {
+                **state_hub.health_snapshot(),
+                "uptime_sec": int(time.monotonic() - started),
+            }
+        )
 
     async def handle_games(_request: web.Request) -> web.Response:
         return web.json_response({"games": discover_manifests(resolved_games_dir)})
@@ -234,15 +242,52 @@ def create_app(
 
         include = payload.get("include_screen")
         guide_req = GuideRequest(
-            game_id=str(game_id), question=question, hint_level=level,
+            game_id=str(game_id),
+            question=question,
+            hint_level=level,
             player_correction=payload.get("player_correction"),
             include_screen=bool(include) if include is not None else None,
-            screen_mode=screen_mode, image_path=payload.get("image_path"),
-            image_base64=payload.get("image_base64"), session_id=payload.get("session_id"),
+            screen_mode=screen_mode,
+            image_path=payload.get("image_path"),
+            image_base64=payload.get("image_base64"),
+            session_id=payload.get("session_id"),
             push_to_hud=not progressive and bool(payload.get("push_to_hud")),
         )
         frame = state_hub.latest_frames.get(guide_req.game_id)
-        if progressive:
+        if not progressive and payload.get("source") == "desktop_wiki":
+            from core.wiki import ask_wiki, library
+
+            if guide_req.game_id not in discover_manifests(resolved_games_dir):
+                return web.json_response({"error": "invalid_wiki_context"}, status=400)
+            spoiler_free = payload.get("spoiler_free", True) is not False
+            chapter = payload.get("chapter")
+            stages = library(resolved_games_dir / guide_req.game_id)[2]
+            live_stage = frame.region.chapter if frame and frame.region else None
+            if isinstance(live_stage, str) and live_stage.isdecimal():
+                live_stage = int(live_stage)
+            if chapter is None:
+                chapter = live_stage if type(live_stage) is int else stages[0]
+            if type(chapter) is not int:
+                return web.json_response({"error": "invalid_wiki_context"}, status=400)
+            if spoiler_free and frame and not (frame.source and frame.source.adapter == "demo_replay"):
+                ceiling = live_stage if type(live_stage) is int else stages[0]
+                chapter = min(chapter, ceiling)
+            exclude_questions = payload.get("exclude_questions")
+            if not isinstance(exclude_questions, list):
+                exclude_questions = []
+            try:
+                result = tier = await ask_wiki(
+                    agent,
+                    guide_req,
+                    resolved_games_dir / guide_req.game_id,
+                    chapter,
+                    local_only=payload.get("local_only") is True,
+                    spoiler_free=spoiler_free,
+                    exclude_questions=exclude_questions,
+                )
+            except ValueError:
+                return web.json_response({"error": "invalid_chapter"}, status=400)
+        elif progressive:
             result = await agent.ask_progressive_bundle(guide_req, frame)
             tier = result.tiers["direction"]
         else:
@@ -405,6 +450,15 @@ def create_app(
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
         ]
+    )
+    from core.desktop_api import attach_desktop_api
+
+    attach_desktop_api(
+        app,
+        state_hub=state_hub,
+        agent=agent,
+        games_dir=resolved_games_dir,
+        started_mono=started,
     )
     return app
 

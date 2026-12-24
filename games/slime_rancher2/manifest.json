@@ -1,7 +1,19 @@
 {
   "game_id": "slime_rancher2",
   "display_name": "史莱姆农场 2 (Slime Rancher 2)",
+  "window_capture": {"process_names": ["SlimeRancher2.exe"], "window_titles": ["Slime Rancher 2"]},
   "desktop": {
+    "integration": "C# · MelonLoader",
+    "questions": [
+      "灰烬山谷高处的藏宝球怎么飞上去？",
+      "出门前怎么整理温室和背包？",
+      "怎么快速攒新币解锁装备？",
+      "杂交史莱姆配哪几种最省心？",
+      "喷气背包和能量上限先升级哪个？",
+      "晶体市场什么时候卖收益最高？",
+      "怎么快速找到并喂饱巨型戈多？",
+      "辐光矿和丝滑沙去哪片区采最快？"
+    ],
     "title": "史莱姆农场 2",
     "description": "一起巡查温室，整理采集物资。",
     "scene": "garden",

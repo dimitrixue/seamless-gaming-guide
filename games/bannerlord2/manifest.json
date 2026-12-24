@@ -1,7 +1,19 @@
 {
   "game_id": "bannerlord2",
   "display_name": "骑马与砍杀 2：霸主 (Mount & Blade II: Bannerlord)",
+  "window_capture": {"process_names": ["Bannerlord.exe", "Bannerlord.Native.exe"], "window_titles": ["Mount & Blade II: Bannerlord"]},
   "desktop": {
+    "integration": "C# · SubModule",
+    "questions": [
+      "占领异文化城镇忠诚度狂掉怎么防叛乱？",
+      "对面库赛特弓骑太多怎么摆阵？",
+      "当雇佣兵前要准备什么？",
+      "前期商队和工坊哪个回本更稳？",
+      "部队士气和粮草怎么维持最省心？",
+      "家族等级怎么刷最快？",
+      "攻城前要不要先拆对面防御器械？",
+      "同伴该优先招哪类技能型角色？"
+    ],
     "title": "骑马与砍杀 2：霸主",
     "description": "查看部队补给，规划远征路线。",
     "scene": "castle",

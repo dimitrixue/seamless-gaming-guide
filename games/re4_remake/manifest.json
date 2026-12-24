@@ -2,6 +2,17 @@
   "game_id": "re4_remake",
   "display_name": "生化危机 4 重制版 (Resident Evil 4 Remake)",
   "desktop": {
+    "integration": "Lua · REFramework",
+    "questions": [
+      "村庄广场电锯人怎么打最稳？",
+      "第一章有哪些容易漏掉的珍宝？",
+      "猎人小屋的钥匙怎么用？",
+      "农场蓝色徽章悬赏都在哪？",
+      "村庄瞭望塔顶收集要注意什么？",
+      "湖畔聚落里怎么安全清怪？",
+      "前期手枪和霰弹枪优先升哪个？",
+      "弹药见底时怎么用体术省子弹？"
+    ],
     "title": "生化危机 4 重制版",
     "description": "标记沿途宝物，陪你探索村庄。",
     "scene": "forest",

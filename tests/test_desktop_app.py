@@ -1,18 +1,378 @@
 import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
+from aiohttp.test_utils import AioHTTPTestCase, TestClient
+from core.http_client import http_connector
+
+from core import llm_client as llm
+from core.adapter_base import discover_manifests
+from core.companion_config import CompanionConfig, recent_feedback
+from core.guide_agent import FileKnowledgeEngine, GuideRequest, LlmGuideAgent
+from core.process_watch import running_games
+from core.server import create_app
+from core.voice import VoiceSettings
+from core.wiki import (
+    ask_wiki,
+    fallback_followup,
+    library,
+    lookup,
+    parse_answer_and_followup,
+)
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtTest import QTest
-from core.desktop_app import DesktopWindow, QApplication
-from core.adapter_base import discover_manifests
+from PyQt6.QtWidgets import QApplication
 from core.hud_overlay import HudAppController, Win32HotkeyManager
 from core.launcher import URL
 from examples.demo_four_games_switch import frames
 
 
-class DesktopTests(unittest.TestCase):
+class DesktopApiTests(AioHTTPTestCase):
+    async def get_client(self, server):
+        return TestClient(server, connector=http_connector())
+
+    async def get_application(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / ".env").write_text(
+            "DEEPSEEK_API_KEY=\nDEEPSEEK_BASE_URL=https://example.invalid\n",
+            encoding="utf-8",
+        )
+        self._patches = [
+            patch("core.companion_config.CONFIG", self.root / "companion.json"),
+            patch("core.companion_config.RUNTIME", self.root),
+            patch("core.voice.SETTINGS", self.root / "voice.json"),
+            patch.object(llm, "REPO_ROOT", self.root),
+        ]
+        for p in self._patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return create_app(discovery_dir=None)
+
+    async def tearDownAsync(self):
+        self._tmp.cleanup()
+        await super().tearDownAsync()
+
+    async def test_settings_never_reuse_credentials_across_endpoints(self):
+        llm.save_llm_config(
+            llm.LlmConfig(api_key="fixture-only", base_url="https://one.invalid")
+        )
+        url = "/api/v1/desktop/llm"
+        with patch(
+            "core.desktop_api.test_connection", return_value=(True, 4, "ok")
+        ) as probe:
+            changed = {"base_url": "https://two.invalid", "api_key": "__KEEP__"}
+            for route in (url, url + "/test"):
+                self.assertEqual(
+                    (await self.client.post(route, json=changed)).status, 400
+                )
+            probe.assert_not_called()
+            self.assertEqual(
+                (await self.client.post(url + "/test", json={"model": "m"})).status, 200
+            )
+            self.assertEqual(probe.call_args.args[0].api_key, "fixture-only")
+            local = {"base_url": "http://localhost:11434/v1", "api_key": "__KEEP__"}
+            self.assertEqual((await self.client.post(url, json=local)).status, 200)
+            self.assertIsNone(llm.load_llm_config().api_key)
+            self.assertNotIn("fixture-only", (self.root / ".env").read_text())
+
+    async def test_desktop_boundary_and_bad_requests(self):
+        prefix = "/api/v1/desktop/"
+        for path in ("feedback", "speak", "llm/test", "command"):
+            self.assertEqual(
+                (await self.client.post(prefix + path, json=[])).status, 400
+            )
+        resp = await self.client.post(
+            prefix + "companion",
+            json={"partner_name": "其他"},
+            headers={"Origin": "https://unrelated.invalid"},
+        )
+        self.assertEqual(resp.status, 403)
+        self.assertEqual(CompanionConfig.load().partner_name, "小引")
+        self.assertEqual(
+            (await self.client.post(prefix + "command", data="{}")).status, 415
+        )
+        self.assertEqual(
+            (
+                await self.client.post(
+                    prefix + "command",
+                    json={
+                        "action": "open_external",
+                        "url": "https://unrelated.invalid",
+                    },
+                )
+            ).status,
+            400,
+        )
+
+    async def test_live_monitor_and_spoiler_ceiling(self):
+        data = next(f for f in frames() if f["game_id"] == "re4_remake")
+        data["source"]["adapter"] = "test_live"
+        data["vitals"]["health"] = 0
+        data["region"]["chapter"] = 1
+        data["region"]["zone_name"] = "监控区"
+        data["pose"]["position"]["x"] = 12.5
+        self.assertEqual(
+            (await self.client.post("/api/v1/telemetry", json=data)).status, 200
+        )
+        status = await (await self.client.get("/api/v1/desktop/status")).json()
+        game = next(g for g in status["games"] if g["game_id"] == data["game_id"])
+        self.assertEqual(game["progress"]["zone_name"], "监控区")
+        self.assertEqual(game["telemetry_summary"]["hp"], 0)
+        self.assertEqual(game["telemetry_summary"]["position"]["x"], 12.5)
+        req = {
+            "source": "desktop_wiki",
+            "game_id": data["game_id"],
+            "chapter": 5,
+            "question": "猎人小屋",
+            "local_only": True,
+        }
+        result = await (await self.client.post("/api/v1/guide/ask", json=req)).json()
+        self.assertEqual(result["context_summary"]["chapter"], 1)
+
+    async def test_local_probe_then_reload_without_restart(self):
+        from aiohttp import web
+        from aiohttp.test_utils import TestServer
+
+        captured = []
+
+        async def reply(req):
+            captured.append(
+                (req.headers.get("Authorization"), (await req.json())["model"])
+            )
+            return web.json_response({"choices": [{"message": {"content": "ok"}}]})
+
+        service = web.Application()
+        service.router.add_post("/v1/chat/completions", reply)
+        with (self.root / ".env").open("a", encoding="utf8") as out:
+            out.write("OTHER=keep\n")
+        async with TestServer(service) as server:
+            cfg = {
+                "base_url": str(server.make_url("/v1")),
+                "model": "local-demo",
+                "reasoning_effort": "off",
+            }
+            url = "/api/v1/desktop/llm"
+            test = await self.client.post(url + "/test", json=cfg)
+            self.assertTrue((await test.json())["ok"])
+            self.assertFalse(llm.load_llm_config().api_key)
+            self.assertEqual(llm.load_llm_config().base_url, "https://example.invalid")
+            saved = await self.client.post(url, json=cfg)
+            self.assertTrue((await saved.json())["llm"]["is_configured"])
+            self.assertIn("OTHER=keep", (self.root / ".env").read_text())
+            self.assertIsNone(llm.load_llm_config().reasoning_effort)
+            answer = await self.client.post(
+                "/api/v1/guide/ask",
+                json={
+                    "game_id": "re4_remake",
+                    "question": "猎人小屋",
+                    "source": "desktop_wiki",
+                    "chapter": 1,
+                },
+            )
+            self.assertEqual((await answer.json())["hud_hint"]["body"], "ok")
+            self.assertEqual(captured, [(None, "local-demo")] * 2)
+
+    async def test_worker_ack_and_replay_status(self):
+        prefix = "/api/v1/desktop/"
+        cmd = {"action": "set_capture", "value": True}
+        self.assertEqual(
+            (await self.client.post(prefix + "command", json=cmd)).status, 503
+        )
+        await self.client.post(prefix + "hud-state", json={"include_in_capture": False})
+        response = await self.client.post(prefix + "command", json=cmd)
+        self.assertFalse((await response.json())["hud"]["include_in_capture"])
+        await self.client.post(prefix + "hud-state", json={"include_in_capture": True})
+        frame = next(frames())
+        await self.client.post("/api/v1/telemetry", json=frame)
+        status = await (await self.client.get(prefix + "status")).json()
+        self.assertTrue(status["hud"]["include_in_capture"])
+        game = next(g for g in status["games"] if g["game_id"] == frame["game_id"])
+        self.assertFalse(game["connected"])
+        self.assertEqual(game["hz"], 0)
+
+    async def test_app_shell_and_bootstrap(self):
+        resp = await self.client.get("/app")
+        self.assertEqual(resp.status, 200)
+        html = await resp.text()
+        self.assertIn("引路人", html)
+        self.assertIn("/app/styles.css", html)
+
+        boot = await self.client.get("/api/v1/desktop/bootstrap")
+        self.assertEqual(boot.status, 200)
+        data = await boot.json()
+        self.assertEqual(len(data["games"]), 4)
+        self.assertEqual(len(data["personas"]), 4)
+        self.assertEqual(len(data["community"]), 6)
+        self.assertTrue(data["has_mascot"])
+        for g in data["games"]:
+            self.assertTrue(g["cover_url"])
+
+    async def test_companion_voice_feedback_and_wiki_offline(self):
+        resp = await self.client.post(
+            "/api/v1/desktop/companion",
+            json={
+                "onboarding_completed": True,
+                "partner_name": "战友",
+                "persona_id": "tactical_coach",
+                "custom_persona_prompt": "用一句话鼓励我",
+                "spoiler_mode": "strict",
+            },
+        )
+        self.assertEqual(resp.status, 200)
+        cfg = CompanionConfig.load()
+        self.assertTrue(cfg.onboarding_completed)
+        self.assertEqual(cfg.partner_name, "战友")
+        self.assertEqual(cfg.persona_id, "tactical_coach")
+
+        # Verify persona actually injects into guide_agent prompts (text & voice)
+        agent = LlmGuideAgent(
+            FileKnowledgeEngine(), llm.OpenAICompatibleLlmClient(llm.LlmConfig()), None
+        )
+        for voice_mode in (True, False):
+            req = GuideRequest("re4_remake", "去哪", voice=voice_mode)
+            msgs = agent._prompt_messages(
+                req, "test", None, {}, None, None, "never", None
+            )
+            self.assertIn("战友", msgs[0]["content"])
+            self.assertIn("用一句话鼓励我", msgs[0]["content"])
+
+        vresp = await self.client.post(
+            "/api/v1/desktop/voice",
+            json={"voice_id": "local", "duck_percent": 25, "reminders": True},
+        )
+        self.assertEqual(vresp.status, 200)
+        self.assertEqual(VoiceSettings.load().voice_id, "local")
+        self.assertEqual(VoiceSettings.load().duck_percent, 25)
+
+        fb = await self.client.post(
+            "/api/v1/desktop/feedback",
+            json={
+                "category": "功能建议",
+                "game_id": "re4_remake",
+                "content": "测试反馈",
+            },
+        )
+        self.assertEqual(fb.status, 200)
+        self.assertEqual(recent_feedback()[0]["content"], "测试反馈")
+
+        # Offline spoiler-gated desktop wiki query + FIFO follow-up refill
+        initial_chips = [
+            "村庄广场电锯人怎么打最稳？",
+            "第一章有哪些容易漏掉的珍宝？",
+            "猎人小屋的钥匙怎么用？",
+        ]
+        wresp = await self.client.post(
+            "/api/v1/guide/ask",
+            json={
+                "game_id": "re4_remake",
+                "question": "猎人小屋的钥匙怎么用？",
+                "hint_level": "approach",
+                "source": "desktop_wiki",
+                "chapter": 1,
+                "local_only": True,
+                "exclude_questions": initial_chips,
+            },
+        )
+        self.assertEqual(wresp.status, 200)
+        wdata = await wresp.json()
+        self.assertEqual(wdata["llm_metrics"]["source"], "local")
+        self.assertTrue(wdata["hud_hint"]["body"])
+        fu = wdata["context_summary"].get("follow_up_question", "")
+        self.assertTrue(fu.endswith("？"))
+        self.assertNotIn(fu, initial_chips)
+        self.assertEqual(wdata["context_summary"].get("follow_up_source"), "local")
+
+        # Verify AI delimiter parsing and deduplication fallback
+        ans, next_q = parse_answer_and_followup(
+            "先把窗户封好，拿到霰弹枪后再绕屋顶。\n<<<NEXT>>>\n  1. 「电锯人掉了什么奖励?」 "
+        )
+        self.assertEqual(ans, "先把窗户封好，拿到霰弹枪后再绕屋顶。")
+        self.assertEqual(next_q, "电锯人掉了什么奖励？")
+        # Spoiler-gated fallback pool respects dedup and never returns empty
+        fb_q = fallback_followup(
+            Path("games/re4_remake"),
+            chapter=1,
+            spoiler_free=True,
+            exclude_questions=initial_chips + [fu],
+            current_question=fu,
+        )
+        self.assertTrue(fb_q.endswith("？"))
+        self.assertNotIn(fb_q, initial_chips + [fu])
+        # Verify all 4 games yield valid non-empty initial & fallback follow-ups
+        for gid in ("re4_remake", "gta5", "slime_rancher2", "bannerlord2"):
+            q_next = fallback_followup(
+                Path("games") / gid, chapter=1, spoiler_free=True
+            )
+            self.assertTrue(q_next.endswith("？"))
+
+        # Verify AI single-call <<<NEXT>>> extraction and duplicate-suppression fallback
+        class _FakeClient:
+            is_configured = True
+
+            def __init__(self, reply_text: str):
+                self._reply_text = reply_text
+
+            async def chat(self, _messages, fast=True):
+                return llm.LlmResponse(
+                    content=self._reply_text, model="mock", latency_ms=42
+                )
+
+        class _FakeAgent:
+            def __init__(self, reply_text: str):
+                self.llm_client = _FakeClient(reply_text)
+
+        req_ai = GuideRequest(
+            "re4_remake", "村庄广场电锯人怎么打最稳？", hint_level="approach"
+        )
+        res_ai = await ask_wiki(
+            _FakeAgent(
+                "先拿二楼霰弹枪再封窗周旋。\n<<<NEXT>>>\n电锯人打完会掉什么宝物？"
+            ),
+            req_ai,
+            Path("games/re4_remake"),
+            chapter=1,
+            spoiler_free=True,
+            exclude_questions=initial_chips,
+        )
+        self.assertEqual(res_ai.hud_hint.body, "先拿二楼霰弹枪再封窗周旋。")
+        self.assertEqual(
+            res_ai.context_summary["follow_up_question"], "电锯人打完会掉什么宝物？"
+        )
+        self.assertEqual(res_ai.context_summary["follow_up_source"], "ai")
+
+        # If AI suggests a duplicate already in the queue, fall back to a fresh local question
+        res_dup = await ask_wiki(
+            _FakeAgent(
+                "先拿二楼霰弹枪再封窗周旋。\n<<<NEXT>>>\n猎人小屋的钥匙怎么用？"
+            ),
+            req_ai,
+            Path("games/re4_remake"),
+            chapter=1,
+            spoiler_free=True,
+            exclude_questions=initial_chips,
+        )
+        self.assertEqual(res_dup.context_summary["follow_up_source"], "local")
+        self.assertNotIn(res_dup.context_summary["follow_up_question"], initial_chips)
+
+        # HUD command + self-check
+        cmd = await self.client.post(
+            "/api/v1/desktop/command",
+            json={"action": "select_game", "game_id": "gta5", "preview": True},
+        )
+        self.assertEqual(cmd.status, 200)
+        self.assertEqual((await cmd.json())["hud"]["active_game_id"], "gta5")
+
+        chk = await self.client.post("/api/v1/desktop/self-check", json={})
+        self.assertEqual(chk.status, 200)
+        self.assertTrue((await chk.json())["ok"])
+
+
+class HudAlwaysOnAndBridgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -26,86 +386,48 @@ class DesktopTests(unittest.TestCase):
             self.addCleanup(stub.stop)
         self.c = HudAppController(self.app, URL, auto_switch=True, always_on=True)
         self.addCleanup(self.c.shutdown)
-        self.w = DesktopWindow(self.c)
-        self.addCleanup(self.w.deleteLater)
-        self.w.show()
-        self.app.processEvents()
 
-    def test_library_and_real_hud(self):
+    def test_select_game_and_always_on_standby(self):
         catalog = discover_manifests()
-        self.assertEqual(set(catalog), set(self.w.cards))
         self.assertEqual(len(catalog), 4)
-        for gid, card in self.w.cards.items():
-            card.click()
-            self.assertTrue(card.selected)
-            self.assertEqual(
-                self.c.hud._theme.theme_id, catalog[gid]["ui_theme"]["theme_id"]
-            )
-            self.assertEqual(self.c._latest_frame.game_id, gid)
-            self.assertTrue(self.c.hud.standby)
-            for level in (0, 1, 2):
-                self.w.guide.click()
-                self.assertEqual(self.c._cached_tier_idx, level)
-                self.assertFalse(self.c.hud._ttl_timer.isActive())
-            self.w.compass.click()
-            self.assertTrue(self.c.collectibles_hud.isVisible())
-            self.w.compass.click()
-        self.w.resize(930, 640)
-        self.app.processEvents()
-        self.assertEqual(self.w.columns, 2)
-        for i, tab in enumerate(self.w.nav):
-            tab.click()
-            self.assertEqual(self.w.pages.currentIndex(), i)
-
-    def test_standby_and_force_hide(self):
-        hud = self.c.hud
-        self.w.guide.click()
-        self.assertFalse(hud.standby)
+        for gid, info in catalog.items():
+            self.c.select_game(gid, preview=True)
+            self.assertEqual(self.c.hud._theme.theme_id, info["ui_theme"]["theme_id"])
+            self.assertTrue(self.c.hud.isVisible() and self.c.hud.standby)
+        self.c._handle_hotkey_action("progressive_guide")
+        self.assertFalse(self.c.hud.standby)
         self.c._handle_hotkey_action("fade_hint")
         QTest.qWait(480)
-        self.assertTrue(hud.isVisible() and hud.standby)
-        self.c._handle_hotkey_action("toggle_hud")
-        self.app.processEvents()
-        self.assertFalse(hud.isVisible())
-        self.c._handle_hotkey_action("toggle_hud")
-        self.assertTrue(hud.isVisible())
-        self.w.pin.click()
-        self.assertFalse(hud.isVisible())
-        self.w.guide.click()
-        self.assertTrue(hud._ttl_timer.isActive())
-        self.w.pin.click()
-        self.assertFalse(hud._ttl_timer.isActive())
+        self.assertTrue(self.c.hud.isVisible() and self.c.hud.standby)
+        self.c.set_always_on(False)
+        self.assertFalse(self.c.hud.isVisible())
 
     def test_capture_and_voice_switches(self):
         with patch("core.hud_overlay._set_win32_clickthrough") as affinity:
             for enabled in (True, False):
-                self.w.capture.click()
+                self.c.set_capture(enabled)
                 for panel in (self.c.hud, self.c.collectibles_hud):
                     self.assertEqual(panel.include_in_capture, enabled)
                     affinity.assert_any_call(int(panel.winId()), enabled)
-        self.w.voice.click()
-        self.assertFalse(self.c.voice_enabled)
+        self.c.set_voice_enabled(False)
         self.assertIn("voice_assistant", self.c.hotkey_mgr.disabled_actions)
-        self.w.voice.click()
-        self.assertTrue(self.c.voice_enabled)
+        self.c.set_voice_enabled(True)
+        self.assertNotIn("voice_assistant", self.c.hotkey_mgr.disabled_actions)
 
-    def test_tour_and_live_takeover(self):
-        self.assertEqual(self.w.tour.interval(), 4000)
-        self.w.play.click()
-        self.assertTrue(self.w.tour.isActive())
-        visited = set()
-        for _ in self.w.cards:
-            self.w.tour.timeout.emit()
-            visited.add(self.c._active_game_id)
-        self.assertEqual(visited, set(self.w.cards))
-        self.w.run_button.click()
-        self.assertFalse(self.w.tour.isActive())
-        self.w.play.click()
+    def test_process_watch_and_wiki_lookup(self):
+        catalog = discover_manifests()
+        found = running_games(catalog, names={"re4.exe"})
+        self.assertEqual(found, {"re4_remake"})
+        cards, pois, chapters, _ = library(Path("games/re4_remake"))
+        self.assertGreater(len(cards), 100)
+        self.assertIn(1, chapters)
+        hits = lookup(Path("games/re4_remake"), "猎人小屋的钥匙怎么用？", "approach", 1)
+        self.assertTrue(hits)
         data = next(frames())
         data["source"]["adapter"] = "test_live"
         self.c._on_telemetry(data)
-        self.assertFalse(self.w.tour.isActive())
         self.assertFalse(self.c._manual_preview)
-        self.assertEqual(self.c._active_game_id, data["game_id"])
-        self.w.cards[data["game_id"]].click()
-        self.assertEqual(self.c._latest_frame.source.adapter, "test_live")
+
+
+if __name__ == "__main__":
+    unittest.main()

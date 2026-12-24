@@ -1604,6 +1604,8 @@ class HudAppController(QObject):
     telemetry_received = pyqtSignal(dict)
     event_received = pyqtSignal(dict)
     hud_hint_received = pyqtSignal(dict)
+    desktop_command_received = pyqtSignal(dict)
+    tray_menu_created = pyqtSignal(object)
     turn_event = pyqtSignal(int, str, object)
     hotkey_action_signal = pyqtSignal(str)
 
@@ -1701,6 +1703,7 @@ class HudAppController(QObject):
         if self._active_game_id:
             self._apply_game_theme(self._active_game_id)
 
+        self.last_voice_metrics = {}
         self._asr_future = None
         self._setup_tray()
         if always_on:
@@ -1831,7 +1834,7 @@ class HudAppController(QObject):
         voice = menu.addMenu(f"语音助手（按住 {self._bindings.voice_assistant}）")
         voice.setEnabled(self.voice_enabled)
         group = QActionGroup(voice)
-        for name, label in (("stella", "女声 · 海星"), ("tide", "男声 · 暗潮")):
+        for name, label in (("stella", "女声 · 海星"), ("tide", "男声 · 暗潮"), ("local", "Windows 本地离线语音")):
             action = voice.addAction(label)
             action.setCheckable(True)
             action.setChecked(self._voice_settings.voice_id == name)
@@ -1857,6 +1860,7 @@ class HudAppController(QObject):
 
         if self.desktop is not None:
             self.desktop.attach_tray(tray, menu, act_quit)
+        self.tray_menu_created.emit(menu)
         tray.setContextMenu(menu)
         tray.show()
         self._tray = tray
@@ -2098,6 +2102,7 @@ class HudAppController(QObject):
             return
         if not reminder:
             self._cancel_turn()
+        self.last_voice_metrics = {}
         self._voice_active, self._voice_answered, self._reminding = True, False, reminder
         if not reminder:
             self._dismissed = False
@@ -2132,11 +2137,18 @@ class HudAppController(QObject):
     def _on_turn_event(self, turn, kind, value):
         if turn != self._turn:
             return
+        if self._voice_active and self._released_at and not self._reminding:
+            elapsed = max(0, round(1000 * (time.monotonic() - self._released_at)))
+            if kind == "thinking":
+                self.last_voice_metrics["asr_ms"] = elapsed
+            if kind == "done":
+                self.last_voice_metrics["total_ms"] = elapsed
         if kind == "done":
             self._voice_active = self._reminding = False
             self._release_timer.stop()
             return
         if kind == "metrics":
+            self.last_voice_metrics.update(value)
             print(f"[voice] turn={turn} " + " ".join(f"{k}={v}" for k, v in value.items()), flush=True)
             return
         if self._reminding:
@@ -2715,6 +2727,8 @@ class HudAppController(QObject):
                                     self.event_received.emit(payload)
                                 elif mtype == "hud_hint":
                                     self.hud_hint_received.emit(payload)
+                                elif mtype == "desktop_command":
+                                    self.desktop_command_received.emit(payload)
                             elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.ERROR):
                                 break
             except Exception:
