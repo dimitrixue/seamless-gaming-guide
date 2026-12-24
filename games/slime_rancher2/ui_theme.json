@@ -13,11 +13,16 @@
     "safe": "#64DFDF"
   },
   "typography": {
+    "title_pt": 13,
+    "body_pt": 11,
     "font_family": "\"Nunito\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
     "mono_font": "\"Cascadia Mono\", Consolas, monospace",
     "title_letter_spacing": "0.01em"
   },
   "overlay": {
+    "enter_ms": 210,
+    "fade_ms": 330,
+    "highlight_stop": 0.38,
     "corner_radius_px": 14,
     "border_width_px": 2,
     "scanline_opacity": 0.0,

@@ -91,7 +91,7 @@ def create_app(
         return web.json_response(load_telemetry_schema())
 
     def _record_discovery(frame: Any) -> None:
-        if discovery is None:
+        if discovery is None or (frame.source and frame.source.adapter == "demo_replay"):
             return
         try:
             for msg in discovery.record(frame):

@@ -7,7 +7,7 @@ import sys
 import time
 from typing import Any, Callable
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from core.interfaces import HintLevel
 
@@ -77,9 +77,24 @@ class HotkeyBindings(BaseModel):
 
     progressive_guide: str = "Alt+G"
     toggle_collectibles: str = "Alt+H"
-    voice_assistant: str = Field("F1", validation_alias=AliasChoices("voice_assistant", "screen_analyze"))
-    fade_hint: str = Field("F2", validation_alias=AliasChoices("fade_hint", "quick_ask"))
+    voice_assistant: str = "F1"
+    fade_hint: str = "F2"
+    screen_analyze: str = "F8"
+    quick_ask: str = "F9"
     toggle_hud: str = "F10"
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_legacy_bindings(cls, raw):
+        # Older configs used the capture/correction keys as voice/fade aliases.
+        if not isinstance(raw, dict):
+            return raw
+        values = raw.copy()
+        for old, new, default in (("screen_analyze", "voice_assistant", "F8"),
+                                  ("quick_ask", "fade_hint", "F9")):
+            if new not in values and old in values and values[old] != default:
+                values[new] = values.pop(old)
+        return values
 
 
 def load_hotkey_bindings(path: Path | None = None) -> HotkeyBindings:
@@ -228,11 +243,14 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "fade_hint": 0x4103,
         "toggle_hud": 0x4104,
         "toggle_collectibles": 0x4105,
+        "screen_analyze": 0x4106,
+        "quick_ask": 0x4107,
     }
 
     def __init__(self, on_action: Callable[[str], None]) -> None:
         super().__init__()
         self._on_action = on_action
+        self.disabled_actions: set[str] = set()
         self._registered_ids: dict[int, str] = {}
         self._fallback_bindings: dict[str, tuple[int, int]] = {}
         self._fallback_pressed: dict[str, bool] = {}
@@ -253,6 +271,9 @@ class Win32HotkeyManager(_QtNativeFilterBase):
 
         user32 = ctypes.windll.user32
         for action, hk_id in self.ACTION_IDS.items():
+            if action in self.disabled_actions:
+                results[action] = "disabled"
+                continue
             spec = str(getattr(bindings, action))
             try:
                 mods, vk = parse_hotkey(spec)

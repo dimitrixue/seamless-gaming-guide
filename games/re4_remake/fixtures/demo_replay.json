@@ -1,0 +1,595 @@
+{
+  "schema_version": "1.0",
+  "game_id": "re4_remake",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "source": {
+    "adapter": "demo_replay",
+    "transport": "http_push",
+    "engine": "RE Engine"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": true,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": false
+  },
+  "session": {
+    "mode": "main",
+    "difficulty": "标准",
+    "in_combat": false,
+    "in_cutscene": false,
+    "in_menu": false,
+    "in_safe_zone": false,
+    "paused": false,
+    "game_over": false
+  },
+  "region": {
+    "chapter": 1,
+    "chapter_name": "cp10_chp1_1",
+    "zone_id": "40200",
+    "zone_name": "st40_200",
+    "sub_zone": "40000",
+    "floor": 0,
+    "map_id": "MapScene01"
+  },
+  "pose": {
+    "position": {
+      "x": -30.417158,
+      "y": 0.032234,
+      "z": 8.030175
+    },
+    "heading_yaw_deg": 128.312976,
+    "camera": {
+      "position": {
+        "x": -31.413822,
+        "y": 1.943554,
+        "z": 9.263179
+      },
+      "yaw_deg": 128.29,
+      "pitch_deg": -14.9
+    },
+    "coord_system": {
+      "up_axis": "y",
+      "handedness": "right",
+      "unit": "meter",
+      "yaw_zero": "north_+z"
+    }
+  },
+  "vitals": {
+    "health": 707.0,
+    "max_health": 1260.0,
+    "health_ratio": 0.561111
+  },
+  "objective": {
+    "current_id": 1103,
+    "current_text": "前往湖畔"
+  },
+  "economy": {
+    "currencies": {
+      "ptas": 500.0,
+      "spinels": 0.0
+    }
+  },
+  "entities": {
+    "nearby_hostiles": [
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -13.403463,
+          "y": -0.069092,
+          "z": -9.185752
+        },
+        "distance": 24.2,
+        "health": 540.0,
+        "max_health": 540.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": true
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -4.574404,
+          "y": -0.197661,
+          "z": 1.996099
+        },
+        "distance": 26.54,
+        "health": 540.0,
+        "max_health": 540.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -1.02658,
+          "y": -0.134452,
+          "z": 2.24597
+        },
+        "distance": 29.95,
+        "health": 720.0,
+        "max_health": 720.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -1.742569,
+          "y": -0.067024,
+          "z": -1.608354
+        },
+        "distance": 30.25,
+        "health": 900.0,
+        "max_health": 900.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -6.974519,
+          "y": 0.292657,
+          "z": -16.519026
+        },
+        "distance": 33.95,
+        "health": 540.0,
+        "max_health": 540.0,
+        "status": "idle",
+        "stage_id": -1,
+        "is_finding_player": false,
+        "is_combat_ready": true
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 2.467327,
+          "y": -0.054035,
+          "z": -4.875093
+        },
+        "distance": 35.33,
+        "health": 720.0,
+        "max_health": 720.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 4.622089,
+          "y": -0.11566,
+          "z": -2.467575
+        },
+        "distance": 36.58,
+        "health": 720.0,
+        "max_health": 720.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 8.288723,
+          "y": 0.894889,
+          "z": 8.797988
+        },
+        "distance": 38.72,
+        "health": 900.0,
+        "max_health": 900.0,
+        "status": "idle",
+        "stage_id": 40211,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 8.522133,
+          "y": 0.094897,
+          "z": 0.819992
+        },
+        "distance": 39.6,
+        "health": 900.0,
+        "max_health": 900.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 9.343174,
+          "y": 0.883409,
+          "z": 6.756331
+        },
+        "distance": 39.79,
+        "health": 900.0,
+        "max_health": 900.0,
+        "status": "idle",
+        "stage_id": 40211,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": -1.839546,
+          "y": 0.042132,
+          "z": -22.725801
+        },
+        "distance": 41.98,
+        "health": 540.0,
+        "max_health": 540.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 17.416101,
+          "y": 0.9135,
+          "z": 7.551139
+        },
+        "distance": 47.84,
+        "health": 720.0,
+        "max_health": 720.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      },
+      {
+        "id": 200000,
+        "name": "ch1_c0z0",
+        "kind": "enemy",
+        "position": {
+          "x": 22.055023,
+          "y": 1.5415,
+          "z": -21.61414
+        },
+        "distance": 60.29,
+        "health": 540.0,
+        "max_health": 540.0,
+        "status": "idle",
+        "stage_id": 40200,
+        "is_finding_player": false,
+        "is_combat_ready": false
+      }
+    ],
+    "allies": [],
+    "nearby_interactables": [
+      {
+        "id": 112800000,
+        "name": "手枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -27.64539,
+          "y": 2.458901,
+          "z": 8.114809
+        },
+        "distance": 3.68,
+        "count": 10,
+        "stage_id": 42902,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 124000000,
+        "name": "比塞塔币",
+        "kind": "drop_item",
+        "position": {
+          "x": -30.993851,
+          "y": 3.21695,
+          "z": 3.214679
+        },
+        "distance": 5.8,
+        "count": 1000,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114400000,
+        "name": "绿色草药",
+        "kind": "healing",
+        "position": {
+          "x": -35.705349,
+          "y": 1.929434,
+          "z": 10.17788
+        },
+        "distance": 6.01,
+        "count": 1,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114401600,
+        "name": "红色草药",
+        "kind": "healing",
+        "position": {
+          "x": -36.920589,
+          "y": 1.347247,
+          "z": 14.38095
+        },
+        "distance": 9.18,
+        "count": 1,
+        "stage_id": 60102,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112804800,
+        "name": "步枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -25.05773,
+          "y": 5.908912,
+          "z": 17.74975
+        },
+        "distance": 12.56,
+        "count": 3,
+        "stage_id": 42902,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112800000,
+        "name": "手枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -37.012051,
+          "y": 6.541958,
+          "z": -2.081505
+        },
+        "distance": 13.72,
+        "count": 10,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112800000,
+        "name": "手枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -37.064369,
+          "y": 6.469756,
+          "z": -2.130584
+        },
+        "distance": 13.74,
+        "count": 10,
+        "stage_id": 60110,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112800000,
+        "name": "手枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -38.47364,
+          "y": 2.529953,
+          "z": -3.828488
+        },
+        "distance": 14.55,
+        "count": 10,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 120816000,
+        "name": "珍珠手镯",
+        "kind": "treasure",
+        "position": {
+          "x": -31.568489,
+          "y": 1.61579,
+          "z": 23.962641
+        },
+        "distance": 16.05,
+        "count": 1,
+        "stage_id": 60102,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 119286400,
+        "name": "银质代币",
+        "kind": "key_item",
+        "position": {
+          "x": -15.38199,
+          "y": 5.009873,
+          "z": -2.071406
+        },
+        "distance": 18.78,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 122416000,
+        "name": "精致的手镯",
+        "kind": "treasure",
+        "position": {
+          "x": -16.371799,
+          "y": 1.273788,
+          "z": -4.820421
+        },
+        "distance": 19.08,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114400000,
+        "name": "绿色草药",
+        "kind": "healing",
+        "position": {
+          "x": -20.81345,
+          "y": 0.460177,
+          "z": -12.48606
+        },
+        "distance": 22.66,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112803200,
+        "name": "霰弹枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -7.911591,
+          "y": 7.944824,
+          "z": 3.823036
+        },
+        "distance": 24.22,
+        "count": 5,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114400000,
+        "name": "绿色草药",
+        "kind": "healing",
+        "position": {
+          "x": -13.01345,
+          "y": 7.587563,
+          "z": 28.43408
+        },
+        "distance": 27.86,
+        "count": 1,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 120846400,
+        "name": "老式指南针",
+        "kind": "treasure",
+        "position": {
+          "x": -5.434103,
+          "y": 0.958704,
+          "z": -7.863644
+        },
+        "distance": 29.62,
+        "count": 1,
+        "stage_id": 40210,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 112804800,
+        "name": "步枪弹药",
+        "kind": "ammo",
+        "position": {
+          "x": -7.215877,
+          "y": 12.88042,
+          "z": 29.570499
+        },
+        "distance": 34.17,
+        "count": 3,
+        "stage_id": 42901,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114401600,
+        "name": "红色草药",
+        "kind": "healing",
+        "position": {
+          "x": 3.82237,
+          "y": 2.042341,
+          "z": 15.57611
+        },
+        "distance": 35.12,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114400000,
+        "name": "绿色草药",
+        "kind": "healing",
+        "position": {
+          "x": 22.384069,
+          "y": 5.488232,
+          "z": -8.029059
+        },
+        "distance": 55.46,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 122412800,
+        "name": "华贵的项链",
+        "kind": "treasure",
+        "position": {
+          "x": 31.75634,
+          "y": 2.319727,
+          "z": -5.801519
+        },
+        "distance": 63.73,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      },
+      {
+        "id": 114400000,
+        "name": "绿色草药",
+        "kind": "healing",
+        "position": {
+          "x": 33.2672,
+          "y": 1.148298,
+          "z": -5.23188
+        },
+        "distance": 65.06,
+        "count": 1,
+        "stage_id": 40200,
+        "ignore_treasure_map": false
+      }
+    ]
+  },
+  "meta": {},
+  "extensions": {
+    "replay_hints": {
+      "title": "前往湖畔",
+      "direction": "沿村庄通往湖畔的路线推进，途中留意可搜刮的建筑。",
+      "approach": "先核对地图上的目标标记，离开前用收集面板查漏。",
+      "walkthrough": "查看当前任务「前往湖畔」，按 Alt+H 核对附近物资，再沿任务标记继续。"
+    }
+  }
+}

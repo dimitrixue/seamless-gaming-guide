@@ -334,7 +334,7 @@ class _EmbeddedDemoServer:
             await runner.cleanup()
 
 
-def run_self_test() -> int:
+def run_self_test(game_id: str = "re4_remake") -> int:
     """Headless end-to-end verification of HUD features against an embedded server."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PyQt6.QtWidgets import QApplication
@@ -401,8 +401,20 @@ def run_self_test() -> int:
                 app.processEvents()
                 assert controller.hud._current_game_id == gid
 
+            # Keep the deterministic RE4 mock-LLM regression above, then exercise
+            # the selected game's own fixture without another inference.
+            from examples.demo_four_games_switch import frames
+            fixture = next(frame for frame in frames() if frame["game_id"] == game_id)
+            controller._on_telemetry(fixture)
+            assert controller.hud._current_game_id == game_id
+            assert controller.hud._theme.theme_id == discover_manifests()[game_id]["ui_theme"]["theme_id"]
+            hints = fixture["extensions"]["replay_hints"]
+            for level in ("direction", "approach", "walkthrough"):
+                controller._handle_hotkey_action("progressive_guide")
+                assert controller.hud._active_raw_body == hints[level]
+            assert len(server.llm.calls) == 1
             print(
-                f"HUD reference example self-test passed (server={server.base_url}, "
+                f"HUD reference example self-test passed (game={game_id}, server={server.base_url}, "
                 f"llm_calls={len(server.llm.calls)})."
             )
             return 0
@@ -419,7 +431,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.self_test:
-        return run_self_test()
+        return run_self_test(args.game)
 
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication

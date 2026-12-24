@@ -116,6 +116,29 @@ class OpenAICompatibleLlmClient:
         return bool(self.config.api_key)
 
     async def synthesize(self, text: str, voice_id: str):
+        """Fall back only before first audio, never repeat partial speech."""
+        import sys
+        from contextlib import aclosing
+        from core.voice_tts import synthesize_local
+
+        started = False
+        try:
+            async with aclosing(self._cloud_pcm(text, voice_id)) as stream:
+                async for chunk in stream:
+                    if chunk:
+                        started = True
+                        yield chunk
+            if started:
+                return
+            raise LlmClientError("empty_audio")
+        except (LlmClientError, aiohttp.ClientError, TimeoutError, OSError):
+            if started or sys.platform != "win32":
+                raise
+        async with aclosing(synthesize_local(text)) as stream:
+            async for chunk in stream:
+                yield chunk
+
+    async def _cloud_pcm(self, text: str, voice_id: str):
         """Stream mono 24 kHz signed 16-bit PCM. Never play an API error body."""
         if not self.is_configured:
             raise LlmClientError("tts_not_configured")

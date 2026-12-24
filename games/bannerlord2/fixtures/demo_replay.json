@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "game_id": "bannerlord2",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "source": {
+    "adapter": "demo_replay",
+    "transport": "http_push",
+    "engine": "TaleWorlds Engine"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": false,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": false
+  },
+  "session": {
+    "mode": "campaign_map",
+    "in_combat": false
+  },
+  "region": {
+    "chapter": 2,
+    "chapter_name": "雇佣兵与经济起飞",
+    "zone_id": "calradia_map",
+    "zone_name": "厄庇克洛忒亚"
+  },
+  "pose": {
+    "position": {
+      "x": 407.645,
+      "y": 474.297,
+      "z": 0.0
+    },
+    "heading_yaw_deg": 123.4,
+    "coord_system": {
+      "up_axis": "z",
+      "handedness": "right",
+      "unit": "meter",
+      "yaw_zero": "north_+y"
+    }
+  },
+  "vitals": {},
+  "objective": {
+    "current_id": "become_mercenary",
+    "current_text": "受雇成为雇佣兵",
+    "sub_objectives": [
+      {
+        "id": "become_mercenary_find_kingdom",
+        "text": "寻找王国受雇",
+        "days_left": null
+      },
+      {
+        "id": "become_mercenary_earn_influence",
+        "text": "积累影响力",
+        "days_left": null
+      }
+    ]
+  },
+  "economy": {
+    "currencies": {
+      "denars": 45680.0,
+      "influence": 12.5
+    }
+  },
+  "entities": {
+    "nearby_hostiles": [
+      {
+        "id": "party_looters_042",
+        "name": "劫匪",
+        "kind": "looter",
+        "position": {
+          "x": 396.4,
+          "y": 468.1,
+          "z": 0.0
+        },
+        "distance": 12.8,
+        "status": "hostile"
+      }
+    ],
+    "allies": [
+      {
+        "id": "party_mercenary_company_007",
+        "name": "佣兵连队「金狮」",
+        "kind": "mercenary",
+        "position": {
+          "x": 412.2,
+          "y": 481.5,
+          "z": 0.0
+        },
+        "distance": 8.6,
+        "status": "neutral"
+      }
+    ],
+    "nearby_interactables": [
+      {
+        "id": "town_EN1",
+        "name": "厄庇克洛忒亚",
+        "kind": "town",
+        "position": {
+          "x": 407.645,
+          "y": 474.297,
+          "z": 0.0
+        },
+        "distance": 0.0
+      },
+      {
+        "id": "village_EN1_1",
+        "name": "马拉忒亚",
+        "kind": "village",
+        "position": {
+          "x": 385.025,
+          "y": 461.536,
+          "z": 0.0
+        },
+        "distance": 25.9
+      },
+      {
+        "id": "castle_EN1",
+        "name": "瓦拉戈斯堡",
+        "kind": "castle",
+        "position": {
+          "x": 493.56,
+          "y": 403.18,
+          "z": 0.0
+        },
+        "distance": 110.3
+      }
+    ]
+  },
+  "meta": {},
+  "extensions": {
+    "replay_hints": {
+      "title": "受雇成为雇佣兵",
+      "direction": "在厄庇克洛忒亚附近寻找愿意雇用你的王国。",
+      "approach": "接洽领主前先核对部队补给，再决定是否签约。",
+      "walkthrough": "先寻找王国受雇，再通过履约积累影响力。出发前检查粮食和每日收支。"
+    }
+  }
+}

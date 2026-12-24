@@ -22,5 +22,36 @@
     "entities": false,
     "screen_capture": true
   },
+  "guide_search": {
+    "steam_app_id": 1657630,
+    "indexed_resource_terms": [
+      "Silky Sand",
+      "Radiant Ore",
+      "Sun Sap",
+      "Strange Diamond"
+    ],
+    "aliases": {
+      "辐光矿": "Radiant Ore",
+      "光辉矿": "Radiant Ore",
+      "丝滑沙": "Silky Sand",
+      "丝滑细沙": "Silky Sand",
+      "喷气背包": "Jetpack",
+      "资源采集器": "Resource Harvester",
+      "奇异钻石": "Strange Diamond",
+      "太阳树液": "Sun Sap",
+      "粉雪崖": "Powderfall Bluffs",
+      "灰烬山谷": "Ember Valley",
+      "藏宝球": "Treasure Pod",
+      "宝藏球": "Treasure Pod",
+      "灰色迷宫": "Grey Labyrinth",
+      "粉红戈多": "Pink Gordo",
+      "粉色戈多": "Pink Gordo",
+      "棉花戈多": "Cotton Gordo",
+      "戈多": "Gordo",
+      "蛋黄史莱姆": "Yolky Slime",
+      "蜜史莱姆": "Honey Slime",
+      "蜜糖史莱姆": "Honey Slime"
+    }
+  },
   "notes": "Demonstrates honest screen-capture fallback when memory telemetry is unavailable; fill Unity IL2CPP fields when ready."
 }

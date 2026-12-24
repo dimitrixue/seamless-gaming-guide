@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "game_id": "slime_rancher2",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "source": {
+    "adapter": "demo_replay",
+    "transport": "http_push",
+    "engine": "Unity (IL2CPP)"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": false,
+    "objective": false,
+    "region": true,
+    "economy": true,
+    "entities": false,
+    "screen_capture": false,
+    "treasure_pods": false
+  },
+  "session": {
+    "mode": "exploration",
+    "in_menu": false
+  },
+  "region": {
+    "chapter": 1,
+    "zone_id": "conservatory",
+    "zone_name": "温室"
+  },
+  "pose": {
+    "position": {
+      "x": 10.5,
+      "y": 20.0,
+      "z": -30.0
+    },
+    "heading_yaw_deg": 15.0,
+    "coord_system": {
+      "up_axis": "y",
+      "handedness": "left",
+      "unit": "world-unit",
+      "yaw_zero": "north_+z"
+    }
+  },
+  "economy": {
+    "currencies": {
+      "newbucks": 0.0
+    }
+  },
+  "extensions": {
+    "replay_hints": {
+      "title": "温室巡查",
+      "direction": "先在温室检查背包，给下一趟采集腾出空间。",
+      "approach": "核对吸尘枪的储物槽，把暂时不用的物资放回牧场。",
+      "walkthrough": "逐格核对携带物，先存放多余物资，再从温室出发。此帧没有藏宝球进度。"
+    }
+  }
+}

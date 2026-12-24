@@ -16,6 +16,7 @@ from typing import Any
 import aiohttp
 from jsonschema import ValidationError as JsonSchemaValidationError
 from PyQt6.QtCore import (
+    QEasingCurve, QAbstractAnimation,
     QLockFile,
     QObject,
     QPoint,
@@ -26,6 +27,7 @@ from PyQt6.QtCore import (
     pyqtSignal,
 )
 from PyQt6.QtGui import (
+    QLinearGradient,
     QAction,
     QActionGroup,
     QColor,
@@ -69,6 +71,7 @@ from core.hotkeys import (
     save_hotkey_bindings,
 )
 from core.http_client import client_session
+from core.advisory import build_local_advisory, load_hook
 from core.voice import VoiceSettings
 from core.voice_audio import VoiceAudio, recognizer
 from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, HintLevel
@@ -166,6 +169,11 @@ class ThemeSpec:
         ov = dict(DEFAULT_THEME_DICT["overlay"])
         ov.update((raw or {}).get("overlay") or {})
 
+        self.title_pt = int(typo.get("title_pt", 13))
+        self.body_pt = int(typo.get("body_pt", 11))
+        self.enter_ms = max(0, int(ov.get("enter_ms", 160)))
+        self.fade_ms = max(0, int(ov.get("fade_ms", 320)))
+        self.highlight_stop = max(0.05, min(.95, float(ov.get("highlight_stop", .4))))
         self.theme_id = str(merged.get("theme_id") or "default_tactical")
         self.display_name = str(merged.get("display_name") or "默认战术 HUD")
         self.background = parse_css_color(pal.get("background"), "#101218")
@@ -187,7 +195,7 @@ class ThemeSpec:
         self.preferred_anchor = anchor if anchor in ("top_left", "top_right", "bottom_left", "bottom_right") else "top_right"
 
 
-def _set_win32_clickthrough(hwnd: int) -> None:
+def _set_win32_clickthrough(hwnd: int, include_in_capture: bool = False) -> None:
     if sys.platform != "win32" or not hwnd:
         return
     try:
@@ -206,7 +214,7 @@ def _set_win32_clickthrough(hwnd: int) -> None:
         set_fn(hwnd, GWL_EXSTYLE, ex_style)
         try:
             WDA_EXCLUDEFROMCAPTURE = 0x00000011
-            user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(WDA_EXCLUDEFROMCAPTURE))
+            user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(0 if include_in_capture else WDA_EXCLUDEFROMCAPTURE))
         except Exception:
             pass
     except Exception:
@@ -306,6 +314,7 @@ class CompassArrowWidget(QWidget):
 
 
 class _OverlayWindow(QWidget):
+    include_in_capture = False
     """Shared transparent chrome and game-window tracking for both panels."""
 
     def __init__(self, games_dir: Path | None = None) -> None:
@@ -335,7 +344,7 @@ class _OverlayWindow(QWidget):
 
     def showEvent(self, event: Any) -> None:
         super().showEvent(event)
-        _set_win32_clickthrough(int(self.winId()))
+        _set_win32_clickthrough(int(self.winId()), self.include_in_capture)
         if not self._track_timer.isActive():
             self._track_timer.start()
 
@@ -355,13 +364,21 @@ class _OverlayWindow(QWidget):
         rect = self.rect().adjusted(bw, bw, -bw, -bw)
         radius = float(t.corner_radius_px)
 
-        painter.setBrush(t.background)
+        fill = QLinearGradient(0, rect.top(), 0, rect.bottom())
+        fill.setColorAt(0, t.surface.lighter(116))
+        fill.setColorAt(t.highlight_stop, t.surface)
+        fill.setColorAt(1, t.background)
+        painter.setBrush(fill)
         painter.setPen(QPen(t.border, bw))
         painter.drawRoundedRect(rect, radius, radius)
 
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(t.accent)
-        painter.drawRect(rect.left() + 1, rect.top() + 1, max(1, rect.width() - 2), 2)
+        glint = QLinearGradient(rect.left(), 0, rect.right(), 0)
+        glint.setColorAt(0, t.accent)
+        glint.setColorAt(1, Qt.GlobalColor.transparent)
+        painter.setBrush(glint)
+        inset = max(1, int(radius))
+        painter.drawRect(rect.left() + inset, rect.top() + 1, max(1, rect.width() - 2 * inset), 2)
 
         if t.scanline_opacity > 0:
             line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
@@ -407,7 +424,12 @@ class HudOverlayWindow(_OverlayWindow):
         self._apply_theme_styles()
 
         self._fade = QPropertyAnimation(self, b"windowOpacity", self)
-        self._fade.setDuration(320)
+        self._entrance = QPropertyAnimation(self, b"windowOpacity", self)
+        self._entrance.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._entrance.setStartValue(0.68)
+        self._entrance.setEndValue(0.98)
+        self._fade.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self._fade.setDuration(self._theme.fade_ms)
         self._fade.setEndValue(0.0)
         self._fade.finished.connect(self.hide_with_fade)
         self._ttl_timer = QTimer(self)
@@ -425,15 +447,18 @@ class HudOverlayWindow(_OverlayWindow):
         header.setSpacing(6)
         self._game_badge = QLabel("引路人")
         self._zone_badge = QLabel("")
+        self._zone_badge.setTextFormat(Qt.TextFormat.PlainText)
         self._zone_badge.setVisible(False)
         self._tier_badge = QLabel("L1")
         self._vlm_badge = QLabel("VLM")
         self._vlm_badge.setVisible(False)
-        header.addWidget(self._game_badge)
-        header.addWidget(self._zone_badge)
+        self._game_badge.setWordWrap(True)
+        self._zone_badge.setWordWrap(True)
+        header.addWidget(self._game_badge, 0, Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(self._zone_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addStretch(1)
-        header.addWidget(self._vlm_badge)
-        header.addWidget(self._tier_badge)
+        header.addWidget(self._vlm_badge, 0, Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(self._tier_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         root.addLayout(header)
 
         # Content row: compass + title/body
@@ -446,6 +471,7 @@ class HudOverlayWindow(_OverlayWindow):
         text_col = QVBoxLayout()
         text_col.setSpacing(4)
         self._title_label = QLabel("")
+        self._title_label.setTextFormat(Qt.TextFormat.PlainText)
         self._title_label.setWordWrap(True)
         self._body_label = QLabel("")
         self._body_label.setWordWrap(True)
@@ -471,14 +497,16 @@ class HudOverlayWindow(_OverlayWindow):
 
         # Footer hotkey bar
         self._footer_label = QLabel("")
+        self._footer_label.setWordWrap(True)
         root.addWidget(self._footer_label)
 
         self._refresh_footer_text()
 
     def _refresh_footer_text(self) -> None:
         b = self._bindings
+        voice = f"{b.voice_assistant} 按住说话  ·  " if getattr(self, "voice_enabled", True) else ""
         self._footer_label.setText(
-            f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} 收集  ·  {b.voice_assistant} 按住说话  ·  {b.fade_hint} 渐隐  ·  {b.toggle_hud} 显隐"
+            f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} 收集  ·  {voice}{b.fade_hint} 渐隐  ·  {b.toggle_hud} 显隐"
         )
 
     def apply_theme(
@@ -500,8 +528,8 @@ class HudOverlayWindow(_OverlayWindow):
         t = self._theme
         self._compass.set_theme(t)
 
-        title_font = QFont(t.font_family, 12, QFont.Weight.Bold)
-        body_font = QFont(t.font_family, 10)
+        title_font = QFont(t.font_family, t.title_pt, QFont.Weight.Bold)
+        body_font = QFont(t.font_family, t.body_pt)
         meta_font = QFont(t.mono_font, 8)
 
         self._game_badge.setFont(meta_font)
@@ -947,6 +975,8 @@ class HudOverlayWindow(_OverlayWindow):
                 self.reposition_to_target()
 
     def fade_hint(self) -> None:
+        self._entrance.stop()
+        self._fade.setDuration(self._theme.fade_ms)
         if self.isVisible():
             self._ttl_timer.stop()
             self._show_ttl_bar = False
@@ -955,15 +985,20 @@ class HudOverlayWindow(_OverlayWindow):
             self._fade.start()
 
     def _show_animated(self) -> None:
+        self._entrance.stop()
         self._fade.stop()
         self._refresh_footer_text()
         self.setWindowOpacity(0.98)
         self.reposition_to_target()
         if not self.isVisible():
             self.show()
-            _set_win32_clickthrough(int(self.winId()))
+            _set_win32_clickthrough(int(self.winId()), self.include_in_capture)
+
+            self._entrance.setDuration(self._theme.enter_ms)
+            self._entrance.start()
 
     def hide_with_fade(self) -> None:
+        self._entrance.stop()
         self._fade.stop()
         self._ttl_timer.stop()
         self._show_ttl_bar = False
@@ -989,7 +1024,7 @@ class HudOverlayWindow(_OverlayWindow):
             return 0.0
         if remaining_ms <= self._fade_window_ms:
             self.setWindowOpacity(round(0.98 * (remaining_ms / self._fade_window_ms), 3))
-        elif abs(self.windowOpacity() - 0.98) > 0.01:
+        elif (now_mono is not None or self._entrance.state() == QAbstractAnimation.State.Stopped) and abs(self.windowOpacity() - 0.98) > 0.01:
             self.setWindowOpacity(0.98)
         self.update()
         return remaining_ms
@@ -1123,10 +1158,11 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         header.setSpacing(6)
         self._title_badge = QLabel("全收集导航")
         self._zone_badge = QLabel("")
+        self._zone_badge.setTextFormat(Qt.TextFormat.PlainText)
         self._zone_badge.setVisible(False)
         self._count_badge = QLabel("0 项")
         header.addWidget(self._title_badge)
-        header.addWidget(self._zone_badge)
+        header.addWidget(self._zone_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addStretch(1)
         header.addWidget(self._count_badge)
         root.addLayout(header)
@@ -1241,7 +1277,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         self.reposition_to_target()
         if not self.isVisible():
             self.show()
-            _set_win32_clickthrough(int(self.winId()))
+            _set_win32_clickthrough(int(self.winId()), self.include_in_capture)
 
 
 class QuickAskPopup(QWidget):
@@ -1410,6 +1446,8 @@ class HotkeySettingsDialog(QDialog):
             "toggle_collectibles": "全收集导航浮窗（常亮左侧）",
             "voice_assistant": "语音助手（按住说话，按下打断）",
             "fade_hint": "渐隐主提示（继续播报）",
+            "screen_analyze": "单帧看图",
+            "quick_ask": "文字提问 / 纠偏",
             "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
         }
         for key, label in labels.items():
@@ -1473,8 +1511,13 @@ class HudAppController(QObject):
         initial_game_id: str | None = None,
         games_dir: Path | None = None,
         hotkeys_path: Path | None = None,
+        auto_switch: bool = False,
+        include_in_capture: bool = False,
+        voice_enabled: bool = True,
     ) -> None:
         super().__init__()
+        self.auto_switch = auto_switch
+        self.voice_enabled = voice_enabled
         self.app = app
         self.server_url = server_url.rstrip("/")
         self.games_dir = games_dir
@@ -1517,14 +1560,18 @@ class HudAppController(QObject):
         self._latest_frame: TelemetryFrame | None = None
 
         self.hud = HudOverlayWindow(games_dir=games_dir)
+        self.hud.voice_enabled = voice_enabled
         self.hud.set_bindings(self._bindings)
         self.hud.became_hidden.connect(self._on_hud_hidden)
         self.collectibles_hud = CollectiblesOverlayWindow(games_dir=games_dir)
         self.collectibles_hud.set_bindings(self._bindings)
+        self.hud.include_in_capture = self.collectibles_hud.include_in_capture = include_in_capture
         self.quick_ask = QuickAskPopup()
         self.quick_ask.submitted.connect(self._on_quick_ask_submitted)
 
         self.hotkey_mgr = Win32HotkeyManager(self._emit_hotkey_action)
+        if not voice_enabled:
+            self.hotkey_mgr.disabled_actions.add("voice_assistant")
         self._reg_status = self.hotkey_mgr.reload(self._bindings)
         app.installNativeEventFilter(self.hotkey_mgr)
         self.hotkey_action_signal.connect(self._handle_hotkey_action)
@@ -1563,9 +1610,9 @@ class HudAppController(QObject):
         act_prog.triggered.connect(lambda: self._handle_hotkey_action("progressive_guide"))
         act_col = QAction(f"全收集导航浮窗 ({self._bindings.toggle_collectibles})", menu)
         act_col.triggered.connect(lambda: self._handle_hotkey_action("toggle_collectibles"))
-        act_scr = QAction("手动看图", menu)
+        act_scr = QAction(f"手动看图 ({self._bindings.screen_analyze})", menu)
         act_scr.triggered.connect(lambda: self._handle_hotkey_action("screen_analyze"))
-        act_ask = QAction("文字提问 / 纠偏", menu)
+        act_ask = QAction(f"文字提问 / 纠偏 ({self._bindings.quick_ask})", menu)
         act_ask.triggered.connect(lambda: self._handle_hotkey_action("quick_ask"))
         act_tog = QAction(f"显示 / 隐藏 HUD ({self._bindings.toggle_hud})", menu)
         act_tog.triggered.connect(lambda: self._handle_hotkey_action("toggle_hud"))
@@ -1586,6 +1633,7 @@ class HudAppController(QObject):
         menu.addAction(act_prog)
         menu.addAction(act_col)
         voice = menu.addMenu(f"语音助手（按住 {self._bindings.voice_assistant}）")
+        voice.setEnabled(self.voice_enabled)
         group = QActionGroup(voice)
         for name, label in (("stella", "女声 · 海星"), ("tide", "男声 · 暗潮")):
             action = voice.addAction(label)
@@ -1754,6 +1802,9 @@ class HudAppController(QObject):
         if frame is None or frame.game_id != game_id:
             return None
         try:
+            advice = build_local_advisory(frame, games_dir=self._knowledge_engine.games_dir)
+            if advice:
+                return advice.bundle(frame)
             ctx_l1 = self._knowledge_engine.build_context(frame, hint_level="direction")
         except Exception:
             return None
@@ -1831,6 +1882,8 @@ class HudAppController(QObject):
             self._voice.release.set()
 
     def _start_voice(self, reminder=False):
+        if not self.voice_enabled:
+            return
         gid = self._active_game_id
         if not gid or self._loop is None:
             if not reminder:
@@ -2025,6 +2078,14 @@ class HudAppController(QObject):
 
     def _dispatch_progressive_bundle(self, *, game_id: str) -> None:
         local_bundle = self._build_instant_local_bundle(game_id)
+        if not local_bundle and self._latest_frame and self._latest_frame.source and self._latest_frame.source.adapter == "demo_replay":
+            self._on_ask_failed("回放指引缺失，请检查样例帧。")
+            return
+        if local_bundle and (local_bundle.get("llm_metrics") or {}).get("source") == "local_advisory":
+            self._bundle_items = self._item_key()
+            self._cached_bundle = local_bundle
+            self._render_bundle_tier(local_bundle, "direction", 0, cached=True, log_switch=False)
+            return
         self._request_in_flight = self._bundle_pending = True
         self._desired_tier_idx = 0
         self._preview_bundle = local_bundle
@@ -2117,6 +2178,8 @@ class HudAppController(QObject):
         hint = HudHint.model_validate(tier_raw["hud_hint"])
         ctx_sum = bundle_data.get("context_summary") or {}
         zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
+        if (bundle_data.get("llm_metrics") or {}).get("source") == "local_advisory":
+            zone_label = self._last_zone_label or zone_label
         used_screen = bool(bundle_data.get("used_screen"))
         enemy_tactics = tier_raw.get("enemy_tactics") or []
         self._cached_tier_idx = idx
@@ -2259,9 +2322,21 @@ class HudAppController(QObject):
             latest = validate_telemetry_dict(frame)
         except (ValueError, JsonSchemaValidationError):
             return
-        self._latest_frame = latest
         gid = latest.game_id
-        if gid != self._active_game_id:
+        replay = bool(latest.source and latest.source.adapter == "demo_replay")
+        old = self._latest_frame
+        was_replay = bool(old and old.source and old.source.adapter == "demo_replay")
+        changed = gid != self._active_game_id or replay != was_replay or old is None
+        self._latest_frame = latest
+        if changed:
+            if old is not None:
+                self._cancel_turn()
+                self._clear_bundle()
+                self.hud.hide_with_fade()
+                self.quick_ask.hide()
+                self.quick_ask._question_input.clear()
+                self.quick_ask._correction_input.clear()
+                self._last_reminder = float("-inf")
             self._active_game_id = gid
             self._apply_game_theme(gid)
             self._progressive.reset()
@@ -2317,7 +2392,19 @@ class HudAppController(QObject):
             self._progressive.reset()
             self._clear_bundle()
 
+        if changed and self.auto_switch and not self._dismissed:
+            if replay:
+                self._dispatch_progressive_bundle(game_id=gid)
+            else:
+                name = (self._games_catalog.get(gid, {}).get("manifest") or {}).get("display_name", gid)
+                self.hud.render_hint(HudHint(game_id=gid, title=name,
+                    body=f"已连接 · {self._bindings.progressive_guide} 查看指引"), zone_label=resolved_zname)
+
     def _on_event(self, event: dict[str, Any]) -> None:
+        if event.get("game_id") and event["game_id"] != self._active_game_id:
+            return
+        if self._latest_frame and self._latest_frame.source and self._latest_frame.source.adapter == "demo_replay":
+            return
         if (event.get("type") == "LOW_HEALTH" and event.get("game_id") == self._active_game_id
                 and self._voice_settings.reminders and not self._voice_active and not self._request_in_flight
                 and time.monotonic() - self._last_reminder >= 60):
@@ -2328,8 +2415,10 @@ class HudAppController(QObject):
             self._clear_bundle()
 
     def _on_ws_hud_hint(self, payload: dict[str, Any]) -> None:
-        self._clear_bundle()
         hint = HudHint.model_validate(payload)
+        if self.auto_switch and hint.game_id != self._active_game_id:
+            return
+        self._clear_bundle()
         if hint.game_id != self._active_game_id:
             self._active_game_id = hint.game_id
             self._apply_game_theme(hint.game_id)
@@ -2344,7 +2433,8 @@ class HudAppController(QObject):
         if self._ws_thread is not None:
             return
         self._ws_thread = threading.Thread(target=self._run_ws_loop, daemon=True)
-        self._voice.worker.submit(recognizer)
+        if self.voice_enabled:
+            self._voice.worker.submit(recognizer)
         self._ws_thread.start()
 
     def _run_ws_loop(self) -> None:
@@ -2383,6 +2473,13 @@ class HudAppController(QObject):
                                 mtype = data.get("type")
                                 payload = data.get("payload") or {}
                                 if mtype == "telemetry":
+                                    gid = payload.get("game_id", "")
+                                    if gid in self._games_catalog:
+                                        try:
+                                            self._knowledge_engine.load_pack(gid)
+                                            load_hook(self._knowledge_engine.games_dir, gid)
+                                        except Exception:
+                                            pass  # optional pack or plugin, normal fallback still available
                                     self.telemetry_received.emit(payload)
                                 elif mtype == "event":
                                     self.event_received.emit(payload)
@@ -2447,12 +2544,15 @@ def _run_self_test() -> int:
     return 0
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Theme-adaptive transparent click-through HUD overlay")
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
+    parser.add_argument("--auto-switch", action="store_true", help="Show active game on telemetry changes")
+    parser.add_argument("--include-in-capture", action="store_true", help="Allow OBS to capture overlays")
+    parser.add_argument("--no-voice", action="store_true")
     parser.add_argument("--game", default=None, help="Optional initial game_id")
     parser.add_argument("--self-test", action="store_true", help="Run headless HUD theme/layout self-test")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         return _run_self_test()
@@ -2467,7 +2567,9 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game)
+    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game,
+                                  auto_switch=args.auto_switch, include_in_capture=args.include_in_capture,
+                                  voice_enabled=not args.no_voice)
     controller.start_background_ws()
 
     def _sigint(_signum: int, _frame: Any) -> None:

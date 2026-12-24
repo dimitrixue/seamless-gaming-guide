@@ -13,11 +13,16 @@
     "safe": "#4E8C6F"
   },
   "typography": {
+    "title_pt": 13,
+    "body_pt": 11,
     "font_family": "\"Noto Serif SC\", \"Source Han Serif SC\", Georgia, serif",
     "mono_font": "\"Cascadia Mono\", Consolas, monospace",
     "title_letter_spacing": "0.06em"
   },
   "overlay": {
+    "enter_ms": 150,
+    "fade_ms": 270,
+    "highlight_stop": 0.38,
     "corner_radius_px": 2,
     "border_width_px": 1,
     "scanline_opacity": 0.08,

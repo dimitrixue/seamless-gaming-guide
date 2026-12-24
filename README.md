@@ -4,6 +4,24 @@
 
 ---
 
+## 统一启动与四游戏回放
+
+在仓库根目录双击 `start_guide_unified.bat`，或运行 `python -m core.launcher`。批处理优先使用项目 `.venv`。启动器在同一进程的后台线程运行 `core.server`，若 127.0.0.1:17890 已有兼容服务则复用。托盘退出时只关闭自己启动的服务。实机仍需游戏插件或桥接器推帧，多个来源同时推送时以最后收到的有效帧为准。
+
+录屏时先运行 `.\start_guide_unified.bat --include-in-capture --no-voice`。前者允许录制 HUD，默认开启防自拍。后者停用 HUD 语音、F1 和自动播报。等待控制台显示 `ws_connected`，在第二个终端执行以下命令之一。回放时暂停其它推流，避免交替抢占。
+
+```powershell
+.\.venv\Scripts\python.exe -m examples.demo_four_games_switch
+.\.venv\Scripts\python.exe -m examples.demo_four_games_switch --interval 8
+.\.venv\Scripts\python.exe -m examples.demo_four_games_switch --manual
+```
+
+每款游戏自动展示 L1，默认间隔 4 秒，手动模式按 Enter 继续。Alt+G 切换提示层级，Alt+H 开关收集面板（缺数据时显示空状态），F1 按住提问，F2 淡出，F8 看图，F9 纠偏，F10 显隐。Windows 云端 TTS 未配置或首段音频前失败时尝试本机 SAPI。SR2 可通过 F9 输入 `/search 喷气背包` 显式查询 Steam 社区，查询词会发往站外，默认不主动搜索。
+
+四份 `games/*/fixtures/demo_replay.json` 保留样例场景，清除原时间和私有扩展。RE4 来自本机 11 月 27 日实采帧，GTA V 来自 `d1c86d7` 的 legacy_active_mission，SR2 来自 `5436174` 的 sample_snapshot，骑砍 2 来自 `eab27f8` 的 sample_campaign。后两者用各自分支的适配器转换。队友样例未经独立实机核验。`demo_replay` 使用预写的三级文案，跳过 discovery 写入，不触发 Alt+G 云端生成，不能作为游戏策略或实机覆盖率证据。
+
+实机策略可在各自 manifest 中声明 `"local_advisory": "advisory:build_local_advisory"`。对应模块提供无阻塞函数，接收 frame 和可选 query，返回 `core.advisory.LocalAdvisory` 的三层提示或 None。未配置、过期、异常时继续走原知识包流程。
+
 ## 覆盖游戏与团队分工
 
 | `game_id` | 游戏名称 | 引擎 | 接入路径 | 当前状态 |
@@ -93,6 +111,8 @@ python -m games.re4_remake.tools.launch_live_guide
 - `Alt+H`：开/关左侧常亮动态全收集导航面板
 - `F1`：按住语音提问、看图或纠偏，松开提交，再按打断当前回复（唯一主 AI 实时参谋，结合装备/弹药/点位/最近 Alt+G 指引作答）
 - `F2`：打断语音并渐隐主提示，收集面板保持原状
+- `F8`：单帧看图
+- `F9`：文字提问或纠偏
 - `F10`：显示 / 隐藏 HUD 悬浮窗
 
 ### 语音助手

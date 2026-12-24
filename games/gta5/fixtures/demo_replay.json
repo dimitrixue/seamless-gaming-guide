@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "game_id": "gta5",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "source": {
+    "adapter": "demo_replay",
+    "transport": "http_push",
+    "engine": "RAGE"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": false,
+    "entities": false,
+    "screen_capture": false
+  },
+  "session": {
+    "mode": "mission"
+  },
+  "region": {
+    "chapter": 1,
+    "zone_name": "太平洋峭壁"
+  },
+  "pose": {
+    "position": {
+      "x": -1897.72,
+      "y": -592.53,
+      "z": 11.89
+    },
+    "heading_yaw_deg": 44.5,
+    "coord_system": {
+      "up_axis": "z",
+      "handedness": "right",
+      "unit": "meter",
+      "yaw_zero": "north_+y"
+    }
+  },
+  "vitals": {
+    "health": 100.0,
+    "max_health": 100.0,
+    "health_ratio": 1.0,
+    "extra": {
+      "armor": 100.0
+    }
+  },
+  "objective": {
+    "current_id": "armenian1",
+    "current_text": "难兄难弟",
+    "sub_objectives": [
+      {
+        "id": "armenian1",
+        "kind": "quest"
+      }
+    ]
+  },
+  "economy": {},
+  "entities": {},
+  "extensions": {
+    "replay_hints": {
+      "title": "难兄难弟",
+      "direction": "跟随拉玛，到停放两辆跑车的地方。",
+      "approach": "先确认任务标记，靠近指定跑车，等画面提示上车。",
+      "walkthrough": "跟随拉玛找到跑车，靠近车门后按默认键 F 上车。起步时留意拉玛的位置，避免碰撞。"
+    }
+  }
+}
