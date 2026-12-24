@@ -1464,16 +1464,23 @@ class LlmGuideAgent:
                 if isinstance(event, GuideAnswer):
                     return event
             raise RuntimeError("missing voice answer")
-        session_id, correction, _, context = self._prepare_request(request, frame)
-        if request.question.startswith("/search ") and not correction and request.screen_mode != "always":
+        if request.question.startswith("/search "):
+            # F9 defaults to screen capture. Explicit searches never use an image,
+            # corrections, telemetry or the chat model, even on lookup failure.
             from core.guide_search import search_game_guides
-            result = await search_game_guides(self.knowledge_engine.games_dir, request.game_id,
-                request.question[8:].strip(), level=request.hint_level, explicit=True)
+            result = await search_game_guides(
+                self.knowledge_engine.games_dir, request.game_id, request.question[8:].strip(),
+                level=request.hint_level, explicit=True,
+            )
             source = result.sources[0].url if result.sources and request.hint_level != "direction" else None
             body = "当前游戏未启用社区搜索。" if result.status == "disabled" else result.message(request.hint_level)
-            return GuideAnswer(game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
+            return GuideAnswer(
+                game_id=request.game_id, session_id=request.session_id or request.game_id,
+                hint_level=request.hint_level,
                 hud_hint=HudHint(game_id=request.game_id, hint_level=request.hint_level,
-                                 title="社区攻略", body=body, source_ref=source))
+                                 title="社区攻略", body=body, source_ref=source),
+            )
+        session_id, correction, _, context = self._prepare_request(request, frame)
         policy, reason = self._resolve_screen_policy(request, frame)
         capture_now = policy == "pre_capture"
         captured = await self._capture(request) if capture_now else None

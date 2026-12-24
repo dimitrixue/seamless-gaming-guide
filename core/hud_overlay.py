@@ -20,7 +20,7 @@ from PyQt6.QtCore import (
     QLockFile,
     QObject,
     QPoint,
-    QRect,
+    QRect, QRectF, QSize,
     Qt,
     QTimer,
     QPropertyAnimation,
@@ -31,7 +31,7 @@ from PyQt6.QtGui import (
     QAction,
     QActionGroup,
     QColor,
-    QFont,
+    QFont, QFontMetrics,
     QIcon,
     QKeySequence,
     QPainter,
@@ -169,6 +169,8 @@ class ThemeSpec:
         ov = dict(DEFAULT_THEME_DICT["overlay"])
         ov.update((raw or {}).get("overlay") or {})
 
+        self.meta_pt = int(typo.get("meta_pt", 8))
+        self.badge_radius = max(0, int(ov.get("badge_radius_px", 3)))
         self.title_pt = int(typo.get("title_pt", 13))
         self.body_pt = int(typo.get("body_pt", 11))
         self.enter_ms = max(0, int(ov.get("enter_ms", 160)))
@@ -186,13 +188,24 @@ class ThemeSpec:
         self.danger = parse_css_color(pal.get("danger"), "#E05252")
         self.safe = parse_css_color(pal.get("safe"), "#4FB382")
 
+        self.key_fill = QColor(self.accent)
+        self.key_fill.setAlphaF(max(0., min(1., float(ov.get("key_opacity", .12)))))
+        self.on_accent = parse_css_color(pal.get("on_accent"), self.background.name())
         self.font_family = _pick_primary_font(typo.get("font_family"), "Microsoft YaHei UI")
+        self.families = [name for part in (typo.get("font_family") or "").split(",")
+                         if (name := _pick_primary_font(part, ""))] or [self.font_family]
         self.mono_font = _pick_primary_font(typo.get("mono_font"), "Cascadia Mono")
         self.corner_radius_px = max(0, int(ov.get("corner_radius_px") or 0))
         self.border_width_px = max(1, int(ov.get("border_width_px") or 1))
         self.scanline_opacity = max(0.0, min(0.35, float(ov.get("scanline_opacity") or 0.0)))
         anchor = str(ov.get("preferred_anchor") or "top_right")
         self.preferred_anchor = anchor if anchor in ("top_left", "top_right", "bottom_left", "bottom_right") else "top_right"
+
+
+    def font(self, size, weight=QFont.Weight.Normal):
+        font = QFont(self.font_family, size, weight)
+        font.setFamilies(self.families)
+        return font
 
 
 def _set_win32_clickthrough(hwnd: int, include_in_capture: bool = False) -> None:
@@ -250,6 +263,62 @@ def _build_tray_icon(accent: QColor | None = None) -> QIcon:
     painter.drawPolygon(poly)
     painter.end()
     return QIcon(pm)
+
+
+class _KeyBar(QWidget):
+    """Wrap whole shortcut/action pairs when a narrow window or long binding needs it."""
+
+    def set_keys(self, theme, pairs):
+        self.theme = theme
+        self.key_font = QFont(theme.mono_font, theme.meta_pt, QFont.Weight.DemiBold)
+        self.setFont(theme.font(theme.meta_pt))
+        fm = QFontMetrics(self.key_font)
+        self.row_height = max(fm.height(), self.fontMetrics().height()) + 8
+        self.keys = [(key, text, fm.horizontalAdvance(key) + 12, self.fontMetrics().horizontalAdvance(text))
+                     for key, text in pairs]
+        policy = self.sizePolicy()
+        policy.setHeightForWidth(True)
+        policy.setVerticalPolicy(policy.Policy.Preferred)
+        self.setSizePolicy(policy)
+        self.setAccessibleName(" · ".join(f"{key} {text}" for key, text in pairs))
+        self.updateGeometry()
+        self.update()
+
+    def hasHeightForWidth(self):
+        return True
+
+    def sizeHint(self):
+        return QSize(200, self.row_height)
+
+    def heightForWidth(self, width):
+        return self._layout(width)
+
+    def _layout(self, width, p=None):
+        x = y = 0
+        for key, text, kw, tw in self.keys:
+            needed = kw + tw + 5
+            if x and x + needed > width:
+                x = 0
+                y += self.row_height + 4
+            if p:
+                rect = QRectF(x + .5, y + .5, kw - 1, self.row_height - 1)
+                p.setBrush(self.theme.key_fill)
+                p.setPen(QPen(self.theme.border, 1))
+                p.drawRoundedRect(rect, self.theme.badge_radius, self.theme.badge_radius)
+                p.setFont(self.key_font)
+                p.setPen(self.theme.text_primary)
+                p.drawText(rect, Qt.AlignmentFlag.AlignCenter, key)
+                p.setFont(self.font())
+                p.setPen(self.theme.text_muted)
+                p.drawText(QRectF(x + kw + 5, y, tw + 1, self.row_height), Qt.AlignmentFlag.AlignCenter, text)
+            x += needed + 11
+        return y + self.row_height
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        self._layout(self.width(), p)
+        p.end()
 
 
 class CompassArrowWidget(QWidget):
@@ -495,19 +564,22 @@ class HudOverlayWindow(_OverlayWindow):
         self._missables_label.setVisible(False)
         root.addWidget(self._missables_label)
 
-        # Footer hotkey bar
+        self._key_bar = _KeyBar()
+        root.addWidget(self._key_bar)
         self._footer_label = QLabel("")
+        self._footer_label.setTextFormat(Qt.TextFormat.PlainText)
         self._footer_label.setWordWrap(True)
+        self._footer_label.hide()
         root.addWidget(self._footer_label)
-
-        self._refresh_footer_text()
 
     def _refresh_footer_text(self) -> None:
         b = self._bindings
-        voice = f"{b.voice_assistant} 按住说话  ·  " if getattr(self, "voice_enabled", True) else ""
-        self._footer_label.setText(
-            f"{b.progressive_guide} 下一层  ·  {b.toggle_collectibles} 收集  ·  {voice}{b.fade_hint} 渐隐  ·  {b.toggle_hud} 显隐"
-        )
+        pairs = [(b.progressive_guide, "下一层"), (b.toggle_collectibles, "收集")]
+        if getattr(self, "voice_enabled", True):
+            pairs.append((b.voice_assistant, "按住说话"))
+        pairs.extend([(b.fade_hint, "渐隐"), (b.screen_analyze, "看图"),
+                      (b.quick_ask, "纠偏"), (b.toggle_hud, "显隐")])
+        self._key_bar.set_keys(self._theme, pairs)
 
     def apply_theme(
         self,
@@ -527,10 +599,11 @@ class HudOverlayWindow(_OverlayWindow):
     def _apply_theme_styles(self) -> None:
         t = self._theme
         self._compass.set_theme(t)
+        self._refresh_footer_text()
 
-        title_font = QFont(t.font_family, t.title_pt, QFont.Weight.Bold)
-        body_font = QFont(t.font_family, t.body_pt)
-        meta_font = QFont(t.mono_font, 8)
+        title_font = t.font(t.title_pt, QFont.Weight.Bold)
+        body_font = t.font(t.body_pt)
+        meta_font = QFont(t.mono_font, t.meta_pt)
 
         self._game_badge.setFont(meta_font)
         self._zone_badge.setFont(meta_font)
@@ -538,28 +611,28 @@ class HudOverlayWindow(_OverlayWindow):
         self._vlm_badge.setFont(meta_font)
         self._title_label.setFont(title_font)
         self._body_label.setFont(body_font)
-        self._enemy_label.setFont(QFont(t.font_family, 9))
-        self._missables_label.setFont(QFont(t.font_family, 9))
+        self._enemy_label.setFont(t.font(9))
+        self._missables_label.setFont(t.font(9))
         self._footer_label.setFont(meta_font)
 
         self._game_badge.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
         self._zone_badge.setStyleSheet(
-            f"color: {t.accent.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
+            f"color: {t.accent.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._tier_badge.setStyleSheet(
-            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+            f"color: {t.on_accent.name()}; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._vlm_badge.setStyleSheet(
-            f"color: #101216; background: {t.safe.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+            f"color: {t.on_accent.name()}; background: {t.safe.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._title_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
         self._body_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
         self._enemy_label.setStyleSheet(
-            f"color: {t.text_primary.name()}; background: rgba(48, 14, 18, 170); padding: 6px 8px; "
-            f"border-left: 3px solid {t.danger.name()}; border-radius: 2px;"
+            f"color: {t.text_primary.name()}; background: rgba{t.surface.getRgb()}; padding: 6px 8px; "
+            f"border-left: 3px solid {t.danger.name()}; border-radius: {t.badge_radius}px;"
         )
         self._missables_label.setStyleSheet(
-            f"color: {t.warning.name()}; background: rgba(0,0,0,55); padding: 4px 6px; "
+            f"color: {t.warning.name()}; background: rgba{t.background.getRgb()}; padding: 4px 6px; "
             f"border-left: 2px solid {t.warning.name()};"
         )
         self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
@@ -987,7 +1060,7 @@ class HudOverlayWindow(_OverlayWindow):
     def _show_animated(self) -> None:
         self._entrance.stop()
         self._fade.stop()
-        self._refresh_footer_text()
+        self._footer_label.hide()
         self.setWindowOpacity(0.98)
         self.reposition_to_target()
         if not self.isVisible():
@@ -1114,9 +1187,7 @@ def _fit_overlay_to_target(
     )
     req_h = max(
         calc_h,
-        layout.sizeHint().height() if layout is not None else 0,
         layout.minimumSize().height() if layout is not None else 0,
-        widget.sizeHint().height(),
     )
     max_h = max(180, target_logical.height() - 24)
     hud_h = max(96, min(req_h, max_h))
@@ -1160,6 +1231,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         self._zone_badge = QLabel("")
         self._zone_badge.setTextFormat(Qt.TextFormat.PlainText)
         self._zone_badge.setVisible(False)
+        self._zone_badge.setWordWrap(True)
         self._count_badge = QLabel("0 项")
         header.addWidget(self._title_badge)
         header.addWidget(self._zone_badge, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -1173,6 +1245,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         root.addWidget(self._list_label)
 
         self._footer_label = QLabel("")
+        self._footer_label.setWordWrap(True)
         root.addWidget(self._footer_label)
         self._refresh_footer_text()
 
@@ -1189,19 +1262,19 @@ class CollectiblesOverlayWindow(_OverlayWindow):
 
     def _apply_theme_styles(self) -> None:
         t = self._theme
-        meta_font = QFont(t.mono_font, 8)
-        self._title_badge.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
+        meta_font = QFont(t.mono_font, t.meta_pt)
+        self._title_badge.setFont(t.font(10, QFont.Weight.Bold))
         self._zone_badge.setFont(meta_font)
         self._count_badge.setFont(meta_font)
-        self._list_label.setFont(QFont(t.font_family, 9))
+        self._list_label.setFont(t.font(9))
         self._footer_label.setFont(meta_font)
 
         self._title_badge.setStyleSheet(f"color: {t.accent.name()}; background: transparent;")
         self._zone_badge.setStyleSheet(
-            f"color: {t.text_primary.name()}; background: rgba(255,255,255,14); padding: 1px 6px; border-radius: 2px;"
+            f"color: {t.text_primary.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._count_badge.setStyleSheet(
-            f"color: #101216; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: 2px;"
+            f"color: {t.on_accent.name()}; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._list_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
         self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
@@ -1350,21 +1423,21 @@ class QuickAskPopup(QWidget):
 
     def _apply_styles(self) -> None:
         t = self._theme
-        self._header.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
+        self._header.setFont(t.font(10, QFont.Weight.Bold))
         self._header.setStyleSheet(f"color: {t.accent.name()};")
         input_css = (
-            f"QLineEdit {{ background: rgba(10,12,16,220); color: {t.text_primary.name()}; "
-            f"border: 1px solid {t.border.name()}; padding: 6px 8px; border-radius: 3px; }}"
+            f"QLineEdit {{ background: rgba{t.background.getRgb()}; color: {t.text_primary.name()}; "
+            f"border: 1px solid {t.border.name()}; padding: 6px 8px; border-radius: {t.badge_radius}px; }}"
         )
         self._question_input.setStyleSheet(input_css)
         self._correction_input.setStyleSheet(input_css)
         for rb in (self._r1, self._r2, self._r3, self._screen_chk):
             rb.setStyleSheet(f"color: {t.text_primary.name()};")
         self._send_btn.setStyleSheet(
-            f"background: {t.accent.name()}; color: #101216; font-weight: bold; padding: 5px 12px; border-radius: 3px;"
+            f"background: {t.accent.name()}; color: {t.on_accent.name()}; font-weight: bold; padding: 5px 12px; border-radius: {t.badge_radius}px;"
         )
         self._cancel_btn.setStyleSheet(
-            f"background: rgba(255,255,255,25); color: {t.text_primary.name()}; padding: 5px 12px; border-radius: 3px;"
+            f"background: rgba{t.key_fill.getRgb()}; color: {t.text_primary.name()}; padding: 5px 12px; border-radius: {t.badge_radius}px;"
         )
 
     def paintEvent(self, _event: Any) -> None:
@@ -1954,6 +2027,8 @@ class HudAppController(QObject):
             if kind == "error" and self._voice_active and self._voice_answered:
                 if not self._dismissed:
                     self.hud._footer_label.setText(value)
+                    self.hud._footer_label.show()
+                    self.hud.reposition_to_target()
                 return
             self._voice_answered = kind == "answer"
             if self._dismissed:
@@ -2067,6 +2142,8 @@ class HudAppController(QObject):
             return
         self._cancel_turn()
         self._dismissed = False
+        if question.startswith("/search "):
+            include_screen = False
         self._dispatch_ask(
             game_id=gid,
             question=question,
@@ -2121,6 +2198,7 @@ class HudAppController(QObject):
         self._request_in_flight = True
         self.hud.show_loading(
             hint_level,
+            "正在查询社区攻略…" if question.startswith("/search ") else
             "正在融合单帧截屏与实时遥测生成指引..." if screen_mode == "always" else "正在根据实时遥测生成指引...",
             used_screen=(screen_mode == "always"),
         )

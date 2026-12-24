@@ -135,7 +135,8 @@ class VoiceServerTests(HttpTestCase):
         speaker.write.assert_called_once_with(b"abcd", exception_on_underflow=False)
         speaker.stop_stream.assert_called_once()
 
-    async def test_current_objective_skips_llm_and_keeps_text_if_tts_fails(self):
+    @patch("core.voice_tts._render", side_effect=RuntimeError("SAPI unavailable"))
+    async def test_current_objective_skips_llm_and_keeps_text_if_tts_fails(self, _offline_renderer):
         self.reject_audio = True
         ws = await self.connect("我现在的目标是什么")
         self.assertIn("湖畔", (await ws.receive_json())["answer"]["hud_hint"]["body"])
@@ -367,7 +368,8 @@ class VoiceServerTests(HttpTestCase):
         self.assertIn("村庄广场围攻", user_msg)
         self.assertNotIn("C:\\secret\\diag.log", user_msg)
 
-    async def test_failed_tts_skips_later_sentences(self):
+    @patch("core.voice_tts._render", side_effect=RuntimeError("SAPI unavailable"))
+    async def test_failed_tts_skips_later_sentences(self, _offline_renderer):
         self.reject_audio = True
         pipeline = SpeechPipeline(Mock(), self.agent.llm_client, "tide", {"tts_cache_hit": False})
         await pipeline.enqueue("第一句。")

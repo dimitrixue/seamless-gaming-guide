@@ -46,11 +46,11 @@ class UnifiedTests(unittest.TestCase):
                     for width in (960, 1920):
                         hud.reposition_to_target((0, 0, width, width * 9 // 16))
                         app.processEvents()
-                        for label in (hud._title_label, hud._body_label, hud._footer_label,
+                        for label in (hud._title_label, hud._body_label, hud._key_bar,
                                       hud._game_badge, hud._zone_badge):
                             if label.isVisible():
                                 self.assertGreaterEqual(label.height(), label.heightForWidth(label.width()),
-                                                        (ORDER[i], tier, label.text()))
+                                                        (ORDER[i], tier, label.accessibleName() or label.text()))
                 ctrl._handle_hotkey_action("toggle_collectibles")
                 self.assertTrue(ctrl.collectibles_hud.isVisible())
                 ctrl._handle_hotkey_action("toggle_collectibles")
@@ -105,11 +105,15 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(build_local_advisory(frame))
 
         request.question = "/search 喷气背包"
+        request.screen_mode = "always"
+        request.player_correction = "不能随搜索发送"
+        request.include_screen = True
         request.hint_level = "approach"
         with patch("core.guide_search.GuideSearchClient.page", return_value=b"") as page:
             answer = await agent.ask(request, frame)
             self.assertEqual(answer.hud_hint.title, "社区攻略")
             self.assertEqual(page.await_args.args[-1], "Jetpack")
+            self.assertFalse(agent._active_corrections)
 
 
     async def test_local_only_before_first_chunk(self):
@@ -118,12 +122,18 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         async def local(text):
             yield b"local"
 
+        async def offline(*args):
+            raise OSError("offline")
+            yield  # async generator, as for the real HTTP transport
+
         async def broken(*args):
             yield b"first"
             raise OSError("offline")
 
         with patch("core.voice_tts.synthesize_local", local), patch("sys.platform", "win32"):
             self.assertEqual([x async for x in client.synthesize("test", "default")], [b"local"])
+            with patch.object(client, "_cloud_pcm", offline):
+                self.assertEqual([x async for x in client.synthesize("test", "default")], [b"local"])
             with patch.object(client, "_cloud_pcm", broken):
                 parts = []
                 with self.assertRaises(OSError):

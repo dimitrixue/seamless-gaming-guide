@@ -13,6 +13,7 @@
     "safe": "#4E8C6F"
   },
   "typography": {
+    "meta_pt": 8,
     "title_pt": 13,
     "body_pt": 11,
     "font_family": "\"Noto Serif SC\", \"Source Han Serif SC\", Georgia, serif",
@@ -20,6 +21,8 @@
     "title_letter_spacing": "0.06em"
   },
   "overlay": {
+    "badge_radius_px": 2,
+    "key_opacity": 0.13,
     "enter_ms": 150,
     "fade_ms": 270,
     "highlight_stop": 0.38,
