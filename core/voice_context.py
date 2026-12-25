@@ -89,6 +89,13 @@ async def stream_answer(agent, request, frame):
         agent.reset_session(session)
         agent._voice_contexts[session] = key
     request.hint_level = voice_level(request.question)
+    special = await agent.specialized_answer(request, session, frame) if hasattr(agent, "specialized_answer") else None
+    if special is not None:
+        hint = special.hud_hint
+        yield {"text_delta": (special.context_summary.get("spoken_text") or hint.body)[:160]}
+        yield {"complete": {"session_id": session, "hint_level": hint.hint_level, "used_screen": False,
+                            "source_ref": hint.source_ref, "display_text": hint.body}}
+        return
     explicit = any(word in request.question for word in ("联网", "搜一下", "搜索", "查一下"))
     text = None if explicit else voice_local(agent.knowledge_engine, request, frame)
     source_ref = None

@@ -1165,6 +1165,15 @@ class LlmGuideAgent:
             return {"save": False, "game_only": True}
         return {"save": True}
 
+    async def specialized_answer(self, request, session_id, frame):
+        from core.advisory import _load_hook
+        if not self._can_use_local(request, session_id):
+            return None
+        hook = _load_hook(self.knowledge_engine.games_dir, request.game_id, "specialized_search")
+        if hook:
+            return await hook(request, session_id, frame, self.guide_search)
+        return None
+
     async def search_answer(self, request: GuideRequest, session_id: str) -> GuideAnswer | None:
         from core.guide_search import search_game_guides
         result = await search_game_guides(self.knowledge_engine.games_dir, request.game_id,
@@ -1181,6 +1190,9 @@ class LlmGuideAgent:
 
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
         session_id = self._prepare_session(request, frame)
+        special = await self.specialized_answer(request, session_id, frame)
+        if special is not None:
+            return special
         if request.web_search:
             online = await self.search_answer(request, session_id)
             if online is not None:

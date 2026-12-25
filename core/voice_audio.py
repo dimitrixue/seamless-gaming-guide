@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 import json
 from pathlib import Path
+import re
+import tempfile
 import threading
 import time
 
@@ -44,6 +46,8 @@ class VoiceAudio:
         self.model_dir = model_dir or RUNTIME / "voice"
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="voice-audio")
         self.recognizer = None
+        self.hotwords = ()
+        self.corrections = []
         self.lock = None
         self.closing = False
         self.active = 0
@@ -70,19 +74,53 @@ class VoiceAudio:
     def _write(self, data):
         self.output.write(data, exception_on_underflow=False)
 
+    def configure_vocabulary(self, profile):
+        """Called on the audio worker between turns when the active game changes."""
+        profile = profile if isinstance(profile, dict) else {}
+        words = tuple(dict.fromkeys(w for w in profile.get("hotwords", [])
+                                   if isinstance(w, str) and 2 <= len(w) <= 32 and w.isalpha()))
+        if words != self.hotwords:
+            self.hotwords = words
+            self.recognizer = None
+        self.corrections = [
+            (re.compile(r"[\s，,、。]*".join(map(re.escape, variant))), word)
+            for variant, word in profile.get("corrections", {}).items()
+            if 2 <= len(variant) <= 32 and word in words
+        ]
+
+    def normalize(self, text):
+        for pattern, word in self.corrections:
+            text = pattern.sub(word, text)
+        return text
+
     def warmup(self):
+        if self.recognizer is not None:
+            return
         import sherpa_onnx
         names = ["encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt"]
         if not all((self.model_dir / name).is_file() for name in names):
             raise RuntimeError("缺少语音识别模型，请运行语音安装工具。")
-        if self.recognizer is None:
+        phrases = []
+        if self.hotwords:
+            tokens = {line.split()[0] for line in (self.model_dir / "tokens.txt").read_text(
+                encoding="utf8").splitlines() if line.split()}
+            phrases = [" ".join(word) for word in self.hotwords if set(word) <= tokens]
+        with ExitStack() as stack:
+            options = {"decoding_method": "greedy_search"}
+            if phrases:
+                # The transducer reads the tokenized dictionary at construction only.
+                directory = stack.enter_context(tempfile.TemporaryDirectory())
+                path = Path(directory) / "words.txt"
+                path.write_text("\n".join(phrases) + "\n", encoding="utf8")
+                options = dict(decoding_method="modified_beam_search", max_active_paths=8,
+                               hotwords_file=str(path), hotwords_score=1.8)
             self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
                 tokens=str(self.model_dir / "tokens.txt"),
                 encoder=str(self.model_dir / "encoder.int8.onnx"),
                 decoder=str(self.model_dir / "decoder.onnx"),
                 joiner=str(self.model_dir / "joiner.int8.onnx"),
                 num_threads=2, sample_rate=16000, feature_dim=80,
-                decoding_method="greedy_search", enable_endpoint_detection=False,
+                enable_endpoint_detection=False, **options,
             )
 
     def transcribe(self, blocks, partial):
@@ -94,7 +132,7 @@ class VoiceAudio:
             stream.accept_waveform(16000, np.frombuffer(block, dtype=np.int16).astype(np.float32) / 32768)
             while self.recognizer.is_ready(stream):
                 self.recognizer.decode_stream(stream)
-            text = self.recognizer.get_result(stream)
+            text = self.normalize(self.recognizer.get_result(stream))
             if text != last:
                 partial(text)
                 last = text
@@ -102,9 +140,9 @@ class VoiceAudio:
         stream.input_finished()
         while self.recognizer.is_ready(stream):
             self.recognizer.decode_stream(stream)
-        return self.recognizer.get_result(stream)
+        return self.normalize(self.recognizer.get_result(stream))
 
-    def record(self, release, interrupted, partial, peak=None):
+    def record(self, release, interrupted, partial, peak=None, ready=None):
         import numpy as np
         import pyaudio
         self.warmup()
@@ -115,6 +153,8 @@ class VoiceAudio:
                 return ""
             stream = audio.open(format=pyaudio.paInt16, channels=1, rate=16000,
                                 input=True, frames_per_buffer=640)
+            if ready and not (release.is_set() or interrupted.is_set()):
+                ready()
             deadline = time.monotonic() + 30
             def blocks():
                 while not release.is_set() and not interrupted.is_set() and time.monotonic() < deadline:
@@ -172,12 +212,12 @@ class VoiceAudio:
         async with self.lock:
             if interrupted.is_set():
                 return
-            emit({"kind": "listening", "text": "正在听…"})
             try:
                 question = await loop.run_in_executor(
                     self.worker, self.record, release, interrupted,
                     lambda text: emit({"kind": "partial", "text": text}),
-                    lambda peak: emit({"kind": "peak", "value": peak}))
+                    lambda peak: emit({"kind": "peak", "value": peak}),
+                    lambda: emit({"kind": "listening", "text": "请说话，松开发送。"}))
                 if interrupted.is_set():
                     return
                 if not question:

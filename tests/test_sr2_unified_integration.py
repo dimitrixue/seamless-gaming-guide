@@ -8,7 +8,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from aiohttp.test_utils import TestClient, TestServer
 
@@ -206,6 +206,35 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ValueError):
                     read_snapshot(path)
 
+    async def test_voice_jetpack_uses_wiki_and_labels_offline_results(self):
+        agent = LlmGuideAgent(FileKnowledgeEngine(), OpenAICompatibleLlmClient(LlmConfig()), None)
+        request = GuideRequest("slime_rancher2", "喷气背包需要什么材料", voice=True)
+        page = b"""<h3>Jetpack</h3><table class="wikitable">
+            <tr><td>Phosphor Plort</td><td>7</td></tr>
+            <tr><td>Radiant Ore</td><td>8</td></tr>
+            <tr><td>Newbucks</td><td>500</td></tr></table>"""
+        with patch.object(agent.guide_search, "wiki_page", AsyncMock(
+            side_effect=[(page, False), (page, True), (None, False)]
+        )) as fetch:
+            async def reply():
+                return [event async for event in agent.ask_voice_stream(request, None)]
+
+            live = await reply()
+            self.assertIn("7个荧光史莱姆结晶、8块辐光矿和500新币", live[0]["text_delta"])
+            self.assertIn("Wiki 在线核对", live[-1]["complete"]["display_text"])
+            source = live[-1]["complete"]["source_ref"]
+            fetch.assert_awaited_once_with("slime_rancher2", source)
+            self.assertIn("Wiki 缓存", (await reply())[-1]["complete"]["display_text"])
+            offline = (await reply())[-1]["complete"]
+            self.assertIn("联网未核实", offline["display_text"])
+            self.assertIsNone(offline["source_ref"])
+
+            request.question = "背包需要那些材料"
+            self.assertIn("没听清装备的全名", (await reply())[0]["text_delta"])
+            request.question = "喷气背包需要什么材料，只给方向"
+            self.assertEqual((await reply())[-1]["complete"]["hint_level"], "direction")
+            self.assertEqual(fetch.await_count, 3)
+
     async def test_local_recipe_and_switching_saves(self):
         raw = raw_frame()
         raw["inventory"] = {"available": True, "slots": [
@@ -215,10 +244,10 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
         agent = LlmGuideAgent(FileKnowledgeEngine(), OpenAICompatibleLlmClient(LlmConfig()), None)
         req = GuideRequest(frame.game_id, "喷气背包怎么做", hint_level="walkthrough", screen_mode="never")
         answer = await agent.ask(req, frame)
-        self.assertIn("辐光矿 4/10", answer.hud_hint.body)
+        self.assertIn("辐光矿 4/5", answer.hud_hint.body)
         self.assertIn("Newbucks 326/450", answer.hud_hint.body)
         self.assertIn("待当前版本核对", answer.hud_hint.body)
-        self.assertNotIn("4/10", build_local_advisory(frame, req.question).tiers["direction"].body)
+        self.assertNotIn("4/5", build_local_advisory(frame, req.question).tiers["direction"].body)
         self.assertIsNone(build_local_advisory(frame, "太阳树液"))
         agent._active_corrections[frame.game_id] = "旧存档纠偏"
         frame.extensions["context_epoch"] = "next"

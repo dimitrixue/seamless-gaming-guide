@@ -16,7 +16,7 @@ from typing import Any
 
 import aiohttp
 from PyQt6.QtCore import (
-    QLockFile, QEasingCurve, QSize, QPointF, QRectF,
+    QLockFile, QEasingCurve, QSize, QPointF, QRectF, QEvent,
     QObject,
     QPoint,
     QRect,
@@ -26,7 +26,7 @@ from PyQt6.QtCore import (
     pyqtSignal,
 )
 from PyQt6.QtGui import QBrush, QFontDatabase, QFontMetrics, QLinearGradient, QPainterPath, QRadialGradient
-from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QPixmap
+from PyQt6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPen, QPixmap, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -39,6 +39,8 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLayout,
     QLineEdit,
+    QPlainTextEdit,
+    QToolButton,
     QMenu,
     QPushButton,
     QRadioButton,
@@ -74,6 +76,7 @@ from core.poi_matcher import (
     resolve_zone_display_name,
 )
 from core.screen_capture import find_game_window_rect
+from core.window_focus import activate_window, foreground_window
 
 
 DEFAULT_THEME_DICT: dict[str, Any] = {
@@ -202,8 +205,9 @@ def _set_win32_clickthrough(hwnd: int) -> None:
         ex_style |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST
         set_fn(hwnd, GWL_EXSTYLE, ex_style)
         try:
-            WDA_EXCLUDEFROMCAPTURE = 0x00000011
-            user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(WDA_EXCLUDEFROMCAPTURE))
+            if not QApplication.instance().property("includeInCapture"):
+                WDA_EXCLUDEFROMCAPTURE = 0x00000011
+                user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(WDA_EXCLUDEFROMCAPTURE))
         except Exception:
             pass
     except Exception:
@@ -216,7 +220,7 @@ def _restore_game_focus(game_id: str | None) -> None:
     try:
         win = find_game_window_rect(game_id)
         if win is not None:
-            ctypes.windll.user32.SetForegroundWindow(win.hwnd)
+            activate_window(win.hwnd)
     except Exception:
         pass
 
@@ -1219,6 +1223,10 @@ def _resolve_game_logical_rect(
     if target_logical is None:
         primary = QApplication.primaryScreen()
         target_logical = primary.availableGeometry() if primary else QRect(0, 0, 1280, 720)
+    if QApplication.instance().property("includeInCapture"):
+        # Keep overlay content in the 16:9 recording area on taller monitors.
+        excess = max(0, target_logical.height() - round(target_logical.width() * 9 / 16))
+        target_logical.adjust(0, round(excess * .8), 0, -round(excess * .2))
     return target_logical
 
 
@@ -1384,7 +1392,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
             return
 
         rows: list[str] = []
-        max_rows = 14
+        max_rows = 8 if QApplication.instance().property("includeInCapture") else 14
         for item in snapshot.items[:max_rows]:
             kind_txt = html.escape(item.kind_label)
             name_txt = html.escape(item.name)
@@ -1404,6 +1412,8 @@ class CollectiblesOverlayWindow(_OverlayWindow):
             rows.append(
                 f"{kind_prefix}<b style='color:{t.text_primary.name()};'>{name_txt}</b> · {nav_html}"
             )
+            if len(rows) == 1 and item.horizontal_m is not None and item.height_delta_m is not None:
+                rows.append(f"<b style='color:{t.safe.name()};'>水平 {item.horizontal_m:.1f} m　高差 {item.height_delta_m:+.1f} m</b>")
         overflow = len(snapshot.items) - max_rows
         if overflow > 0:
             rows.append(f"<span style='color:{t.text_muted.name()};'>… 另有 {overflow} 项较远未拾取点位</span>")
@@ -1453,7 +1463,17 @@ class QuickAskPopup(QWidget):
             | Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
-        self.setFixedWidth(460)
+        self.setWindowTitle("引路人 · 提问模式")
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, False)
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+        self._focus_origin = None
+        self._focus_attempts = 0
+        self._interaction_open = False
+        self._focus_timer = QTimer(self)
+        self._focus_timer.setInterval(80)
+        self._focus_timer.timeout.connect(self._acquire_input)
+        self.setFixedWidth(560)
         self._build_ui()
         self._apply_styles()
 
@@ -1462,8 +1482,14 @@ class QuickAskPopup(QWidget):
         layout.setContentsMargins(16, 14, 16, 14)
         layout.setSpacing(8)
 
-        self._header = QLabel("引路人 · 快捷提问 / 玩家纠偏 (Enter 发送 · Esc 取消)")
+        self._header = QLabel("引路人 · 提问模式")
         layout.addWidget(self._header)
+        self._input_status = QLabel("正在输入 · Enter 发送 · Esc 返回游戏")
+        self._input_status.setWordWrap(True)
+        layout.addWidget(self._input_status)
+        self._pause_status = QLabel("游戏暂停状态未知，请留意周围环境。")
+        self._pause_status.setWordWrap(True)
+        layout.addWidget(self._pause_status)
 
         tier_row = QHBoxLayout()
         self._tier_group = QButtonGroup(self)
@@ -1475,25 +1501,52 @@ class QuickAskPopup(QWidget):
             self._tier_group.addButton(rb)
             tier_row.addWidget(rb)
         tier_row.addStretch(1)
-        self._screen_chk = QCheckBox("融合单帧截屏 (VLM)")
+        self._screen_chk = QCheckBox("参考当前画面")
         self._screen_chk.setChecked(True)
         tier_row.addWidget(self._screen_chk)
         layout.addLayout(tier_row)
 
         self._question_input = QLineEdit()
-        self._question_input.setPlaceholderText("输入物品、区域或机关名称")
+        self._question_input.setPlaceholderText("直接输入问题，如需要哪种原料、想制作什么")
+        self._question_input.setAccessibleName("攻略问题")
+        self._question_input.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._question_input.setMaxLength(500)
         self._question_input.returnPressed.connect(self._on_submit)
         layout.addWidget(self._question_input)
 
+        self._correction_toggle = QToolButton()
+        self._correction_toggle.setText("补充或纠正当前位置")
+        self._correction_toggle.setCheckable(True)
+        layout.addWidget(self._correction_toggle)
         self._correction_input = QLineEdit()
         self._correction_input.setPlaceholderText("可选玩家纠偏（如：我已经到农场风车了，遥测滞后）")
         self._correction_input.returnPressed.connect(self._on_submit)
         layout.addWidget(self._correction_input)
+        self._correction_input.hide()
+        self._correction_toggle.toggled.connect(self._correction_input.setVisible)
+        self._correction_toggle.toggled.connect(lambda _: self.adjustSize())
+        self._answer_toggle = QToolButton()
+        self._answer_toggle.setText("查看最近回答")
+        self._answer_toggle.setCheckable(True)
+        self._answer_toggle.hide()
+        self._answer_view = QPlainTextEdit()
+        self._answer_view.setReadOnly(True)
+        self._answer_view.setMaximumHeight(130)
+        self._answer_view.setAccessibleName("最近攻略回答")
+        self._answer_view.hide()
+        self._answer_toggle.toggled.connect(self._answer_view.setVisible)
+        self._answer_toggle.toggled.connect(lambda _: self.adjustSize())
+        layout.addWidget(self._answer_toggle)
+        layout.addWidget(self._answer_view)
+        self._question_input.installEventFilter(self)
+        self._correction_input.installEventFilter(self)
+        self._escape_shortcut = QShortcut(QKeySequence("Escape"), self)
+        self._escape_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self._escape_shortcut.activated.connect(self.close_and_return_focus)
 
         btn_row = QHBoxLayout()
         btn_row.addStretch(1)
-        self._cancel_btn = QPushButton("取消")
+        self._cancel_btn = QPushButton("返回游戏")
         self._cancel_btn.clicked.connect(self.close_and_return_focus)
         self._search_btn = QPushButton("联网查攻略")
         self._search_btn.hide()
@@ -1502,7 +1555,7 @@ class QuickAskPopup(QWidget):
         self._source_btn.hide()
         self._source_btn.clicked.connect(self._copy_source)
         self._source_url = ""
-        self._send_btn = QPushButton("提问")
+        self._send_btn = QPushButton("发送")
         self._send_btn.clicked.connect(self._on_submit)
         btn_row.addWidget(self._cancel_btn)
         btn_row.addWidget(self._source_btn)
@@ -1538,6 +1591,10 @@ class QuickAskPopup(QWidget):
         self._screen_chk.setChecked(enabled)
 
     def set_theme(self, game_id: str | None, theme: ThemeSpec) -> None:
+        if game_id != self._game_id and self._interaction_open:
+            self.close_and_return_focus()
+        if game_id != self._game_id:
+            self.clear_context()
         self._game_id = game_id
         self._theme = theme
         self._apply_styles()
@@ -1545,7 +1602,15 @@ class QuickAskPopup(QWidget):
 
     def _apply_styles(self) -> None:
         t = self._theme
-        self._header.setFont(QFont(t.font_family, 10, QFont.Weight.Bold))
+        self.setFont(QFont(t.font_family, 10))
+        self._header.setFont(QFont(t.font_family, 13, QFont.Weight.Bold))
+        for label in (self._input_status, self._pause_status):
+            label.setStyleSheet(f"color:{t.text_muted.name()};background:transparent;")
+        self._answer_view.setStyleSheet(
+            f"color:{t.text_primary.name()};background:rgba(0,0,0,50);border-radius:8px;padding:8px;")
+        for button in (self._correction_toggle, self._answer_toggle, self._search_btn, self._source_btn):
+            button.setStyleSheet(f"color:{t.text_primary.name()};background:rgba(255,255,255,24);"
+                                "padding:6px 10px;border-radius:6px;")
         self._header.setStyleSheet(f"color: {t.accent.name()};")
         input_css = (
             f"QLineEdit {{ background: rgba(10,12,16,220); color: {t.text_primary.name()}; "
@@ -1567,8 +1632,11 @@ class QuickAskPopup(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         t = self._theme
         rect = self.rect().adjusted(1, 1, -1, -1)
-        painter.setBrush(t.surface)
-        painter.setPen(QPen(t.accent, 1.5))
+        fill = QLinearGradient(0, 0, 0, self.height())
+        fill.setColorAt(0, t.background)
+        fill.setColorAt(1, t.background_bottom)
+        painter.setBrush(fill)
+        painter.setPen(QPen(QBrush(_gradient(self.width(), t.border_gradient)), 1))
         painter.drawRoundedRect(rect, max(4, t.corner_radius_px), max(4, t.corner_radius_px))
         painter.end()
 
@@ -1578,34 +1646,96 @@ class QuickAskPopup(QWidget):
             return
         super().keyPressEvent(event)
 
-    def open_centered(self) -> None:
-        win = find_game_window_rect(self._game_id) if self._game_id else None
-        if win is not None:
-            l, t, r, b = win.client_rect
-            dpr = 1.0
-            primary = QApplication.primaryScreen()
-            if primary:
-                dpr = primary.devicePixelRatio() or 1.0
-            cx = int(round(((l + r) / 2.0) / dpr))
-            cy = int(round(((t + b) / 2.0) / dpr))
+    def set_pause_state(self, frame: TelemetryFrame | None) -> None:
+        session = frame.session if frame else None
+        if session and session.paused is True:
+            text = "游戏已暂停"
+        elif session and session.paused is False:
+            text = "游戏仍在运行，请留意周围环境。"
         else:
-            primary = QApplication.primaryScreen()
-            geo = primary.availableGeometry() if primary else QRect(0, 0, 1280, 720)
-            cx, cy = geo.center().x(), geo.center().y()
+            text = "游戏暂停状态未知，请留意周围环境。"
+        self._pause_status.setText(text)
 
+    def set_last_answer(self, hint: HudHint) -> None:
+        if hint.game_id != self._game_id:
+            return
+        self._answer_view.setPlainText(hint.title + "\n" + hint.body)
+        self._answer_toggle.show()
+        if self.isVisible():
+            self.adjustSize()
+
+    def clear_context(self) -> None:
+        self._question_input.clear()
+        self._correction_input.clear()
+        self._answer_view.clear()
+        self._answer_toggle.setChecked(False)
+        self._answer_toggle.hide()
+        self.set_source_url(None)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.InputMethod:
+            self._preedit = bool(event.preeditString())
+        return super().eventFilter(watched, event)
+
+    def _acquire_input(self) -> None:
+        if not self._interaction_open or not self.isVisible():
+            self._focus_timer.stop()
+            return
+        hwnd = int(self.winId())
+        self._focus_attempts += 1
+        allowed = {self._focus_origin, hwnd}
+        focused = (activate_window(hwnd, allowed, release_cursor=True)
+                   if sys.platform == "win32" else self.isActiveWindow())
+        print(f"[hud] input_focus={'acquired' if focused else 'pending'} attempt={self._focus_attempts}", flush=True)
+        if focused:
+            self.activateWindow()
+            self._question_input.setFocus(Qt.FocusReason.ShortcutFocusReason)
+            self._input_status.setText("正在输入 · Enter 发送 · Esc 返回游戏")
+            self._focus_timer.stop()
+        elif (self._focus_attempts >= 4 or
+              (sys.platform == "win32" and foreground_window() not in allowed)):
+            self._input_status.setText("点击输入框开始输入 · Esc 返回游戏")
+            self._focus_timer.stop()
+
+    def open_centered(self) -> None:
+        self._focus_origin = foreground_window()
+        self._focus_attempts = 0
+        self._interaction_open = True
+        self._preedit = False
+        # These flags apply only to the editor, never to the click-through HUD.
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, False)
+        target = _resolve_game_logical_rect(self._game_id, None, None)
+        self.setFixedWidth(max(300, min(560, target.width() - 32)))
         self.adjustSize()
-        self.move(max(12, cx - self.width() // 2), max(12, cy - self.height() // 2))
+        self.move(target.center() - self.rect().center())
         self.show()
         self.raise_()
         self.activateWindow()
-        self._question_input.setFocus()
-        self._question_input.selectAll()
+        self._question_input.setFocus(Qt.FocusReason.ShortcutFocusReason)
+        self._focus_timer.start()
+        self._acquire_input()
+
+    def hideEvent(self, event):
+        self._focus_timer.stop()
+        super().hideEvent(event)
+
+    def closeEvent(self, event):
+        self.close_and_return_focus()
+        event.accept()
 
     def close_and_return_focus(self) -> None:
+        if not self._interaction_open:
+            self.hide()
+            return
+        self._interaction_open = False
+        self._focus_timer.stop()
+        self._preedit = False
         self.hide()
         _restore_game_focus(self._game_id)
 
     def _on_submit(self) -> None:
+        if getattr(self, "_preedit", False):
+            return
         q = self._question_input.text().strip()
         corr = self._correction_input.text().strip()
         if not q and not corr:
@@ -1618,8 +1748,6 @@ class QuickAskPopup(QWidget):
         elif self._r3.isChecked():
             level = "walkthrough"
         self.close_and_return_focus()
-        self._question_input.clear()
-        self._correction_input.clear()
         self.submitted.emit(q, level, corr, self._screen_chk.isChecked())
 
 
@@ -1910,8 +2038,7 @@ class HudAppController(QObject):
         turn = {"game_id": self._active_game_id, "question": "语音提问",
                 "recent_hud_hint": self._last_altg_hint}
         self._voice_timer.start()
-        self.hud.show_status(f"按住 {self._bindings.voice_assistant} 说话，松开发送。")
-        self.hud.set_voice_phase("listening")
+        self.hud.show_status(f"请按住 {self._bindings.voice_assistant}，麦克风准备中…")
         future = asyncio.run_coroutine_threadsafe(self._voice_audio.run(
             self.server_url, turn, self._voice_settings, self._voice_release, self._voice_interrupt,
             lambda event: self.voice_event.emit(event, seq), names,
@@ -1964,8 +2091,8 @@ class HudAppController(QObject):
             if event.get("answer"):
                 self._voice_answer = event["answer"]
                 hint = HudHint.model_validate(self._voice_answer["hud_hint"])
-                if hint.source_ref:
-                    self.quick_ask.set_source_url(hint.source_ref)
+                self.quick_ask.set_last_answer(hint)
+                self.quick_ask.set_source_url(hint.source_ref)
                 if not self._voice_ui_hidden:
                     self.hud.render_hint(hint)
             if event.get("error") and not self._voice_ui_hidden:
@@ -2023,6 +2150,9 @@ class HudAppController(QObject):
     def _apply_game_theme(self, game_id: str) -> None:
         info = self._games_catalog.get(game_id) or {}
         manifest = info.get("manifest") or {}
+        if game_id == self._active_game_id:
+            self._voice_audio.worker.submit(
+                self._voice_audio.configure_vocabulary, manifest.get("voice_vocabulary"))
         ui_theme = info.get("ui_theme")
         display_name = str(manifest.get("display_name") or game_id)
         self.hud.apply_theme(game_id, ui_theme, display_name=display_name)
@@ -2037,6 +2167,7 @@ class HudAppController(QObject):
         self._last_altg_hint = None
         self._cancel_voice()
         self._latest_frame = None
+        self.quick_ask.set_pause_state(None)
         self._last_zone_label = None
         self._expiry_timer.stop()
         self._context_changed = True
@@ -2207,6 +2338,11 @@ class HudAppController(QObject):
 
     def _handle_hotkey_action(self, action: str) -> None:
         print(f"[hud] hotkey_triggered={action}", flush=True)
+        if self.quick_ask.isVisible() and action not in {"quick_ask", "toggle_hud"}:
+            return
+        if action == "toggle_hud" and self.quick_ask.isVisible():
+            self.quick_ask.close_and_return_focus()
+            return
         if action == "voice_assistant":
             self._start_voice()
             return
@@ -2253,6 +2389,8 @@ class HudAppController(QObject):
             if self.quick_ask.isVisible():
                 self.quick_ask.close_and_return_focus()
             else:
+                self._cancel_voice()
+                self.quick_ask.set_pause_state(self._latest_frame)
                 self.quick_ask.open_centered()
             return
         if action == "progressive_guide" and self._request_in_flight:
@@ -2451,6 +2589,8 @@ class HudAppController(QObject):
         if not isinstance(tier_raw, dict) or not isinstance(tier_raw.get("hud_hint"), dict):
             return
         hint = HudHint.model_validate(tier_raw["hud_hint"])
+        self.quick_ask.set_last_answer(hint)
+        self.quick_ask.set_source_url(hint.source_ref)
         self._last_altg_hint = (f"[{lvl} · {hint.title}] {hint.body}")[:300]
         ctx_sum = bundle_data.get("context_summary") or {}
         zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
@@ -2554,8 +2694,8 @@ class HudAppController(QObject):
         if not isinstance(hint_raw, dict):
             return
         hint = HudHint.model_validate(hint_raw)
-        if hint.source_ref:
-            self.quick_ask.set_source_url(hint.source_ref)
+        self.quick_ask.set_last_answer(hint)
+        self.quick_ask.set_source_url(hint.source_ref)
         ctx_sum = data.get("context_summary") or {}
         zone_label = ctx_sum.get("zone_display_name") or self._last_zone_label
         metrics = data.get("llm_metrics") or {}
@@ -2636,6 +2776,7 @@ class HudAppController(QObject):
             resolved_zname = raw_zname or (str(raw_zid) if raw_zid is not None else None)
         self._last_zone_label = resolved_zname
         self._latest_frame = validated
+        self.quick_ask.set_pause_state(validated)
         manifest = (self._games_catalog.get(gid) or {}).get("manifest") or {}
         timeout = telemetry_timeout(manifest, default=None)
         self._expiry_timer.stop()
@@ -2651,6 +2792,7 @@ class HudAppController(QObject):
                 or (epoch is not None and self._last_context_key[2] != raw_zid)
                 or self._last_context_key[0] != gid):
             self._last_altg_hint = None
+            self.quick_ask.clear_context()
             self._cancel_voice()
             self._context_changed = True
             if not self._search_pending or self._last_context_key[0] != gid:
@@ -2797,6 +2939,7 @@ class HudAppController(QObject):
         self.hotkey_mgr.unregister_all()
         self.collectibles_hud.hide()
         self.hud.hide()
+        self.quick_ask.close_and_return_focus()
         if self._loop and self._loop.is_running():
             loop = self._loop
             def cancel_background() -> None:
@@ -2845,6 +2988,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Theme-adaptive transparent click-through HUD overlay")
     parser.add_argument("--server", default="http://127.0.0.1:17890", help="Unified server base URL")
     parser.add_argument("--game", default=None, help="Optional initial game_id")
+    parser.add_argument("--include-in-capture", action="store_true", help="Allow display recording of both HUD panels")
+    parser.add_argument("--hotkeys-file", type=Path, help="Use a separate hotkey profile for this session")
     parser.add_argument("--self-test", action="store_true", help="Run headless HUD theme/layout self-test")
     args = parser.parse_args()
 
@@ -2861,7 +3006,8 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
-    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game)
+    app.setProperty("includeInCapture", args.include_in_capture)
+    controller = HudAppController(app=app, server_url=args.server, initial_game_id=args.game, hotkeys_path=args.hotkeys_file)
     controller.start_background_ws()
 
     def _sigint(_signum: int, _frame: Any) -> None:

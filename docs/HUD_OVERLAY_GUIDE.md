@@ -59,7 +59,10 @@ flowchart TB
    - 调用 **`SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)`**（`0x00000011`），让 HUD 从系统截图/录屏采集流中彻底隐身（人眼可见，VLM 截屏不可见）。
 3. **交互式弹窗的焦点往返（`QuickAskPopup`）**：
    - `F9` 唤出提问框时必须主动 `show() -> raise_() -> activateWindow() -> setFocus()`，让玩家能正常输入中文。
-   - 玩家按 `Enter` 发送或 `Esc`/点取消关闭时，**必须调用 `_restore_game_focus(game_id)`**（通过 `find_game_window_rect` 找到游戏 `hwnd` 并执行 `SetForegroundWindow(win.hwnd)`），立刻把输入焦点交还给游戏。
+   - Windows 使用 core/window_focus.py 进行前景切换，正确处理 64 位窗口句柄，必要时临时连接线程输入队列并在 finally 中解除。仅在成功获得焦点后释放 ClipCursor。
+   - 焦点获取最多重试四次，用户切换到其他应用或关闭面板后立即停止重试。输入期间忽略 F1、F2、F8 和攻略类助手热键。鼠标点击与方向键由面板接收，中文输入法组合期间不发送。
+   - 玩家按 Enter 发送、Esc、再次按 F9 或点击“返回游戏”时调用 _restore_game_focus(game_id)，关闭面板并把焦点交还游戏。问题保留，最近回答在面板中展开查看，跨游戏或切档后清除。
+   - 根据标准 session.paused 展示暂停状态。未知时明确提示，不自动发送暂停键。
 
 ---
 

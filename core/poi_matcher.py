@@ -72,6 +72,8 @@ class CollectibleNavItem(BaseModel):
     kind: str
     kind_label: str
     distance_m: float
+    horizontal_m: float | None = None
+    height_delta_m: float | None = None
     direction_label: str
     arrow: str
     vertical_label: str | None = None
@@ -402,6 +404,10 @@ def build_collectible_navigation(
                 continue
 
             dist = round(_distance_3d(observer_pos, entity.position), 1)
+            dx = entity.position.x - observer_pos.x
+            dy = entity.position.y - observer_pos.y
+            dz = entity.position.z - observer_pos.z
+            height, depth = (dz, dy) if coord_sys and coord_sys.up_axis == "z" else (dy, dz)
             vert_label = vertical_delta_to_label(
                 observer_pos,
                 entity.position,
@@ -429,6 +435,8 @@ def build_collectible_navigation(
                     kind=kind,
                     kind_label=kind_label,
                     distance_m=dist,
+                    horizontal_m=round(math.hypot(dx, depth), 1),
+                    height_delta_m=round(height, 1),
                     direction_label=dir_label,
                     arrow=arrow,
                     vertical_label=vert_label,
