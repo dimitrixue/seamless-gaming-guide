@@ -122,9 +122,10 @@ class HotkeyBindings(BaseModel):
 
     progressive_guide: str = "Alt+G"
     toggle_collectibles: str = "Alt+H"
+    voice_ask: str = "F1"
+    fade_hud: str = "F2"
     screen_analyze: str = "F8"
     quick_ask: str = "F9"
-    voice_ask: str = "F6"
     toggle_hud: str = "F10"
 
 
@@ -134,6 +135,11 @@ def load_hotkey_bindings(path: Path | None = None) -> HotkeyBindings:
         return HotkeyBindings()
     try:
         raw = json.loads(target.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            if "voice" in raw and "voice_ask" not in raw:
+                raw["voice_ask"] = raw.pop("voice")
+            if raw.get("voice_ask") == "F6" and not raw.get("fade_hud"):
+                raw["voice_ask"] = "F1"
         return HotkeyBindings.model_validate(raw)
     except Exception:
         return HotkeyBindings()
@@ -245,6 +251,15 @@ def _is_combo_down_win32(mods: int, vk: int) -> bool:
     return _modifiers_match(mods, user32)
 
 
+def hotkey_held(spec: str) -> bool:
+    """Return True if the physical hotkey combination is currently held down."""
+    try:
+        mods, vk = parse_hotkey(spec)
+    except ValueError:
+        return False
+    return _is_combo_down_win32(mods, vk)
+
+
 def _modifiers_match(mods: int, user32: Any) -> bool:
     alt_down = (user32.GetAsyncKeyState(VK_MENU) & 0x8000) != 0
     ctrl_down = (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
@@ -277,6 +292,7 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "toggle_hud": 0x4104,
         "toggle_collectibles": 0x4105,
         "voice_ask": 0x4106,
+        "fade_hud": 0x4107,
     }
 
     def __init__(self, on_action: Callable[[str], None], hwnd: int | None = None, *, native_enabled: bool = True) -> None:
@@ -319,6 +335,7 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         if self._raw_window and any(VK_NUMPAD0 <= vk < VK_NUMPAD0 + 10 for _, _, vk, _ in parsed):
             device = _RawInputDevice(1, 6, 0x100, self._raw_window)
             self._raw_registered = bool(user32.RegisterRawInputDevices(ctypes.byref(device), 1, ctypes.sizeof(device)))
+        alias_hk_id = 0x4201
         for action, mods, vk, hk_id in parsed:
             is_keypad = VK_NUMPAD0 <= vk < VK_NUMPAD0 + 10
             if self._raw_registered and (is_keypad or vk in _KEYPAD_NAV_KEYS):
@@ -327,9 +344,19 @@ class Win32HotkeyManager(_QtNativeFilterBase):
                     results[action] = "raw_input"
                 continue
             if hk_id is None:
-                if is_keypad and action not in self._fallback_bindings:
-                    self._fallback_bindings[action] = (mods, vk)
-                    self._fallback_pressed[action] = False
+                if is_keypad:
+                    if action not in self._fallback_bindings:
+                        self._fallback_bindings[action] = (mods, vk)
+                        self._fallback_pressed[action] = False
+                else:
+                    aid = alias_hk_id
+                    alias_hk_id += 1
+                    if bool(user32.RegisterHotKey(None, aid, mods | MOD_NOREPEAT, vk)):
+                        self._registered_ids[aid] = action
+                    else:
+                        alias_key = f"{action}__alias_{aid}"
+                        self._fallback_bindings[alias_key] = (mods, vk)
+                        self._fallback_pressed[alias_key] = False
                 continue
             ok = bool(user32.RegisterHotKey(None, hk_id, mods | MOD_NOREPEAT, vk))
             if ok:
@@ -375,8 +402,9 @@ class Win32HotkeyManager(_QtNativeFilterBase):
             was_down = self._fallback_pressed.get(action, False)
             self._fallback_pressed[action] = is_down
             if is_down and not was_down:
-                triggered.append(action)
-                self._on_action(action)
+                base_action = action.split("__alias_", 1)[0]
+                triggered.append(base_action)
+                self._on_action(base_action)
         return triggered
 
     def _on_raw_keyboard(self, scan_code: int, flags: int, virtual_key: int) -> None:

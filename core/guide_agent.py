@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 import time
-from typing import Any, Literal
+from typing import Any, AsyncIterator, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -480,6 +480,156 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
         if isinstance(parsed, dict):
             return parsed
     raise ValueError(f"Could not parse JSON object from LLM output: {text[:200]}")
+
+
+_VOICE_FILTERED_EXT_KEYS = {
+    "local_advisory",
+    "guide_scope",
+    "quest_progress",
+    "files_summary",
+    "collectibles",
+    "collected_item_ids",
+    "source_session",
+    "collection_status",
+    "voice_reminder",
+}
+_VOICE_FILTERED_EXT_PREFIXES = (
+    "guidance_",
+    "hud_",
+    "waypoint_",
+    "debug_",
+    "raw_",
+)
+_VOICE_FILTERED_EXT_SUFFIXES = ("_path", "_dir", "_file", "_error")
+
+
+def _compact_voice_item(item: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k in (
+        "name",
+        "ammo_loaded",
+        "ammo_max",
+        "ammo_disp",
+        "ammo_in_case",
+        "ammo_total",
+        "count",
+        "quantity",
+        "durability",
+        "damaged",
+        "game_rank",
+        "order_count",
+    ):
+        if k in item and item[k] is not None:
+            out[k] = item[k]
+    return out
+
+
+def _summarize_voice_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
+    """Extract compact, game-agnostic tactical fields for real-time voice prompts."""
+    if not extensions:
+        return {}
+    summary: dict[str, Any] = {}
+    seen_weapon_names: set[str] = set()
+
+    cw = extensions.get("current_weapon")
+    if isinstance(cw, dict) and cw.get("name"):
+        compact = _compact_voice_item(cw)
+        if compact:
+            summary["current_weapon"] = compact
+            seen_weapon_names.add(str(cw["name"]).strip().lower())
+    elif isinstance(cw, str) and cw.strip():
+        summary["current_weapon"] = cw.strip()
+        seen_weapon_names.add(cw.strip().lower())
+
+    eq = extensions.get("equipped_weapons")
+    if isinstance(eq, list):
+        eq_names = [
+            str(x.get("name") if isinstance(x, dict) else x).strip()
+            for x in eq[:6]
+            if (isinstance(x, dict) and x.get("name")) or (isinstance(x, str) and x.strip())
+        ]
+        if eq_names:
+            summary["equipped_weapons"] = eq_names
+
+    weapons = extensions.get("weapons")
+    if isinstance(weapons, list):
+        w_items = []
+        for item in weapons[:10]:
+            if isinstance(item, dict) and item.get("name"):
+                w_items.append(_compact_voice_item(item))
+                seen_weapon_names.add(str(item["name"]).strip().lower())
+            elif isinstance(item, str) and item.strip():
+                w_items.append({"name": item.strip()})
+                seen_weapon_names.add(item.strip().lower())
+        if w_items:
+            summary["weapons"] = w_items
+
+    inv = extensions.get("inventory")
+    if isinstance(inv, list):
+        inv_items = []
+        for item in inv[:12]:
+            if isinstance(item, dict) and item.get("name"):
+                nm = str(item["name"]).strip()
+                if nm.lower() in seen_weapon_names:
+                    continue
+                inv_items.append(_compact_voice_item(item))
+        if inv_items:
+            summary["inventory"] = inv_items
+
+    low_sup = extensions.get("low_supply_kinds")
+    if isinstance(low_sup, list) and low_sup:
+        summary["low_supply_kinds"] = [str(x) for x in low_sup[:6] if x]
+
+    p_state = extensions.get("player_state")
+    if isinstance(p_state, dict):
+        active_states = [str(k) for k, v in p_state.items() if v is True]
+        if active_states:
+            summary["active_player_states"] = active_states[:8]
+
+    handled = {
+        "current_weapon",
+        "equipped_weapons",
+        "weapons",
+        "inventory",
+        "low_supply_kinds",
+        "player_state",
+    }
+    for key, val in extensions.items():
+        if val is None or key in handled or key in _VOICE_FILTERED_EXT_KEYS:
+            continue
+        if key.startswith(_VOICE_FILTERED_EXT_PREFIXES) or key.endswith(_VOICE_FILTERED_EXT_SUFFIXES):
+            continue
+        if isinstance(val, (str, int, float, bool)):
+            if isinstance(val, str) and len(val) > 200:
+                summary[key] = val[:200]
+            else:
+                summary[key] = val
+        elif isinstance(val, dict):
+            if "name" in val:
+                summary[key] = _compact_voice_item(val)
+            else:
+                compact = {
+                    k: v
+                    for k, v in list(val.items())[:8]
+                    if isinstance(v, (str, int, float, bool))
+                }
+                if compact:
+                    summary[key] = compact
+    return summary
+
+
+_VOICE_SYSTEM_PROMPT = """\
+You are "引路人 (Voice Co-Pilot)", a concise, anti-spoiler, real-time voice assistant for live gameplay.
+
+Strict voice rules:
+1. ZERO SPOILERS: Ground answers ONLY in `[TELEMETRY SUMMARY]`, `[UNLOCKED CONTEXT]`, `[RECENT HUD GUIDE SHOWN TO PLAYER (Alt+G)]`, and any attached single screenshot. Never reveal future chapters or unvisited areas.
+2. CHECK LIVE STATE FIRST: Inspect `current_weapon`, `weapons`, `inventory`, `triggered_pois`, and `nearby_interactables`. Never tell the player to pick up weapons or trigger steps they ALREADY hold or reached—tell them the immediate NEXT action.
+3. VOICE-FRIENDLY BREVITY (pure spoken Chinese, NO markdown, NO bullet lists, NO coordinates, NO degree symbols):
+   - If `session.in_combat` is `true`: STRICTLY **1-2 short sentences (35-45 Chinese chars)** stating the immediate action + cover/exit/retreat.
+   - Otherwise: **2-3 short sentences (60-80 Chinese chars)** aligned to requested hint depth (`approach` by default, `direction` if asked not to spoil, `walkthrough` if asked step-by-step).
+4. ON-DEMAND SCREEN CAPTURE:
+   - If no screenshot is attached AND visual inspection is strictly needed to answer accurately (e.g. door lock, visual puzzle, blocked path, what is on screen), output the exact token `[NEED_SCREEN]` at the very start and STOP immediately.
+"""
 
 
 def _summarize_extensions(extensions: dict[str, Any] | None) -> dict[str, Any]:
@@ -1258,13 +1408,474 @@ class LlmGuideAgent:
         )
         return answer, parsed
 
-    async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
+    @staticmethod
+    def _call_adapter_answer(
+        adapter: BaseGameAdapter,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool,
+    ) -> HudHint | None:
+        try:
+            return adapter.answer_question(question, frame, allow_side_effects=allow_side_effects)
+        except TypeError:
+            return adapter.answer_question(question, frame)
+
+    @staticmethod
+    def _resolve_live_scope_guard(
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        frame_provider: Callable[[], TelemetryFrame | None] | None,
+    ) -> tuple[TelemetryFrame | None, bool, bool]:
+        """Re-fetch latest frame before side effects.
+
+        Returns (live_frame, scope_mismatch, allow_side_effects).
+        - Non-empty expected_guide_scope != live_scope -> scope_mismatch=True, allow_side_effects=False
+        - Non-empty expected_guide_scope == live_scope (non-None) -> scope_mismatch=False, allow_side_effects=True
+        - Missing/empty expected_guide_scope -> scope_mismatch=False (read-only Q&A preserved), allow_side_effects=False
+        """
+        live_frame = frame_provider() if frame_provider is not None else frame
+        live_scope = guide_scope(live_frame)
+        exp_scope = request.expected_guide_scope
+        has_nonempty_scope = isinstance(exp_scope, str) and bool(exp_scope.strip())
+        if has_nonempty_scope:
+            if exp_scope != live_scope:
+                return live_frame, True, False
+            return live_frame, False, live_scope is not None
+        return live_frame, False, False
+
+    def _voice_local(
+        self,
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        *,
+        frame_provider: Callable[[], TelemetryFrame | None] | None = None,
+    ) -> tuple[GuideAnswer, dict[str, Any]] | None:
+        """Instant 0ms local fast-path for factual status queries and adapter shortcuts."""
+        q = request.question.strip()
+        if not q or re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", q, re.I):
+            return None
+
+        frame, scope_mismatch, allow_side_effects = self._resolve_live_scope_guard(request, frame, frame_provider)
+        if scope_mismatch:
+            raise GuideContextChanged()
+
+        adapter = self.adapters.get(request.game_id)
+        if adapter is not None:
+            ad_hint = self._call_adapter_answer(
+                adapter,
+                q,
+                frame,
+                allow_side_effects=allow_side_effects,
+            )
+            if ad_hint is not None:
+                hint = ad_hint.model_copy(update={"hint_level": request.hint_level})
+                ans = GuideAnswer(
+                    game_id=request.game_id,
+                    session_id=f"voice:{request.game_id}",
+                    hint_level=request.hint_level,
+                    hud_hint=hint,
+                    context_summary={"source": "local_adapter"},
+                )
+                return ans, {"source": "local_adapter"}
+
+        if frame is None:
+            return None
+        caps = frame.capabilities
+        ext = frame.extensions or {}
+        try:
+            pack = self.knowledge_engine.load_pack(request.game_id)
+            cfg = pack.config
+        except Exception:
+            cfg = None
+
+        # Open tactical questions always go to Voice AI (never intercepted by local stats)
+        if re.search(r"干嘛|干什么|怎么走|去哪|怎么打|怎么过|下一步|提示|攻略", q):
+            if not re.search(r"目标|任务是什么", q):
+                return None
+
+        def _make_ans(title: str, body: str, src: str) -> tuple[GuideAnswer, dict[str, Any]]:
+            hint = HudHint(
+                game_id=request.game_id,
+                hint_level=request.hint_level,
+                title=title,
+                body=body,
+            )
+            ans = GuideAnswer(
+                game_id=request.game_id,
+                session_id=f"voice:{request.game_id}",
+                hint_level=request.hint_level,
+                hud_hint=hint,
+                context_summary={"source": src},
+            )
+            return ans, {"source": src}
+
+        if re.search(r"(?:当前|现在).*(?:任务|目标)|目标是什么", q):
+            if caps and caps.objective and frame.objective and frame.objective.current_text:
+                stage = str(ext.get("mission_stage_label") or "").strip()
+                text = stage or frame.objective.current_text
+                return _make_ans("当前目标", f"当前任务是{text}。", "local_objective")
+            return None
+
+        if re.search(r"我在哪|这是哪|什么地方|哪个区|当前区域|当前位置", q):
+            if caps and caps.region and frame.region:
+                zid = str(frame.region.zone_id or "").strip()
+                zname = (
+                    (cfg.zone_names.get(zid) if cfg and zid else None)
+                    or frame.region.zone_name
+                    or frame.region.sub_zone
+                    or zid
+                )
+                if zname:
+                    sub = frame.region.sub_zone
+                    extra = f"（{sub}附近）" if sub and sub != zname else ""
+                    return _make_ans("当前位置", f"你现在在{zname}{extra}。", "local_region")
+            return None
+
+        if re.search(r"多少血|剩多少血|血量|生命值|护甲|多少甲", q):
+            if caps and caps.vitals and frame.vitals:
+                ratio = frame.vitals.health_ratio
+                armor = ext.get("armor")
+                if armor is None and frame.vitals.extra:
+                    armor = frame.vitals.extra.get("armor")
+                parts: list[str] = []
+                if ratio is not None:
+                    parts.append(f"生命值约 {round(float(ratio) * 100)}%")
+                elif frame.vitals.health is not None:
+                    parts.append(f"当前生命 {frame.vitals.health:g}")
+                if isinstance(armor, (int, float)) and not isinstance(armor, bool):
+                    parts.append(f"护甲 {round(float(armor))}")
+                if parts:
+                    return _make_ans("当前状态", "当前" + "，".join(parts) + "。", "local_vitals")
+            return None
+
+        if re.search(r"多少钱|多少现金|余额|还有多少.*钱|当前货币", q):
+            if caps and caps.economy and frame.economy and frame.economy.currencies:
+                currency_names = cfg.currency_names if cfg else {}
+                items = []
+                for ck, cv in frame.economy.currencies.items():
+                    label = currency_names.get(ck, ck)
+                    items.append(f"{cv:g}{label}")
+                if items:
+                    return _make_ans("当前货币", "你现在有" + "，".join(items) + "。", "local_economy")
+            return None
+
+        if re.search(r"附近有什么收集品|附近收集品|漏了什么|附近收藏品", q):
+            if caps and caps.position:
+                ctx = self.knowledge_engine.build_context(frame, query=q, hint_level=request.hint_level)
+                pois = (ctx.get("poi_match") or {}).get("nearby_pois") or []
+                if pois:
+                    names = "、".join(str(p.get("name")) for p in pois[:3] if p.get("name"))
+                    if names:
+                        return _make_ans("附近收集品", f"附近未收集点位有{names}。", "local_poi")
+                return _make_ans("附近收集品", "附近暂时没有匹配到未完成收集点。", "local_poi")
+            return None
+
+        return None
+
+    async def ask_voice_stream(
+        self,
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        *,
+        auto_screen: bool = True,
+        frame_provider: Callable[[], TelemetryFrame | None] | None = None,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Stream real-time voice answer chunks with [NEED_SCREEN] two-pass fallback."""
+        frame, scope_mismatch, _ = self._resolve_live_scope_guard(request, frame, frame_provider)
+        if scope_mismatch:
+            yield {
+                "code": "guide_context_changed",
+                "error": "游戏进度或会话已变化，本次语音指令已取消。",
+            }
+            return
+        scope = guide_scope(frame)
+        voice_sid = f"voice:{request.game_id}"
+        context_sig = (
+            scope,
+            frame.region.chapter if frame and frame.region else None,
+            frame.region.zone_id if frame and frame.region else None,
+            frame.objective.current_id if frame and frame.objective else None,
+        )
+        session = self._sessions.get(voice_sid)
+        if session and (session.game_id != request.game_id or session.correction != json.dumps(context_sig, default=str)):
+            self.reset_session(voice_sid)
+            session = None
+        if session is None:
+            session = _GuideSession(
+                voice_sid,
+                request.game_id,
+                scope,
+                deque(maxlen=max(2, self.max_history_turns * 2)),
+                correction=json.dumps(context_sig, default=str),
+            )
+            self._sessions[voice_sid] = session
+
+        q_lower = request.question.lower()
+        hint_level: HintLevel = request.hint_level or "approach"
+        if any(tok in q_lower for tok in ("具体步骤", "一步一步", "详细步骤")):
+            hint_level = "walkthrough"
+        elif any(tok in q_lower for tok in ("只给方向", "别剧透", "不要剧透")):
+            hint_level = "direction"
+        eff_req = GuideRequest(
+            game_id=request.game_id,
+            question=request.question,
+            hint_level=hint_level,
+            screen_mode=request.screen_mode,
+            session_id=voice_sid,
+            voice=True,
+            recent_hud_hint=request.recent_hud_hint,
+            expected_guide_scope=request.expected_guide_scope,
+        )
+
+        try:
+            local_hit = self._voice_local(eff_req, frame, frame_provider=frame_provider)
+        except GuideContextChanged:
+            yield {
+                "code": "guide_context_changed",
+                "error": "游戏进度或会话已变化，本次语音指令已取消。",
+            }
+            return
+        if local_hit is not None:
+            ans, meta = local_hit
+            session.record(eff_req.question, ans.hud_hint.body)
+            yield {"text_delta": ans.hud_hint.body}
+            yield {"answer": ans.model_dump(mode="json"), "metrics": meta}
+            return
+
+        if frame is not None:
+            context = self.knowledge_engine.build_context(frame, query=eff_req.question, hint_level=hint_level)
+        else:
+            context = {
+                "game_id": eff_req.game_id,
+                "chapter": None,
+                "zone_id": None,
+                "zone_display_name": None,
+                "objective_text": None,
+                "active_story_node": None,
+                "matched_cards": [],
+                "matched_enemies": [],
+                "poi_match": None,
+                "query_matched_pois": [],
+                "suggested_hud_hint": None,
+            }
+
+        if not self.llm_client.is_configured:
+            fb = self._build_fallback_answer(
+                eff_req,
+                voice_sid,
+                context,
+                correction_applied=False,
+                fallback_reason="llm_not_configured",
+                advisory=LocalAdvisory.from_frame(frame),
+            )
+            yield {"text_delta": fb.hud_hint.body}
+            yield {"answer": fb.model_dump(mode="json"), "metrics": {"fallback": True}}
+            return
+
+        highlight_kinds: set[str] | None = None
+        try:
+            cfg = self.knowledge_engine.load_pack(eff_req.game_id).config
+            highlight_kinds = {
+                str(k).strip().lower()
+                for k in [*(cfg.progression_item_kinds or []), *(cfg.priority_supply_kinds or [])]
+                if str(k).strip()
+            }
+        except Exception:
+            highlight_kinds = {"key_item", "puzzle", "weapon"}
+
+        q_tokens = _tokenize_query(eff_req.question)
+        telemetry_summary = _summarize_frame(
+            frame,
+            progression_kinds=highlight_kinds,
+            query_tokens=q_tokens,
+        )
+        if isinstance(telemetry_summary, dict) and frame is not None:
+            if isinstance(telemetry_summary.get("vitals"), dict):
+                telemetry_summary["vitals"].pop("extra", None)
+            telemetry_summary["extensions_summary"] = _summarize_voice_extensions(frame.extensions)
+
+        sections = [
+            f"Game: {self._display_name_for_game(eff_req.game_id)} (`{eff_req.game_id}`)",
+            f"Hint Depth: {hint_level}",
+            f"Player Voice Question: {eff_req.question}",
+        ]
+        if eff_req.recent_hud_hint:
+            sections.append(f"[RECENT HUD GUIDE SHOWN TO PLAYER (Alt+G)]\n{eff_req.recent_hud_hint[:300]}")
+        sections.append("[TELEMETRY SUMMARY]\n" + json.dumps(telemetry_summary, ensure_ascii=False, indent=2))
+        sections.append(
+            "[UNLOCKED CONTEXT]\n"
+            + json.dumps(
+                {
+                    "chapter": context.get("chapter"),
+                    "zone_display_name": context.get("zone_display_name"),
+                    "objective_text": context.get("objective_text"),
+                    "active_story_node": _sanitize_story_node_for_prompt(context.get("active_story_node")),
+                    "matched_cards": context.get("matched_cards"),
+                    "matched_enemies": _sanitize_matched_enemies_for_prompt(context.get("matched_enemies")),
+                    "poi_match": _sanitize_poi_match_for_prompt(
+                        context.get("poi_match"),
+                        progression_kinds=highlight_kinds,
+                        query_tokens=q_tokens,
+                    ),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        prompt_text = "\n\n".join(sections)
+
+        captured: CapturedFrame | None = None
+        used_screen = False
+        trigger_reason: str | None = None
+        if auto_screen and _has_visual_cue(eff_req.question):
+            captured = await asyncio.to_thread(
+                self.screen_capture.capture,
+                eff_req.game_id,
+                save=False,
+                game_only=True,
+            )
+            used_screen = bool(captured and captured.ok and captured.image_base64)
+            if used_screen:
+                trigger_reason = "visual_cue"
+
+        def _build_voice_msgs(shot: CapturedFrame | None) -> list[dict[str, Any]]:
+            msgs: list[dict[str, Any]] = [{"role": "system", "content": _VOICE_SYSTEM_PROMPT}]
+            if session.history:
+                msgs.extend(list(session.history)[-4:])
+            if shot is not None and shot.ok and shot.image_base64:
+                content: Any = [
+                    {"type": "text", "text": prompt_text},
+                    {"type": "image_url", "image_url": {"url": f"data:{shot.mime_type};base64,{shot.image_base64}"}},
+                ]
+            else:
+                content = prompt_text
+            msgs.append({"role": "user", "content": content})
+            return msgs
+
+        t0 = time.perf_counter()
+        llm_ttft_ms: int | None = None
+        vlm_ttft_ms: int | None = None
+        capture_ms: int | None = None
+        chunks: list[str] = []
+        need_screen = False
+        prefix_buf = ""
+        prefix_decided = bool(used_screen or not auto_screen)
+
+        async for piece in self.llm_client.chat_stream(_build_voice_msgs(captured), max_tokens=260, fast=True):
+            if llm_ttft_ms is None:
+                llm_ttft_ms = round((time.perf_counter() - t0) * 1000)
+            if not prefix_decided:
+                prefix_buf += piece
+                stripped = prefix_buf.lstrip()
+                if stripped.startswith("[NEED_SCREEN]"):
+                    need_screen = True
+                    break
+                if len(stripped) >= 14 or (len(stripped) > 0 and not "[NEED_SCREEN]".startswith(stripped)):
+                    prefix_decided = True
+                    clean = _sanitize_spatial_text(prefix_buf)
+                    if clean:
+                        chunks.append(clean)
+                        yield {"text_delta": clean}
+            else:
+                clean = _sanitize_spatial_text(piece)
+                if clean:
+                    chunks.append(clean)
+                    yield {"text_delta": clean}
+
+        if not prefix_decided and prefix_buf and not need_screen:
+            if prefix_buf.lstrip().startswith("[NEED_SCREEN]"):
+                need_screen = True
+            else:
+                clean = _sanitize_spatial_text(prefix_buf)
+                if clean:
+                    chunks.append(clean)
+                    yield {"text_delta": clean}
+
+        if need_screen and auto_screen:
+            yield {"need_screen": True}
+            cap_t0 = time.perf_counter()
+            captured = await asyncio.to_thread(
+                self.screen_capture.capture,
+                eff_req.game_id,
+                save=False,
+                game_only=True,
+            )
+            capture_ms = round((time.perf_counter() - cap_t0) * 1000)
+            if captured and captured.ok and captured.image_base64:
+                used_screen = True
+                trigger_reason = "need_screen"
+                vlm_t0 = time.perf_counter()
+                async for piece in self.llm_client.chat_stream(_build_voice_msgs(captured), max_tokens=260, fast=True):
+                    if vlm_ttft_ms is None:
+                        vlm_ttft_ms = round((time.perf_counter() - vlm_t0) * 1000)
+                    clean = _sanitize_spatial_text(piece).replace("[NEED_SCREEN]", "")
+                    if clean:
+                        chunks.append(clean)
+                        yield {"text_delta": clean}
+            else:
+                fallback_msg = "当前游戏窗口不在前台，我先按实时遥测给你说下一步。"
+                chunks.append(fallback_msg)
+                yield {"text_delta": fallback_msg}
+
+        full_body = re.sub(r"[*`#]+", "", "".join(chunks)).strip()
+        if not full_body:
+            fb = self._build_fallback_answer(
+                eff_req,
+                voice_sid,
+                context,
+                correction_applied=False,
+                fallback_reason="empty_voice_stream",
+                advisory=LocalAdvisory.from_frame(frame),
+            )
+            full_body = fb.hud_hint.body
+            yield {"text_delta": full_body}
+
+        session.record(eff_req.question, full_body)
+        hint = HudHint(
+            game_id=eff_req.game_id,
+            hint_level=hint_level,
+            title="语音参谋",
+            body=full_body,
+        )
+        ans = GuideAnswer(
+            game_id=eff_req.game_id,
+            session_id=voice_sid,
+            hint_level=hint_level,
+            hud_hint=hint,
+            used_screen=used_screen,
+            screen_trigger_reason=trigger_reason,
+            need_screen_requested=need_screen,
+            llm_metrics={
+                "llm_ttft_ms": llm_ttft_ms,
+                "vlm_ttft_ms": vlm_ttft_ms,
+                "capture_ms": capture_ms,
+                "total_ms": round((time.perf_counter() - t0) * 1000),
+            },
+            context_summary={"zone_display_name": context.get("zone_display_name")},
+        )
+        yield {"answer": ans.model_dump(mode="json"), "metrics": ans.llm_metrics}
+
+    async def ask(
+        self,
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        *,
+        frame_provider: Callable[[], TelemetryFrame | None] | None = None,
+    ) -> GuideAnswer:
         session = self._begin_request(request, frame)
-        answer = await self._ask(request, frame, session)
+        answer = await self._ask(request, frame, session, frame_provider=frame_provider)
         self._check_current(session)
         return answer
 
-    async def _ask(self, request: GuideRequest, frame: TelemetryFrame | None, session: _GuideSession) -> GuideAnswer:
+    async def _ask(
+        self,
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        session: _GuideSession,
+        *,
+        frame_provider: Callable[[], TelemetryFrame | None] | None = None,
+    ) -> GuideAnswer:
         session_id, active_correction = session.session_id, session.correction
         correction_applied = bool(active_correction)
 
@@ -1301,8 +1912,24 @@ class LlmGuideAgent:
         location_id = context.get("location_target_id")
         if (not correction_applied and not request.image_path and not request.image_base64
                 and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)):
+            live_frame, scope_mismatch, allow_side_effects = self._resolve_live_scope_guard(
+                request,
+                frame,
+                frame_provider,
+            )
+            if scope_mismatch:
+                raise GuideContextChanged()
             adapter = self.adapters.get(request.game_id)
-            hint = adapter.answer_question(request.question, frame) if adapter else None
+            hint = (
+                self._call_adapter_answer(
+                    adapter,
+                    request.question,
+                    live_frame,
+                    allow_side_effects=allow_side_effects,
+                )
+                if adapter
+                else None
+            )
             if hint:
                 hint = hint.model_copy(update={"hint_level": request.hint_level})
                 location_id = None

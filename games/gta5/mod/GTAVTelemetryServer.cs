@@ -202,6 +202,37 @@ namespace GTAVCopilotTelemetry
             catch (Exception) { return null; }
         }
 
+        private static readonly KeyValuePair<WeaponHash, string>[] TrackedWeapons = new KeyValuePair<WeaponHash, string>[]
+        {
+            new KeyValuePair<WeaponHash, string>(WeaponHash.StickyBomb, "粘弹"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.Grenade, "手雷"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.RPG, "火箭筒"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.HomingLauncher, "追踪导弹"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.Minigun, "火神机枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.CarbineRifle, "卡宾步枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.SpecialCarbine, "特制卡宾"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.AssaultRifle, "突击步枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.PumpShotgun, "泵动式霰弹枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.AssaultShotgun, "突击霰弹枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.MicroSMG, "微型冲锋枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.SMG, "冲锋枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.APPistol, "穿甲手枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.CombatPistol, "战斗手枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.Pistol, "手枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.SniperRifle, "狙击步枪"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.HeavySniper, "重型狙击"),
+            new KeyValuePair<WeaponHash, string>(WeaponHash.Knife, "小刀"),
+        };
+
+        private static string FriendlyWeaponName(WeaponHash hash)
+        {
+            for (int i = 0; i < TrackedWeapons.Length; i++)
+            {
+                if (TrackedWeapons[i].Key == hash) return TrackedWeapons[i].Value;
+            }
+            return hash == WeaponHash.Unarmed ? "空手" : hash.ToString();
+        }
+
         private static string SafeWeaponName(Ped playerPed)
         {
             try
@@ -213,6 +244,72 @@ namespace GTAVCopilotTelemetry
             {
             }
             return null;
+        }
+
+        private static string NullableIntJson(int? value)
+        {
+            return value.HasValue ? value.Value.ToString(CultureInfo.InvariantCulture) : "null";
+        }
+
+        private void SafeWeaponDetails(Ped playerPed, out string currentDetailJson, out string weaponsListJson)
+        {
+            currentDetailJson = "null";
+            weaponsListJson = "[]";
+            try
+            {
+                WeaponCollection col = playerPed.Weapons;
+                if (col == null) return;
+                Weapon cur = col.Current;
+                if (cur != null)
+                {
+                    WeaponHash h = cur.Hash;
+                    string label = FriendlyWeaponName(h);
+                    int? inClip = null, maxClip = null, totalAmmo = null;
+                    try { inClip = Math.Max(0, cur.AmmoInClip); } catch (Exception) { }
+                    try { maxClip = Math.Max(0, cur.MaxAmmoInClip); } catch (Exception) { }
+                    try { totalAmmo = Math.Max(0, cur.Ammo); } catch (Exception) { }
+                    int? reserve = (totalAmmo.HasValue && inClip.HasValue)
+                        ? (int?)Math.Max(0, totalAmmo.Value - inClip.Value)
+                        : null;
+                    currentDetailJson = string.Format(
+                        CultureInfo.InvariantCulture,
+                        "{{\"name\":{0},\"raw_name\":{1},\"ammo_loaded\":{2},\"ammo_max\":{3},\"ammo_in_case\":{4},\"ammo_total\":{5}}}",
+                        JsonText(label),
+                        JsonText(h.ToString()),
+                        NullableIntJson(inClip),
+                        NullableIntJson(maxClip),
+                        NullableIntJson(reserve),
+                        NullableIntJson(totalAmmo));
+                }
+
+                List<string> owned = new List<string>();
+                for (int i = 0; i < TrackedWeapons.Length; i++)
+                {
+                    try
+                    {
+                        WeaponHash wh = TrackedWeapons[i].Key;
+                        if (!col.HasWeapon(wh)) continue;
+                        Weapon w = col[wh];
+                        if (w == null) continue;
+                        int? wTotal = null, wInClip = null;
+                        try { wTotal = Math.Max(0, w.Ammo); } catch (Exception) { }
+                        try { wInClip = Math.Max(0, w.AmmoInClip); } catch (Exception) { }
+                        if (wTotal.HasValue && wTotal.Value <= 0 && wh != WeaponHash.Knife) continue;
+                        owned.Add(string.Format(
+                            CultureInfo.InvariantCulture,
+                            "{{\"name\":{0},\"ammo_loaded\":{1},\"ammo_total\":{2}}}",
+                            JsonText(TrackedWeapons[i].Value),
+                            NullableIntJson(wInClip),
+                            NullableIntJson(wTotal)));
+                        if (owned.Count >= 8) break;
+                    }
+                    catch (Exception) { }
+                }
+                weaponsListJson = "[" + string.Join(",", owned.ToArray()) + "]";
+            }
+            catch (Exception)
+            {
+            }
         }
 
         private static int? SafeWantedLevel()
@@ -351,7 +448,25 @@ namespace GTAVCopilotTelemetry
             finally { Interlocked.Exchange(ref _waypointPollPending, 0); }
         }
 
-        private void UpdateWaypoint(bool freeRoam, bool allowMissionWanted)
+        private static string GetActiveWaypointJson()
+        {
+            try
+            {
+                int blip = Function.Call<int>(Hash.GET_FIRST_BLIP_INFO_ID, 8);
+                if (!Function.Call<bool>(Hash.DOES_BLIP_EXIST, blip)) return "null";
+                Vector3 wp = Function.Call<Vector3>(Hash.GET_BLIP_COORDS, blip);
+                return string.Format(
+                    CultureInfo.InvariantCulture,
+                    "{{\"x\":{0:F2},\"y\":{1:F2},\"z\":{2:F2}}}",
+                    wp.X, wp.Y, wp.Z);
+            }
+            catch (Exception)
+            {
+                return "null";
+            }
+        }
+
+        private void UpdateWaypoint(bool freeRoam, bool allowExplicitMission)
         {
             string session = _sourceSession;
             if (Interlocked.Exchange(ref _waypointPollPending, 1) == 0)
@@ -367,7 +482,12 @@ namespace GTAVCopilotTelemetry
                 long age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - Convert.ToInt64(request["created_ms"]);
                 bool allowMission = request.ContainsKey("allow_mission") && request["allow_mission"] != null
                     && Convert.ToBoolean(request["allow_mission"], CultureInfo.InvariantCulture);
-                bool permitted = freeRoam || (allowMission && allowMissionWanted);
+                bool hasExplicitField = request.ContainsKey("explicit_request") && request["explicit_request"] != null;
+                bool explicitRequest = hasExplicitField
+                    && Convert.ToBoolean(request["explicit_request"], CultureInfo.InvariantCulture);
+                bool freeRoamPermitted = freeRoam && explicitRequest;
+                bool missionPermitted = allowExplicitMission && allowMission && explicitRequest;
+                bool permitted = freeRoamPermitted || missionPermitted;
                 if (!permitted || age < -1000 || age > 15000) return;
                 float x = Number(request, "x"), y = Number(request, "y");
                 if (!(x >= -5000 && x <= 5000 && y >= -5000 && y <= 9000)) return;
@@ -436,8 +556,7 @@ namespace GTAVCopilotTelemetry
 
                 DateTime now = DateTime.UtcNow;
                 bool canControl = !_cutsceneActive && playerControlOn && !playerPed.IsDead;
-                bool allowMissionWanted = canControl && SafeWantedLevel().GetValueOrDefault() > 0;
-                UpdateWaypoint(!isMissionActive && canControl, allowMissionWanted);
+                UpdateWaypoint(!isMissionActive && canControl, isMissionActive && canControl);
                 if (!_cutsceneActive && playerControlOn) RefreshCollectibles(now);
                 if (activeMissionScript != _lastObjectiveMission || (now - _lastObjectiveScanUtc).TotalMilliseconds >= 600)
                 {
@@ -501,15 +620,37 @@ namespace GTAVCopilotTelemetry
                 }
                 string burstWheelIdsJson = tyresMeasured ? "[" + string.Join(",", burstWheelIds.ToArray()) + "]" : "null";
                 string isDeadJson = playerPed.IsDead ? "true" : "false";
+                bool? inCombatVal = null, inCoverVal = null, isShootingVal = null;
+                try { inCombatVal = playerPed.IsInCombat; } catch (Exception) { }
+                try { inCoverVal = playerPed.IsInCover; } catch (Exception) { }
+                try { isShootingVal = playerPed.IsShooting; } catch (Exception) { }
+                string currentWeaponDetailJson;
+                string weaponsListJson;
+                SafeWeaponDetails(playerPed, out currentWeaponDetailJson, out weaponsListJson);
+
                 int? wantedLevel = SafeWantedLevel();
                 bool starsFlashing = wantedLevel > 0 && Function.Call<bool>(Hash.ARE_PLAYER_STARS_GREYED_OUT, Game.Player);
                 bool anyTyreBurst = tyresBurstCount > 0;
+                bool? anyPoliceInSight = null;
                 string nearbyPoliceJson = "[]";
-                if (wantedLevel > 0)
+                if (wantedLevel.HasValue && wantedLevel.Value > 0)
                 {
-                    try { nearbyPoliceJson = GetNearbyPoliceJson(playerPed); }
-                    catch (Exception ex) { LogModError("GetNearbyPoliceJson", ex); }
+                    try { nearbyPoliceJson = GetNearbyPoliceJson(playerPed, out anyPoliceInSight); }
+                    catch (Exception ex)
+                    {
+                        anyPoliceInSight = null;
+                        nearbyPoliceJson = "[]";
+                        LogModError("GetNearbyPoliceJson", ex);
+                    }
                 }
+                else if (wantedLevel.HasValue && wantedLevel.Value == 0)
+                {
+                    anyPoliceInSight = false;
+                }
+                string inPoliceSightJson = anyPoliceInSight.HasValue
+                    ? (anyPoliceInSight.Value ? "true" : "false")
+                    : "null";
+                string activeWaypointJson = GetActiveWaypointJson();
 
                 string json = string.Format(
                     CultureInfo.InvariantCulture,
@@ -518,6 +659,7 @@ namespace GTAVCopilotTelemetry
                     "  \"source_session\": \"{37}\",\n" +
                     "  \"waypoint_ready\": true,\n" +
                     "  \"waypoint_receipt\": {40},\n" +
+                    "  \"waypoint\": {47},\n" +
                     "  \"letters_active\": {41},\n" +
                     "  \"collected_item_ids\": {38},\n" +
                     "  \"collection_status\": \"{39}\",\n" +
@@ -532,11 +674,12 @@ namespace GTAVCopilotTelemetry
                     "    \"zone_name\": {8},\n    \"street_name\": {9},\n    \"zone_code\": {36}\n  }},\n" +
                     "  \"player_status\": {{\n    \"hp\": {10},\n    \"max_hp\": {11},\n" +
                     "    \"armor\": {12},\n    \"wanted_level\": {13},\n    \"is_dead\": {30},\n" +
+                    "    \"in_combat\": {42},\n    \"is_in_cover\": {43},\n    \"is_shooting\": {44},\n" +
                     "    \"stars_flashing\": {19},\n    \"in_police_sight\": {20},\n" +
                     "    \"any_tyre_burst\": {21},\n    \"tyres_burst_count\": {22},\n    \"burst_wheel_ids\": {26},\n" +
                     "    \"engine_health\": {27},\n    \"is_vehicle_on_fire\": {28},\n    \"is_vehicle_upside_down\": {29},\n" +
                     "    \"gps_turn\": {23},\n    \"gps_dist_m\": {24},\n" +
-                    "    \"money\": {14},\n    \"current_weapon\": {15},\n    \"vehicle\": \"{16}\",\n" +
+                    "    \"money\": {14},\n    \"current_weapon\": {15},\n    \"current_weapon_detail\": {45},\n    \"weapons\": {46},\n    \"vehicle\": \"{16}\",\n" +
                     "    \"vehicle_model\": {34},\n    \"vehicle_model_hash\": {35}\n  }},\n" +
                     "  \"nearby_police\": {25},\n" +
                     "  \"active_objectives\": {17}\n}}",
@@ -548,7 +691,7 @@ namespace GTAVCopilotTelemetry
                     Game.Player.Money, JsonText(SafeWeaponName(playerPed)),
                     EscapeJson(vehicleInfo), _objectiveBlipsJson, speedMps,
                     wantedLevel.HasValue ? (starsFlashing ? "true" : "false") : "null",
-                    "null",
+                    inPoliceSightJson,
                     tyresMeasured ? (anyTyreBurst ? "true" : "false") : "null",
                     tyresMeasured ? tyresBurstCount.ToString(CultureInfo.InvariantCulture) : "null",
                     _hasGpsTarget && _gpsDirection > 0 ? _gpsDirection.ToString(CultureInfo.InvariantCulture) : "null",
@@ -564,7 +707,13 @@ namespace GTAVCopilotTelemetry
                     interiorId,
                     JsonText(vehicleModel), vehicleModelHashJson, JsonText(SafeZoneCode(pos)), _sourceSession,
                     _collectionJson, _collectionStatus, JsonText(_waypointReceipt),
-                    _lettersActive.HasValue ? (_lettersActive.Value ? "true" : "false") : "null");
+                    _lettersActive.HasValue ? (_lettersActive.Value ? "true" : "false") : "null",
+                    inCombatVal.HasValue ? (inCombatVal.Value ? "true" : "false") : "null",
+                    inCoverVal.HasValue ? (inCoverVal.Value ? "true" : "false") : "null",
+                    isShootingVal.HasValue ? (isShootingVal.Value ? "true" : "false") : "null",
+                    currentWeaponDetailJson,
+                    weaponsListJson,
+                    activeWaypointJson);
 
                 if (_useFileBridge) QueueWrite(_telemetryFilePath, json);
                 else QueueOutput("telemetry", () => PostTelemetry(json));
@@ -806,8 +955,10 @@ namespace GTAVCopilotTelemetry
             return string.IsNullOrEmpty(_hudText) ? (turn + dist) : (turn + dist + " | " + _hudText);
         }
 
-        private string GetNearbyPoliceJson(Ped playerPed)
+        private string GetNearbyPoliceJson(Ped playerPed, out bool? anyInSight)
         {
+            bool anySaw = false;
+            bool anyLosFailed = false;
             List<string> entries = new List<string>();
             Vector3 playerPos = playerPed.Position;
             Ped[] peds = World.GetNearbyPeds(playerPed, 160f);
@@ -830,18 +981,28 @@ namespace GTAVCopilotTelemetry
                 if (ped.IsInHeli) kind = "helicopter";
                 else if (ped.IsInVehicle()) kind = "cruiser";
 
-                bool hasLos = Function.Call<bool>(Hash.HAS_ENTITY_CLEAR_LOS_TO_ENTITY, tracker, playerPed, 17);
+                bool? hasLos = null;
+                try
+                {
+                    hasLos = Function.Call<bool>(Hash.HAS_ENTITY_CLEAR_LOS_TO_ENTITY, tracker, playerPed, 17);
+                    if (hasLos == true) anySaw = true;
+                }
+                catch (Exception)
+                {
+                    anyLosFailed = true;
+                }
                 float forwardDot = dist > 0.1f ? Vector3.Dot(tracker.ForwardVector, Vector3.Normalize(toPlayer)) : 1f;
-                bool sweepRisk = (dist <= 65f && hasLos) || (dist <= 85f && forwardDot >= 0.45f);
+                bool sweepRisk = (dist <= 65f && hasLos == true) || (dist <= 85f && forwardDot >= 0.45f);
 
                 entries.Add(string.Format(
                     CultureInfo.InvariantCulture,
                     "{{\"kind\":\"{0}\",\"x\":{1:F1},\"y\":{2:F1},\"z\":{3:F1},\"dist\":{4:F1},\"in_sight\":{5},\"sweep_risk\":{6}}}",
                     kind, pos.X, pos.Y, pos.Z, dist,
-                    hasLos ? "true" : "false",
+                    hasLos.HasValue ? (hasLos.Value ? "true" : "false") : "null",
                     sweepRisk ? "true" : "false"));
                 if (entries.Count >= 12) break;
             }
+            anyInSight = anySaw ? (bool?)true : (anyLosFailed ? (bool?)null : (bool?)false);
             return "[" + string.Join(",", entries.ToArray()) + "]";
         }
 

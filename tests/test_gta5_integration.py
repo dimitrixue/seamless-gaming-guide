@@ -663,9 +663,13 @@ class Gta5AdapterTests(unittest.TestCase):
                 mock_llm.return_value.is_configured = False
                 analyzer = AutoAnalyzer(escape_route_path=route_path, escape_state_path=state_path)
 
+            session_demo = "99999999999999999999999999999999"
+
             def mk(x: float, y: float, z: float, *, in_veh: bool = False, wanted: int = 3, flashing: bool = False) -> dict:
                 return {
                     "timestamp": 1796990400000,
+                    "source_session": session_demo,
+                    "waypoint_ready": True,
                     "is_mission_active": True,
                     "active_mission_script": "lamar1",
                     "protagonist": "Franklin",
@@ -682,7 +686,9 @@ class Gta5AdapterTests(unittest.TestCase):
                     "active_objectives": [],
                 }
 
-            # Start escape demo manually via F9 command
+            # Start escape demo manually via F9 command after telemetry establishes a valid session
+            init_frame = adapter.transform(mk(-602.0, -1625.0, 27.0, in_veh=False, wanted=3)).model_dump(mode="json")
+            analyzer._latest_frame = init_frame
             hint_start = analyzer.command("启动撤离")
             self.assertIsNotNone(hint_start)
             self.assertIn("已启动", hint_start.title)
@@ -781,7 +787,9 @@ class Gta5AdapterTests(unittest.TestCase):
         hud.reposition_to_target(rect_override=(0, 0, 1920, 1080))
         app.processEvents()
         self.assertTrue(hud._nav_bar.isVisible())
-        self.assertFalse(hud._compass.isVisible())
+        self.assertTrue(hud._compass.isVisible())
+        self.assertFalse(hud._nav_compass.isVisible())
+        self.assertEqual(hud._compass._bearing_deg, 45.0)
         self.assertEqual(hud._nav_compass._bearing_deg, 45.0)
         self.assertIn("园丁皮卡", hud._nav_title_label.text())
         self.assertEqual(hud._nav_dist_label.text(), "22m")
@@ -793,15 +801,124 @@ class Gta5AdapterTests(unittest.TestCase):
         app.processEvents()
         self.assertFalse(hud._nav_bar.isVisible())
         self.assertTrue(hud._compass.isVisible())
+        self.assertEqual(hud._compass._bearing_deg, 45.0)
         hud.hide()
+
+    def test_dual_panel_briefing_top_left_and_walkthrough_top_right(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+            ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+        self.addCleanup(ctrl.hud.hide)
+        self.addCleanup(ctrl.collectibles_hud.hide)
+
+        adapter = Gta5Adapter()
+        mission_raw = dict(
+            route_frame(),
+            source_session="dual_s1",
+            objective_text="在电脑上破解",
+            is_cutscene_active=False,
+            is_player_control_on=True,
+            player_status={"hp": 80, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+        )
+        mission_frame = adapter.transform(mission_raw).model_dump(mode="json")
+        ctrl._on_telemetry(mission_frame)
+        app.processEvents()
+
+        # Left panel auto-shows gold/redline briefing with title, badge, and item count
+        self.assertTrue(ctrl.collectibles_hud.isVisible())
+        self.assertEqual(ctrl.collectibles_hud._title_badge.text(), "任务金牌与红线")
+        self.assertTrue(ctrl.collectibles_hud._zone_badge.isVisible())
+        self.assertTrue(ctrl.collectibles_hud._count_badge.isVisible())
+        col_html = ctrl.collectibles_hud._list_label.text()
+        self.assertIn("[金牌]", col_html)
+        ctrl.collectibles_hud.render_briefing(
+            "避免：不要被发现\n金牌：3 分钟内完成",
+            badge_label="节外生枝",
+            title="任务金牌与红线",
+            footer_label="关闭 · 当前任务金牌要求",
+            tag_styles=ctrl._hud_options("gta5").get("briefing_tag_tones"),
+        )
+        self.assertIn("[红线]", ctrl.collectibles_hud._list_label.text())
+        self.assertIn("[金牌]", ctrl.collectibles_hud._list_label.text())
+        ctrl._refresh_collectibles_hud()
+
+        # Mission start stays on non-spoiler standby via structured kind="briefing", then 3 Alt+G presses cycle L1 -> L2 -> L3
+        ctrl._on_ws_hud_hint(
+            {
+                "game_id": "gta5",
+                "hint_level": "walkthrough",
+                "title": "任意任务简报标题",
+                "kind": "briefing",
+                "body": mission_frame["extensions"]["mission_briefing"],
+            }
+        )
+        app.processEvents()
+        self.assertTrue(ctrl.hud.isVisible())
+        self.assertIn("待命", ctrl.hud._title_label.text())
+        self.assertFalse(ctrl.hud._nav_bar.isVisible())
+
+        ctrl._handle_hotkey_action("progressive_guide")
+        app.processEvents()
+        self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+        self.assertFalse(ctrl.hud._nav_bar.isVisible())
+
+        ctrl._handle_hotkey_action("progressive_guide")
+        app.processEvents()
+        self.assertEqual(ctrl.hud._tier_badge.text(), "L2 · 思路")
+        self.assertFalse(ctrl.hud._nav_bar.isVisible())
+
+        ctrl._handle_hotkey_action("progressive_guide")
+        app.processEvents()
+        self.assertEqual(ctrl.hud._tier_badge.text(), "L3 · 导航")
+        self.assertIn("1.", ctrl.hud._body_label.text())
+        self.assertTrue(ctrl.hud._nav_bar.isVisible())
+
+        # Manual Num 2 dismisses left panel and respects the current scope
+        ctrl._handle_hotkey_action("toggle_collectibles")
+        app.processEvents()
+        self.assertFalse(ctrl.collectibles_hud.isVisible())
+        ctrl._on_telemetry(mission_frame)
+        app.processEvents()
+        self.assertFalse(ctrl.collectibles_hud.isVisible())
+
+        # Re-open manually and then leave mission -> auto-hides when transitioning out
+        ctrl._handle_hotkey_action("toggle_collectibles")
+        ctrl._briefing_was_auto_shown = True
+        self.assertTrue(ctrl.collectibles_hud.isVisible())
+        freeroam_raw = {
+            "source_session": "dual_s1",
+            "is_mission_active": False,
+            "active_mission_script": "freeroam",
+            "protagonist": "Franklin",
+            "location": {"x": 0.0, "y": -100.0, "z": 28.0, "zone_name": "Downtown"},
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0},
+        }
+        ctrl._on_telemetry(adapter.transform(freeroam_raw).model_dump(mode="json"))
+        app.processEvents()
+        self.assertFalse(ctrl.collectibles_hud.isVisible())
 
 
 class GuideLauncherTests(unittest.TestCase):
-    def test_capture_defaults_to_visible_with_opt_out(self):
+    def test_capture_defaults_to_excluded_with_obs_opt_in(self):
+        from core import hud_overlay
         from games.gta5.tools import launch_live_guide as launcher
 
-        for args in ([], ["--auto-hide"], ["--exclude-from-capture"], ["--no-hud"],
-                     ["--no-auto-analysis"], ["--screen-mode", "never"]):
+        self.assertFalse(hud_overlay._INCLUDE_HUD_IN_CAPTURE)
+        for args in (
+            [],
+            ["--auto-hide"],
+            ["--include-in-capture"],
+            ["--exclude-from-capture"],
+            ["--include-in-capture", "--exclude-from-capture"],
+            ["--no-hud"],
+            ["--no-auto-analysis"],
+            ["--screen-mode", "never"],
+        ):
             with self.subTest(args=args), patch("sys.argv", ["guide", *args]), \
                     patch.object(launcher, "_health", return_value={}), \
                     patch.object(launcher, "_has_fresh_legacy_telemetry", return_value=False), \
@@ -811,7 +928,10 @@ class GuideLauncherTests(unittest.TestCase):
                 if "--no-hud" in args:
                     self.assertIsNone(hud_args)
                 else:
-                    self.assertEqual("--include-in-capture" in hud_args, "--exclude-from-capture" not in args)
+                    self.assertEqual(
+                        "--include-in-capture" in hud_args,
+                        ("--include-in-capture" in args and "--exclude-from-capture" not in args),
+                    )
                     self.assertEqual("--auto-analysis" in hud_args, not {"--no-auto-analysis", "never"}.intersection(args))
 
     def test_watchdog_respects_clean_exit_and_limits_crash_retries(self):
@@ -877,7 +997,12 @@ class ProgressGuideTests(unittest.IsolatedAsyncioTestCase):
 
         frame = self.frame("agency_heist3b", objective_text="在电脑上破解")
         result = await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步"), frame)
-        self.assertIn("等待下载", result.tiers["direction"].hud_hint.body)
+        # Confirmed stage L1 stays spoiler-free (gold goals only), while L2/L3 reveal step details
+        self.assertNotIn("下载进度", result.tiers["direction"].hud_hint.body)
+        self.assertNotIn("地址与密码", result.tiers["direction"].hud_hint.body)
+        self.assertIn("金牌", result.tiers["direction"].hud_hint.body)
+        self.assertIn("下载进度", result.tiers["approach"].hud_hint.body)
+        self.assertIn("下载完成", result.tiers["walkthrough"].hud_hint.body)
         pending = self.frame("agency_heist3b")
         await self.agent.ask_progressive_bundle(GuideRequest("gta5", "下一步", screen_mode="never"), pending)
         self.agent.llm_client.is_configured = False
@@ -1237,13 +1362,14 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.assertEqual(rejected.status, 409)
             self.assertEqual((await rejected.json())["code"], "guide_context_changed")
 
-    def test_long_stretch_wanted_selects_nearest_shelter_and_sets_ingame_waypoint(self):
+    def test_long_stretch_wanted_stays_readonly_until_explicit_request_or_escape_route(self):
         session = "0123456789abcdef0123456789abcdef"
         with tempfile.TemporaryDirectory() as tmp:
             wp_dir = Path(tmp) / "waypoints"
+            state_path = Path(tmp) / "state.json"
             adapter = Gta5Adapter(
                 escape_route_path=Path(tmp) / "route.json",
-                escape_state_path=Path(tmp) / "state.json",
+                escape_state_path=state_path,
                 waypoint_dir=wp_dir,
             )
 
@@ -1267,27 +1393,1492 @@ class Gta5ServerTests(AioHTTPTestCase):
                     "active_objectives": [],
                 }
 
+            # Passive wanted telemetry provides read-only HUD shelter recommendation without overwriting player waypoint
             f1 = adapter.transform(mk_lamar(3))
             nav = f1.extensions["hud_objective_nav"]
-            self.assertIn("最近避险点", nav["label"])
+            self.assertIn("首选避险点", nav["label"])
             self.assertIn("拉普埃尔塔", nav["label"])
-            self.assertIn("已设地图导航", nav["sub"])
-            self.assertIn("已设避险导航", f1.extensions.get("guidance_reminder_title") or "")
-
             wp_file = wp_dir / f"sgg-waypoint-{session}.json"
+            self.assertFalse(wp_file.exists())
+
+            # Explicit user activation of fixed escape route writes authorized waypoint ONCE and does not repeat-overwrite
+            from games.gta5.demo_routes import activate_long_stretch_escape
+            activate_long_stretch_escape(state_path=state_path, source_session=session)
+            adapter.transform(mk_lamar(3))
             self.assertTrue(wp_file.is_file())
             wp_payload = json.loads(wp_file.read_text(encoding="utf-8"))
             self.assertTrue(wp_payload["allow_mission"])
-            self.assertAlmostEqual(wp_payload["x"], -678.7, delta=5.0)
-            self.assertAlmostEqual(wp_payload["y"], -1710.0, delta=5.0)
+            self.assertTrue(wp_payload["explicit_request"])
 
-            # Deduplicates within cooldown if game already consumed the file
+            # Even if >15s elapses and game consumed or player moved waypoint, do not overwrite the same stage again
             wp_file.unlink()
+            adapter._last_auto_evasion_wp = (
+                adapter._last_auto_evasion_wp[0],
+                adapter._last_auto_evasion_wp[1],
+                adapter._last_auto_evasion_wp[2],
+                adapter._last_auto_evasion_wp[3] - 60.0,
+            )
             adapter.transform(mk_lamar(3, x=-592.0, y=-1642.0, z=26.8))
             self.assertFalse(wp_file.exists())
 
-            # Clearing wanted level and becoming wanted again writes a fresh waypoint
-            adapter.transform(mk_lamar(0))
-            self.assertFalse(wp_file.exists())
-            adapter.transform(mk_lamar(3))
+    def test_voice_telemetry_gaps_fixed_and_mission_briefing_preserved(self):
+        from core.guide_agent import _summarize_voice_extensions
+
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "waypoints"
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=Path(tmp) / "state.json",
+                waypoint_dir=wp_dir,
+            )
+            session = "abcdef0123456789abcdef0123456789"
+            raw = {
+                "timestamp": 1796990500000,
+                "source_session": session,
+                "waypoint_ready": True,
+                "is_mission_active": True,
+                "active_mission_script": "lamar1",
+                "protagonist": "Franklin",
+                "is_cutscene_active": False,
+                "is_player_control_on": True,
+                "location": {"x": -590.0, "y": -1640.0, "z": 26.8, "heading": 90.0, "zone_name": "La Puerta"},
+                "player_status": {
+                    "hp": 90, "max_hp": 100, "armor": 65, "money": 5000, "wanted_level": 0,
+                    "in_combat": True, "is_in_cover": True, "is_shooting": False,
+                    "current_weapon": "CarbineRifle",
+                    "current_weapon_detail": {"name": "卡宾步枪", "ammo_loaded": 28, "ammo_max": 30, "ammo_in_case": 180, "ammo_total": 208},
+                    "weapons": [
+                        {"name": "卡宾步枪", "ammo_loaded": 28, "ammo_total": 208},
+                        {"name": "粘弹", "ammo_loaded": None, "ammo_total": 5},
+                    ],
+                    "vehicle": "On Foot",
+                },
+                "active_objectives": [
+                    {"role": "Destination_Route", "x": -620.0, "y": -1660.0, "z": 26.0, "distance_m": 36.0, "name": "撤离路口"}
+                ],
+            }
+            frame = adapter.transform(raw)
+            # Opening mission briefing uses structured kind="briefing"
+            self.assertEqual(frame.extensions.get("guidance_reminder_title"), "任务红线与金牌")
+            self.assertEqual(frame.extensions.get("guidance_reminder_kind"), "briefing")
+            self.assertTrue(frame.extensions.get("guidance_reminder"))
+            adv = adapter.build_local_advisory(frame)
+            self.assertEqual(adv.reminder_kind, "briefing")
+
+            # Voice telemetry completeness: session.in_combat, weapon/ammo (distinguishing loaded vs total), armor, progression_item_kinds
+            self.assertTrue(frame.session.in_combat)
+            voice_ext = _summarize_voice_extensions(frame.extensions)
+            self.assertEqual(voice_ext["current_weapon"]["name"], "卡宾步枪")
+            self.assertEqual(voice_ext["current_weapon"]["ammo_loaded"], 28)
+            self.assertEqual(voice_ext["current_weapon"]["ammo_total"], 208)
+            self.assertEqual(voice_ext["weapons"][0]["ammo_loaded"], 28)
+            self.assertEqual(voice_ext["weapons"][0]["ammo_total"], 208)
+            self.assertNotIn("ammo_loaded", voice_ext["weapons"][1])
+            self.assertEqual(voice_ext["weapons"][1]["ammo_total"], 5)
+            self.assertEqual(voice_ext["armor"], 65)
+            self.assertIn("is_in_cover", voice_ext.get("active_player_states", []))
+            pack = FileKnowledgeEngine().load_pack("gta5")
+            self.assertEqual(pack.config.currency_names.get("cash"), "美元")
+            self.assertIn("destination_route", pack.config.progression_item_kinds)
+
+            # Direct shelter query answers immediately at 0ms and writes explicitly authorized allow_mission waypoint
+            hint = adapter.answer_question("帮我找最近的藏身点", frame)
+            self.assertIsNotNone(hint)
+            self.assertIn("拉普埃尔塔", hint.title)
+            wp_file = wp_dir / f"sgg-waypoint-{session}.json"
             self.assertTrue(wp_file.is_file())
+            wp_data = json.loads(wp_file.read_text(encoding="utf-8"))
+            self.assertTrue(wp_data["allow_mission"])
+            self.assertTrue(wp_data["explicit_request"])
+
+    def test_continuous_evasion_re_routes_waypoint_when_primary_compromised_and_supports_next_spot_query(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "waypoints"
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=Path(tmp) / "state.json",
+                waypoint_dir=wp_dir,
+            )
+            session = "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+            wp_file = wp_dir / f"sgg-waypoint-{session}.json"
+
+            def mk_free_wanted(x: float, y: float, z: float, *, stars_flashing: bool = True, police: list[dict] | None = None) -> dict:
+                return {
+                    "timestamp": 1796990600000,
+                    "source_session": session,
+                    "waypoint_ready": True,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": {"x": x, "y": y, "z": z, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": 3,
+                        "in_police_sight": not stars_flashing, "stars_flashing": stars_flashing,
+                        "vehicle": "Buffalo (HP: 900/1000)",
+                    },
+                    "nearby_police": police or [],
+                    "active_objectives": [],
+                }
+
+            # Freeroam wanted chase near La Puerta (z=27 -> underground z=7.85 => vertical="下层")
+            # Passive wanted telemetry stays read-only (no unrequested waypoint file)
+            f1 = adapter.transform(mk_free_wanted(-590.0, -1640.0, 27.0, stars_flashing=True))
+            nav1 = f1.extensions["hud_objective_nav"]
+            self.assertIn("拉普埃尔塔", nav1["label"])
+            self.assertIn("备选②:", nav1["sub"])
+            self.assertEqual(nav1["vertical"], "下层")
+            self.assertFalse(wp_file.exists())
+
+            # Police swarm La Puerta entrance -> adapter switches read-only HUD spot & fires voice cue (still no unrequested wp)
+            f2 = adapter.transform(
+                mk_free_wanted(
+                    -670.0, -1700.0, 12.0,
+                    stars_flashing=False,
+                    police=[{"kind": "cruiser", "x": -678.0, "y": -1710.0, "z": 8.0, "dist": 10.0}],
+                )
+            )
+            nav2 = f2.extensions["hud_objective_nav"]
+            self.assertNotIn("拉普埃尔塔", nav2["label"])
+            self.assertIn("备选②:", nav2["sub"])
+            self.assertEqual((f2.extensions.get("voice_reminder") or {}).get("key"), "evasion_spot_switched")
+            self.assertFalse(wp_file.exists())
+
+            # Explicit user request writes authorized waypoint, and consecutive "换一个躲避点" excludes all previous spots
+            hint_first = adapter.answer_question("帮我找最近的藏身点", f2)
+            self.assertIsNotNone(hint_first)
+            self.assertTrue(wp_file.is_file())
+            wp1 = json.loads(wp_file.read_text(encoding="utf-8"))
+            self.assertTrue(wp1["explicit_request"])
+
+            hint_next = adapter.answer_question("换一个躲避点", f2)
+            self.assertIsNotNone(hint_next)
+            self.assertNotEqual(hint_next.title, hint_first.title)
+            wp2 = json.loads(wp_file.read_text(encoding="utf-8"))
+            self.assertNotAlmostEqual(wp2["x"], wp1["x"], delta=10.0)
+
+            hint_third = adapter.answer_question("再换一个躲避点", f2)
+            self.assertIsNotNone(hint_third)
+            self.assertNotIn(hint_third.title, {hint_first.title, hint_next.title})
+
+    def test_three_tier_progressive_gating_armenian3_and_jewelry_setup1(self):
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+
+        with tempfile.TemporaryDirectory() as tmp, patch("core.waypoint_picker.tempfile.gettempdir", return_value=tmp):
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            # --- Part A: 《节外生枝》(armenian3) 3-tier progression ---
+            adapter = Gta5Adapter()
+            s_arm = "11223344556677889900aabbccddeeff"
+
+            def mk_arm(x: float, y: float, z: float, *, interior_id: int = 0) -> dict:
+                return {
+                    "timestamp": 1796990700000,
+                    "source_session": s_arm,
+                    "waypoint_ready": True,
+                    "is_mission_active": True,
+                    "active_mission_script": "armenian3",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+                    "active_objectives": [],
+                }
+
+            # Before pressing Alt+G: nav & compass stay masked
+            ctrl._on_telemetry(adapter.transform(mk_arm(-845.0, 159.0, 66.0)).model_dump(mode="json"))
+            app.processEvents()
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(ctrl.hud._compass.isVisible())
+
+            # 1st Alt+G -> L1 金牌 only (no solution spoilers, nav masked)
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+            l1_body = ctrl.hud._body_label.text()
+            self.assertIn("金牌", l1_body)
+            self.assertNotIn("矮墙", l1_body)
+            self.assertNotIn("园丁皮卡", l1_body)
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(ctrl.hud._compass.isVisible())
+
+            # Walk into yard -> stage context changes, sticky tier keeps L1 until 2nd Alt+G;
+            # 2nd Alt+G -> L2 思路 (text route hints, nav still masked!)
+            ctrl._on_telemetry(adapter.transform(mk_arm(-810.0, 167.0, 70.6)).model_dump(mode="json"))
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L2 · 思路")
+            self.assertIn("园丁皮卡", ctrl.hud._body_label.text())
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(ctrl.hud._compass.isVisible())
+
+            # 3rd Alt+G -> L3 导航 (unlocks compass & nav bar!)
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L3 · 导航")
+            self.assertTrue(ctrl.hud._nav_bar.isVisible())
+            self.assertTrue(ctrl.hud._compass.isVisible())
+            self.assertIn("园丁皮卡", ctrl.hud._nav_title_label.text())
+
+            # Moving onto low roof updates L3 pointer seamlessly without snapping back to L1
+            ctrl._on_telemetry(adapter.transform(mk_arm(-800.5, 165.5, 74.0)).model_dump(mode="json"))
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L3 · 导航")
+            self.assertIn("浴室窗", ctrl.hud._nav_title_label.text())
+
+            # 4th Alt+G cycles back to L1 and hides pointer/nav again
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(ctrl.hud._compass.isVisible())
+
+            # --- Part B: 《侦察珠宝店》(jewelry_setup1) 3-tier + L3 rooftop minimap waypoint ---
+            s_jewel = "abcdef1234567890abcdef1234567890"
+            wp_jewel = Path(tmp) / f"sgg-waypoint-{s_jewel}.json"
+            adapter_j = Gta5Adapter(waypoint_dir=Path(tmp))
+
+            def mk_jewel(x: float, y: float, z: float, *, interior_id: int = 0) -> dict:
+                return {
+                    "timestamp": 1796990800000,
+                    "source_session": s_jewel,
+                    "waypoint_ready": True,
+                    "is_mission_active": True,
+                    "active_mission_script": "jewelry_setup1",
+                    "protagonist": "Michael",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+                    "active_objectives": [],
+                }
+
+            # Timing 1: outside store -> L1 gold goals only, no nav, no minimap waypoint
+            ctrl._on_telemetry(adapter_j.transform(mk_jewel(-640.0, -242.0, 38.0)).model_dump(mode="json"))
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+            self.assertIn("8 分钟内完成", ctrl.hud._body_label.text())
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(wp_jewel.exists())
+
+            # Timing 2: inside store -> 2nd Alt+G -> L2 text hints, no nav, no minimap waypoint
+            ctrl._on_telemetry(adapter_j.transform(mk_jewel(-630.0, -234.0, 38.0, interior_id=140289)).model_dump(mode="json"))
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L2 · 思路")
+            self.assertIn("警报键盘", ctrl.hud._body_label.text())
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
+            self.assertFalse(wp_jewel.exists())
+
+            # Timing 3: outside store after photos -> 3rd Alt+G -> L3 stair walkthrough + compass + minimap waypoint
+            ctrl._on_telemetry(adapter_j.transform(mk_jewel(-610.0, -265.0, 36.5, interior_id=0)).model_dump(mode="json"))
+            app.processEvents()
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._tier_badge.text(), "L3 · 导航")
+            self.assertIn("楼梯", ctrl.hud._body_label.text())
+            self.assertTrue(ctrl.hud._nav_bar.isVisible())
+            self.assertTrue(ctrl.hud._compass.isVisible())
+            self.assertTrue(wp_jewel.is_file())
+            wp_payload = json.loads(wp_jewel.read_text(encoding="utf-8"))
+            self.assertTrue(wp_payload["allow_mission"])
+            self.assertTrue(wp_payload["explicit_request"])
+            self.assertAlmostEqual(wp_payload["x"], -593.59, delta=1.0)
+            self.assertAlmostEqual(wp_payload["y"], -292.35, delta=1.0)
+
+    def test_combat_tristate_ammo_unknowns_hud_switch_shelter_and_csharp_consumer_rules(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+        from games.gta5.auto_analysis import AutoAnalyzer
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        adapter = Gta5Adapter()
+        base = {
+            "timestamp": 1796990900000,
+            "is_mission_active": False,
+            "active_mission_script": "freeroam",
+            "protagonist": "Franklin",
+            "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0},
+            "player_status": {"hp": 100, "max_hp": 100},
+        }
+
+        # 1) Combat tri-state: wanted_level=3 or is_shooting=False MUST NOT fabricate in_combat
+        f_wanted_unknown = adapter.transform({
+            **base,
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "is_shooting": False},
+        })
+        self.assertIsNone(f_wanted_unknown.session.in_combat)
+
+        f_wanted_false = adapter.transform({
+            **base,
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "in_combat": False, "is_shooting": False},
+        })
+        self.assertIs(f_wanted_false.session.in_combat, False)
+
+        f_combat_true = adapter.transform({
+            **base,
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "in_combat": True},
+        })
+        self.assertIs(f_combat_true.session.in_combat, True)
+
+        # 2) Ammo read failure stays None (not 0) and distinguishes ammo_loaded vs ammo_total
+        f_ammo_unknown = adapter.transform({
+            **base,
+            "player_status": {
+                "hp": 100, "max_hp": 100, "wanted_level": 0,
+                "current_weapon_detail": {"name": "卡宾步枪", "ammo_loaded": None, "ammo_max": 30, "ammo_in_case": None, "ammo_total": None},
+                "weapons": [{"name": "卡宾步枪", "ammo_loaded": None, "ammo_total": None}],
+            },
+        })
+        cw = f_ammo_unknown.extensions["current_weapon"]
+        self.assertIsNone(cw["ammo_loaded"])
+        self.assertIsNone(cw["ammo_in_case"])
+        self.assertIsNone(cw["ammo_total"])
+        self.assertEqual(cw["ammo_max"], 30)
+        self.assertIsNone(f_ammo_unknown.extensions["weapons"][0]["ammo_loaded"])
+        self.assertIsNone(f_ammo_unknown.extensions["weapons"][0]["ammo_total"])
+
+        # 3) HUD & AutoAnalyzer do NOT locally intercept shelter / switch-shelter queries; they route to server/adapter
+        with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient"):
+            auto = AutoAnalyzer()
+        auto._latest_frame = f_wanted_unknown.model_dump(mode="json")
+        self.assertIsNone(auto.command("帮我找最近的藏身点"))
+        self.assertIsNone(auto.command("换一个躲避点"))
+
+        app = QApplication.instance() or QApplication([])
+        with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False), \
+                patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient"):
+            ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True, auto_analysis=True)
+        self.addCleanup(ctrl.hud.hide)
+        self.addCleanup(ctrl.collectibles_hud.hide)
+        self.assertIsNone(ctrl._voice_command_hook("换一个躲避点"))
+        with patch.object(ctrl, "_dispatch_ask") as dispatch_ask:
+            ctrl._on_quick_ask_submitted("换一个躲避点", "direction", "", False)
+            dispatch_ask.assert_called_once()
+            self.assertEqual(dispatch_ask.call_args.kwargs["question"], "换一个躲避点")
+
+        # 4) Structured briefing field & non-GTA game generic briefing (zero "金牌" hardcoding in core/)
+        ctrl._on_telemetry(f_combat_true.model_dump(mode="json"))
+        ctrl.collectibles_hud.hide()
+        ctrl._on_ws_hud_hint({"game_id": "gta5", "title": "任务红线与金牌", "body": "普通提示"})
+        self.assertFalse(ctrl.collectibles_hud.isVisible())
+
+        re4_ctrl = HudAppController(app, "http://127.0.0.1:17899", "re4_remake", pinned=True)
+        self.addCleanup(re4_ctrl.hud.hide)
+        self.addCleanup(re4_ctrl.collectibles_hud.hide)
+        re4_ctrl.collectibles_hud.render_briefing("目标：守住村庄广场\n注意：保留霰弹枪弹药", badge_label="村庄广场")
+        self.assertEqual(re4_ctrl.collectibles_hud._title_badge.text(), "任务简报")
+        self.assertEqual(re4_ctrl.collectibles_hud._count_badge.text(), "共 2 项")
+        self.assertNotIn("金牌", re4_ctrl.collectibles_hud._title_badge.text())
+        self.assertNotIn("金牌", re4_ctrl.collectibles_hud._count_badge.text())
+        self.assertNotIn("金牌", re4_ctrl.collectibles_hud._footer_label.text())
+        self.assertNotIn("金牌", re4_ctrl.collectibles_hud._list_label.text())
+
+        # 5) C# source static contract inspection (note: NOT a substitute for .NET compilation/in-game execution)
+        cs_text = (Path(__file__).resolve().parents[1] / "games" / "gta5" / "mod" / "GTAVTelemetryServer.cs").read_text(encoding="utf-8")
+        self.assertIn("UpdateWaypoint(!isMissionActive && canControl, isMissionActive && canControl);", cs_text)
+        self.assertNotIn("allowMissionWanted", cs_text)
+        self.assertIn("bool freeRoamPermitted = freeRoam && explicitRequest;", cs_text)
+        self.assertIn("bool missionPermitted = allowExplicitMission && allowMission && explicitRequest;", cs_text)
+        self.assertIn('\\"waypoint\\": {47}', cs_text)
+        self.assertIn("out bool? anyInSight", cs_text)
+        self.assertIn("anyPoliceInSight = null;", cs_text)
+        self.assertIn("int? inClip = null, maxClip = null, totalAmmo = null;", cs_text)
+        self.assertIn("int? wTotal = null, wInClip = null;", cs_text)
+        self.assertIn('\\"ammo_total\\":{2}', cs_text)
+
+    def test_waypoint_non_authorized_queries_receipt_truthfulness_cross_session_cutscene_and_0star_switch(self) -> None:
+        from games.gta5.demo_routes import activate_long_stretch_escape, read_control_state
+        from games.gta5.evasion_copilot import EvasionSpot
+
+        s1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        s2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            state_path = Path(tmp) / "escape_state.json"
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=state_path,
+                waypoint_dir=wp_dir,
+            )
+
+            def mk_frame(session: str, wanted: int = 3, *, cutscene: bool = False, receipt: str | None = None) -> dict:
+                return {
+                    "timestamp": 1796991000000,
+                    "source_session": session,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": cutscene,
+                    "is_player_control_on": not cutscene,
+                    "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100, "max_hp": 100, "wanted_level": wanted,
+                        "in_police_sight": wanted > 0, "stars_flashing": False,
+                        "vehicle": "Buffalo (HP: 900/1000)",
+                    },
+                    "nearby_police": [],
+                    "active_objectives": [],
+                }
+
+            f1 = adapter.transform(mk_frame(s1, wanted=3))
+            wp_s1 = wp_dir / f"sgg-waypoint-{s1}.json"
+            wp_s2 = wp_dir / f"sgg-waypoint-{s2}.json"
+
+            # 1) Non-authorized / negated / cover-mechanic questions MUST NOT write waypoints
+            for q in ("怎么使用掩体", "掩体怎么用", "不要设置躲避点", "别设置避险点", "不要设导航"):
+                self.assertIsNone(adapter.answer_question(q, f1), f"Should not intercept {q!r}")
+                self.assertFalse(wp_s1.exists(), f"Should not write waypoint for {q!r}")
+
+            # 2) Explicit shelter request MUST NOT claim 已设地图导航 before receipt; updates accurately on rejected vs sent
+            hint_req = adapter.answer_question("帮我找最近的藏身点", f1)
+            self.assertIsNotNone(hint_req)
+            self.assertNotIn("已在游戏地图标出", hint_req.body)
+            self.assertNotIn("已设地图导航", hint_req.body)
+            self.assertIn("已发送地图导航请求", hint_req.body)
+            self.assertTrue(wp_s1.is_file())
+            tok = json.loads(wp_s1.read_text(encoding="utf-8"))["id"]
+
+            f_pending = adapter.transform(mk_frame(s1, wanted=3, receipt=None))
+            self.assertNotIn("已设地图导航", f_pending.extensions["hud_objective_nav"]["sub"])
+            self.assertIn("待确认", f_pending.extensions["hud_objective_nav"]["sub"])
+
+            f_rejected = adapter.transform(mk_frame(s1, wanted=3, receipt=f"rejected:{tok}"))
+            self.assertNotIn("已设地图导航", f_rejected.extensions["hud_objective_nav"]["sub"])
+            self.assertIn("未生效", f_rejected.extensions["hud_objective_nav"]["sub"])
+
+            f_sent = adapter.transform(mk_frame(s1, wanted=3, receipt=f"sent:{tok}"))
+            self.assertIn("已设地图导航", f_sent.extensions["hud_objective_nav"]["sub"])
+
+            # 3) Escape-route authorization clears on session switch AND cutscene so expired waypoints never replay
+            wp_s1.unlink(missing_ok=True)
+            activate_long_stretch_escape(state_path=state_path, source_session=s1)
+            adapter.transform(mk_frame(s1, wanted=3))
+            self.assertTrue(wp_s1.is_file())
+
+            # Switching to a new save/session invalidates escape route & prevents writing waypoint for s2
+            adapter.transform(mk_frame(s2, wanted=3))
+            self.assertFalse(wp_s2.exists())
+            self.assertFalse(adapter.escape_tracker.active)
+            self.assertFalse(read_control_state(state_path).get("active"))
+
+            # Re-activating on s2 then entering cutscene clears authorization so exiting cutscene does NOT write stale wp
+            activate_long_stretch_escape(state_path=state_path, source_session=s2)
+            adapter.transform(mk_frame(s2, wanted=3, cutscene=True))
+            self.assertFalse(adapter.escape_tracker.active)
+            self.assertFalse(read_control_state(state_path).get("active"))
+            wp_s2.unlink(missing_ok=True)
+            adapter.transform(mk_frame(s2, wanted=3, cutscene=False))
+            self.assertFalse(wp_s2.exists())
+
+            # 4) 0-star cross-frame switch preserves exclusion, exhaustion never re-selects, and session switch clears it
+            two_spots = [
+                EvasionSpot("sp_a", "测试点甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
+                EvasionSpot("sp_b", "测试点乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
+            ]
+            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
+                f_zero_1 = adapter.transform(mk_frame(s1, wanted=0))
+                h_a = adapter.answer_question("帮我找最近的藏身点", f_zero_1)
+                self.assertIn("测试点甲", h_a.title)
+
+                # Another 0-star frame arrives -> must NOT wipe exclusion state before switching!
+                f_zero_2 = adapter.transform(mk_frame(s1, wanted=0))
+                h_b = adapter.answer_question("换一个躲避点", f_zero_2)
+                self.assertIn("测试点乙", h_b.title)
+
+                # Exhausted -> must NOT re-select 测试点甲 or 测试点乙 and must NOT write waypoint
+                wp_s1.unlink(missing_ok=True)
+                f_zero_3 = adapter.transform(mk_frame(s1, wanted=0))
+                h_end = adapter.answer_question("再换一个躲避点", f_zero_3)
+                self.assertIn("已遍历", h_end.title)
+                self.assertFalse(wp_s1.exists())
+
+                # Switching session clears exclusions cleanly
+                f_new_sess = adapter.transform(mk_frame(s2, wanted=0))
+                h_reset = adapter.answer_question("帮我找最近的藏身点", f_new_sess)
+                self.assertIn("测试点甲", h_reset.title)
+
+    async def test_l1_no_spoiler_across_native_push_and_file_bridge_with_local_advisory(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+
+        raw_armenian3 = {
+            "timestamp": 1796991200000,
+            "source_session": "cccccccccccccccccccccccccccccccc",
+            "waypoint_ready": True,
+            "transport": "http_push",
+            "is_mission_active": True,
+            "active_mission_script": "armenian3",
+            "protagonist": "Franklin",
+            "is_cutscene_active": False,
+            "is_player_control_on": True,
+            "interior_id": 0,
+            "location": {"x": -845.0, "y": 159.0, "z": 66.0, "heading": 0.0, "zone_name": "Rockford Hills"},
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+            "active_objectives": [],
+        }
+
+        # Path 1: Native http_push through server.py (_adapt_telemetry -> injects local_advisory)
+        async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw_armenian3}) as resp:
+            self.assertEqual(resp.status, 200)
+        async with self.client.get("/api/v1/state/gta5") as resp:
+            native_frame = await resp.json()
+        self.assertIn("local_advisory", native_frame["extensions"])
+        self.assertNotIn("矮墙", native_frame["extensions"]["local_advisory"]["direction"])
+
+        # Path 2: File-bridge path (adapter.transform + build_local_advisory -> POST /api/v1/telemetry)
+        bridge_adapter = Gta5Adapter()
+        bridge_frame_obj = bridge_adapter.transform(dict(raw_armenian3, source_session="dddddddddddddddddddddddddddddddd", transport="file_poll"))
+        bridge_adv = bridge_adapter.build_local_advisory(bridge_frame_obj)
+        self.assertIsNotNone(bridge_adv)
+        bridge_frame_obj.extensions["local_advisory"] = bridge_adv.model_dump(exclude_none=True)
+        async with self.client.post("/api/v1/telemetry", json=bridge_frame_obj.model_dump(mode="json")) as resp:
+            self.assertEqual(resp.status, 200)
+        async with self.client.get("/api/v1/state/gta5") as resp:
+            bridge_frame = await resp.json()
+
+        for label, frame_dict in (("native_http_push", native_frame), ("file_bridge", bridge_frame)):
+            with self.subTest(path=label):
+                with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                    ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+                self.addCleanup(ctrl.hud.hide)
+                self.addCleanup(ctrl.collectibles_hud.hide)
+                ctrl._on_telemetry(frame_dict)
+                app.processEvents()
+
+                # 1st Alt+G -> L1 gold goals only (MUST NOT leak 矮墙/园丁皮卡/翻墙 action spoilers!)
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                self.assertEqual(ctrl.hud._tier_badge.text(), "L1 · 金牌")
+                l1_text = ctrl.hud._body_label.text()
+                self.assertIn("金牌", l1_text)
+                self.assertNotIn("矮墙", l1_text)
+                self.assertNotIn("园丁皮卡", l1_text)
+                self.assertFalse(ctrl.hud._nav_bar.isVisible())
+
+                # 2nd Alt+G -> L2 tactical approach (action hints revealed, nav still masked)
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                self.assertEqual(ctrl.hud._tier_badge.text(), "L2 · 思路")
+                self.assertIn("矮墙", ctrl.hud._body_label.text())
+                self.assertFalse(ctrl.hud._nav_bar.isVisible())
+
+                # 3rd Alt+G -> L3 numbered walkthrough + nav unlocked
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                self.assertEqual(ctrl.hud._tier_badge.text(), "L3 · 导航")
+                self.assertTrue(ctrl.hud._nav_bar.isVisible())
+
+    def test_round3_positive_waypoint_auth_waypoint_ready_missing_pose_and_session_bound_escape(self) -> None:
+        from games.gta5.auto_analysis import AutoAnalyzer
+        from games.gta5.demo_routes import (
+            LongStretchEscapeTracker,
+            activate_long_stretch_escape,
+            read_control_state,
+            write_control_state,
+        )
+        from games.gta5.evasion_copilot import EvasionSpot
+
+        s1 = "1234567890abcdef1234567890abcdef"
+        s2 = "fedcba0987654321fedcba0987654321"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            state_path = Path(tmp) / "escape_state.json"
+            adapter = Gta5Adapter(
+                escape_route_path=Path(tmp) / "route.json",
+                escape_state_path=state_path,
+                waypoint_dir=wp_dir,
+            )
+
+            def mk_raw(sid: str, *, waypoint_ready: bool = True, heading: float | None = 90.0) -> dict:
+                loc: dict = {"x": -590.0, "y": -1640.0, "z": 27.0, "zone_name": "La Puerta"}
+                if heading is not None:
+                    loc["heading"] = heading
+                return {
+                    "timestamp": 1796993000000,
+                    "source_session": sid,
+                    "waypoint_ready": waypoint_ready,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": loc,
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "vehicle": "Buffalo (HP: 900/1000)"},
+                    "nearby_police": [],
+                    "active_objectives": [],
+                }
+
+            f_ready = adapter.transform(mk_raw(s1, waypoint_ready=True))
+            wp_s1 = wp_dir / f"sgg-waypoint-{s1}.json"
+
+            # Gap 1a: Positive authorization only — non-command / meta / negated / collectible questions MUST NOT write waypoints
+            for q in ("躲避点是什么", "怎么设置导航", "我不想换一个躲避点", "下一个收集点在哪里"):
+                self.assertIsNone(adapter.answer_question(q, f_ready), f"Must not intercept {q!r}")
+                self.assertFalse(wp_s1.exists(), f"Must not write waypoint for {q!r}")
+
+            # Gap 1b: Without waypoint_ready=True, even an explicit shelter request MUST NOT write a waypoint file
+            f_not_ready = adapter.transform(mk_raw(s1, waypoint_ready=False))
+            hint_nr = adapter.answer_question("帮我找最近的藏身点", f_not_ready)
+            self.assertIsNotNone(hint_nr)
+            self.assertFalse(wp_s1.exists())
+            self.assertNotIn("已发送地图导航请求", hint_nr.body)
+
+            # Gap 5: Missing frame or missing heading -> report insufficient data, MUST NOT consume candidates or falsely say exhausted
+            two_spots = [
+                EvasionSpot("sp_a", "测试点甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
+                EvasionSpot("sp_b", "测试点乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
+            ]
+            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
+                h_first = adapter.answer_question("帮我找最近的藏身点", f_ready)
+                self.assertIn("测试点甲", h_first.title)
+                wp_s1.unlink(missing_ok=True)
+
+                h_none = adapter.answer_question("换一个躲避点", None)
+                self.assertIsNotNone(h_none)
+                self.assertIn("不足", h_none.title)
+                self.assertNotIn("已遍历", h_none.title)
+                self.assertFalse(wp_s1.exists())
+                self.assertEqual(adapter._manual_excluded_spot_ids, set())
+
+                f_no_heading = adapter.transform(mk_raw(s1, waypoint_ready=True, heading=None))
+                h_no_hdg = adapter.answer_question("换一个躲避点", f_no_heading)
+                self.assertIsNotNone(h_no_hdg)
+                self.assertIn("不足", h_no_hdg.title)
+                self.assertNotIn("已遍历", h_no_hdg.title)
+                self.assertFalse(wp_s1.exists())
+                self.assertEqual(adapter._manual_excluded_spot_ids, set())
+
+            # Gap 2b: AutoAnalyzer & demo_routes reject missing frame/session, and legacy sessionless file MUST NOT bind to new session
+            with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient") as mock_llm:
+                mock_llm.return_value.is_configured = False
+                auto = AutoAnalyzer(escape_route_path=Path(tmp) / "route.json", escape_state_path=state_path)
+            h_no_frame = auto.command("启动撤离")
+            self.assertIn("无法启动", h_no_frame.title)
+            self.assertFalse(read_control_state(state_path).get("active"))
+
+            auto._latest_frame = {"game_id": "gta5", "extensions": {}}
+            h_no_sess = auto.command("启动撤离")
+            self.assertIn("无法启动", h_no_sess.title)
+            self.assertFalse(read_control_state(state_path).get("active"))
+
+            with self.assertRaises(ValueError):
+                activate_long_stretch_escape(state_path=state_path, source_session=None)
+
+            # Legacy sessionless active file on disk MUST be rejected and deactivated, NEVER bound to s2
+            write_control_state({"active": True, "route_id": "long_stretch_escape", "activation_id": "legacy"}, path=state_path)
+            tracker = LongStretchEscapeTracker(route_path=Path(tmp) / "route.json", state_path=state_path)
+            tracker.sync_external_control(current_session=s2)
+            self.assertFalse(tracker.active)
+            self.assertFalse(read_control_state(state_path).get("active"))
+
+    async def test_round3_dual_adapter_file_bridge_syncs_session_receipt_and_token_ownership(self) -> None:
+        from core.interfaces import guide_scope
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+        from games.gta5.evasion_copilot import EvasionSpot
+
+        s1 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        s2 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            bridge_adapter = Gta5Adapter(waypoint_dir=wp_dir)
+            server_adapter = self.app[GUIDE_AGENT_KEY].adapters["gta5"]
+            self.assertIsNot(bridge_adapter, server_adapter)
+            old_wp_dir = server_adapter._waypoint_dir
+            server_adapter._waypoint_dir = wp_dir
+            self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
+
+            two_spots = [
+                EvasionSpot("sp_a", "双实例甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
+                EvasionSpot("sp_b", "双实例乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
+            ]
+
+            def mk_raw(sid: str, *, receipt: str | None = None) -> dict:
+                return {
+                    "timestamp": 1796994000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "Buffalo (HP: 900/1000)"},
+                    "nearby_police": [],
+                    "active_objectives": [],
+                }
+
+            async def post_via_file_bridge(raw: dict) -> str | None:
+                frame = bridge_adapter.transform(raw)
+                adv = bridge_adapter.build_local_advisory(frame)
+                if adv is not None:
+                    frame.extensions["local_advisory"] = adv.model_dump(exclude_none=True)
+                async with self.client.post("/api/v1/telemetry", json=frame.model_dump(mode="json")) as r:
+                    self.assertEqual(r.status, 200)
+                return guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
+                scope_s1 = await post_via_file_bridge(mk_raw(s1))
+                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
+                    ans_a = await r.json()
+                self.assertIn("双实例甲", ans_a["hud_hint"]["title"])
+
+                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
+                    ans_b = await r.json()
+                self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
+                tok_b = json.loads((wp_dir / f"sgg-waypoint-{s1}.json").read_text(encoding="utf-8"))["id"]
+
+                # Foreign token receipt on s1 MUST NOT confirm server_adapter's tok_b
+                await post_via_file_bridge(mk_raw(s1, receipt="sent:00000000000000000000000000000000"))
+                self.assertIsNone(server_adapter._confirmed_wp_token)
+
+                # Matching token receipt on s1 DOES confirm server_adapter's tok_b
+                await post_via_file_bridge(mk_raw(s1, receipt=f"sent:{tok_b}"))
+                self.assertEqual(server_adapter._confirmed_wp_token, tok_b)
+
+                # File bridge switches to new save s2 -> server_adapter MUST reset exclusions and token ownership!
+                scope_s2 = await post_via_file_bridge(mk_raw(s2, receipt=f"sent:{tok_b}"))
+                self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
+                self.assertIsNone(server_adapter._confirmed_wp_token)
+                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s2}) as r:
+                    ans_s2 = await r.json()
+                self.assertIn("双实例甲", ans_s2["hud_hint"]["title"])
+
+    def test_round3_hud_l3_tier_waypoint_token_dedupe_and_user_retry_only(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        sid = "abcdef1234567890abcdef1234567890"
+        with tempfile.TemporaryDirectory() as tmp, patch("core.waypoint_picker.tempfile.gettempdir", return_value=tmp):
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            adapter = Gta5Adapter(waypoint_dir=Path(tmp))
+            wp_file = Path(tmp) / f"sgg-waypoint-{sid}.json"
+
+            def mk_jewel_stairs(*, receipt: str | None = None, interior_id: int = 0, x: float = -610.0, y: float = -265.0, z: float = 36.5) -> dict:
+                raw = {
+                    "timestamp": 1796995000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": True,
+                    "active_mission_script": "jewelry_setup1",
+                    "protagonist": "Michael",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+                    "active_objectives": [],
+                }
+                return adapter.transform(raw).model_dump(mode="json")
+
+            # Enter mission outside store, visit store interior, then step outside to trigger rooftop stairs L3 waypoint
+            ctrl._on_telemetry(mk_jewel_stairs(interior_id=0, x=-640.0, y=-242.0, z=38.0))
+            ctrl._on_telemetry(mk_jewel_stairs(interior_id=140289, x=-630.0, y=-234.0, z=38.0))
+            # Advance Alt+G to L3 -> writes waypoint with token t1
+            ctrl._on_telemetry(mk_jewel_stairs())
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t1 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertEqual(ctrl._tier_wp_token, t1)
+
+            # Pending dedupe: telemetry refresh MUST NOT rewrite
+            wp_file.unlink()
+            ctrl._on_telemetry(mk_jewel_stairs())
+            self.assertFalse(wp_file.exists())
+
+            # Rejection: telemetry refresh MUST NOT auto-rewrite!
+            ctrl._on_telemetry(mk_jewel_stairs(receipt=f"rejected:{t1}"))
+            self.assertFalse(wp_file.exists())
+            ctrl._on_telemetry(mk_jewel_stairs())
+            self.assertFalse(wp_file.exists())
+
+            # User explicitly cycles Alt+G (L1 -> L2 -> L3) -> retries with new token t2!
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t2 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertNotEqual(t2, t1)
+
+            # Timeout on t2: telemetry refresh MUST NOT auto-rewrite!
+            wp_file.unlink()
+            ctrl._tier_waypoint_timeout(t2)
+            ctrl._on_telemetry(mk_jewel_stairs())
+            self.assertFalse(wp_file.exists())
+
+            # User explicitly retries L3 -> writes t3; confirmed receipt dedupes further retries
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t3 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertNotEqual(t3, t2)
+            wp_file.unlink()
+            ctrl._on_telemetry(mk_jewel_stairs(receipt=f"sent:{t3}"))
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertFalse(wp_file.exists())
+
+    async def test_round4_readonly_shelter_queries_vs_explicit_waypoint_commands(self) -> None:
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+        from core.interfaces import guide_scope
+        from games.gta5.evasion_copilot import EvasionSpot
+
+        sid = "33333333333333333333333333333333"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            server_adapter = self.app[GUIDE_AGENT_KEY].adapters["gta5"]
+            old_wp_dir = server_adapter._waypoint_dir
+            server_adapter._waypoint_dir = wp_dir
+            self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
+
+            two_spots = [
+                EvasionSpot("sp_a", "测试首点", "subway_tunnel", -595.0, -1645.0, 20.0, True),
+                EvasionSpot("sp_b", "测试备选点", "road_tunnel", -650.0, -1700.0, 20.0, True),
+            ]
+            raw = {
+                "timestamp": 1796997000000,
+                "source_session": sid,
+                "waypoint_ready": True,
+                "is_mission_active": False,
+                "active_mission_script": "freeroam",
+                "protagonist": "Franklin",
+                "is_cutscene_active": False,
+                "is_player_control_on": True,
+                "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+                "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "vehicle": "Buffalo (HP: 900/1000)"},
+                "nearby_police": [],
+                "active_objectives": [],
+            }
+            wp_path = wp_dir / f"sgg-waypoint-{sid}.json"
+
+            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
+                async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as r:
+                    self.assertEqual(r.status, 200)
+                live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+                # Read-only queries MUST return guidance WITHOUT writing waypoints or mutating exclusions/override
+                for ro_q in ("请问去哪躲", "最近藏身点在哪", "备选点"):
+                    async with self.client.post(
+                        "/api/v1/guide/ask",
+                        json={"game_id": "gta5", "question": ro_q, "screen_mode": "never", "guide_scope": live_scope},
+                    ) as resp:
+                        self.assertEqual(resp.status, 200)
+                        data = await resp.json()
+                    self.assertFalse(wp_path.exists(), f"Read-only query {ro_q!r} must NOT write waypoint")
+                    self.assertNotIn("已发送地图导航请求", data["hud_hint"]["body"])
+                    self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
+                    self.assertIsNone(server_adapter._manual_shelter_override)
+                    if ro_q == "备选点":
+                        self.assertIn("测试备选点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
+                    else:
+                        self.assertIn("测试首点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
+
+                # Explicit waypoint-write commands with valid guide_scope DO write authorized waypoints
+                for exp_q, expected_spot in (
+                    ("帮我导航到最近藏身点", "测试首点"),
+                    ("设避险导航", "测试首点"),
+                    ("换一个躲避点", "测试备选点"),
+                ):
+                    wp_path.unlink(missing_ok=True)
+                    async with self.client.post(
+                        "/api/v1/guide/ask",
+                        json={"game_id": "gta5", "question": exp_q, "screen_mode": "never", "guide_scope": live_scope},
+                    ) as resp:
+                        self.assertEqual(resp.status, 200)
+                        data = await resp.json()
+                    self.assertIn(expected_spot, data["hud_hint"]["title"])
+                    self.assertTrue(wp_path.is_file(), f"Explicit command {exp_q!r} must write waypoint")
+                    wp_data = json.loads(wp_path.read_text(encoding="utf-8"))
+                    self.assertTrue(wp_data["explicit_request"])
+                    self.assertTrue(wp_data["allow_mission"])
+
+    async def test_round4_dual_adapter_wanted_manual_switch_updates_hud_display_and_receipts(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+        from core.interfaces import guide_scope
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+        from games.gta5.evasion_copilot import EvasionSpot
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        sid = "44444444444444444444444444444444"
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            bridge_adapter = Gta5Adapter(waypoint_dir=wp_dir)
+            server_adapter = self.app[GUIDE_AGENT_KEY].adapters["gta5"]
+            self.assertIsNot(bridge_adapter, server_adapter)
+            old_wp_dir = server_adapter._waypoint_dir
+            server_adapter._waypoint_dir = wp_dir
+            self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
+
+            two_spots = [
+                EvasionSpot("sp_a", "双实例甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
+                EvasionSpot("sp_b", "双实例乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
+            ]
+
+            def mk_wanted_raw(*, receipt: str | None = None) -> dict:
+                return {
+                    "timestamp": 1796998000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100,
+                        "max_hp": 100,
+                        "wanted_level": 3,
+                        "in_police_sight": True,
+                        "stars_flashing": False,
+                        "vehicle": "Buffalo (HP: 900/1000)",
+                    },
+                    "nearby_police": [],
+                    "active_objectives": [],
+                }
+
+            async def bridge_push_and_get_state(*, receipt: str | None = None) -> dict:
+                frame = bridge_adapter.transform(mk_wanted_raw(receipt=receipt))
+                adv = bridge_adapter.build_local_advisory(frame)
+                if adv is not None:
+                    frame.extensions["local_advisory"] = adv.model_dump(exclude_none=True)
+                async with self.client.post("/api/v1/telemetry", json=frame.model_dump(mode="json")) as r:
+                    self.assertEqual(r.status, 200)
+                async with self.client.get("/api/v1/state/gta5") as r:
+                    self.assertEqual(r.status, 200)
+                    return await r.json()
+
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
+                state0 = await bridge_push_and_get_state()
+                ctrl._on_telemetry(state0)
+                app.processEvents()
+                live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+                # First pick spot A then manually switch to spot B via server
+                async with self.client.post(
+                    "/api/v1/guide/ask",
+                    json={"game_id": "gta5", "question": "帮我导航到最近藏身点", "screen_mode": "never", "guide_scope": live_scope},
+                ) as r:
+                    self.assertEqual(r.status, 200)
+                async with self.client.post(
+                    "/api/v1/guide/ask",
+                    json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": live_scope},
+                ) as r:
+                    self.assertEqual(r.status, 200)
+                    ans_b = await r.json()
+                self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
+                tok_b = json.loads((wp_dir / f"sgg-waypoint-{sid}.json").read_text(encoding="utf-8"))["id"]
+
+                # Bridge pushes next wanted frame (pending receipt) -> HUD must display 双实例乙 + 待确认!
+                state_pending = await bridge_push_and_get_state(receipt=None)
+                ctrl._on_telemetry(state_pending)
+                app.processEvents()
+                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+                self.assertIn("待确认", ctrl.hud._nav_sub_label.text())
+                self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+
+                # Bridge pushes wanted frame with rejected:<tok_b> -> HUD must display 未生效 (NOT 已设地图导航)
+                state_rej = await bridge_push_and_get_state(receipt=f"rejected:{tok_b}")
+                ctrl._on_telemetry(state_rej)
+                app.processEvents()
+                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+                self.assertIn("未生效", ctrl.hud._nav_sub_label.text())
+                self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+
+                # Bridge pushes wanted frame with sent:<tok_b> -> HUD must display 已设地图导航
+                state_sent = await bridge_push_and_get_state(receipt=f"sent:{tok_b}")
+                ctrl._on_telemetry(state_sent)
+                app.processEvents()
+                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+                self.assertIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+
+    def test_round4_hud_l3_receipt_oneshot_consumption_no_l1_l2_overwrite_and_no_sent_spam(self) -> None:
+        import contextlib
+        import io
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        sid = "55555555555555555555555555555555"
+        with tempfile.TemporaryDirectory() as tmp, patch("core.waypoint_picker.tempfile.gettempdir", return_value=tmp):
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            adapter = Gta5Adapter(waypoint_dir=Path(tmp))
+            wp_file = Path(tmp) / f"sgg-waypoint-{sid}.json"
+
+            def mk_jewel(*, receipt: str | None = None, interior_id: int = 0, x: float = -610.0, y: float = -265.0, z: float = 36.5) -> dict:
+                raw = {
+                    "timestamp": 1796999000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": True,
+                    "active_mission_script": "jewelry_setup1",
+                    "protagonist": "Michael",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+                    "active_objectives": [],
+                }
+                return adapter.transform(raw).model_dump(mode="json")
+
+            ctrl._on_telemetry(mk_jewel(interior_id=0, x=-640.0, y=-242.0, z=38.0))
+            ctrl._on_telemetry(mk_jewel(interior_id=140289, x=-630.0, y=-234.0, z=38.0))
+            ctrl._on_telemetry(mk_jewel())
+
+            # Advance to L3 -> writes t1
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t1 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+
+            # First rejected:<t1> shows notice once
+            ctrl._on_telemetry(mk_jewel(receipt=f"rejected:{t1}"))
+            app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), "地图导航")
+
+            # User switches to L1 -> consecutive sticky rejected:<t1> frames MUST NOT overwrite L1!
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            l1_title = ctrl.hud._title_label.text()
+            self.assertNotEqual(l1_title, "地图导航")
+            for _ in range(3):
+                ctrl._on_telemetry(mk_jewel(receipt=f"rejected:{t1}"))
+                app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), l1_title)
+
+            # User switches to L2 -> consecutive sticky rejected:<t1> frames MUST NOT overwrite L2!
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            l2_title = ctrl.hud._title_label.text()
+            self.assertNotEqual(l2_title, "地图导航")
+            for _ in range(2):
+                ctrl._on_telemetry(mk_jewel(receipt=f"rejected:{t1}"))
+                app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), l2_title)
+
+            # User actively retries L3 -> writes new token t2
+            wp_file.unlink()
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t2 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertNotEqual(t2, t1)
+
+            # Foreign session carrying sent:<t2> MUST NOT consume s1's pending token
+            ctrl._waypoint_reply(f"sent:{t2}", session="66666666666666666666666666666666")
+            self.assertEqual(ctrl._tier_wp_status, "pending")
+            self.assertEqual(ctrl._tier_wp_token, t2)
+
+            # Consecutive sticky sent:<t2> frames on matching session MUST log tier_waypoint=sent ONLY ONCE
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                for _ in range(3):
+                    ctrl._on_telemetry(mk_jewel(receipt=f"sent:{t2}"))
+                    app.processEvents()
+            self.assertEqual(buf.getvalue().count("tier_waypoint=sent"), 1)
+            self.assertEqual(ctrl._tier_wp_status, "confirmed")
+
+    async def test_round5_dual_adapter_file_bridge_first_switch_excludes_displayed_la_puerta_metro(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+        from core.interfaces import guide_scope
+        from core.server import GUIDE_AGENT_KEY, HUB_KEY
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        s1 = "66666666666666666666666666666666"
+        s2 = "77777777777777777777777777777777"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            wp_dir = Path(tmp) / "wp"
+            bridge_adapter = Gta5Adapter(waypoint_dir=wp_dir)
+            server_adapter = self.app[GUIDE_AGENT_KEY].adapters["gta5"]
+            self.assertIsNot(bridge_adapter, server_adapter)
+            old_wp_dir = server_adapter._waypoint_dir
+            server_adapter._waypoint_dir = wp_dir
+            self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
+
+            def mk_wanted_raw(sid: str, *, receipt: str | None = None) -> dict:
+                return {
+                    "timestamp": 1797001000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": False,
+                    "active_mission_script": "freeroam",
+                    "protagonist": "Franklin",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+                    "player_status": {
+                        "hp": 100,
+                        "max_hp": 100,
+                        "wanted_level": 3,
+                        "in_police_sight": True,
+                        "stars_flashing": False,
+                        "vehicle": "Buffalo (HP: 900/1000)",
+                    },
+                    "nearby_police": [],
+                    "active_objectives": [],
+                }
+
+            async def push_bridge_frame(sid: str, *, receipt: str | None = None, strip_spot_id: bool = False) -> dict:
+                frame = bridge_adapter.transform(mk_wanted_raw(sid, receipt=receipt))
+                adv = bridge_adapter.build_local_advisory(frame)
+                if adv is not None:
+                    frame.extensions["local_advisory"] = adv.model_dump(exclude_none=True)
+                payload = frame.model_dump(mode="json")
+                if strip_spot_id:
+                    payload["extensions"].pop("evasion_recommended_spot_id", None)
+                    nav = payload["extensions"].get("hud_objective_nav")
+                    if isinstance(nav, dict):
+                        nav.pop("spot_id", None)
+                async with self.client.post("/api/v1/telemetry", json=payload) as r:
+                    self.assertEqual(r.status, 200)
+                async with self.client.get("/api/v1/state/gta5") as r:
+                    self.assertEqual(r.status, 200)
+                    return await r.json()
+
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            # Frame 1 via file-bridge: HUD auto-preferred spot is 拉普埃尔塔地铁
+            state1 = await push_bridge_frame(s1)
+            ctrl._on_telemetry(state1)
+            app.processEvents()
+            self.assertIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            scope_s1 = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+            # FIRST "换一个躲避点" MUST immediately exclude 拉普埃尔塔地铁 and switch to a different spot!
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s1},
+            ) as r:
+                self.assertEqual(r.status, 200)
+                ans1 = await r.json()
+            new_title = ans1["hud_hint"]["title"]
+            self.assertNotIn("拉普埃尔塔", new_title)
+            self.assertTrue((wp_dir / f"sgg-waypoint-{s1}.json").is_file())
+
+            # Next bridge frame updates HUD to the new spot (not 拉普埃尔塔) + 待确认
+            state2 = await push_bridge_frame(s1)
+            ctrl._on_telemetry(state2)
+            app.processEvents()
+            self.assertNotIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            self.assertIn("待确认", ctrl.hud._nav_sub_label.text())
+
+            # Also verify fallback label-name resolution when bridge frame omits explicit spot_id fields
+            state_s2 = await push_bridge_frame(s2, strip_spot_id=True)
+            ctrl._on_telemetry(state_s2)
+            app.processEvents()
+            self.assertIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            scope_s2 = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s2},
+            ) as r:
+                self.assertEqual(r.status, 200)
+                ans_s2 = await r.json()
+            self.assertNotIn("拉普埃尔塔", ans_s2["hud_hint"]["title"])
+
+    def test_round5_hud_l3_reject_on_l1_and_timeout_on_l2_preserve_current_tier_and_retry(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        sid = "88888888888888888888888888888888"
+        with tempfile.TemporaryDirectory() as tmp, patch("core.waypoint_picker.tempfile.gettempdir", return_value=tmp):
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+
+            adapter = Gta5Adapter(waypoint_dir=Path(tmp))
+            wp_file = Path(tmp) / f"sgg-waypoint-{sid}.json"
+
+            def mk_jewel(*, receipt: str | None = None, interior_id: int = 0, x: float = -610.0, y: float = -265.0, z: float = 36.5) -> dict:
+                raw = {
+                    "timestamp": 1797002000000,
+                    "source_session": sid,
+                    "waypoint_ready": True,
+                    "waypoint_receipt": receipt,
+                    "is_mission_active": True,
+                    "active_mission_script": "jewelry_setup1",
+                    "protagonist": "Michael",
+                    "is_cutscene_active": False,
+                    "is_player_control_on": True,
+                    "interior_id": interior_id,
+                    "location": {"x": x, "y": y, "z": z, "heading": 0.0, "zone_name": "Rockford Hills"},
+                    "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+                    "active_objectives": [],
+                }
+                return adapter.transform(raw).model_dump(mode="json")
+
+            ctrl._on_telemetry(mk_jewel(interior_id=0, x=-640.0, y=-242.0, z=38.0))
+            ctrl._on_telemetry(mk_jewel(interior_id=140289, x=-630.0, y=-234.0, z=38.0))
+            ctrl._on_telemetry(mk_jewel())
+
+            # Advance to L3 -> writes t1
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t1 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+
+            # Case A: Switch back to L1 BEFORE first rejected:<t1> arrives
+            wp_file.unlink()
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            l1_title = ctrl.hud._title_label.text()
+            self.assertNotEqual(l1_title, "地图导航")
+
+            ctrl._on_telemetry(mk_jewel(receipt=f"rejected:{t1}"))
+            app.processEvents()
+            self.assertEqual(ctrl._tier_wp_status, "rejected")
+            self.assertIsNone(ctrl._tier_wp_token)
+            self.assertEqual(ctrl.hud._title_label.text(), l1_title)
+            self.assertFalse(wp_file.exists())
+
+            # Passive telemetry does NOT auto-rewrite; user cycling L2 -> L3 actively retries with new token t2
+            ctrl._on_telemetry(mk_jewel(receipt=f"rejected:{t1}"))
+            app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), l1_title)
+            self.assertFalse(wp_file.exists())
+
+            ctrl._handle_hotkey_action("progressive_guide")  # L2
+            ctrl._handle_hotkey_action("progressive_guide")  # L3 retry
+            app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t2 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertNotEqual(t2, t1)
+
+            # Case B: Switch to L1 -> L2 BEFORE timeout on t2 fires
+            wp_file.unlink()
+            ctrl._handle_hotkey_action("progressive_guide")  # L1
+            ctrl._handle_hotkey_action("progressive_guide")  # L2
+            app.processEvents()
+            l2_title = ctrl.hud._title_label.text()
+            self.assertNotEqual(l2_title, "地图导航")
+
+            ctrl._tier_waypoint_timeout(t2)
+            app.processEvents()
+            self.assertEqual(ctrl._tier_wp_status, "timeout")
+            self.assertIsNone(ctrl._tier_wp_token)
+            self.assertEqual(ctrl.hud._title_label.text(), l2_title)
+            self.assertFalse(wp_file.exists())
+
+            # Passive telemetry does NOT auto-rewrite; user pressing Alt+G to L3 actively retries with new token t3
+            ctrl._on_telemetry(mk_jewel())
+            app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), l2_title)
+            self.assertFalse(wp_file.exists())
+
+            ctrl._handle_hotkey_action("progressive_guide")  # L3 retry
+            app.processEvents()
+            self.assertTrue(wp_file.is_file())
+            t3 = json.loads(wp_file.read_text(encoding="utf-8"))["id"]
+            self.assertNotEqual(t3, t2)
+
+            # Confirmed receipt on t3 still dedupes further L3 cycles
+            wp_file.unlink()
+            ctrl._on_telemetry(mk_jewel(receipt=f"sent:{t3}"))
+            app.processEvents()
+            self.assertEqual(ctrl._tier_wp_status, "confirmed")
+            for _ in range(3):
+                ctrl._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+            self.assertFalse(wp_file.exists())
+
+    async def test_cp1252_and_utf8_stdout_logging_preserves_api_200_hud_chinese_and_non_encoding_errors(self) -> None:
+        import contextlib
+        import io
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+        from core.interfaces import guide_scope, safe_print
+        from core.server import HUB_KEY
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        sid = "99999999999999999999999999999999"
+
+        raw_wanted = {
+            "timestamp": 1797003000000,
+            "source_session": sid,
+            "waypoint_ready": True,
+            "is_mission_active": False,
+            "active_mission_script": "freeroam",
+            "protagonist": "Franklin",
+            "is_cutscene_active": False,
+            "is_player_control_on": True,
+            "location": {"x": -590.0, "y": -1640.0, "z": 27.0, "heading": 90.0, "zone_name": "La Puerta"},
+            "player_status": {
+                "hp": 100,
+                "max_hp": 100,
+                "wanted_level": 3,
+                "in_police_sight": True,
+                "stars_flashing": False,
+                "vehicle": "Buffalo (HP: 900/1000)",
+            },
+            "nearby_police": [],
+            "active_objectives": [],
+        }
+
+        async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw_wanted}) as r:
+            self.assertEqual(r.status, 200)
+        live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+
+        adapter_j = Gta5Adapter()
+        raw_jewel = {
+            "timestamp": 1797003001000,
+            "source_session": sid,
+            "waypoint_ready": True,
+            "is_mission_active": True,
+            "active_mission_script": "jewelry_setup1",
+            "protagonist": "Michael",
+            "is_cutscene_active": False,
+            "is_player_control_on": True,
+            "interior_id": 0,
+            "location": {"x": -640.0, "y": -242.0, "z": 38.0, "heading": 0.0, "zone_name": "Rockford Hills"},
+            "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 0, "vehicle": "On Foot"},
+            "active_objectives": [],
+        }
+        frame_jewel = adapter_j.transform(raw_jewel).model_dump(mode="json")
+
+        # 1) Strict cp1252 stdout: API returns 200 with intact Chinese, HUD renders intact Chinese, no UnicodeEncodeError
+        cp1252_raw = io.BytesIO()
+        cp1252_out = io.TextIOWrapper(cp1252_raw, encoding="cp1252", errors="strict")
+        with contextlib.redirect_stdout(cp1252_out):
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "最近藏身点在哪", "screen_mode": "never", "guide_scope": live_scope},
+            ) as resp:
+                self.assertEqual(resp.status, 200)
+                ask_data = await resp.json()
+            self.assertIn("最近藏身点", ask_data["hud_hint"]["title"])
+            self.assertIn("拉普埃尔塔", ask_data["hud_hint"]["title"] + ask_data["hud_hint"]["body"])
+
+            async with self.client.post(
+                "/api/v1/guide/log",
+                json={"game_id": "gta5", "hint_level": "direction", "title": "侦察珠宝店 · 金牌目标", "body": "保留中文原文"},
+            ) as log_resp:
+                self.assertEqual(log_resp.status, 200)
+
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl.hud.hide)
+            self.addCleanup(ctrl.collectibles_hud.hide)
+            ctrl._on_telemetry(frame_jewel)
+            ctrl._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl.hud._title_label.text(), "侦察珠宝店 · 金牌目标")
+
+            ctrl._on_ask_finished(ask_data)
+            app.processEvents()
+            self.assertIn("最近藏身点", ctrl.hud._title_label.text())
+            cp1252_out.flush()
+
+        cp1252_text = cp1252_raw.getvalue().decode("cp1252")
+        self.assertIn("[guide]", cp1252_text)
+        self.assertIn("[guide_log]", cp1252_text)
+        self.assertIn("[hud] cache_switch", cp1252_text)
+        self.assertIn("[hud] ask_finished", cp1252_text)
+
+        # 2) Strict UTF-8 stdout: preserves verbatim Chinese in logs as well as API and HUD
+        utf8_raw = io.BytesIO()
+        utf8_out = io.TextIOWrapper(utf8_raw, encoding="utf-8", errors="strict")
+        with contextlib.redirect_stdout(utf8_out):
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "最近藏身点在哪", "screen_mode": "never", "guide_scope": live_scope},
+            ) as resp:
+                self.assertEqual(resp.status, 200)
+                ask_utf8 = await resp.json()
+            self.assertIn("拉普埃尔塔", ask_utf8["hud_hint"]["title"])
+
+            with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+                ctrl_u8 = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
+            self.addCleanup(ctrl_u8.hud.hide)
+            self.addCleanup(ctrl_u8.collectibles_hud.hide)
+            ctrl_u8._on_telemetry(frame_jewel)
+            ctrl_u8._handle_hotkey_action("progressive_guide")
+            app.processEvents()
+            self.assertEqual(ctrl_u8.hud._title_label.text(), "侦察珠宝店 · 金牌目标")
+            utf8_out.flush()
+
+        utf8_text = utf8_raw.getvalue().decode("utf-8")
+        self.assertIn("拉普埃尔塔", utf8_text)
+        self.assertIn("侦察珠宝店 · 金牌目标", utf8_text)
+
+        # 3) Non-encoding exceptions (e.g. OSError) MUST still propagate visibly
+        class _BrokenStream:
+            encoding = "cp1252"
+
+            def write(self, _s: str) -> int:
+                raise OSError("broken stdout")
+
+            def flush(self) -> None:
+                pass
+
+        with self.assertRaises(OSError):
+            safe_print("测试异常透传", file=_BrokenStream(), flush=True)

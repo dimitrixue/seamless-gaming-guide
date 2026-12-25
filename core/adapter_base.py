@@ -75,11 +75,21 @@ class BaseGameAdapter(ABC):
         """Optional pull hook for file-bridge or polling adapters."""
         return None
 
-    def answer_question(self, question: str, frame: TelemetryFrame | None) -> HudHint | None:
+    def answer_question(
+        self,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool = True,
+    ) -> HudHint | None:
         """Answer an explicit knowledge query without a screenshot or model call."""
         return None
 
     def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:
+        return None
+
+    def observe_frame(self, frame: TelemetryFrame) -> None:
+        """Optional hook called on every ingested frame (including pre-transformed file-bridge frames)."""
         return None
 
 

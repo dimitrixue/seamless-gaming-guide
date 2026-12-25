@@ -9,7 +9,9 @@ import math
 from pathlib import Path
 import re
 import time
+from typing import Any
 
+from core.interfaces import safe_print
 from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint
 from core.screen_capture import ScreenCaptureService
@@ -21,6 +23,30 @@ from .demo_routes import (
     make_recorded_waypoint,
     save_custom_route,
 )
+
+_UNSET = object()
+_LOCAL_EXACT_COMMANDS = frozenset({
+    "启动撤离",
+    "误入陷阱撤离",
+    "误入陷阱撤离引导",
+    "撤离引导",
+    "开始撤离",
+    "停止撤离",
+    "关闭撤离",
+    "退出撤离",
+    "开始录点",
+    "录制撤离路线",
+    "录制路线",
+    "保存路线",
+    "完成录点",
+    "保存撤离路线",
+    "重置路线",
+    "恢复默认路线",
+    "盯盘",
+    "开始盯盘",
+    "读取持仓",
+    "查看持仓",
+})
 from .rag_retriever import ASSASSINATION_KEYS, get_tactical_context, normalize_mission_name
 
 REBOUNDS = {
@@ -168,7 +194,7 @@ class AutoAnalyzer:
         escape_state_path: Path | None = None,
     ):
         self.client = OpenAICompatibleLlmClient()
-        self.capture = ScreenCaptureService(max_dim=1920, jpeg_quality=90)
+        self.capture = ScreenCaptureService(max_dim=1280, jpeg_quality=80)
         self.enabled = self.client.is_configured
         self.pending: Future | None = None
         self.context = None
@@ -185,13 +211,21 @@ class AutoAnalyzer:
         self._recording_points: list[dict] | None = None
         self._escape_route_path = escape_route_path or CUSTOM_ROUTE_PATH
         self._escape_state_path = escape_state_path or CONTROL_STATE_PATH
-        print(f"[auto] enabled={self.enabled} exploration=60s mission=15s", flush=True)
+        print(f"[auto] enabled={self.enabled} exploration=120s mission=120s pending=45s market=20s", flush=True)
 
     def cancel(self):
         if self.pending:
             self.pending.cancel()
             self.pending = None
         self.deferred = None
+
+    def clear_frame(self):
+        self._latest_frame = None
+
+    @staticmethod
+    def is_local_command(question: str) -> bool:
+        cmd = str(question or "").strip().rstrip("。！!？?")
+        return cmd in _LOCAL_EXACT_COMMANDS or cmd.startswith(("录点", "记点"))
 
     def set_enabled(self, enabled):
         self.enabled = enabled and self.client.is_configured
@@ -205,10 +239,61 @@ class AutoAnalyzer:
             self.forced = True
             self.not_before = time.monotonic() + 2
 
-    def command(self, question):
+    def command(
+        self,
+        question,
+        *,
+        expected_session: Any = _UNSET,
+        expected_scope: Any = _UNSET,
+        current_frame: Any = _UNSET,
+        require_binding: bool = False,
+    ):
         cmd = question.strip().rstrip("。！!？?")
+        # Never fall back to cached self._latest_frame when caller explicitly passed current_frame (even None)
+        frame = self._latest_frame if current_frame is _UNSET else current_frame
+
+        def _validate_live_binding(
+            *,
+            require_session: bool = False,
+            require_scope: bool = False,
+        ) -> tuple[str | None, HudHint | None]:
+            ext = (frame.get("extensions") or {}) if isinstance(frame, dict) else {}
+            raw_sid = ext.get("source_session") or ext.get("waypoint_session")
+            cur_sid = raw_sid.strip() if isinstance(raw_sid, str) and raw_sid.strip() else None
+            raw_scope = ext.get("guide_scope")
+            cur_scope = raw_scope.strip() if isinstance(raw_scope, str) and raw_scope.strip() else None
+            if require_binding:
+                if not isinstance(frame, dict) or not cur_sid or not cur_scope:
+                    return None, hint("指令已取消", "当前缺少有效的实时会话或进度绑定，未执行本地指令。")
+                if not isinstance(expected_session, str) or not expected_session.strip() or cur_sid != expected_session.strip():
+                    return None, hint("指令已取消", "游戏会话已变化或未绑定有效会话，未执行本地指令。")
+                if not isinstance(expected_scope, str) or not expected_scope.strip() or cur_scope != expected_scope.strip():
+                    return None, hint("指令已取消", "游戏进度或会话已变化，未执行本地指令。")
+            else:
+                if expected_session is not _UNSET:
+                    if not isinstance(expected_session, str) or not expected_session.strip() or cur_sid != expected_session.strip():
+                        return None, hint("指令已取消", "游戏会话已变化或未绑定有效会话，未执行本地指令。")
+                if expected_scope is not _UNSET:
+                    if not isinstance(expected_scope, str) or not expected_scope.strip() or cur_scope != expected_scope.strip():
+                        return None, hint("指令已取消", "游戏进度或会话已变化，未执行本地指令。")
+            if require_session:
+                if not isinstance(frame, dict):
+                    return None, hint("无法启动撤离引导", "暂未收到实时游戏遥测帧，请先进入游戏待遥测连接后再试。")
+                if not cur_sid:
+                    return None, hint("无法启动撤离引导", "当前遥测缺少有效会话标识，请待新版本遥测连接后再试。")
+            if require_scope:
+                if not cur_scope:
+                    return None, hint("无法启动撤离引导", "当前遥测缺少有效进度作用域，请待遥测同步后再试。")
+            return cur_sid, None
+
         if cmd in ("启动撤离", "误入陷阱撤离", "误入陷阱撤离引导", "撤离引导", "开始撤离"):
-            activate_long_stretch_escape(state_path=self._escape_state_path)
+            cur_session, err = _validate_live_binding(require_session=True, require_scope=True)
+            if err is not None:
+                return err
+            activate_long_stretch_escape(
+                state_path=self._escape_state_path,
+                source_session=cur_session,
+            )
             return HudHint(
                 game_id="gta5",
                 title="误入陷阱撤离引导已启动",
@@ -216,6 +301,9 @@ class AutoAnalyzer:
                 ttl_sec=10,
             )
         if cmd in ("停止撤离", "关闭撤离", "退出撤离"):
+            _, err = _validate_live_binding(require_session=False)
+            if err is not None:
+                return err
             deactivate_long_stretch_escape(state_path=self._escape_state_path)
             return HudHint(
                 game_id="gta5",
@@ -224,6 +312,9 @@ class AutoAnalyzer:
                 ttl_sec=8,
             )
         if cmd in ("开始录点", "录制撤离路线", "录制路线"):
+            _, err = _validate_live_binding(require_session=False)
+            if err is not None:
+                return err
             self._recording_points = []
             return HudHint(
                 game_id="gta5",
@@ -232,7 +323,10 @@ class AutoAnalyzer:
                 ttl_sec=14,
             )
         if cmd.startswith(("录点", "记点")):
-            pos = ((self._latest_frame or {}).get("pose") or {}).get("position")
+            _, err = _validate_live_binding(require_session=False)
+            if err is not None:
+                return err
+            pos = ((frame or {}).get("pose") or {}).get("position")
             if not isinstance(pos, dict) or any(axis not in pos for axis in ("x", "y", "z")):
                 return hint("录点失败", "暂未获取到实时游戏坐标，请确认遥测已连接后重试。")
             if self._recording_points is None:
@@ -254,6 +348,9 @@ class AutoAnalyzer:
                 ttl_sec=10,
             )
         if cmd in ("保存路线", "完成录点", "保存撤离路线"):
+            _, err = _validate_live_binding(require_session=False)
+            if err is not None:
+                return err
             if not self._recording_points:
                 return hint("尚无录点", "请先输入「开始录点」，再使用「录点 土路/隧道/等待」记下关键坐标。")
             saved = save_custom_route(self._recording_points, path=self._escape_route_path)
@@ -266,12 +363,18 @@ class AutoAnalyzer:
                 ttl_sec=12,
             )
         if cmd in ("重置路线", "恢复默认路线"):
+            _, err = _validate_live_binding(require_session=False)
+            if err is not None:
+                return err
             if self._escape_route_path.is_file():
                 self._escape_route_path.unlink()
             self._recording_points = None
             return hint("已恢复默认撤离路线", "已清除自定义录点，回退至内置《误入陷阱》铁路隧道路线。")
         if cmd not in ("盯盘", "开始盯盘", "读取持仓", "查看持仓"):
             return None
+        _, err = _validate_live_binding(require_session=False)
+        if err is not None:
+            return err
         if not self.enabled:
             return hint("自动识图已关闭", "请检查视觉模型配置，并在托盘菜单启用自动识图。")
         self.request_scan()
@@ -279,13 +382,16 @@ class AutoAnalyzer:
         return hint("盯盘已开启", "打开行情或我的投资组合，保持价格、持股数和收益率清晰可见。")
 
     async def analyze(self, reason, context):
+        stock_mode = time.monotonic() < self.market_until
+        self.capture.max_dim = 1920 if stock_mode else 1280
+        self.capture.jpeg_quality = 90 if stock_mode else 80
         shot = await asyncio.to_thread(self.capture.capture_foreground, "gta5")
         if not shot.ok or shot.source != "game_window" or not shot.image_base64:
             return None
         result = await self.client.chat(messages=[{"role": "user", "content": [
             {"type": "text", "text": PROMPT + f"\n原因：{reason}。游戏信息：{context}"},
             {"type": "image_url", "image_url": {"url": f"data:{shot.mime_type};base64,{shot.image_base64}"}},
-        ]}], response_format={"type": "json_object"}, temperature=0, max_tokens=2048)
+        ]}], response_format={"type": "json_object"}, temperature=0, max_tokens=512, fast=True)
         content = result.content.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         try:
             data = json.loads(content)
@@ -302,7 +408,7 @@ class AutoAnalyzer:
         page = data["page"]
         if page in ("market", "portfolio"):
             self.market_until = max(self.market_until, now + 90)
-            self.due = min(self.due, now + 15)
+            self.due = min(self.due, now + 20)
             return self.watch.read(page, data.get("rows"), hero, now)
         body = data.get("hint")
         objective = data.get("objective")
@@ -345,7 +451,7 @@ class AutoAnalyzer:
         if self.context and self.context[0] == "mission" and mode == "freeroam" and self.context[1] in ASSASSINATION_KEYS:
             self.watch.after_mission(self.context[1], now)
             self.market_until = now + 120
-        interval = 15 if mode == "mission" or now < self.market_until else 60
+        interval = 20 if now < self.market_until else (45 if objective_pending else 120)
         if self.context != scope or now - self.last_tick > 5:
             self.cancel()
             self.context, self.due, self.anchor = scope, now + interval, None
@@ -359,7 +465,7 @@ class AutoAnalyzer:
             point = (pos["x"], pos["y"], pos["z"])
             if not self.anchor or math.dist(point, self.anchor[0]) > 8:
                 self.anchor = (point, now)
-        stalled = self.anchor and now - self.anchor[1] >= 45
+        stalled = self.anchor and now - self.anchor[1] >= 60
         if self.deferred and not reading:
             alert, expires = self.deferred
             self.deferred = None
@@ -402,5 +508,5 @@ class AutoAnalyzer:
                    f"{info} {ext.get('mission_stage_label') or ''} {ext.get('guidance_direction') or ''}")[:240]
         self.manual = self.forced
         self.started, self.due, self.forced = now, now + interval, False
-        print(f"[auto] check={reason} interval={interval}s", flush=True)
+        safe_print(f"[auto] check={reason} interval={interval}s", flush=True)
         self.pending = asyncio.run_coroutine_threadsafe(self.analyze(reason, context), loop)

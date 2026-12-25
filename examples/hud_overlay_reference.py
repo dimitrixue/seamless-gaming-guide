@@ -381,46 +381,68 @@ def run_self_test(game_id: str = "re4_remake") -> int:
             controller._handle_hotkey_action("progressive_guide")
             app.processEvents()
             assert controller.hud.isVisible(), "HUD should become visible immediately on L1 preview"
-            assert controller._request_in_flight, "Background progressive bundle should be in flight"
             initial_l1_title = controller.hud._title_label.text()
             initial_l1_body = controller.hud._body_label.text()
             assert initial_l1_title, "0ms L1 preview must provide a non-empty title"
 
-            # 3. Wait for background LLM bundle to complete; visible L1 title/body must NOT jump
-            deadline = time.monotonic() + 4.0
-            while time.monotonic() < deadline and controller._request_in_flight:
+            local_locked = bool(controller._cached_bundle and controller._cached_bundle.get("lock_local"))
+            if local_locked:
+                assert not controller._request_in_flight, (
+                    "Local advisory bundle should lock at 0ms without background AI call"
+                )
+                assert len(server.llm.calls) == 0, "Locked local bundle must not call background LLM"
+                controller._handle_hotkey_action("progressive_guide")
                 app.processEvents()
-                time.sleep(0.05)
-            assert not controller._request_in_flight
-            assert controller._cached_bundle is not None, "LLM progressive bundle should be cached"
-            assert controller.hud._title_label.text() == initial_l1_title, (
-                "Visible L1 title must not be overwritten mid-read when LLM bundle completes"
-            )
-            assert initial_l1_body.split("<br/><span")[0] in controller.hud._body_label.text()
+                assert controller._cached_tier_idx == 1
+                assert "靠近带标记的机关" in controller.hud._body_label.text()
+                controller._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                assert controller._cached_tier_idx == 2
+                assert "等待目标更新" in controller.hud._body_label.text()
+            else:
+                assert controller._request_in_flight, "Background progressive bundle should be in flight"
 
-            # 4. Second Alt+G must switch to L2 from cached bundle (with {{loc:...}} template)
-            controller._handle_hotkey_action("progressive_guide")
-            app.processEvents()
-            assert controller._cached_tier_idx == 1
-            assert "风车机关思路" in controller.hud._title_label.text()
-            assert controller.hud._active_body_template and "{{loc:" in controller.hud._active_body_template
+                # 3. Wait for background LLM bundle to complete; visible L1 title/body must NOT jump
+                deadline = time.monotonic() + 4.0
+                while time.monotonic() < deadline and controller._request_in_flight:
+                    app.processEvents()
+                    time.sleep(0.05)
+                assert not controller._request_in_flight
+                assert controller._cached_bundle is not None, "LLM progressive bundle should be cached"
+                assert controller.hud._title_label.text() == initial_l1_title, (
+                    "Visible L1 title must not be overwritten mid-read when LLM bundle completes"
+                )
+                assert initial_l1_body.split("<br/><span")[0] in controller.hud._body_label.text()
 
-            # 5. Live telemetry yaw change must dynamically update {{loc:...}} rendered body
-            body_before_turn = controller.hud._body_label.text()
-            turned_frame = build_demo_telemetry_frame(game_id, step=15)
-            controller._on_telemetry(turned_frame)
-            app.processEvents()
-            assert controller.hud._body_label.text() != body_before_turn, (
-                "Inline {{loc:...}} tag should re-render dynamically when player rotates"
-            )
+                # 4. Second Alt+G must switch to L2 from cached bundle (with {{loc:...}} template)
+                controller._handle_hotkey_action("progressive_guide")
+                app.processEvents()
+                assert controller._cached_tier_idx == 1
+                assert "风车机关思路" in controller.hud._title_label.text()
+                assert controller.hud._active_body_template and "{{loc:" in controller.hud._active_body_template
 
-            # 6. Alt+H opens left collectibles panel and suppresses duplicate collectibles on main HUD
+                # 5. Live telemetry yaw change must dynamically update {{loc:...}} rendered body
+                body_before_turn = controller.hud._body_label.text()
+                turned_frame = build_demo_telemetry_frame(game_id, step=15)
+                controller._on_telemetry(turned_frame)
+                app.processEvents()
+                assert controller.hud._body_label.text() != body_before_turn, (
+                    "Inline {{loc:...}} tag should re-render dynamically when player rotates"
+                )
+
+            # 6. Alt+H / Num 2 toggles left briefing/collectibles panel and suppresses duplicate collectibles on main HUD
+            hud_opts = catalog[game_id]["manifest"].get("hud") or {}
+            if hud_opts.get("auto_show_briefing_panel"):
+                assert controller.collectibles_hud.isVisible()
+                controller._handle_hotkey_action("toggle_collectibles")
+                app.processEvents()
+                assert not controller.collectibles_hud.isVisible()
             controller._handle_hotkey_action("toggle_collectibles")
             app.processEvents()
             assert controller.collectibles_hud.isVisible()
             if game_id == "re4_remake":
                 assert "蓝色徽章" in controller.collectibles_hud._list_label.text()
-            if (catalog[game_id]["manifest"].get("hud") or {}).get("briefing_extension"):
+            if hud_opts.get("briefing_extension"):
                 assert "示例金牌条件" in controller.collectibles_hud._list_label.text()
             assert "未收集点位:" not in controller.hud._missables_label.text()
 

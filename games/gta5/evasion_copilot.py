@@ -20,8 +20,10 @@ import math
 import os
 from pathlib import Path
 import re
+import tempfile
 import time
 from typing import Any, Literal
+from uuid import uuid4
 
 from .wanted_knowledge import live_wanted_tip
 
@@ -153,6 +155,9 @@ class EvasionGuidance:
     distance_m: float | None = None
     relative_bearing_deg: float | None = None
     direction_label: str | None = None
+    backup_distance_m: float | None = None
+    backup_bearing_deg: float | None = None
+    backup_direction_label: str | None = None
     escape_bearing_deg: float | None = None
     escape_direction_label: str | None = None
     hold_cover_elapsed_sec: float | None = None
@@ -443,16 +448,22 @@ def _resolve_in_sight(
     explicit_in_sight: Any,
     stars_flashing: Any,
     threats: list[PoliceThreat],
+    *,
+    explicit_null: bool = False,
 ) -> tuple[bool | None, bool | None]:
     flashing_val = _parse_optional_bool(stars_flashing)
     in_sight_val = _parse_optional_bool(explicit_in_sight)
     if in_sight_val is not None:
         return in_sight_val, flashing_val
+    if explicit_null:
+        # When police LOS scan explicitly reported null/unknown, never back-infer from stars_flashing.
+        return None, flashing_val
     if flashing_val is not None:
         return (not flashing_val), flashing_val
-    sight_obs = [t.in_sight for t in threats if t.in_sight is not None]
-    if sight_obs:
-        return any(sight_obs), None
+    if any(t.in_sight is True for t in threats):
+        return True, None
+    if threats and all(t.in_sight is False for t in threats):
+        return False, None
     return None, None
 
 
@@ -605,6 +616,53 @@ def to_unified_telemetry_frame(
         any_tyre = tyre_cnt > 0
     burst_wheels = _parse_burst_wheel_ids(status.get("burst_wheel_ids"))
 
+    status_in_combat = _parse_optional_bool(status.get("in_combat"))
+    raw_in_combat = _parse_optional_bool(raw_telemetry.get("in_combat"))
+    is_in_cover = _parse_optional_bool(status.get("is_in_cover"))
+    is_shooting = _parse_optional_bool(status.get("is_shooting"))
+    in_combat_val: bool | None = (
+        status_in_combat if status_in_combat is not None else raw_in_combat
+    )
+
+    player_state: dict[str, bool] = {}
+    if in_combat_val is not None:
+        player_state["in_combat"] = in_combat_val
+    if is_in_cover is not None:
+        player_state["is_in_cover"] = is_in_cover
+    if is_shooting is not None:
+        player_state["is_shooting"] = is_shooting
+    if in_vehicle is not None:
+        player_state["in_vehicle"] = in_vehicle
+
+    raw_cw_detail = status.get("current_weapon_detail")
+    if isinstance(raw_cw_detail, dict) and raw_cw_detail.get("name"):
+        current_weapon_val: dict[str, Any] | str | None = {
+            "name": str(raw_cw_detail["name"]),
+            "ammo_loaded": _parse_optional_int(raw_cw_detail.get("ammo_loaded")),
+            "ammo_max": _parse_optional_int(raw_cw_detail.get("ammo_max")),
+            "ammo_in_case": _parse_optional_int(raw_cw_detail.get("ammo_in_case")),
+            "ammo_total": _parse_optional_int(raw_cw_detail.get("ammo_total")),
+        }
+    elif isinstance(status.get("current_weapon"), str) and status["current_weapon"].strip():
+        current_weapon_val = {"name": status["current_weapon"].strip()}
+    else:
+        current_weapon_val = None
+
+    raw_weapons = status.get("weapons")
+    weapons_val: list[dict[str, Any]] | None = None
+    if isinstance(raw_weapons, list):
+        cleaned_weapons = [
+            {
+                "name": str(w["name"]),
+                "ammo_loaded": _parse_optional_int(w.get("ammo_loaded")),
+                "ammo_total": _parse_optional_int(w.get("ammo_total")),
+            }
+            for w in raw_weapons[:10]
+            if isinstance(w, dict) and w.get("name")
+        ]
+        if cleaned_weapons:
+            weapons_val = cleaned_weapons
+
     return {
         "schema_version": "1.0",
         "game_id": "gta5",
@@ -627,7 +685,7 @@ def to_unified_telemetry_frame(
         },
         "session": {
             "mode": "mission" if is_mission else "freeroam" if raw_telemetry.get("is_mission_active") is False else "story",
-            "in_combat": _parse_optional_bool(raw_telemetry.get("in_combat")),
+            "in_combat": in_combat_val,
             "in_cutscene": cutscene,
         },
         "region": {
@@ -665,12 +723,16 @@ def to_unified_telemetry_frame(
             "interior_id": _parse_optional_int(raw_telemetry.get("interior_id")),
             "vehicle_model": status.get("vehicle_model") if isinstance(status.get("vehicle_model"), str) else None,
             "vehicle_model_hash": _parse_optional_int(status.get("vehicle_model_hash")),
+            "armor": armor,
+            "current_weapon": current_weapon_val,
+            "weapons": weapons_val,
+            "player_state": player_state or None,
             "wanted_level": wanted_level,
             "in_vehicle": in_vehicle,
             "vehicle_name": veh_name,
             "vehicle_health_ratio": round(veh_hp_ratio, 4) if veh_hp_ratio is not None else None,
             "speed_mps": round(speed_mps, 2) if speed_mps is not None else None,
-            "in_police_sight": _parse_optional_bool(status.get("in_police_sight")),
+            **({"in_police_sight": _parse_optional_bool(status.get("in_police_sight"))} if "in_police_sight" in status else {}),
             "stars_flashing": _parse_optional_bool(status.get("stars_flashing")),
             "any_tyre_burst": any_tyre,
             "tyres_burst_count": tyre_cnt,
@@ -761,7 +823,12 @@ def normalize_telemetry(
         else:
             threats = _extract_threats_from_list(ext.get("police_threats") or entities.get("nearby_hostiles") or [])
 
-        in_sight, stars_flashing = _resolve_in_sight(ext.get("in_police_sight"), ext.get("stars_flashing"), threats)
+        in_sight, stars_flashing = _resolve_in_sight(
+            ext.get("in_police_sight"),
+            ext.get("stars_flashing"),
+            threats,
+            explicit_null=("in_police_sight" in ext and ext.get("in_police_sight") is None),
+        )
         speed_mps = _extract_speed_mps(ext, pose)
         tyres_burst_count = _parse_optional_int(ext.get("tyres_burst_count"))
         any_tyre_burst = _parse_optional_bool(ext.get("any_tyre_burst"))
@@ -835,7 +902,12 @@ def normalize_telemetry(
     else:
         threats = _extract_threats_from_list(telemetry.get("nearby_police") or telemetry.get("police_threats") or [])
 
-    in_sight, stars_flashing = _resolve_in_sight(status.get("in_police_sight"), status.get("stars_flashing"), threats)
+    in_sight, stars_flashing = _resolve_in_sight(
+        status.get("in_police_sight"),
+        status.get("stars_flashing"),
+        threats,
+        explicit_null=("in_police_sight" in status and status.get("in_police_sight") is None),
+    )
     speed_mps = _extract_speed_mps(status, loc)
     tyres_burst_count = _parse_optional_int(status.get("tyres_burst_count"))
     any_tyre_burst = _parse_optional_bool(status.get("any_tyre_burst"))
@@ -937,21 +1009,21 @@ def compute_escape_bearing_deg(norm: NormalizedTelemetry) -> tuple[float, str] |
     return round(bearing, 1), bearing_to_direction_label(bearing)
 
 
-def _select_nearby_cover(
+def _select_evasion_spots(
     norm: NormalizedTelemetry,
     spots: list[EvasionSpot],
     previous_spot_id: str | None,
     compromised_spot_ids: set[str] | None,
     has_heli: bool,
-) -> tuple[EvasionSpot, float, float] | None:
+) -> tuple[tuple[EvasionSpot, float, float] | None, tuple[EvasionSpot, float, float] | None]:
     if norm.px is None or norm.py is None or norm.pz is None or norm.heading_deg is None:
-        return None
+        return None, None
 
-    deep_cover_categories = {"subway_tunnel", "road_tunnel", "parking_garage", "garage"}
+    deep_cover_categories = {"subway_tunnel", "rail_tunnel", "road_tunnel", "parking_garage", "garage"}
+    underground_categories = {"subway_tunnel", "rail_tunnel"}
 
-    def _search(max_distance: float, score_cap: float) -> tuple[EvasionSpot, float, float] | None:
-        best = None
-        best_score = math.inf
+    def _collect(max_distance: float) -> list[tuple[float, EvasionSpot, float, float]]:
+        candidates: list[tuple[float, EvasionSpot, float, float]] = []
         for spot in spots:
             if spot.category == "mod_shop" or (spot.owner_protagonist and spot.owner_protagonist != norm.protagonist):
                 continue
@@ -961,35 +1033,270 @@ def _select_nearby_cover(
                 continue
             dx, dy, dz = spot.x - norm.px, spot.y - norm.py, spot.z - norm.pz
             distance = math.hypot(dx, dy)
-            max_dz = 28.0 if spot.category in deep_cover_categories else 18.0
-            if not 5.0 <= distance <= max_distance or abs(dz) > max_dz:
+            max_dz = 45.0 if spot.category in deep_cover_categories else 22.0
+            if distance > max_distance or abs(dz) > max_dz:
                 continue
             if any(math.hypot(spot.x - t.x, spot.y - t.y) <= 55.0 for t in norm.threats):
                 continue
 
             bearing = compute_relative_bearing_deg_z_up(norm.px, norm.py, norm.heading_deg, spot.x, spot.y)
-            score = distance + abs(dz) * 3.0 + abs(bearing) * (0.35 if norm.in_vehicle else 0.1)
-            for threat in norm.threats:
-                tx, ty = threat.x - norm.px, threat.y - norm.py
-                along = (dx * tx + dy * ty) / distance
-                if 0 < along < distance:
-                    across = abs(dx * ty - dy * tx) / distance
-                    score += max(0.0, 90.0 - across) * 4.5 * _threat_weight(threat.kind, threat.in_sight)
+            dz_weight = 0.8 if spot.category in underground_categories else 2.5
+            score = distance + abs(dz) * dz_weight + abs(bearing) * (0.35 if norm.in_vehicle else 0.1)
+            if distance >= 1.0:
+                for threat in norm.threats:
+                    tx, ty = threat.x - norm.px, threat.y - norm.py
+                    along = (dx * tx + dy * ty) / distance
+                    if 0 < along < distance:
+                        across = abs(dx * ty - dy * tx) / distance
+                        score += max(0.0, 90.0 - across) * 4.5 * _threat_weight(threat.kind, threat.in_sight)
+            if spot.category in underground_categories:
+                score -= 110.0
+            elif spot.category in ("road_tunnel", "parking_garage"):
+                score -= 55.0
             if has_heli:
-                score += -70.0 if spot.overhead_cover else 150.0
+                score += -90.0 if spot.overhead_cover else 150.0
             if spot.spot_id == previous_spot_id:
-                score -= 30.0
-            if score < min(best_score, score_cap):
-                best_score = score
-                best = (spot, round(distance, 1), round(bearing, 1))
-        return best
+                score -= 35.0
+            candidates.append((score, spot, round(distance, 1), round(bearing, 1)))
+        candidates.sort(key=lambda item: item[0])
+        return candidates
 
     primary_dist = 450.0 if norm.in_vehicle else 220.0
-    result = _search(primary_dist, primary_dist)
-    if result is not None:
-        return result
-    fallback_dist = 1200.0 if norm.in_vehicle else 500.0
-    return _search(fallback_dist, fallback_dist * 1.35)
+    fallback_dist = 1400.0 if norm.in_vehicle else 600.0
+    all_candidates = _collect(math.inf)
+    if not all_candidates:
+        return None, None
+
+    nearby = [item for item in all_candidates if item[2] <= primary_dist and item[0] < primary_dist]
+    if not nearby:
+        nearby = [item for item in all_candidates if item[2] <= fallback_dist and item[0] < fallback_dist * 1.35]
+    if not nearby:
+        nearby = all_candidates
+
+    _, p_spot, p_dist, p_bearing = nearby[0]
+    primary = (p_spot, p_dist, p_bearing)
+
+    backup: tuple[EvasionSpot, float, float] | None = None
+    far_backup: tuple[EvasionSpot, float, float] | None = None
+    near_backup: tuple[EvasionSpot, float, float] | None = None
+    for _, c_spot, c_dist, c_bearing in all_candidates:
+        if c_spot.spot_id == p_spot.spot_id:
+            continue
+        sep = math.hypot(c_spot.x - p_spot.x, c_spot.y - p_spot.y)
+        if sep >= 120.0:
+            far_backup = (c_spot, c_dist, c_bearing)
+            break
+        if near_backup is None:
+            near_backup = (c_spot, c_dist, c_bearing)
+    backup = far_backup or near_backup
+    return primary, backup
+
+
+def _select_nearby_cover(
+    norm: NormalizedTelemetry,
+    spots: list[EvasionSpot],
+    previous_spot_id: str | None,
+    compromised_spot_ids: set[str] | None,
+    has_heli: bool,
+) -> tuple[EvasionSpot, float, float] | None:
+    primary, _ = _select_evasion_spots(norm, spots, previous_spot_id, compromised_spot_ids, has_heli)
+    return primary
+
+
+_HEX32_SESSION_RE = re.compile(r"[a-f0-9]{32}")
+
+
+def request_mission_evasion_waypoint(
+    session: str,
+    x: float,
+    y: float,
+    *,
+    waypoint_dir: Path | None = None,
+) -> str:
+    """Atomically write an in-game map waypoint request permitted during wanted evasion."""
+    if not _HEX32_SESSION_RE.fullmatch(session):
+        raise ValueError("Invalid waypoint session")
+    token = uuid4().hex
+    destination = (waypoint_dir or Path(tempfile.gettempdir())) / f"sgg-waypoint-{session}.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temp = destination.with_suffix(f".{token}.tmp")
+    payload = {
+        "id": token,
+        "session": session,
+        "created_ms": time.time_ns() // 1_000_000,
+        "x": round(float(x), 3),
+        "y": round(float(y), 3),
+        "allow_mission": True,
+        "explicit_request": True,
+    }
+    try:
+        temp.write_text(json.dumps(payload, allow_nan=False), encoding="utf-8")
+        temp.replace(destination)
+    finally:
+        temp.unlink(missing_ok=True)
+    return token
+
+
+def find_nearest_evasion_spot(
+    px: float,
+    py: float,
+    pz: float,
+    heading_deg: float,
+    *,
+    protagonist: str | None = None,
+    in_vehicle: bool | None = True,
+    threats: list[PoliceThreat] | None = None,
+    spots: list[EvasionSpot] | None = None,
+    exclude_spot_ids: set[str] | None = None,
+) -> tuple[EvasionSpot, float, float] | None:
+    """Locate the nearest reachable Story Mode evasion spot with distance and bearing."""
+    pair = find_evasion_spot_pair(
+        px,
+        py,
+        pz,
+        heading_deg,
+        protagonist=protagonist,
+        in_vehicle=in_vehicle,
+        threats=threats,
+        spots=spots,
+        exclude_spot_ids=exclude_spot_ids,
+    )
+    return pair[0]
+
+
+def find_evasion_spot_pair(
+    px: float,
+    py: float,
+    pz: float,
+    heading_deg: float,
+    *,
+    protagonist: str | None = None,
+    in_vehicle: bool | None = True,
+    threats: list[PoliceThreat] | None = None,
+    spots: list[EvasionSpot] | None = None,
+    exclude_spot_ids: set[str] | None = None,
+) -> tuple[tuple[EvasionSpot, float, float] | None, tuple[EvasionSpot, float, float] | None]:
+    """Locate primary (#1) and backup (#2) reachable Story Mode evasion spots."""
+    pool = spots if spots is not None else load_evasion_spots()
+    if not pool:
+        return None, None
+    norm = NormalizedTelemetry(
+        wanted_level=1,
+        px=px,
+        py=py,
+        pz=pz,
+        heading_deg=heading_deg,
+        in_vehicle=in_vehicle,
+        in_sight=False,
+        health_ratio=None,
+        armor_ratio=None,
+        effective_health_ratio=None,
+        vehicle_health_ratio=None,
+        protagonist=protagonist,
+        zone_name=None,
+        waypoint=None,
+        threats=threats or [],
+    )
+    primary, backup = _select_evasion_spots(norm, pool, None, exclude_spot_ids, has_heli=True)
+    if primary is not None:
+        return primary, backup
+
+    ranked: list[tuple[float, EvasionSpot, float, float]] = []
+    for spot in pool:
+        if spot.category == "mod_shop" or (spot.owner_protagonist and protagonist and spot.owner_protagonist != protagonist):
+            continue
+        if exclude_spot_ids and spot.spot_id in exclude_spot_ids:
+            continue
+        dist = math.hypot(spot.x - px, spot.y - py)
+        bearing = compute_relative_bearing_deg_z_up(px, py, heading_deg, spot.x, spot.y)
+        ranked.append((dist, spot, round(dist, 1), round(bearing, 1)))
+    ranked.sort(key=lambda item: item[0])
+    if not ranked:
+        return None, None
+    p = ranked[0][1:]
+    b = next((item[1:] for item in ranked[1:] if math.hypot(item[1].x - p[0].x, item[1].y - p[0].y) >= 120.0), None)
+    if b is None and len(ranked) > 1:
+        b = ranked[1][1:]
+    return p, b
+
+
+def nearest_shelter_guidance_from_frame(
+    frame_or_dict: Any,
+    *,
+    waypoint_dir: Path | None = None,
+    exclude_spot_ids: set[str] | None = None,
+    allow_waypoint: bool = True,
+    prefer_backup: bool = False,
+    unverified_scope_note: bool = False,
+) -> tuple[dict[str, Any], EvasionSpot, float, float, str | None] | None:
+    """Resolve primary + backup shelter, optionally request in-game map waypoint, and format guidance."""
+    if frame_or_dict is None:
+        return None
+    data = frame_or_dict.model_dump(mode="json") if hasattr(frame_or_dict, "model_dump") else frame_or_dict
+    if not isinstance(data, dict):
+        return None
+    pose = data.get("pose") or {}
+    pos = pose.get("position") or {}
+    px = _parse_optional_float(pos.get("x"))
+    py = _parse_optional_float(pos.get("y"))
+    pz = _parse_optional_float(pos.get("z"))
+    heading = _parse_optional_float(pose.get("heading_yaw_deg"))
+    if px is None or py is None or pz is None or heading is None:
+        return None
+    ext = data.get("extensions") or {}
+    primary, backup = find_evasion_spot_pair(
+        px,
+        py,
+        pz,
+        heading,
+        protagonist=_clean_protagonist(ext.get("protagonist")),
+        in_vehicle=_parse_optional_bool(ext.get("in_vehicle")),
+        exclude_spot_ids=exclude_spot_ids,
+    )
+    if primary is None:
+        return None
+    if prefer_backup and backup is not None:
+        spot, dist_m, bearing = backup
+        alt_entry = primary
+        title_prefix = "备选藏身点"
+        lead_word = "备选"
+        alt_word = "首选点"
+    else:
+        spot, dist_m, bearing = primary
+        alt_entry = backup
+        title_prefix = "最近藏身点"
+        lead_word = "首选"
+        alt_word = "备选点"
+    dir_label = bearing_to_direction_label(bearing)
+    session = ext.get("waypoint_session")
+    wp_ready = ext.get("waypoint_ready") is True
+    wp_token: str | None = None
+    if allow_waypoint and wp_ready and isinstance(session, str) and _HEX32_SESSION_RE.fullmatch(session):
+        try:
+            wp_token = request_mission_evasion_waypoint(session, spot.x, spot.y, waypoint_dir=waypoint_dir)
+        except (OSError, ValueError):
+            wp_token = None
+    if wp_token:
+        wp_note = "已发送地图导航请求（待游戏回执确认）；也可先沿方向驶入遮蔽处等星标熄灭。"
+    elif not allow_waypoint and unverified_scope_note:
+        wp_note = "当前请求未校验有效游戏会话，仅提供方向指引，未写入地图导航。"
+    elif not allow_waypoint:
+        wp_note = "当前仅提供方向指引，未写入地图导航；如需设地图导航，请说「帮我导航到最近藏身点」或「换一个躲避点」。"
+    else:
+        wp_note = "请沿方向驶入遮蔽处等星标熄灭。"
+    hint_tail = f"（{spot.entry_hint}）" if spot.entry_hint else ""
+    alt_note = ""
+    if alt_entry is not None:
+        a_spot, a_dist, a_bearing = alt_entry
+        alt_note = f" {alt_word}：{bearing_to_direction_label(a_bearing)}约 {a_dist:.0f} 米的「{a_spot.name}」。"
+    hint_dict = {
+        "game_id": "gta5",
+        "title": f"{title_prefix} · {spot.name}",
+        "body": f"推荐{lead_word}在{dir_label}约 {dist_m:.0f} 米的「{spot.name}」{hint_tail}。{wp_note}{alt_note}",
+        "direction_deg": round(bearing, 1),
+        "ttl_sec": 14,
+    }
+    return hint_dict, spot, dist_m, bearing, wp_token
 
 
 def _format_wheel_ids_zh(wheel_ids: tuple[int, ...] | None) -> str:
@@ -1270,28 +1577,38 @@ def recommend_evasion(
     )
     foot_searching = phase == "on_foot_evasion" and norm.stars_flashing is True
     foot_pressure = has_sweep or (nearest_police_m is not None and nearest_police_m <= 70.0)
-    can_move_to_cover = phase in ("actively_tracked", "breaking_los", "re_exposed") or (
-        phase == "on_foot_evasion" and not foot_searching
-    )
     cover = None
+    backup_cover = None
     if (
-        use_legacy_spot_navigation and spots and can_move_to_cover
+        use_legacy_spot_navigation and spots and phase not in ("clear", "telemetry_unavailable")
         and not active_constraints.suppress_general_evasion
         and not active_constraints.preserve_allies
         and (norm.in_vehicle is True or not active_constraints.preserve_vehicle)
     ):
-        cover = _select_nearby_cover(norm, spots, previous_spot_id, compromised_spot_ids, has_heli)
+        cover, backup_cover = _select_evasion_spots(
+            norm, spots, previous_spot_id, compromised_spot_ids, has_heli
+        )
     cover_spot, cover_distance, nav_bearing = cover or (None, None, escape_bearing)
+    backup_spot, backup_distance, backup_bearing = backup_cover or (None, None, None)
     direction_label = bearing_to_direction_label(nav_bearing) if nav_bearing is not None else None
+    backup_dir_label = bearing_to_direction_label(backup_bearing) if backup_bearing is not None else None
 
     arrow = "NAV" if nav_bearing is not None else "NONE"
+    holding_cover = bool(
+        cover_spot is not None
+        and cover_distance is not None
+        and cover_distance <= cover_spot.trigger_radius_m
+        and ((phase == "police_searching" and not searching_pressure) or (foot_searching and not foot_pressure))
+    )
     if phase == "prepare_stop_and_exit" or (
         phase == "vehicle_critical" and (norm.is_vehicle_on_fire is True or norm.is_vehicle_upside_down is True)
     ):
         arrow = "BAIL"
     elif phase == "vehicle_critical":
         arrow = "CAUTION"
-    elif (phase == "police_searching" and not (searching_pressure or just_lost)) or (foot_searching and not foot_pressure):
+    elif holding_cover or (
+        cover_spot is None and ((phase == "police_searching" and not (searching_pressure or just_lost)) or (foot_searching and not foot_pressure))
+    ):
         arrow = "HOLD"
 
     if phase == "telemetry_unavailable":
@@ -1459,8 +1776,18 @@ def recommend_evasion(
         priority = 70
         banner = f"{norm.wanted_level}星被目击 · 变向切视线"
 
-    if cover_spot:
-        primary = f"向{direction_label}的「{cover_spot.name}」靠近（约 {cover_distance:.0f} 米），借沿途拐角切断视线。"
+    if cover_spot and phase not in ("vehicle_critical", "prepare_stop_and_exit"):
+        backup_txt = (
+            f" 备选②：{backup_dir_label}约 {backup_distance:.0f} 米「{backup_spot.name}」。"
+            if backup_spot is not None and backup_dir_label is not None and backup_distance is not None
+            else ""
+        )
+        if holding_cover:
+            primary = f"已进入「{cover_spot.name}」掩蔽区内！保持隐蔽等待星标熄灭；若警方逼近立即撤离。{backup_txt}".strip()
+        elif cover_distance is not None and cover_distance <= cover_spot.trigger_radius_m:
+            primary = f"已接近「{cover_spot.name}」，往深处避开警车扇形视野！{backup_txt}".strip()
+        else:
+            primary = f"向{direction_label}的「{cover_spot.name}」靠近（约 {cover_distance:.0f} 米），借沿途拐角切断视线。{backup_txt}".strip()
         short = primary
 
     pack_tip = live_wanted_tip(norm, active_constraints, arrow, cover_spot.category if cover_spot else None)
@@ -1495,8 +1822,19 @@ def recommend_evasion(
     if phase != "telemetry_unavailable":
         cmd = _build_command_payload_tactical(
             arrow, cover_spot.name if cover_spot else banner, ts_ms, nav_bearing,
-            cover_spot if norm.in_vehicle is True else None,
+            cover_spot if (cover_spot and norm.in_vehicle is True) else None,
         )
+        if backup_spot is not None:
+            cmd["backup_spot"] = {
+                "spot_id": backup_spot.spot_id,
+                "name": backup_spot.name,
+                "x": backup_spot.x,
+                "y": backup_spot.y,
+                "z": backup_spot.z,
+                "distance_m": backup_distance,
+                "bearing_deg": backup_bearing,
+                "direction_label": backup_dir_label,
+            }
     hud_hint = {
         "game_id": "gta5",
         "hint_level": hint_level,
@@ -1523,10 +1861,13 @@ def recommend_evasion(
         detail_instruction=detail,
         hint_level=hint_level,
         recommended_spot=cover_spot,
-        backup_spot=None,
+        backup_spot=backup_spot,
         distance_m=cover_distance if cover_spot else (round(nearest_police_m, 1) if nearest_police_m is not None else None),
         relative_bearing_deg=nav_bearing,
         direction_label=direction_label,
+        backup_distance_m=backup_distance,
+        backup_bearing_deg=backup_bearing,
+        backup_direction_label=backup_dir_label,
         escape_bearing_deg=escape_bearing,
         escape_direction_label=escape_dir_label,
         hold_cover_elapsed_sec=round(searching_elapsed_sec, 1) if searching_elapsed_sec is not None else None,
@@ -1571,6 +1912,25 @@ class EvasionTracker:
         self._last_in_vehicle: bool | None = None
         self.estimated_speed_mps: float | None = None
         self._police_dist_history: deque[tuple[int, float]] = deque(maxlen=6)
+        self._compromised_until_ms: dict[str, int] = {}
+        self._at_spot_exposed_since_ms: tuple[str, int] | None = None
+
+    def mark_spot_compromised(self, spot_id: str, now_ms: int | None = None, duration_ms: int = 45_000) -> None:
+        if not spot_id:
+            return
+        ts_ms = now_ms if now_ms is not None else int(time.time() * 1000)
+        self._compromised_until_ms[spot_id] = ts_ms + max(5_000, int(duration_ms))
+        if self.previous_spot_id == spot_id:
+            self.previous_spot_id = None
+        if self._at_spot_exposed_since_ms and self._at_spot_exposed_since_ms[0] == spot_id:
+            self._at_spot_exposed_since_ms = None
+
+    def active_compromised_spot_ids(self, now_ms: int | None = None) -> set[str]:
+        ts_ms = now_ms if now_ms is not None else int(time.time() * 1000)
+        self._compromised_until_ms = {
+            sid: exp for sid, exp in self._compromised_until_ms.items() if exp > ts_ms
+        }
+        return set(self._compromised_until_ms.keys())
 
     def reset(self) -> None:
         self.previous_spot_id = None
@@ -1588,6 +1948,8 @@ class EvasionTracker:
         self._last_in_vehicle = None
         self.estimated_speed_mps = None
         self._police_dist_history.clear()
+        self._compromised_until_ms.clear()
+        self._at_spot_exposed_since_ms = None
 
     def _update_velocity(self, norm: NormalizedTelemetry, ts_ms: int) -> float | None:
         if norm.speed_mps is not None:
@@ -1660,6 +2022,39 @@ class EvasionTracker:
             else None
         )
 
+        # Auto-blacklist compromised/swarmed spots so the player always gets a fresh route
+        self._compromised_until_ms = {
+            sid: exp for sid, exp in self._compromised_until_ms.items() if exp > ts_ms
+        }
+        if (norm.wanted_level or 0) > 0 and self.previous_spot_id and self.spots:
+            prev_spot = next((s for s in self.spots if s.spot_id == self.previous_spot_id), None)
+            if prev_spot is not None:
+                police_at_spot = any(math.hypot(prev_spot.x - t.x, prev_spot.y - t.y) <= 55.0 for t in norm.threats)
+                player_dist_spot = (
+                    math.hypot(prev_spot.x - norm.px, prev_spot.y - norm.py)
+                    if norm.px is not None and norm.py is not None
+                    else None
+                )
+                exposed_near_spot = (
+                    player_dist_spot is not None
+                    and player_dist_spot <= max(55.0, prev_spot.trigger_radius_m + 20.0)
+                    and (norm.in_sight is True or self.last_phase == "re_exposed")
+                )
+                stayed_exposed = False
+                if (
+                    player_dist_spot is not None
+                    and player_dist_spot <= prev_spot.trigger_radius_m
+                    and norm.stars_flashing is False
+                ):
+                    if self._at_spot_exposed_since_ms and self._at_spot_exposed_since_ms[0] == prev_spot.spot_id:
+                        stayed_exposed = (ts_ms - self._at_spot_exposed_since_ms[1]) >= 10_000
+                    else:
+                        self._at_spot_exposed_since_ms = (prev_spot.spot_id, ts_ms)
+                else:
+                    self._at_spot_exposed_since_ms = None
+                if police_at_spot or exposed_near_spot or stayed_exposed:
+                    self.mark_spot_compromised(prev_spot.spot_id, now_ms=ts_ms, duration_ms=35_000)
+
         candidate = recommend_evasion(
             telemetry=telemetry,
             spots=self.spots,
@@ -1669,6 +2064,7 @@ class EvasionTracker:
             hud_ttl_sec=hud_ttl_sec,
             speed_mps=speed_mps,
             previous_spot_id=self.previous_spot_id,
+            compromised_spot_ids=set(self._compromised_until_ms.keys()),
             telemetry_stale=telemetry_stale,
             constraints=constraints,
             was_searching=was_searching,
@@ -1731,9 +2127,13 @@ class EvasionTracker:
                         detail_instruction=kept.detail_instruction,
                         hint_level=hint_level,
                         recommended_spot=candidate.recommended_spot,
+                        backup_spot=candidate.backup_spot,
                         distance_m=candidate.distance_m,
                         relative_bearing_deg=candidate.relative_bearing_deg,
                         direction_label=candidate.direction_label,
+                        backup_distance_m=candidate.backup_distance_m,
+                        backup_bearing_deg=candidate.backup_bearing_deg,
+                        backup_direction_label=candidate.backup_direction_label,
                         escape_bearing_deg=candidate.escape_bearing_deg,
                         escape_direction_label=candidate.escape_direction_label,
                         hold_cover_elapsed_sec=candidate.hold_cover_elapsed_sec,

@@ -91,6 +91,7 @@ class KnowledgePackConfig(BaseModel):
             "puzzle",
         ]
     )
+    currency_names: dict[str, str] = Field(default_factory=dict)
     collectible_kind_labels: dict[str, str] = Field(default_factory=dict)
     elite_max_health_threshold: float | None = None
     poi_location_exclusions: list[str] = Field(default_factory=list)

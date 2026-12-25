@@ -90,20 +90,20 @@ class TestAuto(unittest.TestCase):
         return self.auto.tick(self.frame, None, busy=busy, reading=reading)
 
     def test_period_stuck_and_dedup(self):
-        for t in range(60):
+        for t in range(120):
             self.tick(t)
         self.assertEqual(self.reasons, [])
-        self.tick(60)
-        self.assertIn("入口", self.tick(61).body)
+        self.tick(120)
+        self.assertIn("入口", self.tick(121).body)
         self.frame = telemetry("assassin_bus")
-        for t in range(62, 109):
+        for t in range(122, 213):
             self.assertIsNone(self.tick(t))
-        self.assertEqual(self.reasons[:3], ["freeroam","mission","mission"])
-        self.assertIn("卡关", self.reasons[3])
+        self.assertEqual(self.reasons[:2], ["freeroam", "mission"])
+        self.assertIn("卡关", self.reasons[2])
         self.frame = telemetry()
-        self.tick(109)
+        self.tick(213)
         self.assertEqual(self.auto.watch.rebound, "VAP")
-        self.assertEqual(self.auto.due, 124)
+        self.assertEqual(self.auto.due, 233)
 
     def test_manual_scan_and_pause(self):
         self.tick(0)
@@ -191,7 +191,7 @@ class TestAuto(unittest.TestCase):
         controller._loop = Mock()
         self.clock.return_value = 1
         controller._on_telemetry(self.frame)
-        self.assertEqual(controller._auto.due, 61)
+        self.assertEqual(controller._auto.due, 121)
         controller._on_quick_ask_submitted("盯盘","direction","",False)
         self.assertTrue(controller._auto.forced)
         controller._loop = None
@@ -304,3 +304,27 @@ class TestVision(unittest.IsolatedAsyncioTestCase):
                 patch.object(screen_capture.ImageGrab, "grab") as grab:
             self.assertFalse(ScreenCaptureService().capture_foreground("gta5").ok)
             grab.assert_not_called()
+
+    async def test_analyze_uses_fast_mode_and_dynamic_resolution(self):
+        with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient"):
+            auto = AutoAnalyzer()
+        auto.capture.capture_foreground = Mock(return_value=CapturedFrame(ok=True, source="game_window", image_base64="test"))
+        auto.client.chat = AsyncMock(return_value=SimpleNamespace(content='{"page":"game","hint":""}'))
+
+        await auto.analyze("test", "")
+        chat_kwargs = auto.client.chat.call_args.kwargs
+        self.assertEqual(auto.capture.max_dim, 1280)
+        self.assertEqual(auto.capture.jpeg_quality, 80)
+        self.assertTrue(chat_kwargs.get("fast"))
+        self.assertLessEqual(chat_kwargs.get("max_tokens", 9999), 512)
+
+        auto.capture.capture_foreground.reset_mock()
+        auto.client.chat.reset_mock()
+        auto.command("盯盘")
+        await auto.analyze("test", "")
+        chat_kwargs_market = auto.client.chat.call_args.kwargs
+        self.assertEqual(auto.capture.max_dim, 1920)
+        self.assertEqual(auto.capture.jpeg_quality, 90)
+        self.assertTrue(chat_kwargs_market.get("fast"))
+        self.assertLessEqual(chat_kwargs_market.get("max_tokens", 9999), 512)
+

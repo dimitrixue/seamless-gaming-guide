@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import os
 from pathlib import Path
 import time
-from typing import Any, Literal
+from typing import Any, AsyncIterator, Literal
 
 import aiohttp
 from dotenv import load_dotenv
@@ -73,10 +75,42 @@ class OpenAICompatibleLlmClient:
 
     def __init__(self, config: LlmConfig | None = None) -> None:
         self.config = config or load_llm_config()
+        self._sessions: dict[asyncio.AbstractEventLoop, aiohttp.ClientSession] = {}
 
     @property
     def is_configured(self) -> bool:
         return bool(self.config.api_key)
+
+    def _get_session(self) -> aiohttp.ClientSession:
+        loop = asyncio.get_running_loop()
+        stale = [lp for lp, sess in self._sessions.items() if lp.is_closed() or sess.closed]
+        for lp in stale:
+            self._sessions.pop(lp, None)
+        session = self._sessions.get(loop)
+        if session is None or session.closed:
+            timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
+            session = aiohttp.ClientSession(timeout=timeout)
+            self._sessions[loop] = session
+        return session
+
+    async def aclose(self) -> None:
+        sessions = list(self._sessions.values())
+        self._sessions.clear()
+        for session in sessions:
+            if not session.closed:
+                await session.close()
+
+    def _auth_headers(self) -> dict[str, str]:
+        return {
+            "Authorization": f"Bearer {self.config.api_key}",
+            "Content-Type": "application/json",
+        }
+
+    def _tts_endpoint(self) -> str:
+        base = self.config.base_url.rstrip("/")
+        if base.endswith("/v1"):
+            return base + "/tools/tts"
+        return base + "/v1/tools/tts"
 
     async def chat(
         self,
@@ -86,12 +120,13 @@ class OpenAICompatibleLlmClient:
         reasoning_effort: str | None = None,
         max_tokens: int | None = None,
         temperature: float | None = None,
+        fast: bool = False,
     ) -> LlmResponse:
         if not self.config.api_key:
             raise LlmClientError("DEEPSEEK_API_KEY is not configured")
 
         endpoint = self.config.base_url.rstrip("/") + "/chat/completions"
-        effort = reasoning_effort if reasoning_effort is not None else self.config.reasoning_effort
+        effort = None if fast else (reasoning_effort if reasoning_effort is not None else self.config.reasoning_effort)
         payload: dict[str, Any] = {
             "model": self.config.model,
             "messages": messages,
@@ -100,19 +135,18 @@ class OpenAICompatibleLlmClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
-        if effort:
+        if fast:
+            payload["thinking"] = {"type": "disabled"}
+        elif effort:
             payload["reasoning_effort"] = effort
 
-        headers = {
-            "Authorization": f"Bearer {self.config.api_key}",
-            "Content-Type": "application/json",
-        }
+        headers = self._auth_headers()
         timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
 
         t0 = time.perf_counter()
         try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                data = await self._post_with_retry(session, endpoint, headers, payload)
+            session = self._get_session()
+            data = await self._post_with_retry(session, endpoint, headers, payload, timeout=timeout)
         except LlmClientError:
             raise
         except Exception as exc:
@@ -144,19 +178,160 @@ class OpenAICompatibleLlmClient:
             total_tokens=int(usage.get("total_tokens") or 0),
         )
 
+    async def chat_stream(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        max_tokens: int | None = None,
+        temperature: float | None = None,
+        fast: bool = True,
+    ) -> AsyncIterator[str]:
+        if not self.config.api_key:
+            raise LlmClientError("DEEPSEEK_API_KEY is not configured")
+
+        endpoint = self.config.base_url.rstrip("/") + "/chat/completions"
+        payload: dict[str, Any] = {
+            "model": self.config.model,
+            "messages": messages,
+            "max_tokens": max_tokens or 320,
+            "temperature": self.config.temperature if temperature is None else temperature,
+            "stream": True,
+        }
+        if fast:
+            payload["thinking"] = {"type": "disabled"}
+        elif self.config.reasoning_effort:
+            payload["reasoning_effort"] = self.config.reasoning_effort
+
+        headers = self._auth_headers()
+        timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
+        session = self._get_session()
+        try:
+            async with session.post(endpoint, json=payload, headers=headers, timeout=timeout) as resp:
+                if resp.status == 400 and "thinking" in payload:
+                    body_text = await resp.text()
+                    if "thinking" in body_text.lower():
+                        retry_payload = {k: v for k, v in payload.items() if k != "thinking"}
+                        async with session.post(endpoint, json=retry_payload, headers=headers, timeout=timeout) as retry_resp:
+                            if retry_resp.status >= 400:
+                                retry_err = await retry_resp.text()
+                                raise LlmClientError(f"HTTP {retry_resp.status}: {retry_err[:400]}")
+                            async for delta in self._iter_sse_deltas(retry_resp):
+                                yield delta
+                        return
+                    raise LlmClientError(f"HTTP 400: {body_text[:400]}")
+                if resp.status >= 400:
+                    err_text = await resp.text()
+                    raise LlmClientError(f"HTTP {resp.status}: {err_text[:400]}")
+                async for delta in self._iter_sse_deltas(resp):
+                    yield delta
+        except LlmClientError:
+            raise
+        except Exception as exc:
+            raise LlmClientError(f"LLM stream failed: {exc}") from exc
+
+    @staticmethod
+    async def _iter_sse_deltas(resp: aiohttp.ClientResponse) -> AsyncIterator[str]:
+        buf = b""
+        async for chunk in resp.content.iter_any():
+            buf += chunk
+            while b"\n" in buf:
+                line_bytes, buf = buf.split(b"\n", 1)
+                line = line_bytes.decode("utf-8", errors="ignore").strip()
+                if not line.startswith("data:"):
+                    continue
+                data_str = line[5:].strip()
+                if not data_str:
+                    continue
+                if data_str == "[DONE]":
+                    return
+                try:
+                    event = json.loads(data_str)
+                except json.JSONDecodeError:
+                    continue
+                choices = event.get("choices") or []
+                if not choices:
+                    continue
+                delta = choices[0].get("delta") or {}
+                piece = delta.get("content")
+                if isinstance(piece, str) and piece:
+                    yield piece
+                elif isinstance(piece, list):
+                    txt = "".join(str(p.get("text", "")) for p in piece if isinstance(p, dict))
+                    if txt:
+                        yield txt
+
+    async def synthesize(self, text: str, voice_id: str = "stella") -> AsyncIterator[bytes]:
+        if not self.config.api_key:
+            raise LlmClientError("DEEPSEEK_API_KEY is not configured")
+        cleaned = text.strip()
+        if not cleaned:
+            return
+
+        endpoint = self._tts_endpoint()
+        payload = {
+            "text": cleaned,
+            "voice_id": voice_id,
+            "format": "pcm",
+            "sample_rate": 24000,
+        }
+        headers = self._auth_headers()
+        timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
+        session = self._get_session()
+        header_buf = b""
+        checked_wav = False
+        try:
+            async with session.post(endpoint, json=payload, headers=headers, timeout=timeout) as resp:
+                if resp.status >= 400:
+                    err_text = await resp.text()
+                    raise LlmClientError(f"TTS HTTP {resp.status}: {err_text[:400]}")
+                async for chunk in resp.content.iter_chunked(1920):
+                    if not chunk:
+                        continue
+                    if not checked_wav:
+                        header_buf += chunk
+                        if len(header_buf) < 44 and header_buf[:4].startswith(b"R"):
+                            continue
+                        checked_wav = True
+                        if header_buf.startswith(b"RIFF") and b"WAVE" in header_buf[:16]:
+                            data_pos = header_buf.find(b"data")
+                            if data_pos != -1 and len(header_buf) >= data_pos + 8:
+                                out = header_buf[data_pos + 8 :]
+                            else:
+                                out = header_buf[44:] if len(header_buf) > 44 else b""
+                        else:
+                            out = header_buf
+                        header_buf = b""
+                        if out:
+                            yield out
+                    else:
+                        yield chunk
+                if header_buf:
+                    yield header_buf
+        except LlmClientError:
+            raise
+        except Exception as exc:
+            raise LlmClientError(f"TTS request failed: {exc}") from exc
+
     async def _post_with_retry(
         self,
         session: aiohttp.ClientSession,
         endpoint: str,
         headers: dict[str, str],
         payload: dict[str, Any],
+        *,
+        timeout: aiohttp.ClientTimeout | None = None,
     ) -> dict[str, Any]:
-        async with session.post(endpoint, json=payload, headers=headers) as resp:
-            if resp.status == 400 and "reasoning_effort" in payload:
+        async with session.post(endpoint, json=payload, headers=headers, timeout=timeout) as resp:
+            if resp.status == 400 and ("reasoning_effort" in payload or "thinking" in payload):
                 body_text = await resp.text()
-                if "reasoning_effort" in body_text.lower():
+                lower = body_text.lower()
+                retry_payload = None
+                if "thinking" in payload and "thinking" in lower:
+                    retry_payload = {k: v for k, v in payload.items() if k != "thinking"}
+                elif "reasoning_effort" in payload and "reasoning_effort" in lower:
                     retry_payload = {k: v for k, v in payload.items() if k != "reasoning_effort"}
-                    async with session.post(endpoint, json=retry_payload, headers=headers) as retry_resp:
+                if retry_payload is not None:
+                    async with session.post(endpoint, json=retry_payload, headers=headers, timeout=timeout) as retry_resp:
                         if retry_resp.status >= 400:
                             retry_err = await retry_resp.text()
                             raise LlmClientError(f"HTTP {retry_resp.status}: {retry_err[:400]}")

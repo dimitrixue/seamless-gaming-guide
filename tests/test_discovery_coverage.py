@@ -326,6 +326,32 @@ class TestDiscoveryAndCoverage(unittest.TestCase):
             self.assertTrue((tmp / "coverage_re4_remake.json").exists())
             self.assertTrue((tmp / "coverage_re4_remake_stubs.json").exists())
 
+    def test_open_world_zone_agnostic_nodes_and_across_zones_pois(self) -> None:
+        engine = FileKnowledgeEngine()
+        discovery = {
+            "game_id": "gta5",
+            "updated_at": "2026-12-22T12:00:00Z",
+            "total_frames": 100,
+            "objectives": {
+                "armenian3:stealth_house": {
+                    "text": "节外生枝",
+                    "chapters": [1],
+                    "zones": {"ROCKF": 80},
+                    "frames": 80,
+                    "last_seen": "2026-12-22T12:00:00Z",
+                }
+            },
+            "zones": {
+                "ROCKF": {"zone_name": "罗克福德山", "chapters": [1], "objective_ids": ["armenian3:stealth_house"], "frames": 80},
+                "DAVIS": {"zone_name": "戴维斯", "chapters": [1], "objective_ids": [], "frames": 20},
+            },
+            "hostiles": {},
+            "interactables": {},
+        }
+        report = build_coverage_report(engine, discovery)
+        self.assertEqual(report["objective_issues"], [])
+        self.assertEqual(report["zone_issues"], [])
+
 
 class TestDiscoveryServerEndpoint(AioHTTPTestCase):
     async def get_application(self):

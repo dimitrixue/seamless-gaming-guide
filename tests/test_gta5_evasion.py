@@ -352,6 +352,136 @@ class Gta5EvasionTests(unittest.TestCase):
             for tok in forbidden_tokens:
                 self.assertNotIn(tok, combined, f"Legacy spot token {tok!r} leaked in phase={g.phase}")
 
+    def test_continuous_dual_spot_tracking_across_searching_and_compromised_switch(self) -> None:
+        deep_tunnel = EvasionSpot("sub_deep", "机场北段地铁隧道", "subway_tunnel", 0.0, 260.0, -5.5, True, trigger_radius_m=28.0)
+        backup_tunnel = EvasionSpot("road_alt", "高架下穿隧道", "road_tunnel", 220.0, 40.0, 12.0, True, trigger_radius_m=25.0)
+        tracker = EvasionTracker(spots=[deep_tunnel, backup_tunnel], hysteresis_ms=100, prompt_cooldown_ms=100)
+
+        # Even with 32m vertical difference (street z=26 -> deep tunnel z=-5.5) and stars flashing, both spots remain populated
+        raw_searching = _raw_telemetry(
+            wanted_level=3,
+            z=26.5,
+            stars_flashing=True,
+            in_police_sight=False,
+            any_tyre_burst=True,
+            tyres_burst_count=1,
+            nearby_police=[{"kind": "cruiser", "x": -180.0, "y": -50.0, "z": 26.0}],
+        )
+        g1 = tracker.update(raw_searching, now_ms=1000, use_legacy_spot_navigation=True)
+        self.assertEqual(g1.recommended_spot, deep_tunnel)
+        self.assertEqual(g1.backup_spot, backup_tunnel)
+        self.assertIsNotNone(g1.command_payload.get("backup_spot"))
+        self.assertIn("备选②", g1.primary_action)
+
+        # When police swarm deep_tunnel and re-expose the player near Spot #1, Spot #1 is blacklisted and Spot #2 is promoted
+        raw_exposed = _raw_telemetry(
+            wanted_level=3,
+            x=0.0,
+            y=250.0,
+            z=-5.0,
+            stars_flashing=False,
+            in_police_sight=True,
+            nearby_police=[{"kind": "cruiser", "x": 10.0, "y": 255.0, "z": -5.0}],
+        )
+        g2 = tracker.update(raw_exposed, now_ms=2500, use_legacy_spot_navigation=True)
+        self.assertEqual(g2.recommended_spot, backup_tunnel)
+        self.assertNotEqual(g2.recommended_spot.spot_id, deep_tunnel.spot_id)
+
+    def test_police_los_scan_failure_preserves_unknown_and_avoids_false_searching(self) -> None:
+        # 1) Direct scan failure: wanted_level=3, in_police_sight=None, stars_flashing=None, empty police list
+        raw_scan_failed = _raw_telemetry(
+            wanted_level=3,
+            in_police_sight=None,
+            stars_flashing=None,
+            nearby_police=[],
+        )
+        g_failed = recommend_evasion(raw_scan_failed, now_ms=2000)
+        self.assertNotEqual(g_failed.phase, "police_searching")
+        self.assertEqual(g_failed.phase, "breaking_los")
+
+        # 2) Partial per-unit LOS failure: unit 1 has in_sight=False, unit 2 has in_sight=None -> must stay unknown!
+        raw_partial = _raw_telemetry(
+            wanted_level=3,
+            in_police_sight=None,
+            stars_flashing=None,
+            nearby_police=[
+                {"kind": "cruiser", "x": 80.0, "y": 40.0, "z": 10.0, "dist": 90.0, "in_sight": False, "sweep_risk": False},
+                {"kind": "officer", "x": 45.0, "y": 20.0, "z": 10.0, "dist": 50.0, "in_sight": None, "sweep_risk": False},
+            ],
+        )
+        norm_partial = normalize_telemetry(raw_partial)
+        self.assertIsNone(norm_partial.in_sight)
+        g_partial = recommend_evasion(raw_partial, now_ms=2500)
+        self.assertNotEqual(g_partial.phase, "police_searching")
+        self.assertEqual(g_partial.phase, "breaking_los")
+
+        # 3) If ANY unit confirms in_sight=True despite another unit failing LOS -> in_sight=True (actively_tracked)
+        raw_confirmed = _raw_telemetry(
+            wanted_level=3,
+            in_police_sight=None,
+            stars_flashing=None,
+            nearby_police=[
+                {"kind": "cruiser", "x": 40.0, "y": 20.0, "z": 10.0, "dist": 45.0, "in_sight": True, "sweep_risk": True},
+                {"kind": "officer", "x": 60.0, "y": 20.0, "z": 10.0, "dist": 65.0, "in_sight": None, "sweep_risk": False},
+            ],
+        )
+        norm_confirmed = normalize_telemetry(raw_confirmed)
+        self.assertIs(norm_confirmed.in_sight, True)
+        g_confirmed = recommend_evasion(raw_confirmed, now_ms=3000)
+        self.assertEqual(g_confirmed.phase, "actively_tracked")
+
+    def test_explicit_null_in_police_sight_never_infers_from_stars_flashing_true_or_false(self) -> None:
+        from games.gta5.evasion_copilot import to_unified_telemetry_frame
+
+        for flashing in (True, False):
+            raw = _raw_telemetry(wanted_level=3, stars_flashing=flashing, in_police_sight=None, nearby_police=[])
+            raw["player_status"]["in_police_sight"] = None  # explicitly present null (LOS scan failed)
+            norm_raw = normalize_telemetry(raw)
+            self.assertIsNone(norm_raw.in_sight)
+            self.assertIs(norm_raw.stars_flashing, flashing)
+
+            unified = to_unified_telemetry_frame(raw)
+            self.assertIn("in_police_sight", unified["extensions"])
+            self.assertIsNone(unified["extensions"]["in_police_sight"])
+            norm_uni = normalize_telemetry(unified)
+            self.assertIsNone(norm_uni.in_sight)
+            self.assertIs(norm_uni.stars_flashing, flashing)
+            if flashing is False:
+                g = recommend_evasion(unified, now_ms=4000)
+                self.assertEqual(g.phase, "breaking_los")
+
+    def test_find_evasion_spot_pair_exhausted_candidates_never_reselects_excluded(self) -> None:
+        from games.gta5.evasion_copilot import find_evasion_spot_pair
+
+        s1 = EvasionSpot("s1", "掩蔽点一", "subway_tunnel", 10.0, 40.0, 10.0, True)
+        s2 = EvasionSpot("s2", "掩蔽点二", "road_tunnel", 60.0, 80.0, 10.0, True)
+        p, b = find_evasion_spot_pair(0.0, 0.0, 10.0, 0.0, spots=[s1, s2], exclude_spot_ids={"s1", "s2"})
+        self.assertIsNone(p)
+        self.assertIsNone(b)
+
+    def test_round3_legacy_missing_in_police_sight_key_matches_between_raw_and_unified_frames(self) -> None:
+        from games.gta5.evasion_copilot import to_unified_telemetry_frame
+
+        for flashing, expected_legacy_in_sight in ((True, False), (False, True)):
+            # Legacy frame: "in_police_sight" key is completely ABSENT from player_status
+            legacy_raw = _raw_telemetry(wanted_level=3, stars_flashing=flashing, in_police_sight=None, nearby_police=[])
+            legacy_raw["player_status"].pop("in_police_sight", None)
+            self.assertNotIn("in_police_sight", legacy_raw["player_status"])
+
+            norm_raw = normalize_telemetry(legacy_raw)
+            unified = to_unified_telemetry_frame(legacy_raw)
+            norm_uni = normalize_telemetry(unified)
+            self.assertIs(norm_raw.in_sight, expected_legacy_in_sight)
+            self.assertIs(norm_uni.in_sight, expected_legacy_in_sight)
+            self.assertEqual(norm_raw.in_sight, norm_uni.in_sight)
+
+            # New frame: "in_police_sight" key is EXPLICITLY null -> BOTH raw and unified must keep in_sight=None
+            explicit_raw = dict(legacy_raw, player_status={**legacy_raw["player_status"], "in_police_sight": None})
+            norm_exp_raw = normalize_telemetry(explicit_raw)
+            norm_exp_uni = normalize_telemetry(to_unified_telemetry_frame(explicit_raw))
+            self.assertIsNone(norm_exp_raw.in_sight)
+            self.assertIsNone(norm_exp_uni.in_sight)
+
 
 if __name__ == "__main__":
     unittest.main()

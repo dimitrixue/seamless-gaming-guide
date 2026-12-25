@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import sys
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
@@ -18,10 +19,40 @@ def guide_scope(frame: TelemetryFrame | None) -> str | None:
     return scope if isinstance(scope, str) and scope else None
 
 
+def safe_print(
+    *args: Any,
+    sep: str = " ",
+    end: str = "\n",
+    file: Any = None,
+    flush: bool = False,
+) -> None:
+    """Print log lines safely on narrow-encoding streams (e.g. Windows cp1252).
+
+    Preserves exact Unicode text on UTF-8 streams, degrades only UnicodeEncodeError
+    with backslashreplace on narrow streams, and lets all other exceptions propagate.
+    """
+    stream = sys.stdout if file is None else file
+    if stream is None:
+        return
+    text = sep.join(str(a) for a in args)
+    try:
+        print(text, end=end, file=stream, flush=flush)
+    except UnicodeEncodeError:
+        enc = getattr(stream, "encoding", None) or "ascii"
+        try:
+            safe_text = text.encode(enc, errors="backslashreplace").decode(enc, errors="replace")
+            safe_end = end.encode(enc, errors="backslashreplace").decode(enc, errors="replace")
+        except LookupError:
+            safe_text = text.encode("ascii", errors="backslashreplace").decode("ascii")
+            safe_end = end.encode("ascii", errors="backslashreplace").decode("ascii")
+        print(safe_text, end=safe_end, file=stream, flush=flush)
+
+
 class LocalAdvisory(BaseModel):
     """Current, game-specific advice that can be displayed without a model call."""
 
     title: str
+    title_direction: str | None = None
     direction: str
     approach: str
     walkthrough: str
@@ -29,6 +60,7 @@ class LocalAdvisory(BaseModel):
     source_ref: str | None = None
     reminder: str | None = None
     reminder_title: str | None = None
+    reminder_kind: str | None = None
 
     @classmethod
     def from_frame(cls, frame: TelemetryFrame | None) -> LocalAdvisory | None:
@@ -41,8 +73,9 @@ class LocalAdvisory(BaseModel):
         return None
 
     def hint(self, game_id: str, level: HintLevel) -> HudHint:
+        chosen_title = (self.title_direction or self.title) if level == "direction" else self.title
         return HudHint(
-            game_id=game_id, hint_level=level, title=self.title, body=getattr(self, level),
+            game_id=game_id, hint_level=level, title=chosen_title, body=getattr(self, level),
             direction_deg=self.direction_deg,
             source_ref=self.source_ref if level == "walkthrough" else None,
         )
@@ -60,6 +93,9 @@ class GuideRequest:
     image_base64: str | None = None
     session_id: str | None = None
     push_to_hud: bool = False
+    voice: bool = False
+    recent_hud_hint: str | None = None
+    expected_guide_scope: str | None = None
 
 
 class ScreenPerceptionProtocol(Protocol):

@@ -15,12 +15,13 @@ from pydantic import ValidationError as PydanticValidationError
 from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import GuideContextChanged, LlmGuideAgent
-from core.interfaces import GuideRequest, LocalAdvisory, guide_scope
+from core.interfaces import GuideRequest, LocalAdvisory, guide_scope, safe_print
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient, load_llm_config
 from core.models import HudHint, TelemetryFrame, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
+from core.voice import voice_socket
 
 
 HUB_KEY = web.AppKey("hub", StateHub)
@@ -64,6 +65,15 @@ def create_app(
     app[KNOWLEDGE_KEY] = knowledge_engine
     app[SCREEN_CAPTURE_KEY] = screen_service
     app[GUIDE_AGENT_KEY] = agent
+
+    async def _close_llm_client(_app: web.Application) -> None:
+        if hasattr(agent.llm_client, "aclose"):
+            try:
+                await agent.llm_client.aclose()
+            except Exception:
+                pass
+
+    app.on_cleanup.append(_close_llm_client)
     discovery: DiscoveryRecorder | None = None
     if discovery_dir is not None:
         discovery = DiscoveryRecorder(discovery_dir)
@@ -91,7 +101,7 @@ def create_app(
             return
         try:
             for msg in discovery.record(frame):
-                print(f"[discovery] {msg}", flush=True)
+                safe_print(f"[discovery] {msg}", flush=True)
         except Exception:
             pass
 
@@ -115,13 +125,22 @@ def create_app(
         return validate_telemetry_dict(frame.model_dump(mode="json"))
 
     async def _ingest(frame: TelemetryFrame) -> list[dict[str, Any]]:
+        adapter = push_adapters.get(frame.game_id)
+        if adapter is not None:
+            adapter.observe_frame(frame)
         agent.observe_frame(frame)
         current = LocalAdvisory.from_frame(frame)
         previous = LocalAdvisory.from_frame(state_hub.latest_frames.get(frame.game_id))
         events = await state_hub.ingest(frame)
         _record_discovery(frame)
         if current and current.reminder and (previous is None or current.reminder != previous.reminder):
-            hint = HudHint(game_id=frame.game_id, title=current.reminder_title or current.title, body=current.reminder, ttl_sec=10)
+            hint = HudHint(
+                game_id=frame.game_id,
+                title=current.reminder_title or current.title,
+                body=current.reminder,
+                ttl_sec=10,
+                kind=current.reminder_kind,
+            )
             await state_hub.publish_hud_hint(hint.model_dump(mode="json"))
         return events
 
@@ -146,7 +165,9 @@ def create_app(
         # Check both sides of the await. A queued client request can already
         # belong to a previous save, even before the model starts.
         scope = guide_scope(frame)
-        if "guide_scope" in payload and payload["guide_scope"] != scope:
+        raw_scope = payload.get("guide_scope")
+        has_nonempty_scope = isinstance(raw_scope, str) and bool(raw_scope.strip())
+        if has_nonempty_scope and raw_scope != scope:
             raise GuideContextChanged()
         result = await operation(guide_req, frame)
         post_frame = _live_guide_frame(guide_req.game_id, allow_paused_scope=scope)
@@ -291,10 +312,12 @@ def create_app(
         )
 
         raw_scope = payload.get("guide_scope")
-        frame = _live_guide_frame(
-            str(game_id),
-            allow_paused_scope=raw_scope if isinstance(raw_scope, str) else None,
-        )
+        paused_scope = raw_scope if isinstance(raw_scope, str) and raw_scope.strip() else None
+
+        def _latest_ask_frame() -> TelemetryFrame | None:
+            return _live_guide_frame(str(game_id), allow_paused_scope=paused_scope)
+
+        frame = _latest_ask_frame()
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -306,9 +329,15 @@ def create_app(
             image_base64=payload.get("image_base64"),
             session_id=payload.get("session_id"),
             push_to_hud=bool(payload.get("push_to_hud")),
+            expected_guide_scope=raw_scope if isinstance(raw_scope, str) else None,
         )
         try:
-            answer = await _run_guide(payload, guide_req, frame, agent.ask)
+            answer = await _run_guide(
+                payload,
+                guide_req,
+                frame,
+                lambda req, fr: agent.ask(req, fr, frame_provider=_latest_ask_frame),
+            )
         except GuideContextChanged:
             return _context_changed()
         if guide_req.push_to_hud:
@@ -331,7 +360,7 @@ def create_app(
             "enemy_tactics": [e.model_dump(mode="json") for e in answer.enemy_tactics],
             "cached": False,
         }
-        print(
+        safe_print(
             f"[guide] source={log_entry['source']} level={log_entry['hint_level']} "
             f"used_screen={log_entry['used_screen']} title={log_entry['title']!r} "
             f"latency={log_entry['latency_ms']}ms tokens={log_entry['total_tokens']}",
@@ -405,7 +434,7 @@ def create_app(
             "cached": False,
         }
         fallback_note = f" fallback={bundle.fallback_reason}" if bundle.fallback_used else ""
-        print(
+        safe_print(
             f"[guide_bundle] source={log_entry['source']} used_screen={log_entry['used_screen']} "
             f"title={log_entry['title']!r} latency={log_entry['latency_ms']}ms "
             f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}{fallback_note}",
@@ -438,7 +467,7 @@ def create_app(
             "enemy_tactics": payload.get("enemy_tactics") or [],
             "cached": bool(payload.get("cached", True)),
         }
-        print(
+        safe_print(
             f"[guide_log] source={entry['source']} level={entry['hint_level']} "
             f"cached={entry['cached']} title={entry['title']!r}",
             flush=True,
@@ -538,6 +567,7 @@ def create_app(
             web.post("/api/v1/screen/capture", handle_screen_capture),
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
+            web.get("/ws/voice", voice_socket),
         ]
     )
     return app

@@ -15,20 +15,38 @@ from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget
 from core.poi_matcher import CollectibleNavSnapshot, PoiEntry
 
 
-def request_waypoint(session: str, point: PoiEntry) -> str:
+def write_waypoint_coords(
+    session: str,
+    x: float,
+    y: float,
+    *,
+    allow_mission: bool = False,
+) -> str:
     if not re.fullmatch(r"[a-f0-9]{32}", session):
         raise ValueError("Invalid waypoint session")
     token = uuid4().hex
     destination = Path(tempfile.gettempdir()) / f"sgg-waypoint-{session}.json"
     temp = destination.with_suffix(f".{token}.tmp")
-    payload = dict(id=token, session=session, created_ms=time.time_ns() // 1_000_000,
-                   x=point.position.x, y=point.position.y)
+    payload: dict[str, object] = {
+        "id": token,
+        "session": session,
+        "created_ms": time.time_ns() // 1_000_000,
+        "x": round(float(x), 3),
+        "y": round(float(y), 3),
+        "explicit_request": True,
+    }
+    if allow_mission:
+        payload["allow_mission"] = True
     try:
         temp.write_text(json.dumps(payload, allow_nan=False), encoding="utf-8")
         temp.replace(destination)
     finally:
         temp.unlink(missing_ok=True)
     return token
+
+
+def request_waypoint(session: str, point: PoiEntry) -> str:
+    return write_waypoint_coords(session, point.position.x, point.position.y)
 
 
 class WaypointPicker(QDialog):

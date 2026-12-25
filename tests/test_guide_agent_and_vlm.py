@@ -114,6 +114,8 @@ class TestGuideAgentAndVlm(unittest.IsolatedAsyncioTestCase):
             REPO_ROOT / "core" / "coverage.py",
             REPO_ROOT / "core" / "skeleton.py",
             REPO_ROOT / "core" / "guide_ingestor.py",
+            REPO_ROOT / "core" / "voice.py",
+            REPO_ROOT / "core" / "voice_audio.py",
         ]
         for path in core_files:
             content = path.read_text(encoding="utf-8").lower()

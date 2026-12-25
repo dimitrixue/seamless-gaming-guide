@@ -62,6 +62,19 @@ def read_live_position(server_url: str = "http://127.0.0.1:17890") -> tuple[floa
     return None
 
 
+def read_live_session(server_url: str = "http://127.0.0.1:17890") -> str | None:
+    try:
+        with urllib.request.urlopen(f"{server_url.rstrip('/')}/api/v1/state/gta5", timeout=1.5) as resp:
+            data = json.load(resp)
+        ext = (data.get("extensions") or (data.get("frame") or {}).get("extensions") or {})
+        sid = ext.get("source_session") or ext.get("waypoint_session")
+        if isinstance(sid, str) and sid.strip():
+            return sid.strip()
+    except (OSError, ValueError, urllib.error.URLError):
+        pass
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -73,7 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.activate:
-        activate_long_stretch_escape()
+        sid = read_live_session(args.server)
+        if not sid:
+            print("[错误] 无法获取当前游戏会话标识，请先启动游戏与引路人服务后再激活撤离引导。", flush=True)
+            return 1
+        activate_long_stretch_escape(source_session=sid)
         print(f"已启动《误入陷阱》固定撤离路线引导 -> {CONTROL_STATE_PATH}", flush=True)
         return 0
     if args.deactivate:
@@ -96,7 +113,11 @@ def main(argv: list[str] | None = None) -> int:
         if choice == "q":
             break
         if choice == "g":
-            activate_long_stretch_escape()
+            sid = read_live_session(args.server)
+            if not sid:
+                print("[错误] 无法获取当前游戏会话标识，请先确认游戏和引路人服务正在运行。", flush=True)
+                continue
+            activate_long_stretch_escape(source_session=sid)
             print("[OK] 已启动固定撤离路线引导（游戏内亦可按 F9 输入「启动撤离」）。", flush=True)
             continue
         if choice == "x":

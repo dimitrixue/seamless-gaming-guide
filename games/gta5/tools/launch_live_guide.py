@@ -108,7 +108,8 @@ def main() -> int:
     parser.add_argument("--source", type=Path, help="覆盖文件桥接的遥测位置")
     parser.add_argument("--no-hud", action="store_true")
     parser.add_argument("--no-auto-analysis", action="store_true", help="关闭后台自动识图和行情识别")
-    parser.add_argument("--exclude-from-capture", action="store_true", help="从系统截图和录屏中隐藏主浮窗和收集面板")
+    parser.add_argument("--include-in-capture", action="store_true", help="仅用于 OBS 录屏演示：允许系统截图与录屏捕获浮窗（默认关闭防 VLM 自拍）")
+    parser.add_argument("--exclude-from-capture", action="store_true", help="隐私/防自拍模式：从系统截图与录屏中隐藏浮窗（默认已开启）")
     parser.add_argument("--auto-hide", action="store_true", help="HUD 提示超时后自动隐藏（默认常驻显示）")
     parser.add_argument("--once", metavar="QUESTION")
     parser.add_argument("--screen-mode", choices=("auto", "always", "never"), default="auto")
@@ -150,7 +151,7 @@ def main() -> int:
                 if not args.no_auto_analysis and args.screen_mode != "never":
                     hud_args.append("--auto-analysis")
                     print("[gta5] 自动识图开启，前台游戏画面会发送到配置的视觉模型。托盘可暂停。", flush=True)
-                if not args.exclude_from_capture:
+                if args.include_in_capture and not args.exclude_from_capture:
                     hud_args.append("--include-in-capture")
                 if not args.auto_hide:
                     hud_args.append("--pinned")

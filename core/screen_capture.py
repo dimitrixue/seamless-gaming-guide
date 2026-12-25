@@ -436,6 +436,7 @@ class ScreenCaptureService:
         image_path: str | Path | None = None,
         image_base64: str | None = None,
         save: bool = True,
+        game_only: bool = False,
     ) -> CapturedFrame:
         if image_base64:
             try:
@@ -473,6 +474,9 @@ class ScreenCaptureService:
                     source="unavailable",
                     error=f"invalid_image_file: {exc}",
                 )
+
+        if game_only:
+            return self.capture_foreground(game_id)
 
         last_err: str | None = None
         entry = discover_manifests(self.games_dir).get(game_id) or {}

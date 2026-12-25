@@ -172,11 +172,19 @@ def write_control_state(data: dict[str, Any], path: Path = CONTROL_STATE_PATH) -
     tmp.replace(path)
 
 
-def activate_long_stretch_escape(*, state_path: Path = CONTROL_STATE_PATH) -> dict[str, Any]:
-    state = {
+def activate_long_stretch_escape(
+    *,
+    state_path: Path = CONTROL_STATE_PATH,
+    source_session: str | None = None,
+) -> dict[str, Any]:
+    cleaned_session = source_session.strip() if isinstance(source_session, str) else ""
+    if not cleaned_session:
+        raise ValueError("source_session is required to activate escape route")
+    state: dict[str, Any] = {
         "active": True,
         "route_id": "long_stretch_escape",
         "activation_id": uuid4().hex,
+        "source_session": cleaned_session,
         "updated_at": time.time(),
     }
     write_control_state(state, path=state_path)
@@ -209,6 +217,7 @@ class LongStretchEscapeTracker:
         self.state_path = state_path
         self.active = False
         self.activation_id: str | None = None
+        self.bound_session: str | None = None
         self.waypoints: list[dict[str, Any]] = []
         self.waypoint_index: int = 0
         self.saw_wanted: bool = False
@@ -219,15 +228,23 @@ class LongStretchEscapeTracker:
     def reset(self) -> None:
         self.active = False
         self.activation_id = None
+        self.bound_session = None
         self.waypoint_index = 0
         self.saw_wanted = False
         self.cleared_at = None
+
+    def invalidate(self, *, deactivate_file: bool = True) -> None:
+        """Clear active authorization and deactivate persisted state file so stale reloads cannot re-arm it."""
+        self.reset()
+        if deactivate_file and self.state_path.is_file():
+            deactivate_long_stretch_escape(state_path=self.state_path)
+            self._last_state_mtime = self.state_path.stat().st_mtime if self.state_path.is_file() else -1.0
 
     def _reload_waypoints(self) -> None:
         data = load_escape_route(self.route_path, self.default_route_path)
         self.waypoints = [wp for wp in data.get("waypoints", []) if isinstance(wp, dict) and "x" in wp and "y" in wp]
 
-    def sync_external_control(self) -> None:
+    def sync_external_control(self, *, current_session: str | None = None) -> None:
         state_mtime = self.state_path.stat().st_mtime if self.state_path.is_file() else -1.0
         route_mtime = self.route_path.stat().st_mtime if self.route_path.is_file() else -1.0
 
@@ -235,10 +252,18 @@ class LongStretchEscapeTracker:
             self._last_state_mtime = state_mtime
             state = read_control_state(self.state_path)
             if state.get("active") is True:
+                state_session = state.get("source_session")
+                cleaned_state_sess = state_session.strip() if isinstance(state_session, str) else ""
+                cleaned_cur_sess = current_session.strip() if isinstance(current_session, str) else ""
+                # Legacy/sessionless state files or mismatched sessions MUST NEVER bind to a new session.
+                if not cleaned_state_sess or not cleaned_cur_sess or cleaned_state_sess != cleaned_cur_sess:
+                    self.invalidate(deactivate_file=True)
+                    return
                 new_id = str(state.get("activation_id") or state.get("updated_at") or "active")
                 if not self.active or new_id != self.activation_id:
                     self.active = True
                     self.activation_id = new_id
+                    self.bound_session = cleaned_state_sess
                     self.waypoint_index = 0
                     self.saw_wanted = False
                     self.cleared_at = None
@@ -247,6 +272,12 @@ class LongStretchEscapeTracker:
                     return
             else:
                 self.reset()
+                return
+
+        if self.active:
+            cleaned_cur_sess = current_session.strip() if isinstance(current_session, str) else ""
+            if not self.bound_session or not cleaned_cur_sess or cleaned_cur_sess != self.bound_session:
+                self.invalidate(deactivate_file=True)
                 return
 
         if self.active and route_mtime != self._last_route_mtime:
