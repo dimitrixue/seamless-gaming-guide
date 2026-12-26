@@ -2337,7 +2337,11 @@ class HudAppController(QObject):
         act_hk.triggered.connect(self._open_hotkey_settings)
 
         voice_menu = QMenu("语音设置", menu)
-        for vid, vlabel in (("stella", "音色：Stella (默认)"), ("alloy", "音色：Alloy")):
+        for vid, vlabel in (
+            ("stella", "音色：Stella (默认)"),
+            ("tide", "音色：Tide"),
+            ("local", "音色：本地"),
+        ):
             act_v = QAction(vlabel, voice_menu)
             act_v.setCheckable(True)
             act_v.setChecked(self._voice_settings.voice_id == vid)

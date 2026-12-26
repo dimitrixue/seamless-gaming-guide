@@ -49,6 +49,28 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertEqual(report["hint_issues"], {})
         self.assertEqual(report["conflicting_bindings"], [])
 
+    def test_combat_signals_and_missing_player_state(self):
+        adapter = Gta5Adapter()
+        for status, expected in (
+            ({"wanted_level": 3, "vehicle": "Buffalo", "in_combat": False, "is_shooting": False}, True),
+            ({"wanted_level": 0, "in_combat": False, "is_shooting": True}, True),
+            ({"wanted_level": 0}, False),
+            ({"is_shooting": False}, False),
+            ({"wanted_level": True}, None),
+            ({"wanted_level": 1.5}, None),
+            ({"wanted_level": None, "in_combat": None, "is_shooting": None}, None),
+        ):
+            with self.subTest(status=status):
+                frame = adapter.transform({
+                    "is_mission_active": False, "location": {"zone_code": "PBOX"}, "player_status": status,
+                })
+                self.assertIs(frame.session.in_combat, expected)
+                state = frame.extensions.get("player_state") or {}
+                if expected is None:
+                    self.assertNotIn("in_combat", state)
+                else:
+                    self.assertIs(state["in_combat"], expected)
+
     def test_missing_data_stays_unknown_and_wheel_ids_round_trip(self):
         adapter = Gta5Adapter()
         raw = {"is_mission_active": False, "location": {"zone_code": "PBOX"},
@@ -58,7 +80,7 @@ class Gta5AdapterTests(unittest.TestCase):
         self.assertTrue(frame.capabilities.region)
         self.assertFalse(frame.capabilities.position)
         self.assertFalse(frame.capabilities.vitals)
-        self.assertIsNone(frame.session.in_combat)
+        self.assertIs(frame.session.in_combat, False)
         self.assertEqual(frame.extensions["waypoint"], {"x": 1.0, "y": 2.0})
         self.assertEqual(frame.extensions["burst_wheel_ids"], [{"name": "0"}, {"name": "4"}])
         from games.gta5.evasion_copilot import normalize_telemetry
@@ -1718,18 +1740,18 @@ class Gta5ServerTests(AioHTTPTestCase):
             "player_status": {"hp": 100, "max_hp": 100},
         }
 
-        # 1) Combat tri-state: wanted_level=3 or is_shooting=False MUST NOT fabricate in_combat
+        # 1) Pursuit or direct combat activates concise voice guidance.
         f_wanted_unknown = adapter.transform({
             **base,
             "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "is_shooting": False},
         })
-        self.assertIsNone(f_wanted_unknown.session.in_combat)
+        self.assertIs(f_wanted_unknown.session.in_combat, True)
 
         f_wanted_false = adapter.transform({
             **base,
             "player_status": {"hp": 100, "max_hp": 100, "wanted_level": 3, "in_combat": False, "is_shooting": False},
         })
-        self.assertIs(f_wanted_false.session.in_combat, False)
+        self.assertIs(f_wanted_false.session.in_combat, True)
 
         f_combat_true = adapter.transform({
             **base,

@@ -23,7 +23,6 @@ except ImportError:  # pragma: no cover
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STREAM_VOICE_DIR = REPO_ROOT / "data" / "runtime" / "voice"
-DEFAULT_LEGACY_VOICE_PACK_DIR = REPO_ROOT / "data" / "runtime" / "voice-pack"
 
 SAMPLE_RATE_IN = 16000
 BLOCK_FRAMES_IN = 640  # 40ms @ 16kHz
@@ -40,16 +39,7 @@ def _import_sherpa_onnx() -> Any | None:
         import sherpa_onnx  # type: ignore[import-not-found]
         return sherpa_onnx
     except ImportError:
-        if DEFAULT_LEGACY_VOICE_PACK_DIR.is_dir():
-            pack_str = str(DEFAULT_LEGACY_VOICE_PACK_DIR)
-            if pack_str not in sys.path:
-                sys.path.insert(0, pack_str)
-            try:
-                import sherpa_onnx  # type: ignore[import-not-found]
-                return sherpa_onnx
-            except ImportError:
-                return None
-    return None
+        return None
 
 
 def _max_pcm_peak(pcm_bytes: bytes) -> int:
@@ -144,15 +134,12 @@ class VoiceAudio:
         server_url: str,
         *,
         stream_dir: Path | None = None,
-        legacy_pack_dir: Path | None = None,
     ) -> None:
         self.server_url = server_url.rstrip("/")
         self.stream_dir = stream_dir or DEFAULT_STREAM_VOICE_DIR
-        self.legacy_pack_dir = legacy_pack_dir or DEFAULT_LEGACY_VOICE_PACK_DIR
         self.worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="voice_audio")
         self._turn_locks: dict[int, asyncio.Lock] = {}
         self._recognizer: Any | None = None
-        self._recognizer_mode: str = "unloaded"
         self._asr_error: str | None = None
         self._asr_lock = threading.Lock()
         self._interrupted = threading.Event()
@@ -200,30 +187,10 @@ class VoiceAudio:
                         feature_dim=80,
                         enable_endpoint_detection=False,
                     )
-                    self._recognizer_mode = "online_transducer"
                     return self._recognizer
                 except Exception as exc:
                     self._asr_error = f"流式模型加载失败: {exc}"
-
-            if self.legacy_pack_dir.is_dir():
-                for model_dir in sorted(self.legacy_pack_dir.glob("sherpa-onnx-sense-voice*")):
-                    model_file = model_dir / "model.int8.onnx"
-                    tokens_file = model_dir / "tokens.txt"
-                    if model_file.is_file() and tokens_file.is_file():
-                        try:
-                            self._recognizer = sherpa.OfflineRecognizer.from_sense_voice(
-                                model=str(model_file),
-                                tokens=str(tokens_file),
-                                num_threads=2,
-                                use_itn=True,
-                                language="zh",
-                            )
-                            self._recognizer_mode = "offline_sense_voice"
-                            self._asr_error = None
-                            return self._recognizer
-                        except Exception as exc:
-                            self._asr_error = f"SenseVoice 模型加载失败: {exc}"
-            if self._asr_error is None:
+            else:
                 self._asr_error = "缺少本地 ASR 模型文件（请放入 data/runtime/voice/）"
             return None
 
@@ -238,39 +205,25 @@ class VoiceAudio:
             return ""
         self.last_error = None
         peak = 0
-        if self._recognizer_mode == "online_transducer":
-            stream = recognizer.create_stream()
-            last_text = ""
-            for block in blocks:
-                if not block:
-                    continue
-                peak = max(peak, _max_pcm_peak(block))
-                samples = _pcm_to_float_list(block)
-                stream.accept_waveform(SAMPLE_RATE_IN, samples)
-                while recognizer.is_ready(stream):
-                    recognizer.decode_stream(stream)
-                txt = str(recognizer.get_result(stream) or "").strip()
-                if txt and txt != last_text:
-                    last_text = txt
-                    if on_partial:
-                        on_partial(txt)
-            stream.input_finished()
+        stream = recognizer.create_stream()
+        last_text = ""
+        for block in blocks:
+            if not block:
+                continue
+            peak = max(peak, _max_pcm_peak(block))
+            samples = _pcm_to_float_list(block)
+            stream.accept_waveform(SAMPLE_RATE_IN, samples)
             while recognizer.is_ready(stream):
                 recognizer.decode_stream(stream)
-            final_text = str(recognizer.get_result(stream) or "").strip()
-        else:
-            pcm_buf = bytearray()
-            for block in blocks:
-                if block:
-                    peak = max(peak, _max_pcm_peak(block))
-                    pcm_buf.extend(block)
-            if peak < SILENCE_PEAK_THRESHOLD:
-                self.last_error = "没有听清或音量过低，请靠近麦克风重试"
-                return ""
-            stream = recognizer.create_stream()
-            stream.accept_waveform(SAMPLE_RATE_IN, _pcm_to_float_list(bytes(pcm_buf)))
+            txt = str(recognizer.get_result(stream) or "").strip()
+            if txt and txt != last_text:
+                last_text = txt
+                if on_partial:
+                    on_partial(txt)
+        stream.input_finished()
+        while recognizer.is_ready(stream):
             recognizer.decode_stream(stream)
-            final_text = str(getattr(stream.result, "text", "") or "").strip()
+        final_text = str(recognizer.get_result(stream) or "").strip()
 
         if peak < SILENCE_PEAK_THRESHOLD and not final_text:
             self.last_error = "没有听清或音量过低，请靠近麦克风重试"

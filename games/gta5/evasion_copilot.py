@@ -548,9 +548,11 @@ def to_unified_telemetry_frame(
     veh_raw = status.get("vehicle")
     in_vehicle = _parse_in_vehicle(veh_raw)
     veh_name, veh_hp_ratio = _parse_vehicle_name_and_hp(veh_raw)
-    wanted_level = _parse_optional_int(status.get("wanted_level"))
-    if wanted_level is None:
-        wanted_level = _parse_optional_int(raw_telemetry.get("wanted_level"))
+    wanted_level = next(
+        (value for value in (status.get("wanted_level"), raw_telemetry.get("wanted_level"))
+         if isinstance(value, int) and not isinstance(value, bool) and value >= 0),
+        None,
+    )
     protagonist = _clean_protagonist(raw_telemetry.get("protagonist"))
     speed_mps = _extract_speed_mps(status, loc)
 
@@ -620,9 +622,14 @@ def to_unified_telemetry_frame(
     raw_in_combat = _parse_optional_bool(raw_telemetry.get("in_combat"))
     is_in_cover = _parse_optional_bool(status.get("is_in_cover"))
     is_shooting = _parse_optional_bool(status.get("is_shooting"))
-    in_combat_val: bool | None = (
-        status_in_combat if status_in_combat is not None else raw_in_combat
-    )
+    if is_shooting is None:
+        is_shooting = _parse_optional_bool(raw_telemetry.get("is_shooting"))
+    in_combat_val = status_in_combat if status_in_combat is not None else raw_in_combat
+    # A pursuit needs concise voice guidance even if the driver has not fired.
+    if (wanted_level is not None and wanted_level > 0) or is_shooting is True:
+        in_combat_val = True
+    elif in_combat_val is None and (wanted_level == 0 or is_shooting is False):
+        in_combat_val = False
 
     player_state: dict[str, bool] = {}
     if in_combat_val is not None:

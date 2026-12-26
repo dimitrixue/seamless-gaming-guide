@@ -153,6 +153,8 @@ def _make_raw(
 
 def build_demo_acts() -> dict[str, ReplayAct]:
     """Build the four GTA V Story Mode replay acts using verified world coordinates."""
+    # Keep narration out of objective_text. Unmatched live text takes precedence
+    # over the local stage inferred from position, vehicle and interior here.
     s_comp = uuid4().hex
     complications = ReplayAct(
         act_id="complications",
@@ -174,7 +176,6 @@ def build_demo_acts() -> dict[str, ReplayAct]:
                     y=160.2,
                     z=67.2,
                     heading=305.0,
-                    objective_text="翻墙进入麦克家院子",
                 ),
             ),
             ReplayStep(
@@ -192,7 +193,6 @@ def build_demo_acts() -> dict[str, ReplayAct]:
                     y=181.2,
                     z=70.8,
                     heading=352.0,
-                    objective_text="潜行接近园丁并翻窗进屋",
                 ),
             ),
             ReplayStep(
@@ -210,7 +210,6 @@ def build_demo_acts() -> dict[str, ReplayAct]:
                     y=170.5,
                     z=70.6,
                     heading=245.0,
-                    objective_text="借皮卡车顶爬上低屋檐",
                 ),
             ),
             ReplayStep(
@@ -228,7 +227,6 @@ def build_demo_acts() -> dict[str, ReplayAct]:
                     y=166.3,
                     z=74.2,
                     heading=32.0,
-                    objective_text="从二楼浴室窗进入住宅",
                 ),
             ),
             ReplayStep(
@@ -247,7 +245,6 @@ def build_demo_acts() -> dict[str, ReplayAct]:
                     z=76.2,
                     heading=12.0,
                     interior_id=166657,
-                    objective_text="潜行下楼进入车库",
                 ),
             ),
         ),
@@ -876,9 +873,14 @@ def run_self_test() -> int:
                 lambda: controller._latest_frame is not None
                 and (controller._latest_frame.extensions or {}).get("mission_key") == "armenian3",
             ), "Act 1 telemetry did not arrive"
+            ext = controller._latest_frame.extensions
+            assert ext["stage_confidence"] == "confirmed" and not ext["guide_objective_pending"]
+            assert ext["guide_tier_sticky"] and ext["guidance_l1_gold"]
             controller._handle_hotkey_action("progressive_guide")
             app.processEvents()
             assert controller.hud.isVisible()
+            assert controller._cached_tier_idx == 0 and controller._cached_bundle["lock_local"]
+            assert not controller._request_in_flight
             assert "金牌" in controller.hud._title_label.text() or "节外生枝" in controller.hud._title_label.text()
             controller._handle_hotkey_action("progressive_guide")
             app.processEvents()
@@ -893,6 +895,7 @@ def run_self_test() -> int:
                 app,
                 lambda: "浴室窗" in str(((controller._latest_frame.extensions or {}).get("hud_objective_nav") or {}).get("label") or ""),
             ), "Act 1 did not advance to bathroom window landmark"
+            assert len(server.llm.calls) == 0, "Act 1 must use local guidance without LLM/VLM calls"
 
             # Act 2: Casing the Jewel Store (jewelry_setup1) -> one-shot gold vantage
             server.select_act("jewelry", step_idx=0)

@@ -15,7 +15,7 @@ python -m games.gta5.tools.audit_knowledge
 python -m core.coverage --game gta5
 
 # 实机安装与遥测环境诊断
-python games/gta5/tools/launch_live_guide.py --diagnose --game-dir "E:\LegionZone\zzzapp\steam\install\steamapps\common\Grand Theft Auto V Enhanced"
+python games/gta5/tools/launch_live_guide.py --diagnose --game-dir "<你的 GTA V 安装目录>"
 
 # 零游戏离线回放自检（答辩现场无游戏/怕断网时用）
 python -m games.gta5.tools.demo_replay --self-test
@@ -64,7 +64,7 @@ python -m games.gta5.tools.demo_replay --self-test
 | `Alt+H` / `Num 2` | **任务中**看简报与金牌红线；**自由探索**开 240 点收集列表并一键设路点 | 演示中专门强调「同一按键随场景自适应」 |
 | `Num 1` / `F8` | 强制单帧截屏分析当前画面（VLM） | 需游戏窗口在前台；过场动画期间自动暂停 |
 | `F9` | 唤出提问 / 玩家纠偏框（关闭自动归还游戏焦点） | 自由探索可问「`碎片在哪`」「`多重暗杀怎么买`」；任务中可纠偏 |
-| `F1` | 按住实时语音提问与播报（离线 SenseVoice ASR + 游戏音量压低） | 若当前 TTS 服务端不可用，会自动降级保留 HUD 文字回应 |
+| `F1` | 按住实时语音提问与播报（`sherpa-onnx` 本地流式识别 + 游戏音量压低） | 若当前 TTS 服务端不可用，会自动降级保留 HUD 文字回应 |
 | `F2` | 主提示渐隐 | 当前版本 `F2` 已用作 `fade_hud`，不再是 `F9` 框内听写键 |
 | `F10` | 显示 / 隐藏主 HUD 浮窗 | 过场动画会自动静默隐藏 |
 
@@ -74,7 +74,7 @@ python -m games.gta5.tools.demo_replay --self-test
 
 ### 0:00 – 0:25｜开场：痛点引入与产品定位（25 秒）
 
-- **画面**：切至 [版本留档](file:///D:/zzzzzEquivalent_E_Drive/work/agent/codex/game_gta/版本留档) 中已有的实机片段或停留在《节外生枝》麦克家门外（HUD 常驻角落、透明穿透不挡画面）。
+- **画面**：切至仓库上级目录 `版本留档/` 中已有的实机片段或停留在《节外生枝》麦克家门外（HUD 常驻角落、透明穿透不挡画面）。
 - **操作**：暂不切屏，直接晃动视角展示 HUD 置顶透明、鼠标不离开游戏。
 - **讲解词**：
   > 「玩 GTA V 这类开放世界单机游戏时，我们常常只想问一句话：眼前这扇门怎么进、这个碎片到底藏在哪个角落？一旦切出去翻网页攻略，既打断沉浸感，又很容易多看两行被剧透。  
@@ -149,8 +149,8 @@ python -m games.gta5.tools.demo_replay --self-test
 ## 三、录屏与现场防翻车 Checklist
 
 1. **录屏采集源**：OBS / 系统录屏必须选 **「显示器捕获 / 屏幕捕获」**，不要选「游戏窗口捕获」，否则透明独立浮窗不会被录进画面。
-2. **控场降噪**：实机演示若不想后台每 15 秒的自动识图打断节奏，启动时加上 `--no-auto-analysis`。
-3. **语音降级预期**：当前 `.env` 已配置 `DEEPSEEK_MODEL=DeepSeek-V4-Flash-Vision-Exp` 且本地离线中文 ASR 模型已就绪（`voice_model.ready() == True`）；但历史日志曾出现 `first_pcm_ms=None`，表明上游接口可能不支持 TTS 合成，现场若无声音播报属自动降级为纯文字 HUD 回应，讲解时聚焦「离线语音提问 + 文字秒回」即可，避免承诺必然发声。
+2. **控场降噪**：后台自动识图在自由探索和已确认任务阶段每 120 秒一次，待确认阶段每 45 秒一次，盯盘时每 20 秒一次。若不想打断演示，启动时加上 `--no-auto-analysis`。
+3. **语音降级预期**：演示前按根目录 `requirements.txt` 安装依赖，将 `sherpa-onnx` 流式模型放入 `data/runtime/voice/`。按住 `F1` 提问，松开发送。若 TTS 服务不可用，展示 HUD 文字回应即可。若本地识别不可用，按 `F9` 打字提问。
 4. **全量测试门禁**：已清理旧版 `core/voice_input.py` 与废弃测试，统一收口到 `core/voice.py` + `tests/test_voice.py`，全量 `python -m unittest discover -s tests -v` 与 HUD 自检均可全绿通过。
 5. **已有录屏素材复用**：父目录 `版本留档/` 里已有 `版本一v2.mp4`、`节外生枝，最新demo.mp4`、`消星demo.mp4`、`碎片搜索.mp4`、`基础任务，给出了一些建议.mp4`，可直接剪辑成 2~3 分钟集锦视频，答辩现场再搭配 `demo_replay.py` 做 1 分钟交互演示，稳妥度最高。
 6. **热键预热**：开录/上台前先按一遍 `Alt+G`、`Num 2`、`Num 1`、`F9`、`F10` 确认无冲突（日志中曾出现 `Alt+G` 降级轮询 `winerr=1409`，不影响使用但提前试按更稳）。

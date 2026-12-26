@@ -104,27 +104,28 @@ class VoiceAudioUnitTest(unittest.TestCase):
     def test_silence_detection_cancel_words_and_settings_roundtrip(self) -> None:
         va = VoiceAudio("http://127.0.0.1:17890")
         fake_rec = MagicMock()
-        fake_stream = MagicMock()
-        fake_stream.result.text = "别说了"
-        fake_rec.create_stream.return_value = fake_stream
+        fake_rec.is_ready.return_value = False
+        fake_rec.get_result.return_value = ""
         va._recognizer = fake_rec
-        va._recognizer_mode = "offline_sense_voice"
 
         # 1. Silence blocks below peak threshold reject cleanly
         self.assertEqual(va.transcribe(iter([_pcm_tone(20)])), "")
         self.assertIn("音量过低", va.last_error or "")
 
         # 2. Cancel phrase aborts without submitting
+        fake_rec.get_result.return_value = "别说了"
         self.assertEqual(va.transcribe(iter([_pcm_tone(1200)])), "")
         self.assertIn("已取消", va.last_error or "")
 
         # 3. Normal spoken question passes through
-        fake_stream.result.text = "最近藏身点在哪"
-        self.assertEqual(va.transcribe(iter([_pcm_tone(1200)])), "最近藏身点在哪")
+        fake_rec.get_result.side_effect = ["最近藏身点", "最近藏身点在哪"]
+        partials = []
+        self.assertEqual(va.transcribe(iter([_pcm_tone(1200)]), partials.append), "最近藏身点在哪")
+        self.assertEqual(partials, ["最近藏身点"])
 
         with tempfile.TemporaryDirectory() as tmp:
             cfg = Path(tmp) / "voice.json"
-            s = VoiceSettings(voice_id="alloy", duck_percent=25, auto_screen=False, reminders=False)
+            s = VoiceSettings(voice_id="tide", duck_percent=25, auto_screen=False, reminders=False)
             save_voice_settings(s, cfg)
             self.assertEqual(load_voice_settings(cfg), s)
 
@@ -477,7 +478,7 @@ class VoiceHudControllerTest(unittest.TestCase):
             "is_mission_active": False,
             "active_mission_script": "freeroam",
             "location": {"x": 0.0, "y": 0.0, "z": 70.0, "heading": 0.0},
-            "player_status": {"hp": 200, "max_hp": 200, "wanted_level": 0},
+            "player_status": {"hp": 200, "max_hp": 200},
         }
         frame_missing = adapter.transform(raw_missing)
         self.assertIsNone(frame_missing.session.in_combat)
