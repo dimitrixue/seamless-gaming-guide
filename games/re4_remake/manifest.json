@@ -20,6 +20,8 @@
   },
   "engine": "RE Engine",
   "adapter_type": "reframework_lua_bridge",
+  "poll_adapter": "Re4RemakeAdapter",
+  "poll_interval_sec": 0.25,
   "transport": "file_bridge -> http_push",
   "status": "active_reference",
   "coord_system": {

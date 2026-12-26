@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import ctypes
 import json
 import math
+import os
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +16,7 @@ import aiohttp
 
 from core.adapter_base import BaseGameAdapter
 from core.http_client import client_session
+from core.runtime_paths import ROOT
 from core.models import (
     CameraPose,
     Capabilities,
@@ -33,12 +37,106 @@ from core.models import (
 
 DEFAULT_TELEMETRY_SOURCE = Path(r"E:\RE\RE4\reframework\data\telemetry_state.json")
 STALE_AFTER_SEC = 5.0
+RE4_PROCESS_NAMES = ("re4.exe",)
+RE4_RELATIVE_TELEMETRY = Path("reframework") / "data" / "telemetry_state.json"
 RE4_COORD_SYSTEM = CoordSystem(
     up_axis="y",
     handedness="right",
     unit="meter",
     yaw_zero="north_+z",
 )
+
+
+def _find_running_process_dirs(process_names: tuple[str, ...]) -> list[Path]:
+    """Locate executable directories of matching Windows processes without spawning subprocesses."""
+    if sys.platform != "win32":
+        return []
+    targets = {name.casefold() for name in process_names}
+    try:
+        from ctypes import wintypes
+
+        TH32CS_SNAPPROCESS = 0x00000002
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
+
+        class PROCESSENTRY32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", wintypes.DWORD),
+                ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD),
+                ("th32DefaultHeapID", ctypes.c_void_p),
+                ("th32ModuleID", wintypes.DWORD),
+                ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD),
+                ("pcPriClassBase", wintypes.LONG),
+                ("dwFlags", wintypes.DWORD),
+                ("szExeFile", wintypes.WCHAR * 260),
+            ]
+
+        kernel32 = ctypes.windll.kernel32
+        kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        kernel32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+        kernel32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.QueryFullProcessImageNameW.argtypes = [
+            wintypes.HANDLE,
+            wintypes.DWORD,
+            wintypes.LPWSTR,
+            ctypes.POINTER(wintypes.DWORD),
+        ]
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+        snap = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+        if not snap or snap == INVALID_HANDLE_VALUE:
+            return []
+        found: list[Path] = []
+        try:
+            entry = PROCESSENTRY32W()
+            entry.dwSize = ctypes.sizeof(PROCESSENTRY32W)
+            ok = kernel32.Process32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                if entry.szExeFile.casefold() in targets:
+                    proc = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, entry.th32ProcessID)
+                    if proc:
+                        try:
+                            buf = ctypes.create_unicode_buffer(1024)
+                            size = wintypes.DWORD(len(buf))
+                            if kernel32.QueryFullProcessImageNameW(proc, 0, buf, ctypes.byref(size)):
+                                exe_dir = Path(buf.value).parent
+                                if exe_dir not in found:
+                                    found.append(exe_dir)
+                        finally:
+                            kernel32.CloseHandle(proc)
+                ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
+        finally:
+            kernel32.CloseHandle(snap)
+        return found
+    except Exception:
+        return []
+
+
+def _candidate_telemetry_sources() -> list[Path]:
+    candidates: list[Path] = []
+    env_path = os.environ.get("RE4_TELEMETRY_SOURCE", "").strip()
+    if env_path:
+        candidates.append(Path(env_path))
+    for exe_dir in _find_running_process_dirs(RE4_PROCESS_NAMES):
+        candidates.append(exe_dir / RE4_RELATIVE_TELEMETRY)
+    for fallback in (
+        DEFAULT_TELEMETRY_SOURCE,
+        ROOT.parent / "RE4" / RE4_RELATIVE_TELEMETRY,
+        ROOT.parent.parent / "RE4" / RE4_RELATIVE_TELEMETRY,
+    ):
+        candidates.append(fallback)
+    deduped: list[Path] = []
+    seen: set[str] = set()
+    for path in candidates:
+        key = os.path.normcase(str(path))
+        if key not in seen:
+            seen.add(key)
+            deduped.append(path)
+    return deduped
 
 
 def _is_number(value: Any) -> bool:
@@ -384,15 +482,20 @@ class Re4RemakeAdapter(BaseGameAdapter):
 
     game_id = "re4_remake"
 
-    def __init__(self, source_path: Path | None = None) -> None:
+    def __init__(self, source_path: Path | None = None, *, stale_after_sec: float = STALE_AFTER_SEC) -> None:
         self.source_path = source_path
+        self._stale_after_sec = float(stale_after_sec)
+        self._polled_source_path: Path | None = None
+        self._cached_auto_source: Path | None = None
+        self._next_probe_mono: float = 0.0
+        self._last_polled_stat: tuple[str, int, int] | None = None
 
-    def read_raw(self) -> dict[str, Any] | None:
-        if self.source_path is None or not self.source_path.is_file():
+    def _read_json_file(self, path: Path) -> dict[str, Any] | None:
+        if not path.is_file():
             return None
         for attempt in range(3):
             try:
-                with self.source_path.open("r", encoding="utf-8") as handle:
+                with path.open("r", encoding="utf-8") as handle:
                     raw = json.load(handle)
                     return raw if isinstance(raw, dict) else None
             except json.JSONDecodeError:
@@ -401,10 +504,65 @@ class Re4RemakeAdapter(BaseGameAdapter):
                 time.sleep(0.02)
         return None
 
-    def _source_age_sec(self) -> float | None:
-        if self.source_path is None or not self.source_path.is_file():
+    def read_raw(self) -> dict[str, Any] | None:
+        if self.source_path is None:
             return None
-        return round(max(0.0, time.time() - self.source_path.stat().st_mtime), 3)
+        return self._read_json_file(self.source_path)
+
+    def _resolve_poll_source(self) -> Path | None:
+        if self.source_path is not None:
+            return self.source_path
+        now_mono = time.monotonic()
+        if self._cached_auto_source is not None and self._cached_auto_source.is_file():
+            try:
+                age = time.time() - self._cached_auto_source.stat().st_mtime
+                if age <= self._stale_after_sec:
+                    return self._cached_auto_source
+            except OSError:
+                pass
+        if now_mono < self._next_probe_mono:
+            return self._cached_auto_source
+        self._next_probe_mono = now_mono + 2.0
+        best_path: Path | None = None
+        best_mtime: float = -1.0
+        for candidate in _candidate_telemetry_sources():
+            try:
+                if not candidate.is_file():
+                    continue
+                mtime = candidate.stat().st_mtime
+            except OSError:
+                continue
+            if mtime > best_mtime:
+                best_mtime = mtime
+                best_path = candidate
+        if best_path is not None:
+            self._cached_auto_source = best_path
+        return self._cached_auto_source
+
+    def poll_raw(self) -> dict[str, Any] | None:
+        path = self._resolve_poll_source()
+        if path is None:
+            return None
+        try:
+            st = path.stat()
+        except OSError:
+            return None
+        if (time.time() - st.st_mtime) > self._stale_after_sec:
+            return None
+        stat_key = (os.path.normcase(str(path)), st.st_mtime_ns, st.st_size)
+        if stat_key == self._last_polled_stat:
+            return None
+        raw = self._read_json_file(path)
+        if raw is not None:
+            self._polled_source_path = path
+            self._last_polled_stat = stat_key
+        return raw
+
+    def _source_age_sec(self) -> float | None:
+        active = self.source_path or self._polled_source_path
+        if active is None or not active.is_file():
+            return None
+        return round(max(0.0, time.time() - active.stat().st_mtime), 3)
 
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
         campaign = _section(raw, "campaign")

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,7 +13,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 from jsonschema import ValidationError as JsonSchemaValidationError
 
-from core.adapter_base import discover_manifests
+from core.adapter_base import discover_manifests, discover_poll_adapters
 from core.models import (
     CoordSystem,
     Vec3,
@@ -371,6 +373,77 @@ class TestUnifiedServerEndpoints(HttpTestCase):
         health_data = await health_resp.json()
         self.assertIn("gta5", health_data["connected_games"])
         self.assertIn("slime_rancher2", health_data["connected_games"])
+
+
+class TestAutoPollAdapters(unittest.IsolatedAsyncioTestCase):
+    def test_discover_poll_adapters_finds_re4_file_bridge(self) -> None:
+        discovered = discover_poll_adapters()
+        self.assertIn("re4_remake", discovered)
+        adapter, interval = discovered["re4_remake"]
+        self.assertIsInstance(adapter, Re4RemakeAdapter)
+        self.assertAlmostEqual(interval, 0.25)
+
+    def test_re4_poll_raw_enforces_freshness_and_deduplicates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "telemetry_state.json"
+            payload = {"timestamp": "2026-12-26T15:00:00Z", "stage_id": 40200, "health": 1000, "max_health": 1000}
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            old = time.time() - 30.0
+            os.utime(src, (old, old))
+
+            adapter = Re4RemakeAdapter(source_path=src, stale_after_sec=5.0)
+            self.assertIsNone(adapter.poll_raw())
+
+            now = time.time()
+            os.utime(src, (now, now))
+            first = adapter.poll_raw()
+            self.assertIsNotNone(first)
+            self.assertEqual(first["stage_id"], 40200)
+            self.assertIsNone(adapter.poll_raw())
+
+            updated = {**payload, "timestamp": "2026-12-26T15:00:02Z", "health": 900}
+            src.write_text(json.dumps(updated), encoding="utf-8")
+            os.utime(src, (now + 1.0, now + 1.0))
+            second = adapter.poll_raw()
+            self.assertIsNotNone(second)
+            self.assertEqual(second["health"], 900)
+
+    async def test_server_auto_polls_re4_file_bridge_on_startup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "telemetry_state.json"
+            src.write_text(
+                json.dumps(
+                    {
+                        "timestamp": "2026-12-26T15:00:00Z",
+                        "stage_id": 40200,
+                        "stage_name": "st40_200",
+                        "position": {"x": 1.0, "y": 2.0, "z": 3.0},
+                        "health": 1200,
+                        "max_health": 1200,
+                        "health_ratio": 1.0,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"RE4_TELEMETRY_SOURCE": str(src)}):
+                app = create_app(enable_poll_adapters=True)
+                async with TestServer(app) as server:
+                    from aiohttp import ClientSession
+
+                    async with ClientSession() as session:
+                        deadline = time.monotonic() + 3.0
+                        state_data = {}
+                        while time.monotonic() < deadline:
+                            async with session.get(server.make_url("/api/v1/state")) as resp:
+                                state_data = await resp.json()
+                            if state_data.get("active_game_id") == "re4_remake":
+                                break
+                            await asyncio.sleep(0.05)
+                        self.assertEqual(state_data.get("active_game_id"), "re4_remake")
+                        self.assertEqual(
+                            state_data["active_state"]["region"]["zone_id"],
+                            "40200",
+                        )
 
 
 if __name__ == "__main__":

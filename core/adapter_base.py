@@ -1,5 +1,7 @@
 from __future__ import annotations
 import json
+import math
+import sys
 from abc import ABC, abstractmethod
 from importlib import import_module
 from pathlib import Path
@@ -75,6 +77,10 @@ class BaseGameAdapter(ABC):
         """Optional pull hook for file-bridge or polling adapters."""
         return None
 
+    def poll_raw(self) -> dict[str, Any] | None:
+        """Background server pull hook; override to enforce freshness or auto-discovery."""
+        return self.read_raw()
+
     def answer_question(
         self,
         question: str,
@@ -93,15 +99,45 @@ class BaseGameAdapter(ABC):
         return None
 
 
+def _ensure_root_on_sys_path() -> None:
+    root_str = str(ROOT)
+    if root_str not in sys.path:
+        sys.path.append(root_str)
+
+
+def _load_declared_adapter(game_id: str, entry: dict[str, Any], field_name: str) -> BaseGameAdapter | None:
+    name = entry["manifest"].get(field_name)
+    if not name:
+        return None
+    _ensure_root_on_sys_path()
+    module = import_module(f"games.{entry['directory']}.adapter")
+    implementation = getattr(module, name)
+    if not issubclass(implementation, BaseGameAdapter):
+        raise TypeError(f"Invalid adapter '{name}' for {game_id}")
+    return implementation()
+
+
 def discover_push_adapters(games_dir: Path | None = None) -> dict[str, BaseGameAdapter]:
     adapters: dict[str, BaseGameAdapter] = {}
     for game_id, entry in discover_manifests(games_dir or GAMES_DIR).items():
-        name = entry["manifest"].get("raw_push_adapter")
-        if not name:
+        adapter = _load_declared_adapter(game_id, entry, "raw_push_adapter")
+        if adapter is not None:
+            adapters[game_id] = adapter
+    return adapters
+
+
+def discover_poll_adapters(games_dir: Path | None = None) -> dict[str, tuple[BaseGameAdapter, float]]:
+    adapters: dict[str, tuple[BaseGameAdapter, float]] = {}
+    for game_id, entry in discover_manifests(games_dir or GAMES_DIR).items():
+        adapter = _load_declared_adapter(game_id, entry, "poll_adapter")
+        if adapter is None:
             continue
-        module = import_module(f"games.{entry['directory']}.adapter")
-        implementation = getattr(module, name)
-        if not issubclass(implementation, BaseGameAdapter):
-            raise TypeError(f"Invalid push adapter '{name}' for {game_id}")
-        adapters[game_id] = implementation()
+        raw_interval = entry["manifest"].get("poll_interval_sec", 0.25)
+        try:
+            interval = float(raw_interval)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid poll_interval_sec '{raw_interval}' for {game_id}") from exc
+        if not math.isfinite(interval) or interval <= 0:
+            raise ValueError(f"Invalid poll_interval_sec '{raw_interval}' for {game_id}")
+        adapters[game_id] = (adapter, interval)
     return adapters

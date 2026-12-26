@@ -12,7 +12,13 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.runtime_paths import ROOT
-from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
+from core.adapter_base import (
+    GAMES_DIR,
+    BaseGameAdapter,
+    discover_manifests,
+    discover_poll_adapters,
+    discover_push_adapters,
+)
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import GuideContextChanged, LlmGuideAgent
 from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest, LocalAdvisory as FrameLocalAdvisory, guide_scope, safe_print
@@ -38,12 +44,14 @@ def create_app(
     guide_agent: LlmGuideAgent | None = None,
     screen_capture: ScreenCaptureService | None = None,
     discovery_dir: Path | None = None,
+    enable_poll_adapters: bool = False,
 ) -> web.Application:
     app = web.Application()
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
     push_adapters = discover_push_adapters(resolved_games_dir)
+    poll_adapters = discover_poll_adapters(resolved_games_dir) if enable_poll_adapters else {}
     if screen_capture is None or guide_agent is None:
         llm_client = OpenAICompatibleLlmClient()
         screen_service = screen_capture or ScreenCaptureService(
@@ -552,6 +560,56 @@ def create_app(
         games_dir=resolved_games_dir,
         started_mono=started,
     )
+
+    if poll_adapters:
+        poll_tasks: list[asyncio.Task[None]] = []
+
+        async def _poll_adapter_loop(game_id: str, adapter: BaseGameAdapter, interval: float) -> None:
+            last_sent: dict[str, Any] | None = None
+            next_error_log = 0.0
+            while True:
+                try:
+                    raw = await asyncio.to_thread(adapter.poll_raw)
+                    if raw is not None and raw != last_sent:
+                        frame = adapter.transform(raw)
+                        if frame.game_id != game_id:
+                            raise ValueError(f"Poll adapter returned telemetry for unexpected game '{frame.game_id}'")
+                        advisory = adapter.build_local_advisory(frame)
+                        if advisory is not None:
+                            frame.extensions = {
+                                **(frame.extensions or {}),
+                                "local_advisory": advisory.model_dump(exclude_none=True),
+                            }
+                        validated = validate_telemetry_dict(frame.model_dump(mode="json"))
+                        await _ingest(validated)
+                        last_sent = raw
+                except asyncio.CancelledError:
+                    raise
+                except (json.JSONDecodeError, FileNotFoundError):
+                    pass
+                except Exception as exc:
+                    now_mono = time.monotonic()
+                    if now_mono >= next_error_log:
+                        safe_print(f"[poll:{game_id}] error: {str(exc)[:300]}", flush=True)
+                        next_error_log = now_mono + 10.0
+                await asyncio.sleep(interval)
+
+        async def _start_poll_adapters(_app: web.Application) -> None:
+            for gid, (adapter, interval) in poll_adapters.items():
+                poll_tasks.append(
+                    asyncio.create_task(_poll_adapter_loop(gid, adapter, interval), name=f"poll:{gid}")
+                )
+
+        async def _stop_poll_adapters(_app: web.Application) -> None:
+            for task in poll_tasks:
+                task.cancel()
+            if poll_tasks:
+                await asyncio.gather(*poll_tasks, return_exceptions=True)
+            poll_tasks.clear()
+
+        app.on_startup.append(_start_poll_adapters)
+        app.on_cleanup.append(_stop_poll_adapters)
+
     return app
 
 
@@ -572,7 +630,10 @@ def main() -> None:
         help="Disable telemetry discovery recording",
     )
     args = parser.parse_args()
-    app = create_app(discovery_dir=None if args.no_discovery else args.discovery_dir)
+    app = create_app(
+        discovery_dir=None if args.no_discovery else args.discovery_dir,
+        enable_poll_adapters=True,
+    )
     web.run_app(app, host=args.host, port=args.port)
 
 
