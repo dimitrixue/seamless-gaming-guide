@@ -366,6 +366,7 @@ class HudOverlayWindow(QWidget):
         self._active_follow_up: str | None = None
         self._active_anchors: dict[str, SpatialAnchor] = {}
         self._active_target_poi_id: str | None = None
+        self._live_location_title = False
         self._active_story_missables: list[str] = []
         self._active_has_enemies: bool = False
         self._valuable_kinds: set[str] = {"valuable"}
@@ -891,6 +892,7 @@ class HudOverlayWindow(QWidget):
         self._legacy_bearing_deg = None
         if self._objective_nav is None:
             self._compass.set_bearing(None)
+        self._active_target_poi_id = None
         self._title_label.setText("正在分析当前局势...")
         self._body_label.setText(message)
         self._enemy_label.setVisible(False)
@@ -1155,8 +1157,10 @@ class HudOverlayWindow(QWidget):
         self._active_follow_up = follow_up
         self._active_anchors = parsed_anchors
         self._active_target_poi_id = target_poi_id
+        self._live_location_title = hint.kind == "location"
         self._active_story_missables = [m.strip() for m in (missables or []) if m and m.strip()]
 
+        self._title_label.setText(hint.title)
         live_bearing = hint.direction_deg
         if target_poi_id and target_poi_id in parsed_anchors and live_frame is not None:
             st = resolve_anchor_state(
@@ -1164,6 +1168,8 @@ class HudOverlayWindow(QWidget):
                 live_frame,
                 zone_group_divisor=zone_group_divisor,
             )
+            if self._live_location_title:
+                self._refresh_location_title(parsed_anchors[target_poi_id], st)
             if st["status"] == "collected":
                 live_bearing = None
             elif st["bearing_deg"] is not None:
@@ -1178,7 +1184,6 @@ class HudOverlayWindow(QWidget):
             else None
         )
         self._compass.set_bearing(float(nav_bearing) if nav_bearing is not None else live_bearing)
-        self._title_label.setText(hint.title)
 
         body_html = self._format_body_html(live_frame, zone_group_divisor)
         self._last_body_html = body_html
@@ -1218,6 +1223,23 @@ class HudOverlayWindow(QWidget):
         self._show_animated()
         self.update()
 
+    def _refresh_location_title(self, anchor: SpatialAnchor, state: dict[str, Any]) -> bool:
+        title = anchor.name
+        if state["status"] == "collected":
+            title += " · 已拾取"
+            self._active_target_poi_id = None
+            self._active_raw_body = "已完成收集。"
+            self._last_body_html = self._active_raw_body
+            self._body_label.setText(self._last_body_html)
+        elif state["distance_m"] is not None:
+            title += f" · {state['distance_m']:.1f} 米"
+            if state.get("vertical_label"):
+                title += f" · {state['vertical_label']}"
+        if self._title_label.text() == title:
+            return False
+        self._title_label.setText(title)
+        return True
+
     def refresh_dynamic_state(
         self,
         frame: TelemetryFrame,
@@ -1237,6 +1259,8 @@ class HudOverlayWindow(QWidget):
                 frame,
                 zone_group_divisor=zone_group_divisor,
             )
+            if self._live_location_title:
+                changed = self._refresh_location_title(self._active_anchors[self._active_target_poi_id], st)
             new_bearing = None if st["status"] == "collected" else st["bearing_deg"]
             self._legacy_bearing_deg = new_bearing
             nav_bearing = (
@@ -1386,6 +1410,7 @@ class HudOverlayWindow(QWidget):
         self._tier_badge.setText("F1 · 语音")
         self._vlm_badge.setVisible(False)
         self._title_label.setText(title)
+        self._active_target_poi_id = None
         self._active_raw_body = cleaned
         self._active_body_template = None
         self._last_body_html = html.escape(cleaned).replace("\n", "<br/>")
@@ -3867,7 +3892,16 @@ class HudAppController(QObject):
             self._cached_tier_idx = -1
             self._preview_bundle = None
             self._desired_tier_idx = 0
-            if ext.get("guide_tier_sticky") is True and self._active_tier_idx >= 0:
+            reset_hint = ext.get("guide_context_reset_hint")
+            if isinstance(reset_hint, dict) and reset_hint.get("title") and reset_hint.get("body"):
+                self._active_tier_idx = -1
+                self.hud.render_hint(
+                    HudHint(game_id=gid, title=reset_hint["title"], body=reset_hint["body"]),
+                    zone_label=self._last_zone_label,
+                    live_frame=self._latest_frame,
+                    show=self.hud.isVisible() and not self._hud_suppressed,
+                )
+            elif ext.get("guide_tier_sticky") is True and self._active_tier_idx >= 0:
                 preview = self._build_instant_local_bundle(gid)
                 if preview is not None and preview.get("lock_local"):
                     tiers_order: tuple[HintLevel, ...] = ("direction", "approach", "walkthrough")

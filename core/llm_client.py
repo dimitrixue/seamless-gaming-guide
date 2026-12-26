@@ -4,6 +4,8 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import time
 from typing import Any, AsyncIterator, Literal
 
@@ -17,6 +19,52 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 class LlmClientError(RuntimeError):
     """Raised when an upstream LLM/VLM request fails."""
+
+
+# The command is constant. Untrusted model text is only ever read from stdin.
+_WINDOWS_SPEECH = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Speech
+$speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$audio = New-Object System.IO.MemoryStream
+try {
+    $reader = New-Object IO.StreamReader([Console]::OpenStandardInput(), [Text.Encoding]::UTF8)
+    $text = $reader.ReadToEnd()
+    if ($text -match '[\u3400-\u9fff]') {
+        foreach ($v in $speaker.GetInstalledVoices()) {
+            if ($v.Enabled -and $v.VoiceInfo.Culture.Name -like 'zh-*') {
+                $speaker.SelectVoice($v.VoiceInfo.Name)
+                break
+            }
+        }
+    }
+    $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(24000, 16, 1)
+    $speaker.SetOutputToAudioStream($audio, $format)
+    $speaker.Speak($text)
+    $audio.WriteTo([Console]::OpenStandardOutput())
+} finally {
+    $speaker.Dispose()
+    $audio.Dispose()
+}
+"""
+
+
+def _synthesize_windows_pcm(text: str) -> bytes:
+    """Render raw 24 kHz mono signed 16-bit PCM, without playing on the server."""
+    if sys.platform != "win32":
+        raise LlmClientError("本地语音合成需要 Windows System.Speech")
+    try:
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _WINDOWS_SPEECH],
+            input=text.encode("utf-8"), capture_output=True, timeout=15,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise LlmClientError(f"Windows 语音合成启动失败或超时: {exc}") from exc
+    pcm = result.stdout
+    if result.returncode or not pcm or len(pcm) % 2 or not any(pcm):
+        raise LlmClientError("Windows 语音合成未返回有效 PCM，请检查系统语音包")
+    return pcm
 
 
 class LlmConfig(BaseModel):
@@ -261,12 +309,28 @@ class OpenAICompatibleLlmClient:
                         yield txt
 
     async def synthesize(self, text: str, voice_id: str = "stella") -> AsyncIterator[bytes]:
-        if not self.config.api_key:
-            raise LlmClientError("DEEPSEEK_API_KEY is not configured")
         cleaned = text.strip()
         if not cleaned:
             return
+        if voice_id != "local":
+            started = False
+            try:
+                async for chunk in self._synthesize_remote(cleaned, voice_id):
+                    if chunk:
+                        started = True
+                        yield chunk
+                if not started:
+                    raise LlmClientError("TTS returned no audio")
+                return
+            except LlmClientError:
+                # Never repeat a sentence after streaming part of it.
+                if started or sys.platform != "win32":
+                    raise
+        yield await asyncio.to_thread(_synthesize_windows_pcm, cleaned)
 
+    async def _synthesize_remote(self, cleaned: str, voice_id: str) -> AsyncIterator[bytes]:
+        if not self.config.api_key:
+            raise LlmClientError("DEEPSEEK_API_KEY is not configured")
         endpoint = self._tts_endpoint()
         payload = {
             "text": cleaned,
@@ -275,7 +339,7 @@ class OpenAICompatibleLlmClient:
             "sample_rate": 24000,
         }
         headers = self._auth_headers()
-        timeout = aiohttp.ClientTimeout(total=self.config.timeout_sec)
+        timeout = aiohttp.ClientTimeout(total=min(self.config.timeout_sec, 8.0))
         session = self._get_session()
         header_buf = b""
         checked_wav = False
@@ -284,6 +348,8 @@ class OpenAICompatibleLlmClient:
                 if resp.status >= 400:
                     err_text = await resp.text()
                     raise LlmClientError(f"TTS HTTP {resp.status}: {err_text[:400]}")
+                if resp.content_type.startswith("text/") or "json" in resp.content_type:
+                    raise LlmClientError(f"TTS returned {resp.content_type} instead of audio")
                 async for chunk in resp.content.iter_chunked(1920):
                     if not chunk:
                         continue

@@ -584,6 +584,9 @@ def resolve_anchor_state(
     if frame is None:
         return {"status": "static", "text": "", "bearing_deg": None, "distance_m": None}
 
+    if anchor.source == "static_poi" and anchor.poi_id in ((frame.extensions or {}).get("collected_item_ids") or []):
+        return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
+
     if anchor.source == "live_entity" and frame.entities is not None:
         frame_zone = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
         same_zone = (
@@ -637,6 +640,7 @@ def resolve_anchor_state(
         "text": text,
         "bearing_deg": bearing,
         "distance_m": dist,
+        "vertical_label": vert_label,
     }
 
 

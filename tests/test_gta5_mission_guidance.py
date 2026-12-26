@@ -234,7 +234,23 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
         self.assertIn("理由：", g.l2_text)
         self.assertIn("避免：", g.l2_text)
         self.assertIn("1.", g.l3_text)
-        self.assertIn("来源：", g.l3_text)
+        self.assertNotIn("来源：", g.l3_text)
+        self.assertNotIn("http", g.l3_text)
+
+    def test_demo_has_player_facing_instructions_and_structured_sources(self) -> None:
+        from games.gta5.adapter import Gta5Adapter
+        from games.gta5.tools.demo_replay import build_demo_acts
+
+        for act in ("complications", "jewelry"):
+            adapter = Gta5Adapter()
+            for step in build_demo_acts()[act].steps:
+                with self.subTest(step=step.label):
+                    raw = step.raw_frame.copy()
+                    raw.pop("objective_text", None)
+                    ext = adapter.transform(raw).extensions
+                    self.assertTrue(ext["guidance_source"])
+                    for tier in ("guidance_approach", "guidance_walkthrough"):
+                        self.assertNotRegex(ext[tier], r"https?://|来源：|[<>]=?|\d+\.?\d*m\b|-837, 165")
 
     def test_mission_death_replay_and_restart_reset_state(self) -> None:
         coord = MissionCoordinator()
@@ -391,6 +407,172 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
         advisory = adapter.build_local_advisory(frame)
         self.assertIsNotNone(advisory)
         self.assertIn("切换崔佛", advisory.reminder or "")
+
+    def test_wanted_clear_replaces_stale_evasion_text_in_hud(self) -> None:
+        import os
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import HudAppController
+        from core.models import HudHint
+        from games.gta5.adapter import Gta5Adapter
+
+        adapter = Gta5Adapter()
+        wanted_frame = adapter.transform(
+            _mission_frame(script="freeroam", is_mission=False, wanted=3, protagonist="Franklin")
+        )
+        self.assertEqual(wanted_frame.extensions["hud_accent_key"], "wanted")
+        self.assertNotEqual(wanted_frame.extensions["evasion_phase"], "clear")
+
+        cleared_frame = adapter.transform(
+            _mission_frame(script="freeroam", is_mission=False, wanted=0, protagonist="Franklin")
+        )
+        self.assertEqual(cleared_frame.extensions["evasion_phase"], "clear")
+        self.assertNotEqual(cleared_frame.extensions["hud_accent_key"], "wanted")
+        reset_hint = cleared_frame.extensions.get("guide_context_reset_hint")
+        self.assertIsInstance(reset_hint, dict)
+        self.assertIn("通缉已解除", reset_hint["title"])
+        self.assertNotRegex(reset_hint["body"], r"避险|躲避|掩体|甩开|地下车库")
+
+        steady_frame = adapter.transform(
+            _mission_frame(script="freeroam", is_mission=False, wanted=0, protagonist="Franklin")
+        )
+        self.assertNotIn("guide_context_reset_hint", steady_frame.extensions)
+
+        from unittest.mock import patch
+
+        app = QApplication.instance() or QApplication([])
+        with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
+            ctrl = HudAppController(app, "http://127.0.0.1:17890", "gta5", pinned=True)
+        try:
+            ctrl.hud.show()
+            ctrl._on_telemetry(wanted_frame.model_dump(mode="json"))
+            ctrl.hud.render_hint(
+                HudHint(
+                    game_id="gta5",
+                    hint_level="direction",
+                    title="3星 · 逃离中",
+                    body="立刻拐进地下车库避险并找掩体甩开警方视线。",
+                ),
+                live_frame=wanted_frame,
+            )
+            app.processEvents()
+            self.assertIn("避险", ctrl.hud._body_label.text())
+
+            ctrl._on_telemetry(cleared_frame.model_dump(mode="json"))
+            app.processEvents()
+            self.assertIn("通缉已解除", ctrl.hud._title_label.text())
+            self.assertNotRegex(ctrl.hud._body_label.text(), r"避险|躲避|掩体|甩开|地下车库")
+            self.assertEqual(ctrl.hud._dynamic_accent_key, cleared_frame.extensions["hud_accent_key"])
+        finally:
+            ctrl.hud.hide()
+            ctrl.collectibles_hud.hide()
+            ctrl.quick_ask.hide()
+            ctrl.shutdown()
+
+    def test_shard_location_query_refreshes_distance_and_pickup_live(self) -> None:
+        import asyncio
+        import os
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PyQt6.QtWidgets import QApplication
+        from core.guide_agent import LlmGuideAgent
+        from core.hud_overlay import HudOverlayWindow
+        from core.interfaces import GuideRequest
+        from core.knowledge import FileKnowledgeEngine
+        from core.llm_client import LlmConfig, OpenAICompatibleLlmClient
+        from games.gta5.adapter import Gta5Adapter
+
+        ke = FileKnowledgeEngine()
+        ls = ke.load_pack("gta5").pois_by_id["letter_scrap_01"]
+        adapter = Gta5Adapter()
+
+        def _make_frame(dx: float, dy: float, dz: float, collected: list[str] | None = None):
+            raw = _mission_frame(
+                script="freeroam",
+                is_mission=False,
+                wanted=0,
+                protagonist="Franklin",
+                x=ls.position.x + dx,
+                y=ls.position.y + dy,
+                z=ls.position.z + dz,
+                zone_code="EBURO",
+                zone_name="Elysian Island",
+            )
+            raw["collected_item_ids"] = list(collected or [])
+            return adapter.transform(raw)
+
+        from core.screen_capture import ScreenCaptureService
+
+        start_frame = _make_frame(6.0, 0.0, -6.7)
+        agent = LlmGuideAgent(
+            knowledge_engine=ke,
+            llm_client=OpenAICompatibleLlmClient(LlmConfig(api_key=None)),
+            screen_capture=ScreenCaptureService(),
+        )
+
+        async def _query():
+            ans = await agent.ask(
+                GuideRequest(game_id="gta5", question="你知道最近的碎片在哪里吗", hint_level="approach"),
+                start_frame,
+            )
+            evs = [
+                ev
+                async for ev in agent.ask_voice_stream(
+                    GuideRequest(game_id="gta5", question="你知道最近的碎片在哪里吗", hint_level="approach", voice=True),
+                    start_frame,
+                    auto_screen=False,
+                )
+            ]
+            return ans, evs
+
+        ans, evs = asyncio.run(_query())
+        self.assertEqual(ans.hud_hint.kind, "location")
+        self.assertEqual(ans.target_poi_id, "letter_scrap_01")
+        self.assertIn("letter_scrap_01", ans.spatial_anchors)
+        voice_ans = evs[-1]["answer"]
+        self.assertEqual(voice_ans["hud_hint"]["kind"], "location")
+        self.assertEqual(voice_ans["target_poi_id"], "letter_scrap_01")
+        self.assertEqual(evs[-1]["metrics"]["source"], "local_poi")
+
+        app = QApplication.instance() or QApplication([])
+        hud = HudOverlayWindow()
+        try:
+            hud.show()
+            hud.render_hint(
+                ans.hud_hint,
+                spatial_anchors=ans.spatial_anchors,
+                target_poi_id=ans.target_poi_id,
+                live_frame=start_frame,
+            )
+            app.processEvents()
+            self.assertIn("9.0 米", hud._title_label.text())
+            self.assertIn("上方", hud._title_label.text())
+
+            closer_frame = _make_frame(3.0, 0.0, 0.0)
+            hud.refresh_dynamic_state(
+                closer_frame,
+                supplies_nav=None,
+                collectibles_nav=None,
+                hide_collectible_missables=True,
+            )
+            app.processEvents()
+            self.assertIn("3.0 米", hud._title_label.text())
+            self.assertNotIn("上方", hud._title_label.text())
+
+            picked_frame = _make_frame(0.5, 0.0, 0.0, collected=["letter_scrap_01"])
+            hud.refresh_dynamic_state(
+                picked_frame,
+                supplies_nav=None,
+                collectibles_nav=None,
+                hide_collectible_missables=True,
+            )
+            app.processEvents()
+            self.assertIn("已拾取", hud._title_label.text())
+            self.assertIn("已完成收集", hud._body_label.text())
+            self.assertIsNone(hud._compass._bearing_deg)
+        finally:
+            hud.close()
 
 
 if __name__ == "__main__":

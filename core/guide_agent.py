@@ -1444,6 +1444,22 @@ class LlmGuideAgent:
             return live_frame, False, live_scope is not None
         return live_frame, False, False
 
+    @staticmethod
+    def _location_answer(context: dict[str, Any], session_id: str) -> GuideAnswer:
+        # The queried point can lie outside the nearby list (for example, on a roof).
+        pid = context["location_target_id"]
+        point = next(p for p in context["query_matched_pois"] if p["poi_id"] == pid)
+        hint = HudHint.model_validate(context["suggested_hud_hint"])
+        anchor = SpatialAnchor(
+            poi_id=pid, name=point["name"], position=point["position"], zone_id=point.get("zone_id"),
+        )
+        return GuideAnswer(
+            game_id=hint.game_id, session_id=session_id, hint_level=hint.hint_level,
+            hud_hint=hint.model_copy(update={"kind": "location"}),
+            target_poi_id=pid, spatial_anchors={pid: anchor},
+            context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi"},
+        )
+
     def _voice_local(
         self,
         request: GuideRequest,
@@ -1659,6 +1675,15 @@ class LlmGuideAgent:
                 "query_matched_pois": [],
                 "suggested_hud_hint": None,
             }
+
+        if context.get("location_target_id") and not re.search(
+            r"截图|截屏|识图|屏幕|画面|看图|图片|screen", eff_req.question, re.I
+        ):
+            ans = self._location_answer(context, voice_sid)
+            session.record(eff_req.question, ans.hud_hint.body)
+            yield {"text_delta": ans.hud_hint.body}
+            yield {"answer": ans.model_dump(mode="json"), "metrics": {"source": "local_poi"}}
+            return
 
         if not self.llm_client.is_configured:
             fb = self._build_fallback_answer(
@@ -1909,7 +1934,6 @@ class LlmGuideAgent:
             }
 
         hint = None
-        location_id = context.get("location_target_id")
         if (not correction_applied and not request.image_path and not request.image_base64
                 and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)):
             live_frame, scope_mismatch, allow_side_effects = self._resolve_live_scope_guard(
@@ -1932,15 +1956,16 @@ class LlmGuideAgent:
             )
             if hint:
                 hint = hint.model_copy(update={"hint_level": request.hint_level})
-                location_id = None
-            elif location_id:
-                hint = HudHint.model_validate(context["suggested_hud_hint"])
+            elif context.get("location_target_id"):
+                answer = self._location_answer(context, session_id)
+                session.record(request.question, f"{answer.hud_hint.title} {answer.hud_hint.body}")
+                return answer
         if hint:
             session.record(request.question, f"{hint.title} {hint.body}")
             return GuideAnswer(
                 game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
-                hud_hint=hint, target_poi_id=location_id,
-                context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi" if location_id else "local_knowledge"},
+                hud_hint=hint,
+                context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_knowledge"},
             )
 
         policy, trigger_reason = self._resolve_screen_policy(request, frame)

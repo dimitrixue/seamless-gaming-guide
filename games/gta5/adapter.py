@@ -1282,6 +1282,12 @@ class Gta5Adapter(BaseGameAdapter):
             if voice_rem is not None:
                 ext_f["voice_reminder"] = voice_rem
         else:
+            if (not active and not paused and wanted_val == 0 and self._prev_evasion_phase
+                    and escape_state is None):
+                ext_f["guide_context_reset_hint"] = {
+                    "title": "通缉已解除 · 自由探索",
+                    "body": "通缉已解除，追击已结束。可以继续自由探索，或打开地图选择下一个目的地。",
+                }
             self._prev_stars_flashing = None
             self._prev_evasion_phase = None
 

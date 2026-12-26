@@ -1148,3 +1148,96 @@ class VoiceDiagnosticsEndToEndTest(AioHTTPTestCase):
                             texts.append(d["text_delta"])
                 await ws_ro.close()
                 self.assertIn("8888", "".join(texts))
+
+
+class LocalTtsAndWebSocketTest(AioHTTPTestCase):
+    async def get_application(self):
+        return create_app()
+
+    async def test_local_voice_uses_windows_pcm_without_remote_call(self) -> None:
+        from core.llm_client import LlmConfig, OpenAICompatibleLlmClient
+
+        client = OpenAICompatibleLlmClient(LlmConfig(api_key=None))
+        fake_pcm = _pcm_tone(600, 960)
+        with patch("core.llm_client._synthesize_windows_pcm", return_value=fake_pcm) as mock_win, \
+                patch.object(client, "_synthesize_remote") as mock_remote:
+            chunks = [chunk async for chunk in client.synthesize("你好，本地语音。", voice_id="local")]
+        mock_remote.assert_not_called()
+        mock_win.assert_called_once_with("你好，本地语音。")
+        self.assertEqual(b"".join(chunks), fake_pcm)
+        self.assertEqual(len(b"".join(chunks)) % 2, 0)
+        await client.aclose()
+
+    async def test_remote_tts_failure_falls_back_only_before_streaming(self) -> None:
+        from core.llm_client import LlmClientError, LlmConfig, OpenAICompatibleLlmClient
+
+        client = OpenAICompatibleLlmClient(LlmConfig(api_key="test-key", base_url="https://example.invalid/v1"))
+        fake_pcm = _pcm_tone(500, 480)
+
+        async def fail_before_audio(_text: str, _voice: str):
+            raise LlmClientError("TTS HTTP 404: Not Found")
+            yield b""
+
+        with patch("core.llm_client.sys.platform", "win32"), \
+                patch("core.llm_client._synthesize_windows_pcm", return_value=fake_pcm) as mock_win, \
+                patch.object(client, "_synthesize_remote", side_effect=fail_before_audio):
+            chunks = [chunk async for chunk in client.synthesize("测试回退", voice_id="stella")]
+        mock_win.assert_called_once_with("测试回退")
+        self.assertEqual(b"".join(chunks), fake_pcm)
+
+        async def fail_after_audio(_text: str, _voice: str):
+            yield fake_pcm
+            raise LlmClientError("TTS connection reset")
+
+        with patch("core.llm_client.sys.platform", "win32"), \
+                patch("core.llm_client._synthesize_windows_pcm", return_value=fake_pcm) as mock_win2, \
+                patch.object(client, "_synthesize_remote", side_effect=fail_after_audio):
+            with self.assertRaises(LlmClientError):
+                _ = [chunk async for chunk in client.synthesize("不要重复播报", voice_id="stella")]
+        mock_win2.assert_not_called()
+        await client.aclose()
+
+    async def test_ws_voice_local_returns_pcm_frames_and_ok_metrics(self) -> None:
+        from core.llm_client import LlmConfig, OpenAICompatibleLlmClient
+
+        self.app[GUIDE_AGENT_KEY].llm_client = OpenAICompatibleLlmClient(LlmConfig(api_key=None))
+        await self.client.post("/api/v1/telemetry", json={
+            "schema_version": "1.0",
+            "game_id": "gta5",
+            "timestamp": "2026-12-26T00:00:00Z",
+            "capabilities": {"vitals": True},
+            "vitals": {"health": 80, "max_health": 100, "health_ratio": 0.8},
+        })
+        fake_pcm = _pcm_tone(700, 1200)
+        with patch("core.llm_client._synthesize_windows_pcm", return_value=fake_pcm) as mock_win:
+            ws = await self.client.ws_connect("/ws/voice")
+            await ws.send_json({
+                "game_id": "gta5",
+                "question": "我现在剩多少血",
+                "voice_id": "local",
+                "auto_screen": False,
+            })
+            pcm_parts: list[bytes] = []
+            metrics: dict | None = None
+            errors: list[dict] = []
+            async for msg in ws:
+                if msg.type == 2:
+                    pcm_parts.append(bytes(msg.data))
+                elif msg.type == 1:
+                    data = json.loads(msg.data)
+                    if "metrics" in data:
+                        metrics = data["metrics"]
+                    elif data.get("code") and data.get("error"):
+                        errors.append(data)
+            await ws.close()
+
+        self.assertTrue(mock_win.called)
+        self.assertEqual(errors, [])
+        joined = b"".join(pcm_parts)
+        self.assertGreater(len(joined), 0)
+        self.assertEqual(len(joined) % 2, 0)
+        self.assertIsNotNone(metrics)
+        self.assertIsNotNone(metrics.get("first_pcm_ms"))
+        self.assertEqual(metrics.get("tts_diagnosis"), "ok")
+        self.assertNotIn("code", metrics)
+        await self.app[GUIDE_AGENT_KEY].llm_client.aclose()

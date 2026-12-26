@@ -332,7 +332,7 @@ def _infer_armenian3_stage(
                         "op": "保持 Ctrl 潜行步态，出浴室右转沿楼梯下行。",
                         "done": "推开一楼走廊尽头的车库内门。",
                         "avoid": ["解除潜行跑步发出声响", "走进客厅或厨房视野区"],
-                        "reassess": ["进入车库且高度降至一楼 (z < 74.8m)"],
+                        "reassess": ["下到一楼并进入车库"],
                     },
                 )
             return (
@@ -380,8 +380,8 @@ def _infer_armenian3_stage(
                     "goal": "从车道旁矮墙/栏杆翻墙进入麦克家院子，落地后立刻按 Ctrl 潜行",
                     "action": "正门与车库门均锁死，可从前院车道旁矮墙翻入；落地立刻按 Ctrl 潜行，先去西侧草坪背后击昏园丁拿金牌，再去侧院找园丁皮卡上屋檐。",
                     "why": "麦克家正门与车库外门无法直接打开，需从前院矮墙翻入再潜行清除园丁视线。",
-                    "op": "走到前院车道旁矮墙/栏杆（-837, 165 附近）按空格翻入，进院后立即按 Ctrl 保持潜行。",
-                    "done": "翻过前院矮墙进入院内草坪（高度 z >= 70m）。",
+                    "op": "走到前院车道旁矮墙/栏杆按空格翻入，进院后立即按 Ctrl 保持潜行。",
+                    "done": "翻过前院矮墙，落到院内草坪。",
                     "avoid": ["在院外绕大门浪费时间", "进院后不按 Ctrl 直接奔跑惊动园丁或保安"],
                     "reassess": ["翻墙落入院内后自动切换为背后击昏园丁指引"],
                 },
@@ -413,7 +413,7 @@ def _infer_armenian3_stage(
                 "action": "已越过园丁，保持潜行绕到侧院低屋檐旁的园丁皮卡，爬上车顶再翻上屋檐。",
                 "why": "豪宅大门与车库外门均锁定，必须借园丁皮卡垫脚上二楼屋檐。",
                 "op": "靠墙贴近南侧低屋檐旁的蓝色园丁皮卡，按空格爬上车顶再翻上低屋檐。",
-                "done": "站上低屋檐（z >= 73.2m）并面向二楼浴室窗。",
+                "done": "站上低屋檐并面向二楼浴室窗。",
                 "avoid": ["在院内站立奔跑发出声音", "在院子里直接开枪惊动全家导致任务重来"],
                 "reassess": ["爬上皮卡车顶/低屋檐时切换为翻窗指引"],
             },
@@ -447,7 +447,7 @@ def _infer_jewelry_setup1_stage(
                     "action": "戴好特制眼镜从正门进店走到中后部，站稳后朝北侧墙角举相机，争取一张照片拍齐三处设施。",
                     "why": "从店内中后部略带俯角拍摄能同时把警报键盘、上方监控摄像头与天花板通风口收入同框，拿金牌最快。",
                     "op": "走到店内中后部位置后按右键开启眼镜拍照；切到 L3 可看精确站位指针。",
-                    "done": "抵达店内最佳拍摄机位（距机位 <= 2.8m）。",
+                    "done": "站到店内能同时拍到三处安保设施的位置。",
                     "avoid": ["在门口就急着瞎拍导致只拍到一处", "忘记把三处目标全纳入镜头框"],
                     "reassess": ["到位后提示对准设施拍照"],
                 },
@@ -481,11 +481,11 @@ def _infer_jewelry_setup1_stage(
                     "why": "只有在对面更高建筑的顶层天台边缘，才能清晰拍到珠宝店屋顶的空调通风口。",
                     "detail": (
                         "走出珠宝店后按小地图导航穿过马路进入斜对面施工通道，"
-                        "顺黄色金属楼梯爬上中层脚手架（40m 平台），再沿墙边直梯爬至顶层天台西北边缘；"
+                        "顺黄色金属楼梯爬上中层脚手架，再沿墙边直梯爬至顶层天台西北边缘；"
                         "切到 L3 后小地图会标出楼梯入口且右上角指针实时引导。"
                     ),
-                    "op": "沿斜对面工地楼梯上至 40m 平台，再转向墙边直梯攀爬到顶层天台（z >= 52.5m）。",
-                    "done": "登上施工楼最高层天台（z >= 52.5m）。",
+                    "op": "沿工地楼梯登上中层平台，再从墙边直梯爬到顶层天台。",
+                    "done": "登上施工楼最高层天台。",
                     "avoid": ["在街边打转找不到斜对面施工楼梯入口"],
                     "reassess": ["登上天台后自动切换为天台拍摄机位与通风口确定朝向"],
                 },
@@ -921,7 +921,7 @@ def _infer_stage_from_telemetry(
                         "op": "先平稳停车再决定是否按 F 下车。",
                         "done": "触发下一段字幕/过场或目标标记更新。",
                         "avoid": ["高速冲过头撞飞任务 NPC 或关键载具"],
-                        "reassess": ["下车后或目标坐标变化后"],
+                        "reassess": ["下车后或目标标记移动后"],
                     },
                 )
             return (
@@ -935,7 +935,7 @@ def _infer_stage_from_telemetry(
                     "op": "跟随小地图路线行驶；若屏幕出现特殊目标变化请按 Num 1 / F8 确认。",
                     "done": "抵达目标区域触发下一步剧情或操作。",
                     "avoid": ["在任务对话期提前胡乱开火或撞毁载具"],
-                    "reassess": ["距目标进入 35m 内或出现红色敌人/通缉"],
+                    "reassess": ["接近目标，或出现红色敌人标记或通缉星级"],
                 },
             )
         # On foot
@@ -965,9 +965,9 @@ def _infer_stage_from_telemetry(
                     if dist_val is not None and dist_val > 180.0
                     else "按小地图标记方向步行或乘车前往。"
                 ),
-                "why": "当前未处于交战或通缉态，首要推进是抵达任务坐标。",
+                "why": "当前未处于交战或通缉态，首要推进是抵达任务标记。",
                 "op": "对照小地图路由标记推进。",
-                "done": "进入目标附近 50m 范围。",
+                "done": "抵达任务标记附近。",
                 "avoid": ["中途挑衅警察拖延任务"],
                 "reassess": ["上车、接近目标或触发敌人/通缉"],
             },
@@ -1446,7 +1446,6 @@ class MissionCoordinator:
 
         ev_all = list(dict.fromkeys([*mission.evidence, *evasion.evidence]))
         un_all = list(dict.fromkeys([*mission.uncertainties, *evasion.uncertainties]))
-        src_txt = mission.source_ref or (evasion.hud_hint.get("source_ref") if evasion.wanted_level > 0 else None)
         l3_lines = [
             f"1. {mission.current_goal}{conf_tag}",
             f"2. {mission.stage_detail or primary_action}",
@@ -1459,7 +1458,6 @@ class MissionCoordinator:
             l3_lines.append(f"避免：{'；'.join(avoid_all[:3])}")
         if conf_tag:
             l3_lines.append("若与画面不符，按 F8 识图或用 F9 补充当前目标。")
-        l3_lines.append(f"来源：{src_txt.split(' | ')[0] if src_txt else '本地实时规则'}")
         l3 = "\n".join(l3_lines)
 
         return CoordinatedGuidance(
