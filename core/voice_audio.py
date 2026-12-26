@@ -82,11 +82,20 @@ class VoiceAudio:
         if words != self.hotwords:
             self.hotwords = words
             self.recognizer = None
+        corrections = profile.get("corrections")
+        if not isinstance(corrections, dict):
+            corrections = {}
         self.corrections = [
             (re.compile(r"[\s，,、。]*".join(map(re.escape, variant))), word)
-            for variant, word in profile.get("corrections", {}).items()
-            if 2 <= len(variant) <= 32 and word in words
+            for variant, word in corrections.items()
+            if isinstance(variant, str) and 2 <= len(variant) <= 32 and word in words
         ]
+        if self.recognizer is None:
+            try:
+                self.warmup()
+            except (RuntimeError, OSError, ImportError):
+                # Recording can retry and report missing or unavailable models.
+                pass
 
     def normalize(self, text):
         for pattern, word in self.corrections:
@@ -96,10 +105,10 @@ class VoiceAudio:
     def warmup(self):
         if self.recognizer is not None:
             return
-        import sherpa_onnx
         names = ["encoder.int8.onnx", "decoder.onnx", "joiner.int8.onnx", "tokens.txt"]
         if not all((self.model_dir / name).is_file() for name in names):
             raise RuntimeError("缺少语音识别模型，请运行语音安装工具。")
+        import sherpa_onnx
         phrases = []
         if self.hotwords:
             tokens = {line.split()[0] for line in (self.model_dir / "tokens.txt").read_text(

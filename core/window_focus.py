@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import ctypes
+import ctypes.wintypes as wt
 import sys
 
 
 def _user32():
-    import ctypes.wintypes as wt
     api = ctypes.WinDLL("user32", use_last_error=True)
     api.GetForegroundWindow.restype = wt.HWND
     api.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
@@ -54,7 +54,10 @@ def activate_window(hwnd: int, allowed_foreground: set[int | None] | None = None
     if allowed_foreground is not None and foreground not in allowed_foreground | {hwnd}:
         return False
     attached = False
-    current_thread = ctypes.windll.kernel32.GetCurrentThreadId()
+    get_current_thread_id = ctypes.windll.kernel32.GetCurrentThreadId
+    get_current_thread_id.argtypes = []
+    get_current_thread_id.restype = wt.DWORD
+    current_thread = get_current_thread_id()
     foreground_thread = api.GetWindowThreadProcessId(foreground, None) if foreground else 0
     try:
         if api.IsIconic(hwnd):

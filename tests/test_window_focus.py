@@ -14,7 +14,9 @@ class WindowFocusTests(unittest.TestCase):
         self.api.GetWindowThreadProcessId.return_value = 15
         self.api.AttachThreadInput.return_value = True
         self.enterContext(patch.object(focus, "_user32", return_value=self.api))
-        self.enterContext(patch.object(focus.ctypes, "windll", create=True)).kernel32.GetCurrentThreadId.return_value = 7
+        kernel32 = self.enterContext(patch.object(focus.ctypes, "windll", create=True)).kernel32
+        self.get_current_thread_id = kernel32.GetCurrentThreadId
+        self.get_current_thread_id.return_value = 0x80000007
 
     def test_large_handle_keeps_full_value_and_cursor_releases_after_focus(self):
         hwnd = 0x100000123
@@ -34,7 +36,8 @@ class WindowFocusTests(unittest.TestCase):
         self.api.GetForegroundWindow.return_value = 11
         self.api.SetForegroundWindow.side_effect = [False, OSError("window closed")]
         self.assertFalse(focus.activate_window(33, {11}, release_cursor=True))
-        self.assertEqual(self.api.AttachThreadInput.call_args_list[-1].args, (7, 15, False))
+        self.assertIs(self.get_current_thread_id.restype, focus.wt.DWORD)
+        self.assertEqual(self.api.AttachThreadInput.call_args_list[-1].args, (0x80000007, 15, False))
         self.api.ClipCursor.assert_not_called()
 
     def test_unfocused_or_closed_window_never_unlocks_cursor(self):

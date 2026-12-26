@@ -54,6 +54,26 @@ class QuickAskInputTests(unittest.TestCase):
         self.open()
         self.assertEqual(popup._question_input.text(), "san!d")
 
+    def test_location_correction_is_consumed_on_submit(self):
+        popup = self.popup
+        submissions = []
+        popup.submitted.connect(lambda *args: submissions.append(args))
+        self.open()
+        popup._question_input.setText("第一个问题")
+        popup._correction_toggle.setChecked(True)
+        popup._correction_input.setText("我在温室")
+        QTest.keyClick(popup._correction_input, Qt.Key.Key_Return)
+        self.assertEqual(submissions[0][2], "我在温室")
+        self.assertEqual(popup._correction_input.text(), "")
+        self.assertFalse(popup._correction_toggle.isChecked())
+
+        self.open()
+        self.assertEqual(popup._question_input.text(), "第一个问题")
+        popup._question_input.setText("下一个问题")
+        QTest.keyClick(popup._question_input, Qt.Key.Key_Return)
+        self.assertEqual(submissions[1][0], "下一个问题")
+        self.assertEqual(submissions[1][2], "")
+
     def test_button_click_search_and_escape_from_buttons(self):
         popup = self.popup
         popup.set_search_enabled(True)

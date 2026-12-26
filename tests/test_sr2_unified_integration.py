@@ -235,6 +235,17 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await reply())[-1]["complete"]["hint_level"], "direction")
             self.assertEqual(fetch.await_count, 3)
 
+    async def test_typed_jetpack_direction_sets_both_hint_levels(self):
+        agent = LlmGuideAgent(FileKnowledgeEngine(), OpenAICompatibleLlmClient(LlmConfig()), None)
+        request = GuideRequest("slime_rancher2", "喷气背包需要什么材料，只给方向",
+                               voice=False, hint_level="approach", screen_mode="never")
+        with patch.object(agent.guide_search, "wiki_page", AsyncMock()) as fetch:
+            result = await agent.ask(request, None)
+        self.assertEqual(result.hint_level, "direction")
+        self.assertEqual(result.hud_hint.hint_level, "direction")
+        self.assertNotIn("450", result.hud_hint.body)
+        fetch.assert_not_awaited()
+
     async def test_local_recipe_and_switching_saves(self):
         raw = raw_frame()
         raw["inventory"] = {"available": True, "slots": [

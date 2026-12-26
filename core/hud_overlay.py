@@ -205,7 +205,8 @@ def _set_win32_clickthrough(hwnd: int) -> None:
         ex_style |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST
         set_fn(hwnd, GWL_EXSTYLE, ex_style)
         try:
-            if not QApplication.instance().property("includeInCapture"):
+            app = QApplication.instance()
+            if app is None or not app.property("includeInCapture"):
                 WDA_EXCLUDEFROMCAPTURE = 0x00000011
                 user32.SetWindowDisplayAffinity(ctypes.c_void_p(hwnd), ctypes.c_uint(WDA_EXCLUDEFROMCAPTURE))
         except Exception:
@@ -1223,10 +1224,6 @@ def _resolve_game_logical_rect(
     if target_logical is None:
         primary = QApplication.primaryScreen()
         target_logical = primary.availableGeometry() if primary else QRect(0, 0, 1280, 720)
-    if QApplication.instance().property("includeInCapture"):
-        # Keep overlay content in the 16:9 recording area on taller monitors.
-        excess = max(0, target_logical.height() - round(target_logical.width() * 9 / 16))
-        target_logical.adjust(0, round(excess * .8), 0, -round(excess * .2))
     return target_logical
 
 
@@ -1392,7 +1389,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
             return
 
         rows: list[str] = []
-        max_rows = 8 if QApplication.instance().property("includeInCapture") else 14
+        max_rows = 14
         for item in snapshot.items[:max_rows]:
             kind_txt = html.escape(item.kind_label)
             name_txt = html.escape(item.name)
@@ -1737,7 +1734,7 @@ class QuickAskPopup(QWidget):
         if getattr(self, "_preedit", False):
             return
         q = self._question_input.text().strip()
-        corr = self._correction_input.text().strip()
+        corr = self._correction_input.text().strip() if self._correction_toggle.isChecked() else ""
         if not q and not corr:
             return
         if not q and corr:
@@ -1747,6 +1744,8 @@ class QuickAskPopup(QWidget):
             level = "approach"
         elif self._r3.isChecked():
             level = "walkthrough"
+        self._correction_input.clear()
+        self._correction_toggle.setChecked(False)
         self.close_and_return_focus()
         self.submitted.emit(q, level, corr, self._screen_chk.isChecked())
 

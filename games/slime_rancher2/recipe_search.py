@@ -55,9 +55,10 @@ def inventory_note(frame, entry, amounts):
 async def lookup(request, session_id, frame, client):
     entry = catalog_entry("jetpack")
     q = item_key(request.question)
-    def answer(body, spoken, status, source=None, title="初级喷气背包 · 制作"):
-        return GuideAnswer(game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
-                           hud_hint=HudHint(game_id=request.game_id, hint_level=request.hint_level,
+    def answer(body, spoken, status, source=None, title="初级喷气背包 · 制作", *, level=None):
+        level = level or request.hint_level
+        return GuideAnswer(game_id=request.game_id, session_id=session_id, hint_level=level,
+                           hud_hint=HudHint(game_id=request.game_id, hint_level=level,
                                             title=title, body=body, source_ref=source, ttl_sec=24),
                            llm_metrics={"source": "guide_search" if source else "local_advisory", "search_status": status},
                            context_summary={"spoken_text": spoken}, fallback_used=status == "offline")
@@ -79,7 +80,7 @@ async def lookup(request, session_id, frame, client):
         request.hint_level == "direction" and not wants_list
     ):
         text = entry["hints"]["direction"]
-        return answer(text, text, "direction", title="喷气背包 · 提示")
+        return answer(text, text, "direction", title="喷气背包 · 提示", level="direction")
     if any(w in q for w in ("二级", "二阶", "二代", "2级", "背包2", "背包ii", "jetpackii", "jetpack2", "背包升级", "升级喷气背包", "驱动器")):
         text = "升级和初次制作的配方不同。请在温室地下制造机选中喷气背包二级，核对升级材料。"
         return answer(text, text, "upgrade", title="喷气背包 · 升级")

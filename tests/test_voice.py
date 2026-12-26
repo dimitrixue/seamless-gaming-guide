@@ -235,6 +235,23 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
         del config.currency_names
         self.assertEqual(voice_local(engine, request, frame), "硬币6。")
 
+    def test_vocabulary_change_prewarms_recognizer_on_audio_worker(self):
+        audio = VoiceAudio()
+        self.addCleanup(audio.shutdown)
+        audio.recognizer = object()
+        def warmup():
+            self.assertIsNone(audio.recognizer)
+            self.assertEqual(audio.hotwords, ("示例名称",))
+            audio.recognizer = object()
+
+        with patch.object(audio, "warmup", side_effect=warmup) as prewarm:
+            for _ in range(2):
+                audio.worker.submit(audio.configure_vocabulary, {
+                    "hotwords": ["示例名称"], "corrections": None,
+                }).result()
+            prewarm.assert_called_once()
+        self.assertEqual(audio.corrections, [])
+
     def test_single_portaudio_instance_and_peak(self):
         from unittest.mock import MagicMock
         audio = VoiceAudio()
