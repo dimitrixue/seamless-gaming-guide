@@ -137,8 +137,11 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
     def compute_voice_state() -> str:
         if not controller.voice_enabled:
             return "off"
+        stage = getattr(controller, "_voice_stage", None)
+        if stage in ("opening", "listening", "thinking", "playing"):
+            return stage
         if controller._voice_active:
-            return "listening" if controller._release_timer.isActive() else "answering"
+            return "listening" if controller._release_timer.isActive() else "thinking"
         if controller._asr_future:
             if not controller._asr_future.done():
                 return "loading"
@@ -152,15 +155,20 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
         )
 
     def snapshot_state() -> dict:
+        aliases_raw = controller._hud_options(controller._active_game_id).get("hotkey_aliases")
+        aliases = dict(aliases_raw) if isinstance(aliases_raw, dict) else {}
         return {
             "active_game_id": controller._active_game_id,
             "always_on": bool(controller.always_on),
             "include_in_capture": bool(controller.hud.include_in_capture),
             "voice_enabled": bool(controller.voice_enabled),
             "voice_state": compute_voice_state(),
+            "voice_stage": getattr(controller, "_voice_stage", None),
             "collectibles_visible": bool(controller.collectibles_hud.isVisible()),
             "tour_active": bool(tour_timer.isActive()),
             "bindings": controller._bindings.model_dump(mode="json"),
+            "hotkey_status": dict(controller._reg_status),
+            "hotkey_aliases": aliases,
             "last_voice_metrics": dict(controller.last_voice_metrics),
         }
 

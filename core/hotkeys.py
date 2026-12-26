@@ -1,5 +1,6 @@
 from __future__ import annotations
 import ctypes
+from ctypes import wintypes as wt
 import json
 from pathlib import Path
 import re
@@ -22,14 +23,51 @@ MOD_SHIFT = 0x0004
 MOD_WIN = 0x0008
 MOD_NOREPEAT = 0x4000
 WM_HOTKEY = 0x0312
+WM_INPUT = 0x00FF
 VK_NUMPAD0 = 0x60
 _KEYPAD_SCAN_CODES = (0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49)
+
+_KEYPAD_NAV_KEYS = {0x2D, 0x23, 0x28, 0x22, 0x25, 0x0C, 0x27, 0x24, 0x26, 0x21}
+
+
+class _RawInputDevice(ctypes.Structure):
+    _fields_ = [("page", wt.USHORT), ("usage", wt.USHORT), ("flags", wt.DWORD), ("window", wt.HWND)]
+
+
+class _RawInputHeader(ctypes.Structure):
+    _fields_ = [("kind", wt.DWORD), ("size", wt.DWORD), ("device", wt.HANDLE), ("param", wt.WPARAM)]
+
+
+class _RawKeyboardInput(ctypes.Structure):
+    _fields_ = [
+        ("header", _RawInputHeader), ("scan_code", wt.USHORT), ("flags", wt.USHORT),
+        ("reserved", wt.USHORT), ("vk", wt.USHORT), ("message", wt.UINT), ("extra", wt.ULONG),
+    ]
 
 
 def _physical_key(scan_code: int, flags: int, virtual_key: int) -> int:
     if not (flags & 0x06) and scan_code in _KEYPAD_SCAN_CODES:
         return VK_NUMPAD0 + _KEYPAD_SCAN_CODES.index(scan_code)
     return virtual_key
+
+
+def _read_raw_keyboard(handle: int) -> _RawKeyboardInput | None:
+    get_data = ctypes.windll.user32.GetRawInputData
+    get_data.argtypes = (wt.HANDLE, wt.UINT, ctypes.c_void_p, ctypes.POINTER(wt.UINT), wt.UINT)
+    get_data.restype = wt.UINT
+    size = wt.UINT()
+    header_size = ctypes.sizeof(_RawInputHeader)
+    if get_data(handle, 0x10000003, None, ctypes.byref(size), header_size) != 0:
+        return None
+    if size.value < ctypes.sizeof(_RawKeyboardInput):
+        return None
+    buffer = ctypes.create_string_buffer(size.value)
+    copied = get_data(handle, 0x10000003, buffer, ctypes.byref(size), header_size)
+    if copied == 0xFFFFFFFF or copied < ctypes.sizeof(_RawKeyboardInput):
+        return None
+    keyboard = _RawKeyboardInput.from_buffer_copy(buffer)
+    return keyboard if keyboard.header.kind == 1 else None
+
 
 _MODIFIER_ALIASES: dict[str, int] = {
     "alt": MOD_ALT,
@@ -224,6 +262,10 @@ def _is_combo_down_win32(mods: int, vk: int) -> bool:
     user32 = ctypes.windll.user32
     if (user32.GetAsyncKeyState(vk) & 0x8000) == 0:
         return False
+    return _modifiers_match(mods, user32)
+
+
+def _modifiers_match(mods: int, user32: Any) -> bool:
     alt_down = (user32.GetAsyncKeyState(VK_MENU) & 0x8000) != 0
     ctrl_down = (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
     shift_down = (user32.GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0
@@ -258,38 +300,74 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "quick_ask": 0x4107,
     }
 
-    def __init__(self, on_action: Callable[[str], None]) -> None:
+    def __init__(self, on_action: Callable[[str], None], hwnd: int | None = None, *, native_enabled: bool = True) -> None:
         super().__init__()
         self._on_action = on_action
         self.disabled_actions: set[str] = set()
         self._registered_ids: dict[int, str] = {}
         self._fallback_bindings: dict[str, tuple[int, int]] = {}
         self._fallback_pressed: dict[str, bool] = {}
+        self._raw_window = hwnd
+        self._native_enabled = native_enabled
+        self._raw_registered = False
+        self._raw_bindings: dict[tuple[int, int], str] = {}
+        self._raw_pressed: dict[int, int] = {}
         self.bindings = HotkeyBindings()
 
     @property
     def has_fallback_bindings(self) -> bool:
-        return bool(self._fallback_bindings)
+        return bool(self._fallback_bindings or self._raw_bindings)
 
     def reload(self, bindings: HotkeyBindings, aliases: dict[str, str] | None = None) -> dict[str, str | None]:
         self.unregister_all()
         self.bindings = bindings
         results: dict[str, str | None] = {}
-        if sys.platform != "win32":
+        if sys.platform != "win32" or not self._native_enabled:
             for action in self.ACTION_IDS:
-                results[action] = "non_windows_platform"
+                results[action] = "non_windows_platform" if sys.platform != "win32" else "native_hotkeys_disabled"
             return results
 
         user32 = ctypes.windll.user32
-        for action, hk_id in self.ACTION_IDS.items():
+        entries = [(action, str(getattr(bindings, action)), hk_id) for action, hk_id in self.ACTION_IDS.items()]
+        entries.extend((action, spec, None) for action, spec in (aliases or {}).items() if action in self.ACTION_IDS)
+        parsed = []
+        for action, spec, hk_id in entries:
             if action in self.disabled_actions:
-                results[action] = "disabled"
+                if hk_id is not None:
+                    results[action] = "disabled"
                 continue
-            spec = str(getattr(bindings, action))
             try:
                 mods, vk = parse_hotkey(spec)
             except ValueError as exc:
-                results[action] = str(exc)
+                if hk_id is not None:
+                    results[action] = str(exc)
+                continue
+            parsed.append((action, mods, vk, hk_id))
+        if self._raw_window and any(VK_NUMPAD0 <= vk < VK_NUMPAD0 + 10 for _, _, vk, _ in parsed):
+            device = _RawInputDevice(1, 6, 0x100, self._raw_window)
+            self._raw_registered = bool(user32.RegisterRawInputDevices(ctypes.byref(device), 1, ctypes.sizeof(device)))
+        alias_hk_id = 0x4201
+        for action, mods, vk, hk_id in parsed:
+            is_keypad = VK_NUMPAD0 <= vk < VK_NUMPAD0 + 10
+            if self._raw_registered and (is_keypad or vk in _KEYPAD_NAV_KEYS):
+                self._raw_bindings.setdefault((mods, vk), action)
+                if hk_id is not None:
+                    results[action] = "raw_input"
+                continue
+            if hk_id is None:
+                if is_keypad:
+                    if action not in self._fallback_bindings:
+                        self._fallback_bindings[action] = (mods, vk)
+                        self._fallback_pressed[action] = False
+                else:
+                    aid = alias_hk_id
+                    alias_hk_id += 1
+                    if bool(user32.RegisterHotKey(None, aid, mods | MOD_NOREPEAT, vk)):
+                        self._registered_ids[aid] = action
+                    else:
+                        alias_key = f"{action}__alias_{aid}"
+                        self._fallback_bindings[alias_key] = (mods, vk)
+                        self._fallback_pressed[alias_key] = False
                 continue
             ok = bool(user32.RegisterHotKey(None, hk_id, mods | MOD_NOREPEAT, vk))
             if ok:
@@ -300,25 +378,15 @@ class Win32HotkeyManager(_QtNativeFilterBase):
                 self._fallback_bindings[action] = (mods, vk)
                 self._fallback_pressed[action] = False
                 results[action] = f"fallback_polling (RegisterHotKey winerr={err})"
-        alias_hk_id = 0x4201
-        for action, spec in (aliases or {}).items():
-            if action not in self.ACTION_IDS or action in self.disabled_actions:
-                continue
-            try:
-                mods, vk = parse_hotkey(str(spec))
-            except ValueError:
-                continue
-            aid = alias_hk_id
-            alias_hk_id += 1
-            if bool(user32.RegisterHotKey(None, aid, mods | MOD_NOREPEAT, vk)):
-                self._registered_ids[aid] = action
-            else:
-                alias_key = f"{action}__alias_{aid}"
-                self._fallback_bindings[alias_key] = (mods, vk)
-                self._fallback_pressed[alias_key] = False
         return results
 
     def unregister_all(self) -> None:
+        if self._raw_registered:
+            device = _RawInputDevice(1, 6, 0x01, None)
+            ctypes.windll.user32.RegisterRawInputDevices(ctypes.byref(device), 1, ctypes.sizeof(device))
+        self._raw_registered = False
+        self._raw_bindings.clear()
+        self._raw_pressed.clear()
         if sys.platform == "win32" and self._registered_ids:
             user32 = ctypes.windll.user32
             for hk_id in list(self._registered_ids):
@@ -334,8 +402,10 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         self,
         state_probe: Callable[[int, int], bool] | None = None,
     ) -> list[str]:
-        if not self._fallback_bindings:
-            return []
+        # Recover a missed key-up without confusing keypad navigation keys with arrows.
+        for key, vk in list(self._raw_pressed.items()):
+            if not ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000:
+                self._raw_pressed.pop(key, None)
         probe = state_probe or _is_combo_down_win32
         triggered: list[str] = []
         for action, (mods, vk) in list(self._fallback_bindings.items()):
@@ -348,17 +418,33 @@ class Win32HotkeyManager(_QtNativeFilterBase):
                 self._on_action(base_action)
         return triggered
 
+    def _on_raw_keyboard(self, scan_code: int, flags: int, virtual_key: int) -> None:
+        key = _physical_key(scan_code, flags, virtual_key)
+        if flags & 0x01:
+            self._raw_pressed.pop(key, None)
+            return
+        if key in self._raw_pressed:
+            return
+        self._raw_pressed[key] = virtual_key
+        user32 = ctypes.windll.user32
+        for (mods, vk), action in self._raw_bindings.items():
+            if vk == key and _modifiers_match(mods, user32):
+                self._on_action(action)
+                break
+
     def nativeEventFilter(self, event_type: Any, message: Any) -> tuple[bool, int]:
-        if sys.platform != "win32" or message is None:
+        if sys.platform != "win32" or not self._native_enabled or message is None:
             return False, 0
         try:
             ev_name = bytes(event_type)
             if ev_name not in (b"windows_generic_MSG", b"windows_dispatcher_MSG"):
                 return False, 0
-            import ctypes.wintypes as wt
-
             msg = wt.MSG.from_address(int(message))
-            if msg.message == WM_HOTKEY:
+            if msg.message == WM_INPUT and self._raw_registered:
+                keyboard = _read_raw_keyboard(int(msg.lParam))
+                if keyboard is not None:
+                    self._on_raw_keyboard(keyboard.scan_code, keyboard.flags, keyboard.vk)
+            elif msg.message == WM_HOTKEY:
                 action = self._registered_ids.get(int(msg.wParam))
                 if action is not None:
                     self._on_action(action)

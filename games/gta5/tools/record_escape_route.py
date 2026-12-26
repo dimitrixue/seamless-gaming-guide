@@ -10,13 +10,12 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
-import tempfile
 import urllib.error
 import urllib.request
 from typing import Any
 
+from core.file_bridge import bridge_file_candidates
 from games.gta5.demo_routes import (
     CONTROL_STATE_PATH,
     CUSTOM_ROUTE_PATH,
@@ -45,11 +44,7 @@ def read_live_position(server_url: str = "http://127.0.0.1:17890") -> tuple[floa
     except (OSError, ValueError, urllib.error.URLError):
         pass
 
-    temp_candidates = [
-        Path(tempfile.gettempdir()) / "gtav_ai_telemetry.json",
-        Path.home() / "AppData" / "Local" / "Temp" / "gtav_ai_telemetry.json",
-    ]
-    for path in temp_candidates:
+    for path in bridge_file_candidates("gtav_ai_telemetry.json"):
         try:
             if not path.is_file():
                 continue

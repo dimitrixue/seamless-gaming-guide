@@ -392,6 +392,196 @@ class DesktopApiTests(AioHTTPTestCase):
         self.assertEqual(chk.status, 200)
         self.assertTrue((await chk.json())["ok"])
 
+    async def test_p0_03_gta5_collection_progress_states_and_isolation(self):
+        from core.models import TelemetryFrame
+
+        async def push_gta(chapter, ids, status, *, adapter_name="live_gta5"):
+            frame = {
+                "schema_version": "1.0",
+                "game_id": "gta5",
+                "timestamp": "2026-12-26T12:00:00Z",
+                "source": {"adapter": adapter_name, "transport": "http_push", "engine": "RAGE"},
+                "session": {"mode": "freeroam"},
+                "region": {"zone_id": "DAVIS", "zone_name": "戴维斯", "chapter": chapter},
+                "capabilities": {"region": True},
+                "extensions": {
+                    "collected_item_ids": ids,
+                    "collection_status": status,
+                },
+            }
+            resp = await self.client.post("/api/v1/telemetry", json=frame)
+            self.assertEqual(resp.status, 200)
+
+        async def get_gta_from(endpoint):
+            data = await (await self.client.get(endpoint)).json()
+            return next(g for g in data["games"] if g["game_id"] == "gta5"), data
+
+        # Offline / no live frame yet
+        g_off, _ = await get_gta_from("/api/v1/desktop/bootstrap")
+        self.assertEqual(g_off["progress"]["collection"]["state"], "offline")
+        self.assertNotIn("done", g_off["progress"]["collection"])
+
+        # Replay frame must NOT report live collection progress
+        await push_gta(1, ["letter_scrap_08"], "complete", adapter_name="demo_replay")
+        g_rep, _ = await get_gta_from("/api/v1/desktop/status")
+        self.assertEqual(g_rep["progress"]["collection"]["state"], "replay")
+        self.assertTrue(g_rep["is_replay"])
+        self.assertNotIn("done", g_rep["progress"]["collection"])
+
+        # Stage 1 complete: dup letter_scrap_08, stunt_jump_01, future spaceship_part_01 (ch3), invalid ID -> 2/150
+        await push_gta(1, ["letter_scrap_08", "letter_scrap_08", "stunt_jump_01", "spaceship_part_01", "bad_id"], "complete")
+        for ep in ("/api/v1/desktop/bootstrap", "/api/v1/desktop/status"):
+            g, _ = await get_gta_from(ep)
+            coll = g["progress"]["collection"]
+            self.assertEqual(coll["state"], "complete")
+            self.assertEqual((coll["done"], coll["total"]), (2, 150))
+            self.assertEqual((g["progress"]["collected"], g["progress"]["eligible"]), (2, 150))
+
+        # Stage 6 complete with empty list -> 0/240 (real zero)
+        await push_gta(6, [], "complete")
+        g6, _ = await get_gta_from("/api/v1/desktop/status")
+        self.assertEqual((g6["progress"]["collection"]["done"], g6["progress"]["collection"]["total"]), (0, 240))
+
+        # Partial: unknown:under_bridge -> hides total, marks under_bridge done=None
+        await push_gta(1, ["letter_scrap_08"], "unknown:under_bridge")
+        gp, _ = await get_gta_from("/api/v1/desktop/status")
+        cp = gp["progress"]["collection"]
+        self.assertEqual(cp["state"], "partial")
+        self.assertNotIn("done", cp)
+        self.assertNotIn("total", cp)
+        by_lbl = {grp["label"]: grp for grp in cp["groups"]}
+        self.assertIsNone(by_lbl["穿桥"]["done"])
+        self.assertEqual(by_lbl["信件"]["done"], 1)
+
+        # Partial: unknown:packages,stunt_jump -> packages & stunt_jump done=None, under_bridge verified
+        await push_gta(1, ["under_bridge_01"], "unknown:packages,stunt_jump")
+        gp2, _ = await get_gta_from("/api/v1/desktop/status")
+        cp2 = gp2["progress"]["collection"]
+        self.assertEqual(cp2["state"], "partial")
+        self.assertNotIn("total", cp2)
+        by_lbl2 = {grp["label"]: grp for grp in cp2["groups"]}
+        self.assertIsNone(by_lbl2["信件"]["done"])
+        self.assertIsNone(by_lbl2["跳跃"]["done"])
+        self.assertEqual(by_lbl2["穿桥"]["done"], 1)
+
+        # Unknown failure group / waiting / missing chapter / non-list IDs -> state=unknown, no total
+        for bad_ch, bad_ids, bad_status in (
+            (1, ["letter_scrap_08"], "unknown:mystery_group"),
+            (1, ["letter_scrap_08"], "waiting"),
+            (None, ["letter_scrap_08"], "complete"),
+            (1, None, "complete"),
+        ):
+            await push_gta(bad_ch, bad_ids, bad_status)
+            gb, _ = await get_gta_from("/api/v1/desktop/status")
+            self.assertEqual(gb["progress"]["collection"]["state"], "unknown")
+            self.assertNotIn("done", gb["progress"]["collection"])
+
+        # Other 3 games must NOT expose collection contract dict
+        _, all_data = await get_gta_from("/api/v1/desktop/bootstrap")
+        for other in all_data["games"]:
+            if other["game_id"] != "gta5":
+                self.assertNotIn("collection", other["progress"])
+
+    async def test_p1_04_05_06_loader_flag_shortcuts_heartbeat_and_html_guards(self):
+        from core.desktop_api import _extract_wiki_shortcuts
+
+        # P1-05 shortcut sanitizer
+        self.assertEqual(_extract_wiki_shortcuts({}), [])
+        self.assertEqual(
+            _extract_wiki_shortcuts({"wiki_shortcuts": [
+                {"label": "好", "question": "问题1？"},
+                {"label": "", "question": "丢弃"},
+                "not_a_dict",
+                {"label": "二", "question": "问题2？"},
+                {"label": "三", "question": "问题3？"},
+                {"label": "四", "question": "超过上限"},
+            ]}),
+            [
+                {"label": "好", "question": "问题1？"},
+                {"label": "二", "question": "问题2？"},
+                {"label": "三", "question": "问题3？"},
+            ],
+        )
+
+        # Bootstrap checks: has_loader_checks, wiki_shortcuts, disconnected HUD never reports ready
+        boot = await (await self.client.get("/api/v1/desktop/bootstrap")).json()
+        by_id = {g["game_id"]: g for g in boot["games"]}
+        self.assertTrue(by_id["gta5"]["has_loader_checks"])
+        self.assertEqual([s["label"] for s in by_id["gta5"]["wiki_shortcuts"]], ["收集导航", "股票时机", "消星技巧"])
+        for other_id in ("re4_remake", "slime_rancher2", "bannerlord2"):
+            self.assertFalse(by_id[other_id]["has_loader_checks"])
+            self.assertEqual(by_id[other_id]["wiki_shortcuts"], [])
+        self.assertFalse(boot["hud"]["hud_connected"])
+        self.assertEqual(boot["hud"]["voice_state"], "offline")
+        self.assertIsNone(boot["hud"]["voice_stage"])
+        self.assertEqual(boot["hud"]["hotkey_status"], {})
+
+        # Heartbeat whitelist + invalid voice_stage normalization
+        resp = await self.client.post("/api/v1/desktop/hud-state", json={
+            "active_game_id": "gta5",
+            "voice_stage": "playing",
+            "voice_state": "playing",
+            "hotkey_status": {"toggle_collectibles": "raw_input", "progressive_guide": None},
+            "hotkey_aliases": {"toggle_collectibles": "Alt+H"},
+            "evil_injected": "drop_me",
+        })
+        self.assertEqual(resp.status, 200)
+        st = await (await self.client.get("/api/v1/desktop/status")).json()
+        self.assertTrue(st["hud"]["hud_connected"])
+        self.assertEqual(st["hud"]["voice_stage"], "playing")
+        self.assertEqual(st["hud"]["hotkey_status"]["toggle_collectibles"], "raw_input")
+        self.assertEqual(st["hud"]["hotkey_aliases"]["toggle_collectibles"], "Alt+H")
+        self.assertNotIn("evil_injected", st["hud"])
+
+        await self.client.post("/api/v1/desktop/hud-state", json={"voice_stage": "bogus"})
+        st2 = await (await self.client.get("/api/v1/desktop/status")).json()
+        self.assertIsNone(st2["hud"]["voice_stage"])
+
+        # P1-04 HTML structural guard: #mon-summary must live OUTSIDE #selfcheck-list
+        html_text = await (await self.client.get("/app")).text()
+        self.assertLess(html_text.index('id="mon-summary"'), html_text.index('id="selfcheck-list"'))
+        self.assertNotIn("F1 语音陪玩", html_text)
+        self.assertNotIn("F2 收起提示", html_text)
+        # Ultimate fusion structural guards (B + C)
+        for marker in ('id="home-live-status"', 'id="hud-preview-section"', 'id="btn-wiki-rotate"', 'id="diary-chapter-track"'):
+            self.assertIn(marker, html_text)
+        js_text = await (await self.client.get("/app/app.js")).text()
+        for fn in ("function formatWeapon(", "function rotateWikiChips(", "function renderHudPreview(", "function renderLiveStatusStrip(", "function renderHotkeySpans("):
+            self.assertIn(fn, js_text)
+
+    async def test_ultimate_fusion_hud_status_theme_preview_and_question_pool(self):
+        from core.hud_status import build_css_theme, normalize_chips, safe_css_color
+
+        self.assertIsNone(safe_css_color("javascript:alert(1)"))
+        self.assertEqual(safe_css_color("#5EB85C"), "#5EB85C")
+        chips = normalize_chips(
+            [{"text": "2 星", "tone": "danger", "pulse": True, "meter": {"value": 2, "max": 5, "filled": "★", "empty": "☆"}}],
+            dynamic_keys={"wanted", "michael"},
+        )
+        self.assertEqual(len(chips), 1)
+        self.assertEqual(chips[0]["meter"]["value"], 2)
+        css_theme = build_css_theme({"accent": "#5EB85C", "dynamic_accents": {"wanted": "#EF5350", "michael": "#5BA4E5"}}, {"accent_key": "wanted", "signal_key": "michael"})
+        self.assertEqual(css_theme["accent"], "#EF5350")
+        self.assertEqual(css_theme["signal"], "#5BA4E5")
+
+        boot = await (await self.client.get("/api/v1/desktop/bootstrap")).json()
+        by_id = {g["game_id"]: g for g in boot["games"]}
+        gta = by_id["gta5"]
+        self.assertEqual(len(gta["question_pool"]), 8)
+        self.assertTrue(gta["theme_preview"]["flat_panel"])
+        self.assertEqual(gta["theme_preview"]["left_rail_px"], 4)
+        self.assertEqual(gta["theme_preview"]["top_accent_bar_px"], 0)
+        self.assertEqual(gta["theme_preview"]["corner_radius_px"], 0)
+        self.assertEqual(gta["theme_preview"]["selection_bg"], "#FFFFFF")
+        self.assertEqual(gta["theme_preview"]["selection_fg"], "#101010")
+        self.assertIsNone(gta["live_status"])
+        # Other games stay untouched and non-flat
+        for other_gid in ("re4_remake", "slime_rancher2", "bannerlord2"):
+            tp = by_id[other_gid]["theme_preview"]
+            self.assertFalse(tp["flat_panel"])
+            self.assertEqual(tp["left_rail_px"], 0)
+            self.assertIsNone(by_id[other_gid]["live_status"])
+
 
 class HudAlwaysOnAndBridgeTests(unittest.TestCase):
     @classmethod

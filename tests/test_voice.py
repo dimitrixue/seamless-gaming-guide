@@ -273,6 +273,11 @@ class VoiceServerTests(HttpTestCase):
     async def test_local_voice_and_missing_data(self):
         from core.models import Capabilities, EconomyState, Pose, VitalsState, EntitiesState
 
+        async def query_with_live_frame(question):
+            # This sequence can exceed the production five-second telemetry timeout.
+            await self.hub.ingest(self.frame)
+            return await self.collect(await self.connect(question))
+
         self.frame.capabilities = Capabilities(region=True, objective=True, vitals=True, economy=True,
                                                position=True, heading=True, entities=True)
         self.frame.region.zone_name = "河畔"
@@ -287,12 +292,12 @@ class VoiceServerTests(HttpTestCase):
                                    ("附近漏了什么", "5米", "entities"), ("我还剩多少血", "45", "vitals"),
                                    ("还有多少钱", "0金币", "economy")]:
             self.calls.clear()
-            events, _ = await self.collect(await self.connect(q))
+            events, _ = await query_with_live_frame(q)
             self.assertIn(expected, events[0]["answer"]["hud_hint"]["body"])
             self.assertTrue(events[-1]["metrics"]["fast_path"])
             self.assertFalse(any("messages" in d for d in self.calls))
             setattr(self.frame.capabilities, field, False)
-            events, _ = await self.collect(await self.connect(q))
+            events, _ = await query_with_live_frame(q)
             self.assertFalse(events[-1]["metrics"]["fast_path"])
             self.assertTrue(any("messages" in d for d in self.calls))
             setattr(self.frame.capabilities, field, True)
@@ -302,13 +307,13 @@ class VoiceServerTests(HttpTestCase):
         self.frame.entities.nearby_interactables = []
         for q, expected in [("还有多少钱", "12积分，3代币"), ("附近漏了什么", "附近暂时没有检测到未收集的物品。")]:
             self.calls.clear()
-            events, _ = await self.collect(await self.connect(q))
+            events, _ = await query_with_live_frame(q)
             self.assertIn(expected, events[0]["answer"]["hud_hint"]["body"])
             self.assertFalse(any("messages" in d for d in self.calls))
         self.frame.entities.nearby_interactables = None
         self.frame.vitals = None
         for q in ("附近漏了什么", "我还剩多少血", "我现在该干嘛", "下一步去哪", "接下来去哪才能解开谜题"):
-            events, _ = await self.collect(await self.connect(q))
+            events, _ = await query_with_live_frame(q)
             self.assertFalse(events[-1]["metrics"]["fast_path"])
 
     async def test_voice_receives_weapons_inventory_poi_and_recent_hud_hint(self):

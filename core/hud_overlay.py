@@ -24,6 +24,7 @@ from PyQt6.QtCore import (
     Qt,
     QTimer,
     QPropertyAnimation,
+    QVariantAnimation,
     pyqtSignal,
 )
 from PyQt6.QtGui import (
@@ -75,6 +76,7 @@ from core.hotkeys import (
     save_hotkey_bindings,
 )
 from core.http_client import client_session
+from core.hud_status import normalize_chips, read_hud_status
 from core.advisory import build_local_advisory, load_hook
 from core.voice import VoiceSettings
 from core.voice_audio import VoiceAudio, recognizer
@@ -136,9 +138,9 @@ _RGBA_RE = re.compile(
 )
 
 
-def parse_css_color(value: str | None, fallback: str = "#FFFFFF") -> QColor:
-    if not value:
-        return QColor(fallback)
+def _try_parse_css_color(value: Any) -> QColor | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
     text = value.strip()
     match = _RGBA_RE.fullmatch(text)
     if match:
@@ -153,7 +155,30 @@ def parse_css_color(value: str | None, fallback: str = "#FFFFFF") -> QColor:
             a = int(round(af * 255)) if af <= 1.0 else max(0, min(255, int(round(af))))
         return QColor(r, g, b, a)
     color = QColor(text)
-    return color if color.isValid() else QColor(fallback)
+    return color if color.isValid() else None
+
+
+def parse_css_color(value: str | None, fallback: str = "#FFFFFF") -> QColor:
+    parsed = _try_parse_css_color(value)
+    return parsed if parsed is not None else QColor(fallback)
+
+
+def _parse_int_range(value: Any, default: int, lo: int, hi: int) -> int:
+    if type(value) is not int:
+        return default
+    if value < lo or value > hi:
+        return default
+    return value
+
+
+def _lerp_color(c1: QColor, c2: QColor, t: float) -> QColor:
+    u = max(0.0, min(1.0, float(t)))
+    return QColor(
+        int(round(c1.red() + (c2.red() - c1.red()) * u)),
+        int(round(c1.green() + (c2.green() - c1.green()) * u)),
+        int(round(c1.blue() + (c2.blue() - c1.blue()) * u)),
+        int(round(c1.alpha() + (c2.alpha() - c1.alpha()) * u)),
+    )
 
 
 def _pick_primary_font(css_stack: str | None, default_name: str = "Microsoft YaHei UI") -> str:
@@ -179,7 +204,7 @@ class ThemeSpec:
         ov.update((raw or {}).get("overlay") or {})
 
         self.meta_pt = int(typo.get("meta_pt", 8))
-        self.badge_radius = max(0, int(ov.get("badge_radius_px", 3)))
+        self.badge_radius = _parse_int_range(ov.get("badge_radius_px"), 3, 0, 24)
         self.title_pt = int(typo.get("title_pt", 13))
         self.body_pt = int(typo.get("body_pt", 11))
         self.enter_ms = max(0, int(ov.get("enter_ms", 160)))
@@ -197,6 +222,7 @@ class ThemeSpec:
         self.danger = parse_css_color(pal.get("danger"), "#E05252")
         self.safe = parse_css_color(pal.get("safe"), "#4FB382")
         self._base_accent = QColor(self.accent)
+        self.signal_color = QColor(self.accent)
         raw_dyn = pal.get("dynamic_accents")
         self.dynamic_accents: dict[str, QColor] = {}
         if isinstance(raw_dyn, dict):
@@ -204,22 +230,46 @@ class ThemeSpec:
                 if isinstance(k, str) and isinstance(v, str) and k.strip():
                     self.dynamic_accents[k.strip()] = parse_css_color(v, self.accent.name())
         self.style_preset = str(ov.get("style_preset") or "default")
+        self.flat_panel: bool = ov.get("flat_panel") is True
+        self.left_rail_px: int = _parse_int_range(ov.get("left_rail_px"), 0, 0, 8)
+        self.top_accent_bar_px: int = _parse_int_range(ov.get("top_accent_bar_px"), 2, 0, 8)
+        self.nav_radius_px: int = _parse_int_range(ov.get("nav_radius_px"), 2, 0, 24)
+        self.accent_transition_ms: int = _parse_int_range(ov.get("accent_transition_ms"), 0, 0, 600)
 
+        sel_bg = _try_parse_css_color(pal.get("selection_bg"))
+        sel_fg = _try_parse_css_color(pal.get("selection_fg"))
+        self.has_selection_pair: bool = sel_bg is not None and sel_fg is not None
+        self.selection_bg: QColor | None = sel_bg if self.has_selection_pair else None
+        self.selection_fg: QColor | None = sel_fg if self.has_selection_pair else None
+
+        nav_bg = _try_parse_css_color(pal.get("nav_background"))
+        self.nav_background: QColor = nav_bg if nav_bg is not None else QColor(0, 0, 0, 72)
+        nav_border = _try_parse_css_color(pal.get("nav_border"))
+        self.nav_border: QColor = nav_border if nav_border is not None else QColor(255, 255, 255, 22)
+
+        self.key_opacity: float = max(0., min(1., float(ov.get("key_opacity", .12))))
         self.key_fill = QColor(self.accent)
-        self.key_fill.setAlphaF(max(0., min(1., float(ov.get("key_opacity", .12)))))
+        self.key_fill.setAlphaF(self.key_opacity)
         self.on_accent = parse_css_color(pal.get("on_accent"), self.background.name())
         self.font_family = _pick_primary_font(typo.get("font_family"), "Microsoft YaHei UI")
         self.families = [name for part in (typo.get("font_family") or "").split(",")
                          if (name := _pick_primary_font(part, ""))] or [self.font_family]
         self.mono_font = _pick_primary_font(typo.get("mono_font"), "Cascadia Mono")
+        raw_ls = str(typo.get("title_letter_spacing") or "").strip().lower()
+        self.title_letter_spacing_em = 0.0
+        if raw_ls.endswith("em"):
+            try:
+                self.title_letter_spacing_em = max(0.0, min(0.25, float(raw_ls[:-2])))
+            except ValueError:
+                pass
         self.corner_radius_px = max(0, int(ov.get("corner_radius_px") or 0))
         self.border_width_px = max(1, int(ov.get("border_width_px") or 1))
         self.margin_top_px = max(6, min(220, int(ov.get("margin_top_px") or 16)))
+        self.collectibles_margin_top_px = _parse_int_range(ov.get("collectibles_margin_top_px"), 16, 6, 220)
         self.margin_side_px = max(6, min(64, int(ov.get("margin_side_px") or 16)))
         self.scanline_opacity = max(0.0, min(0.35, float(ov.get("scanline_opacity") or 0.0)))
         anchor = str(ov.get("preferred_anchor") or "top_right")
         self.preferred_anchor = anchor if anchor in ("top_left", "top_right", "bottom_left", "bottom_right") else "top_right"
-
 
     def font(self, size, weight=QFont.Weight.Normal):
         font = QFont(self.font_family, size, weight)
@@ -228,8 +278,40 @@ class ThemeSpec:
 
     def resolve_accent(self, key: str | None) -> QColor:
         if key and key in self.dynamic_accents:
-            return self.dynamic_accents[key]
+            return QColor(self.dynamic_accents[key])
         return QColor(self._base_accent)
+
+    def recompute_key_fill(self, accent: QColor | None = None) -> None:
+        color = QColor(accent if accent is not None else self.accent)
+        color.setAlphaF(self.key_opacity)
+        self.key_fill = color
+
+    def update_key_fill(self, accent: QColor | None = None) -> None:
+        self.recompute_key_fill(accent)
+
+    def badge_colors(self) -> tuple[QColor, QColor]:
+        if self.has_selection_pair and self.selection_bg is not None and self.selection_fg is not None:
+            return self.selection_bg, self.selection_fg
+        return self.accent, self.on_accent
+
+    def snapshot_for_picker(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "background": f"rgba({self.background.red()}, {self.background.green()}, {self.background.blue()}, {self.background.alpha() / 255:.3f})",
+            "surface": f"rgba({self.surface.red()}, {self.surface.green()}, {self.surface.blue()}, {self.surface.alpha() / 255:.3f})",
+            "border": f"rgba({self.border.red()}, {self.border.green()}, {self.border.blue()}, {self.border.alpha() / 255:.3f})",
+            "text_primary": self.text_primary.name(),
+            "text_muted": self.text_muted.name(),
+            "accent": self.accent.name(),
+            "warning": self.warning.name(),
+            "badge_radius_px": self.badge_radius,
+            "corner_radius_px": self.corner_radius_px,
+            "font_family": self.font_family,
+            "mono_font": self.mono_font,
+        }
+        if self.has_selection_pair and self.selection_bg is not None and self.selection_fg is not None:
+            out["selection_bg"] = self.selection_bg.name()
+            out["selection_fg"] = self.selection_fg.name()
+        return out
 
 
 def _set_win32_clickthrough(hwnd: int, include_in_capture: bool = False) -> None:
@@ -345,6 +427,278 @@ class _KeyBar(QWidget):
         p.end()
 
 
+class _StatusChips(QWidget):
+    """Single-row painted status chips with soft localized meter pulsing."""
+
+    _PULSE_PERIOD_SEC = 1.4
+    _PULSE_MIN = 0.65
+    _CHIP_GAP = 4
+    _PAD_X = 5
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._theme = ThemeSpec()
+        self._chips: list[dict[str, Any]] = []
+        self._pulse_phase_start: float = time.monotonic()
+        self._pulse_factor: float = 1.0
+        self._chip_font = self._theme.font(self._theme.meta_pt, QFont.Weight.DemiBold)
+        self._meter_font = QFont(self._theme.mono_font, self._theme.meta_pt, QFont.Weight.Bold)
+        self._row_height = self._calc_row_height()
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.setFixedHeight(self._row_height)
+        self._pulse_timer = QTimer(self)
+        self._pulse_timer.setInterval(50)
+        self._pulse_timer.timeout.connect(self._tick_pulse)
+        self.setVisible(False)
+
+    def _calc_row_height(self) -> int:
+        fm_c = QFontMetrics(self._chip_font)
+        fm_m = QFontMetrics(self._meter_font)
+        return max(18, min(34, max(fm_c.height(), fm_m.height()) + 6))
+
+    def set_theme(self, theme: ThemeSpec) -> None:
+        self._theme = theme
+        self._chip_font = theme.font(theme.meta_pt, QFont.Weight.DemiBold)
+        self._meter_font = QFont(theme.mono_font, theme.meta_pt, QFont.Weight.Bold)
+        new_h = self._calc_row_height()
+        if new_h != self._row_height:
+            self._row_height = new_h
+            self.setFixedHeight(new_h)
+            self.updateGeometry()
+        self.update()
+
+    def set_chips(self, chips: list[dict[str, Any]] | None) -> bool:
+        new_chips = [dict(c) for c in (chips or []) if isinstance(c, dict) and c.get("text")]
+        if new_chips == self._chips:
+            self._sync_pulse_timer()
+            return False
+        had_pulse = self._has_pulsing_chip(self._chips)
+        self._chips = new_chips
+        self.setAccessibleName(" · ".join(str(c["text"]) for c in new_chips))
+        now_has_pulse = self._has_pulsing_chip(new_chips)
+        if now_has_pulse and not had_pulse:
+            self._pulse_phase_start = time.monotonic()
+            self._pulse_factor = 1.0
+        elif not now_has_pulse:
+            self._pulse_factor = 1.0
+        self._sync_pulse_timer()
+        self.updateGeometry()
+        self.update()
+        return True
+
+    def clear(self) -> None:
+        self._chips = []
+        self._pulse_factor = 1.0
+        self._pulse_timer.stop()
+        self.setAccessibleName("")
+        self.setVisible(False)
+        self.update()
+
+    def has_chips(self) -> bool:
+        return bool(self._chips)
+
+    def _has_pulsing_chip(self, chips: list[dict[str, Any]]) -> bool:
+        return any(c.get("pulse") is True for c in chips)
+
+    def _sync_pulse_timer(self) -> None:
+        should_run = bool(self.isVisible() and self._has_pulsing_chip(self._chips))
+        if should_run:
+            if not self._pulse_timer.isActive():
+                self._pulse_phase_start = time.monotonic()
+                self._pulse_timer.start()
+        else:
+            if self._pulse_timer.isActive():
+                self._pulse_timer.stop()
+            self._pulse_factor = 1.0
+
+    def _tick_pulse(self) -> None:
+        if not self.isVisible() or not self._has_pulsing_chip(self._chips):
+            self._pulse_timer.stop()
+            self._pulse_factor = 1.0
+            return
+        elapsed = time.monotonic() - self._pulse_phase_start
+        wave = 0.5 + 0.5 * math.cos(2.0 * math.pi * elapsed / self._PULSE_PERIOD_SEC)
+        self._pulse_factor = self._PULSE_MIN + (1.0 - self._PULSE_MIN) * wave
+        self.update()
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        self._sync_pulse_timer()
+
+    def hideEvent(self, event: Any) -> None:
+        super().hideEvent(event)
+        self._pulse_timer.stop()
+        self._pulse_factor = 1.0
+
+    def _chip_display_text(self, chip: dict[str, Any], fm_meter: QFontMetrics) -> tuple[str, bool]:
+        meter = chip.get("meter")
+        if isinstance(meter, dict):
+            filled = str(meter.get("filled") or "")
+            empty = str(meter.get("empty") or "")
+            val = meter.get("value")
+            mx = meter.get("max")
+            if (
+                type(val) is int
+                and type(mx) is int
+                and 1 <= mx <= 10
+                and 0 <= val <= mx
+                and len(filled) == 1
+                and len(empty) == 1
+            ):
+                glyphs = filled * val + empty * (mx - val)
+                if fm_meter.inFont(filled) and fm_meter.inFont(empty):
+                    return glyphs, True
+        return str(chip.get("text") or ""), False
+
+    def _resolve_colors(self, chip: dict[str, Any]) -> tuple[QColor, QColor, QColor]:
+        t = self._theme
+        tone = str(chip.get("tone") or "normal")
+        emphasis = chip.get("emphasis") is True
+        if tone == "danger":
+            base = QColor(t.danger)
+        elif tone == "warning":
+            base = QColor(t.warning)
+        elif tone == "safe":
+            base = QColor(t.safe)
+        elif tone == "accent":
+            base = QColor(t.accent)
+        elif tone == "muted":
+            base = QColor(t.text_muted)
+        elif tone in t.dynamic_accents:
+            base = QColor(t.dynamic_accents[tone])
+        else:
+            base = QColor(t.text_primary)
+
+        if emphasis:
+            bg = QColor(base)
+            fg = QColor(t.on_accent)
+            border = QColor(base)
+            return bg, fg, border
+
+        if tone == "muted":
+            bg = QColor(255, 255, 255, 10)
+            border = QColor(255, 255, 255, 28)
+            fg = QColor(t.text_muted)
+        elif tone == "normal":
+            bg = QColor(255, 255, 255, 16)
+            border = QColor(255, 255, 255, 38)
+            fg = QColor(t.text_primary)
+        else:
+            bg = QColor(base)
+            bg.setAlpha(36)
+            border = QColor(base)
+            border.setAlpha(120)
+            fg = QColor(base)
+        return bg, fg, border
+
+    def _layout_chips(self, avail_w: int) -> list[tuple[dict[str, Any], str, bool, int]]:
+        if not self._chips or avail_w <= 0:
+            return []
+        fm_c = QFontMetrics(self._chip_font)
+        fm_m = QFontMetrics(self._meter_font)
+
+        entries: list[dict[str, Any]] = []
+        for idx, chip in enumerate(self._chips):
+            display, is_meter = self._chip_display_text(chip, fm_m)
+            fm = fm_m if is_meter else fm_c
+            nat_w = fm.horizontalAdvance(display) + self._PAD_X * 2
+            is_fixed = bool(chip.get("emphasis") or is_meter)
+            is_muted = chip.get("tone") == "muted" and not is_fixed
+            entries.append({
+                "idx": idx,
+                "chip": chip,
+                "display": display,
+                "is_meter": is_meter,
+                "fm": fm,
+                "nat_w": nat_w,
+                "cur_w": nat_w,
+                "fixed": is_fixed,
+                "muted": is_muted,
+                "visible": True,
+            })
+
+        def total_w() -> int:
+            vis = [e for e in entries if e["visible"]]
+            if not vis:
+                return 0
+            return sum(e["cur_w"] for e in vis) + self._CHIP_GAP * (len(vis) - 1)
+
+        if total_w() > avail_w:
+            flex = [e for e in entries if e["visible"] and not e["fixed"]]
+            flex.sort(key=lambda e: -e["cur_w"])
+            min_flex_w = 42
+            for e in flex:
+                overflow = total_w() - avail_w
+                if overflow <= 0:
+                    break
+                can_cut = max(0, e["cur_w"] - min_flex_w)
+                cut = min(overflow, can_cut)
+                e["cur_w"] -= cut
+                if cut > 0:
+                    text_avail = max(12, e["cur_w"] - self._PAD_X * 2)
+                    e["display"] = e["fm"].elidedText(e["display"], Qt.TextElideMode.ElideRight, text_avail)
+
+        if total_w() > avail_w:
+            for e in entries:
+                if total_w() <= avail_w:
+                    break
+                if e["visible"] and e["muted"]:
+                    e["visible"] = False
+
+        if total_w() > avail_w:
+            for e in reversed(entries):
+                if total_w() <= avail_w:
+                    break
+                if e["visible"] and not e["fixed"]:
+                    e["visible"] = False
+
+        if total_w() > avail_w:
+            for e in reversed(entries):
+                if total_w() <= avail_w:
+                    break
+                overflow = total_w() - avail_w
+                e["cur_w"] = max(20, e["cur_w"] - overflow)
+                text_avail = max(8, e["cur_w"] - self._PAD_X * 2)
+                e["display"] = e["fm"].elidedText(e["display"], Qt.TextElideMode.ElideRight, text_avail)
+
+        return [(e["chip"], e["display"], e["is_meter"], e["cur_w"]) for e in entries if e["visible"]]
+
+    def sizeHint(self) -> QSize:
+        items = self._layout_chips(420)
+        w = sum(x[3] for x in items) + self._CHIP_GAP * max(0, len(items) - 1) if items else 80
+        return QSize(max(60, w), self._row_height)
+
+    def paintEvent(self, _event: Any) -> None:
+        if not self._chips:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, self._theme.badge_radius > 0)
+        layout = self._layout_chips(self.width())
+        x = 0
+        h = self._row_height - 2
+        y = 1
+        r = float(self._theme.badge_radius)
+        for chip, display, is_meter, w in layout:
+            bg, fg, border = self._resolve_colors(chip)
+            if chip.get("pulse") is True:
+                factor = self._pulse_factor
+                bg.setAlpha(int(round(bg.alpha() * factor)))
+                border.setAlpha(int(round(border.alpha() * factor)))
+                fg.setAlpha(int(round(fg.alpha() * factor)))
+            rect = QRectF(x + 0.5, y + 0.5, max(1.0, w - 1.0), max(1.0, h - 1.0))
+            painter.setBrush(bg)
+            painter.setPen(QPen(border, 1))
+            if r > 0:
+                painter.drawRoundedRect(rect, r, r)
+            else:
+                painter.drawRect(rect)
+            painter.setFont(self._meter_font if is_meter else self._chip_font)
+            painter.setPen(fg)
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, display)
+            x += w + self._CHIP_GAP
+        painter.end()
+
+
 class CompassArrowWidget(QWidget):
     """Rotating directional bearing widget styled with the active game theme."""
 
@@ -420,6 +774,7 @@ class _OverlayWindow(QWidget):
         self.games_dir = games_dir
         self._theme = ThemeSpec()
         self._current_game_id: str | None = None
+        self._dynamic_accent_key: str | None = None
         self._bindings = load_hotkey_bindings()
 
         self.setWindowFlags(
@@ -436,6 +791,101 @@ class _OverlayWindow(QWidget):
         self._track_timer.setInterval(250)
         self._track_timer.timeout.connect(self._track_game_window)
 
+        self._accent_target_key: str | None = None
+        self._signal_target_key: str | None = None
+        self._accent_target_color: QColor = QColor(self._theme.accent)
+        self._signal_target_color: QColor = QColor(self._theme.signal_color)
+        self._accent_start_color: QColor = QColor(self._theme.accent)
+        self._signal_start_color: QColor = QColor(self._theme.signal_color)
+        self._display_accent: QColor = QColor(self._theme.accent)
+        self._display_signal: QColor = QColor(self._theme.signal_color)
+        self._color_anim = QVariantAnimation(self)
+        self._color_anim.setStartValue(0.0)
+        self._color_anim.setEndValue(1.0)
+        self._color_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._color_anim.valueChanged.connect(self._on_color_anim_value)
+        self._color_anim.finished.connect(self._on_color_anim_finished)
+
+    def _reset_color_transition(self) -> None:
+        if self._color_anim.state() != QAbstractAnimation.State.Stopped:
+            self._color_anim.stop()
+        self._accent_target_key = None
+        self._signal_target_key = None
+        base = QColor(self._theme._base_accent)
+        self._accent_target_color = QColor(base)
+        self._signal_target_color = QColor(base)
+        self._accent_start_color = QColor(base)
+        self._signal_start_color = QColor(base)
+        self._display_accent = QColor(base)
+        self._display_signal = QColor(base)
+        self._theme.accent = QColor(base)
+        self._theme.signal_color = QColor(base)
+        self._theme.update_key_fill(base)
+
+    def _on_color_anim_value(self, value: Any) -> None:
+        t = float(value)
+        self._display_accent = _lerp_color(self._accent_start_color, self._accent_target_color, t)
+        self._display_signal = _lerp_color(self._signal_start_color, self._signal_target_color, t)
+        self._theme.accent = QColor(self._display_accent)
+        self._theme.signal_color = QColor(self._display_signal)
+        self._theme.update_key_fill(self._display_accent)
+        self._apply_live_colors(finished=False)
+
+    def _on_color_anim_finished(self) -> None:
+        self._display_accent = QColor(self._accent_target_color)
+        self._display_signal = QColor(self._signal_target_color)
+        self._theme.accent = QColor(self._display_accent)
+        self._theme.signal_color = QColor(self._display_signal)
+        self._theme.update_key_fill(self._display_accent)
+        self._apply_live_colors(finished=True)
+
+    def _apply_live_colors(self, *, finished: bool = False) -> None:
+        self.update()
+
+    def set_accent_colors(self, accent_key: str | None, signal_key: str | None = None) -> None:
+        cleaned_accent = accent_key.strip() if isinstance(accent_key, str) and accent_key.strip() else None
+        cleaned_signal = signal_key.strip() if isinstance(signal_key, str) and signal_key.strip() else None
+        target_accent = QColor(self._theme.resolve_accent(cleaned_accent))
+        target_signal = (
+            QColor(self._theme.resolve_accent(cleaned_signal))
+            if cleaned_signal and cleaned_signal in self._theme.dynamic_accents
+            else QColor(target_accent)
+        )
+        self._accent_target_key = cleaned_accent
+        self._signal_target_key = cleaned_signal
+        self._dynamic_accent_key = cleaned_accent
+        same_target = (
+            target_accent.rgba() == self._accent_target_color.rgba()
+            and target_signal.rgba() == self._signal_target_color.rgba()
+        )
+        self._accent_target_color = target_accent
+        self._signal_target_color = target_signal
+
+        if same_target and (
+            self._color_anim.state() == QAbstractAnimation.State.Running
+            or (
+                self._display_accent.rgba() == target_accent.rgba()
+                and self._display_signal.rgba() == target_signal.rgba()
+            )
+        ):
+            return
+
+        duration = self._theme.accent_transition_ms
+        if duration <= 0 or not self.isVisible():
+            if self._color_anim.state() != QAbstractAnimation.State.Stopped:
+                self._color_anim.stop()
+            self._on_color_anim_finished()
+            return
+
+        self._accent_start_color = QColor(self._display_accent)
+        self._signal_start_color = QColor(self._display_signal)
+        if self._color_anim.state() != QAbstractAnimation.State.Stopped:
+            self._color_anim.stop()
+        self._color_anim.setDuration(duration)
+        self._color_anim.setStartValue(0.0)
+        self._color_anim.setEndValue(1.0)
+        self._color_anim.start()
+
     def set_bindings(self, bindings: HotkeyBindings) -> None:
         self._bindings = bindings
         self._refresh_footer_text()
@@ -449,6 +899,9 @@ class _OverlayWindow(QWidget):
     def hideEvent(self, event: Any) -> None:
         super().hideEvent(event)
         self._track_timer.stop()
+        if self._color_anim.state() != QAbstractAnimation.State.Stopped:
+            self._color_anim.stop()
+            self._on_color_anim_finished()
 
     def _track_game_window(self) -> None:
         if self.isVisible():
@@ -462,21 +915,42 @@ class _OverlayWindow(QWidget):
         rect = self.rect().adjusted(bw, bw, -bw, -bw)
         radius = float(t.corner_radius_px)
 
-        fill = QLinearGradient(0, rect.top(), 0, rect.bottom())
-        fill.setColorAt(0, t.surface.lighter(116))
-        fill.setColorAt(t.highlight_stop, t.surface)
-        fill.setColorAt(1, t.background)
-        painter.setBrush(fill)
+        if t.flat_panel:
+            painter.setBrush(t.background)
+        else:
+            fill = QLinearGradient(0, rect.top(), 0, rect.bottom())
+            fill.setColorAt(0, t.surface.lighter(116))
+            fill.setColorAt(t.highlight_stop, t.surface)
+            fill.setColorAt(1, t.background)
+            painter.setBrush(fill)
         painter.setPen(QPen(t.border, bw))
         painter.drawRoundedRect(rect, radius, radius)
 
-        painter.setPen(Qt.PenStyle.NoPen)
-        glint = QLinearGradient(rect.left(), 0, rect.right(), 0)
-        glint.setColorAt(0, t.accent)
-        glint.setColorAt(1, Qt.GlobalColor.transparent)
-        painter.setBrush(glint)
-        inset = max(1, int(radius))
-        painter.drawRect(rect.left() + inset, rect.top() + 1, max(1, rect.width() - 2 * inset), 2)
+        if t.top_accent_bar_px > 0:
+            painter.setPen(Qt.PenStyle.NoPen)
+            glint = QLinearGradient(rect.left(), 0, rect.right(), 0)
+            glint.setColorAt(0, t.accent)
+            glint.setColorAt(1, Qt.GlobalColor.transparent)
+            painter.setBrush(glint)
+            inset = max(1, int(radius))
+            painter.drawRect(
+                rect.left() + inset,
+                rect.top() + 1,
+                max(1, rect.width() - 2 * inset),
+                t.top_accent_bar_px,
+            )
+
+        if t.left_rail_px > 0:
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(t.signal_color)
+            half_bw = int(math.ceil(bw / 2.0))
+            rail_x = rect.left() + half_bw
+            rail_y = rect.top() + half_bw
+            rail_h = max(1, rect.height() - bw)
+            painter.drawRect(rail_x, rail_y, t.left_rail_px, rail_h)
+            painter.restore()
 
         if t.scanline_opacity > 0:
             line_color = QColor(255, 255, 255, int(round(t.scanline_opacity * 120)))
@@ -514,11 +988,14 @@ class HudOverlayWindow(_OverlayWindow):
         self._active_anchors: dict[str, SpatialAnchor] = {}
         self._active_target_poi_id: str | None = None
         self._live_location_title: bool = False
-        self._dynamic_accent_key: str | None = None
         self._secondary_action_label: str = "收集"
         self._status_text: str = ""
+        self._status_chips_data: list[dict[str, Any]] = []
+        self._voice_phase: str | None = None
         self._objective_nav: dict[str, Any] | None = None
         self._nav_render_key: tuple[Any, ...] | None = None
+        self._nav_tone: str = "accent"
+        self._nav_dist_m: float | None = None
         self._legacy_bearing_deg: float | None = None
         self._tier_label_overrides: dict[str, str] = {}
         self._active_story_missables: list[str] = []
@@ -549,6 +1026,7 @@ class HudOverlayWindow(_OverlayWindow):
         root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         root.setContentsMargins(14, 12, 14, 14)
         root.setSpacing(6)
+        self._root_layout = root
 
         # Header badges
         header = QHBoxLayout()
@@ -559,6 +1037,10 @@ class HudOverlayWindow(_OverlayWindow):
         self._zone_badge.setVisible(False)
         self._tier_badge = QLabel("L1")
         self._tier_badge.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed))
+        self._voice_chip = QLabel("")
+        self._voice_chip.setTextFormat(Qt.TextFormat.PlainText)
+        self._voice_chip.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed))
+        self._voice_chip.setVisible(False)
         self._vlm_badge = QLabel("VLM")
         self._vlm_badge.setSizePolicy(QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed))
         self._vlm_badge.setVisible(False)
@@ -567,9 +1049,13 @@ class HudOverlayWindow(_OverlayWindow):
         header.addWidget(self._game_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addWidget(self._zone_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addStretch(1)
+        header.addWidget(self._voice_chip, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addWidget(self._vlm_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         header.addWidget(self._tier_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         root.addLayout(header)
+
+        self._status_chips = _StatusChips(self)
+        root.addWidget(self._status_chips)
 
         self._status_label = QLabel("")
         self._status_label.setTextFormat(Qt.TextFormat.RichText)
@@ -658,12 +1144,35 @@ class HudOverlayWindow(_OverlayWindow):
         self._ttl_timer.stop()
         self._show_ttl_bar = False
         self._set_compact(True)
-        for widget in (self._compass, self._vlm_badge, self._enemy_label, self._missables_label):
+        for widget in (self._vlm_badge, self._enemy_label, self._missables_label):
             widget.hide()
+        self._compass.set_bearing((self._objective_nav or {}).get("bearing_deg"))
         self._zone_badge.setText(region or "")
         self._zone_badge.setVisible(bool(region))
         self._tier_badge.setText(status)
         self._show_animated()
+        self.update()
+
+    def set_voice_phase(self, phase: str | None) -> None:
+        labels = {
+            "opening": "准备中",
+            "listening": "正在听",
+            "partial": "正在听",
+            "thinking": "生成中",
+            "playing": "播报中",
+        }
+        cleaned = labels.get(phase) if isinstance(phase, str) else None
+        if not cleaned:
+            changed = self._voice_phase is not None or self._voice_chip.isVisible()
+            self._voice_phase = None
+            self._voice_chip.setText("")
+            self._voice_chip.setVisible(False)
+            if changed:
+                self.update()
+            return
+        self._voice_phase = phase
+        self._voice_chip.setText(cleaned)
+        self._voice_chip.setVisible(True)
         self.update()
 
     def _refresh_footer_text(self) -> None:
@@ -681,34 +1190,97 @@ class HudOverlayWindow(_OverlayWindow):
                       (b.quick_ask, "纠偏"), (b.toggle_hud, "显隐")])
         self._key_bar.set_keys(self._theme, pairs)
 
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        self._status_chips._sync_pulse_timer()
+
+    def hideEvent(self, event: Any) -> None:
+        super().hideEvent(event)
+        self._status_chips._pulse_timer.stop()
+
     def set_dynamic_accent(self, accent_key: str | None) -> None:
         cleaned = accent_key.strip() if isinstance(accent_key, str) and accent_key.strip() else None
         if cleaned != self._dynamic_accent_key:
             self._dynamic_accent_key = cleaned
-            self._theme.accent = self._theme.resolve_accent(cleaned)
-            self._apply_theme_styles()
-            self.update()
+            self.set_accent_colors(cleaned, signal_key=self._signal_target_key)
+
+    def _apply_live_colors(self, *, finished: bool = False) -> None:
+        t = self._theme
+        self._compass.set_theme(t)
+        self._zone_badge.setStyleSheet(
+            f"color: {t.accent.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+        )
+        badge_bg, badge_fg = t.badge_colors()
+        self._tier_badge.setStyleSheet(
+            f"color: {badge_fg.name()}; background: {badge_bg.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+        )
+        if self._status_chips.isVisible():
+            self._status_chips.update()
+        elif self._status_label.isVisible() and self._status_text:
+            self._status_label.setText(
+                f"<span style='color:{t.accent.name()};'>●</span> "
+                f"<span style='color:{t.text_muted.name()};'>{html.escape(self._status_text)}</span>"
+            )
+        if self._nav_bar.isVisible() and self._objective_nav is not None:
+            is_nearby = self._nav_dist_m is not None and self._nav_dist_m < 4.0
+            self._apply_objective_nav_styles(self._nav_tone, is_nearby=is_nearby)
+            if finished:
+                self._refresh_nav_title_color()
+        self._key_bar.update()
+        self.update()
 
     def set_status_line(self, text: str | None) -> None:
         cleaned = (text or "").strip()
         changed = cleaned != self._status_text
         self._status_text = cleaned
         if cleaned:
-            accent = self._theme.resolve_accent(self._dynamic_accent_key)
+            accent = self._theme.accent
             self._status_label.setText(
                 f"<span style='color:{accent.name()};'>●</span> "
                 f"<span style='color:{self._theme.text_muted.name()};'>{html.escape(cleaned)}</span>"
             )
             self._status_label.setVisible(True)
-        elif self._status_label.isVisible():
+        elif self._status_label.isVisible() or self._status_label.text():
             self._status_label.setText("")
             self._status_label.setVisible(False)
         if changed and self.isVisible():
             self.reposition_to_target()
 
-    def set_live_status(self, status_text: str | None, *, accent_key: str | None = None) -> None:
-        self.set_dynamic_accent(accent_key)
+    def set_live_status(
+        self,
+        status_text: str | None,
+        *,
+        accent_key: str | None = None,
+        chips: list[dict[str, Any]] | None = None,
+        signal_key: str | None = None,
+    ) -> None:
+        cleaned_accent = accent_key.strip() if isinstance(accent_key, str) and accent_key.strip() else None
+        cleaned_signal = signal_key.strip() if isinstance(signal_key, str) and signal_key.strip() else None
+        self._dynamic_accent_key = cleaned_accent
+        self.set_accent_colors(cleaned_accent, signal_key=cleaned_signal)
+
+        norm_chips = normalize_chips(chips, self._theme.dynamic_accents.keys()) if chips else []
+        prev_chips_vis = self._status_chips.isVisible()
+        prev_lbl_vis = self._status_label.isVisible()
+        if norm_chips:
+            self._status_chips_data = norm_chips
+            self._status_chips.set_chips(norm_chips)
+            self._status_chips.setVisible(True)
+            self._status_chips._sync_pulse_timer()
+            if self._status_label.isVisible() or self._status_label.text() or self._status_text:
+                self._status_text = ""
+                self._status_label.setText("")
+                self._status_label.setVisible(False)
+            if (not prev_chips_vis or prev_lbl_vis) and self.isVisible():
+                self.reposition_to_target()
+            return
+
+        if self._status_chips.has_chips() or self._status_chips.isVisible():
+            self._status_chips_data = []
+            self._status_chips.clear()
         self.set_status_line(status_text)
+        if prev_chips_vis and self.isVisible():
+            self.reposition_to_target()
 
     def _resolve_nav_tone_color(self, tone: str | None) -> QColor:
         t = self._theme
@@ -718,24 +1290,58 @@ class HudOverlayWindow(_OverlayWindow):
             return t.warning
         if tone == "safe":
             return t.safe
-        return t.resolve_accent(self._dynamic_accent_key)
+        return QColor(t.accent)
 
-    def _apply_objective_nav_styles(self, tone: str | None = None) -> None:
+    def _refresh_nav_title_color(self) -> None:
+        nav = self._objective_nav
+        if not isinstance(nav, dict):
+            return
+        raw_b = nav.get("bearing_deg")
+        if not (isinstance(raw_b, (int, float)) and not isinstance(raw_b, bool) and math.isfinite(raw_b)):
+            return
+        label = str(nav.get("label") or "").strip()
+        if not label:
+            return
+        t = self._theme
+        tone = self._nav_tone
+        tone_color = self._resolve_nav_tone_color(tone)
+        dir_label = bearing_to_direction_label(float(raw_b))
+        arrow = bearing_to_arrow(float(raw_b))
+        vertical = str(nav.get("vertical") or "").strip()
+        vert_html = ""
+        if vertical:
+            vert_arrow = "↑" if "上" in vertical else ("↓" if "下" in vertical else "")
+            vert_html = f"&nbsp;&nbsp;<span style='color:{t.warning.name()}; font-weight:bold;'>{vert_arrow} {html.escape(vertical)}</span>"
+        cat_label = str(nav.get("category_label") or "").strip() or ("避险" if tone == "danger" else "目标")
+        section_head = f"导航 · {html.escape(cat_label)}:"
+        self._nav_title_label.setText(
+            f"<span style='color:{t.text_muted.name()}; font-weight:normal;'>{section_head}</span> "
+            f"<b style='color:{t.text_primary.name()};'>{html.escape(label)}</b>"
+            f"&nbsp;<span style='color:{t.text_muted.name()};'>·</span>&nbsp;"
+            f"<b style='color:{tone_color.name()};'>{html.escape(arrow)} {html.escape(dir_label)}</b>"
+            f"{vert_html}"
+        )
+
+    def _apply_objective_nav_styles(self, tone: str | None = None, *, is_nearby: bool = False) -> None:
         t = self._theme
         tone_color = self._resolve_nav_tone_color(tone)
+        # Single-point distance color rule: danger always overrides nearby safe highlight.
+        dist_color = t.danger if tone == "danger" else (t.safe if is_nearby else tone_color)
         self._nav_compass.set_theme(t, accent_key=self._dynamic_accent_key)
         self._nav_compass.set_accent_override(tone_color)
         self._nav_title_label.setFont(t.font(9, QFont.Weight.Bold))
         self._nav_sub_label.setFont(t.font(8))
         self._nav_dist_label.setFont(QFont(t.mono_font, 10, QFont.Weight.Bold))
+        nbg = t.nav_background
+        nbrd = t.nav_border
         self._nav_bar.setStyleSheet(
-            f"QFrame#hudNavBar {{ background: rgba(0, 0, 0, 72); "
-            f"border: 1px solid rgba(255,255,255,22); "
-            f"border-left: 2px solid {tone_color.name()}; border-radius: 2px; }}"
+            f"QFrame#hudNavBar {{ background: rgba({nbg.red()}, {nbg.green()}, {nbg.blue()}, {nbg.alpha()}); "
+            f"border: 1px solid rgba({nbrd.red()}, {nbrd.green()}, {nbrd.blue()}, {nbrd.alpha()}); "
+            f"border-left: 2px solid {tone_color.name()}; border-radius: {t.nav_radius_px}px; }}"
         )
         self._nav_title_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent; border: none;")
         self._nav_sub_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent; border: none;")
-        self._nav_dist_label.setStyleSheet(f"color: {tone_color.name()}; background: transparent; border: none;")
+        self._nav_dist_label.setStyleSheet(f"color: {dist_color.name()}; background: transparent; border: none;")
 
     def set_objective_nav(self, nav: dict[str, Any] | None) -> None:
         if not isinstance(nav, dict):
@@ -754,6 +1360,8 @@ class HudOverlayWindow(_OverlayWindow):
             was_visible = self._nav_bar.isVisible()
             self._objective_nav = None
             self._nav_render_key = None
+            self._nav_tone = "accent"
+            self._nav_dist_m = None
             self._nav_compass.set_bearing(None)
             self._nav_compass.setVisible(False)
             self._compass.set_accent_override(None)
@@ -774,6 +1382,7 @@ class HudOverlayWindow(_OverlayWindow):
         )
         vertical = str(nav.get("vertical") or "").strip()
         tone = str(nav.get("tone") or "accent").strip() or "accent"
+        cat_label = str(nav.get("category_label") or "").strip() or ("避险" if tone == "danger" else "目标")
         dir_label = bearing_to_direction_label(bearing)
         arrow = bearing_to_arrow(bearing)
         dist_txt = (
@@ -782,8 +1391,10 @@ class HudOverlayWindow(_OverlayWindow):
             else f"{dist_m / 1000.0:.1f}km" if dist_m is not None
             else ""
         )
-        text_key = (label, sub, dir_label, arrow, vertical, dist_txt, tone)
+        text_key = (label, sub, dir_label, arrow, vertical, dist_txt, tone, cat_label)
         self._objective_nav = dict(nav)
+        self._nav_tone = tone
+        self._nav_dist_m = dist_m
         was_visible = self._nav_bar.isVisible()
         tone_color = self._resolve_nav_tone_color(tone)
         self._nav_compass.set_accent_override(tone_color)
@@ -799,7 +1410,7 @@ class HudOverlayWindow(_OverlayWindow):
         if vertical:
             vert_arrow = "↑" if "上" in vertical else ("↓" if "下" in vertical else "")
             vert_html = f"&nbsp;&nbsp;<span style='color:{t.warning.name()}; font-weight:bold;'>{vert_arrow} {html.escape(vertical)}</span>"
-        section_head = "导航 · 避险:" if tone == "danger" else "导航 · 目标:"
+        section_head = f"导航 · {html.escape(cat_label)}:"
         self._nav_title_label.setText(
             f"<span style='color:{t.text_muted.name()}; font-weight:normal;'>{section_head}</span> "
             f"<b style='color:{t.text_primary.name()};'>{html.escape(label)}</b>"
@@ -813,12 +1424,9 @@ class HudOverlayWindow(_OverlayWindow):
         else:
             self._nav_sub_label.setText("")
             self._nav_sub_label.setVisible(False)
-        if dist_m is not None and dist_m < 4.0:
-            self._nav_dist_label.setStyleSheet(f"color: {t.safe.name()}; background: transparent; border: none;")
-        else:
-            self._nav_dist_label.setStyleSheet(f"color: {tone_color.name()}; background: transparent; border: none;")
+        is_nearby = dist_m is not None and dist_m < 4.0
         self._nav_dist_label.setText(dist_txt)
-        self._apply_objective_nav_styles(tone)
+        self._apply_objective_nav_styles(tone, is_nearby=is_nearby)
         if not was_visible:
             self._nav_bar.setVisible(True)
         if self.isVisible():
@@ -835,7 +1443,9 @@ class HudOverlayWindow(_OverlayWindow):
         self._current_display_name = display_name or game_id
         self._secondary_action_label = secondary_action_label or "收集"
         self._theme = ThemeSpec(ui_theme)
+        self._reset_color_transition()
         self._dynamic_accent_key = None
+        self._root_layout.setContentsMargins(14 + self._theme.left_rail_px, 12, 14, 14)
         self._game_badge.setText(self._current_display_name.split("(")[0].strip() or game_id)
         self._apply_theme_styles()
         self.update()
@@ -845,15 +1455,19 @@ class HudOverlayWindow(_OverlayWindow):
     def _apply_theme_styles(self) -> None:
         t = self._theme
         self._compass.set_theme(t)
+        self._status_chips.set_theme(t)
         self._refresh_footer_text()
 
         title_font = t.font(t.title_pt, QFont.Weight.Bold)
+        if t.title_letter_spacing_em > 0:
+            title_font.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 100.0 + t.title_letter_spacing_em * 100.0)
         body_font = t.font(t.body_pt)
         meta_font = QFont(t.mono_font, t.meta_pt)
 
         self._game_badge.setFont(meta_font)
         self._zone_badge.setFont(meta_font)
         self._tier_badge.setFont(meta_font)
+        self._voice_chip.setFont(meta_font)
         self._vlm_badge.setFont(meta_font)
         self._status_label.setFont(meta_font)
         self._title_label.setFont(title_font)
@@ -862,12 +1476,18 @@ class HudOverlayWindow(_OverlayWindow):
         self._missables_label.setFont(t.font(9))
         self._footer_label.setFont(meta_font)
 
+        badge_bg, badge_fg = t.badge_colors()
         self._game_badge.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
         self._zone_badge.setStyleSheet(
             f"color: {t.accent.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._tier_badge.setStyleSheet(
-            f"color: {t.on_accent.name()}; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+            f"color: {badge_fg.name()}; background: {badge_bg.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+        )
+        safe_bg = (t.safe.red(), t.safe.green(), t.safe.blue(), 36)
+        self._voice_chip.setStyleSheet(
+            f"color: {t.safe.name()}; background: rgba{safe_bg}; border: 1px solid {t.safe.name()}; "
+            f"font-weight: bold; padding: 2px 6px; border-radius: {t.badge_radius}px;"
         )
         self._vlm_badge.setStyleSheet(
             f"color: {t.on_accent.name()}; background: {t.safe.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
@@ -887,10 +1507,11 @@ class HudOverlayWindow(_OverlayWindow):
 
     def _paint_content(self, painter: QPainter, rect: QRect) -> None:
         t = self._theme
-        # Countdown light bar drawn cleanly inside bottom padding
+        # Countdown light bar drawn cleanly inside bottom padding, clear of left rail
         if self._show_ttl_bar and not self.always_on:
-            bar_x = rect.left() + 4
-            bar_w = max(1, rect.width() - 8)
+            rail_pad = t.left_rail_px + 2 if t.left_rail_px > 0 else 0
+            bar_x = rect.left() + max(4, rail_pad)
+            bar_w = max(1, rect.right() - bar_x - 3)
             bar_y = rect.bottom() - 5
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(255, 255, 255, 32))
@@ -917,6 +1538,7 @@ class HudOverlayWindow(_OverlayWindow):
         self._show_ttl_bar = False
         self._ttl_ratio = 1.0
         self._show_animated()
+        self.update()
 
     def _format_enemy_tactics_html(self, enemy_tactics: list[dict[str, Any]]) -> str:
         t = self._theme
@@ -1525,6 +2147,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         root.setContentsMargins(12, 10, 12, 10)
         root.setSpacing(6)
+        self._root_layout = root
 
         header = QHBoxLayout()
         header.setSpacing(6)
@@ -1556,6 +2179,9 @@ class CollectiblesOverlayWindow(_OverlayWindow):
     def apply_theme(self, game_id: str, ui_theme: dict[str, Any] | None) -> None:
         self._current_game_id = game_id
         self._theme = ThemeSpec(ui_theme)
+        self._reset_color_transition()
+        self._dynamic_accent_key = None
+        self._root_layout.setContentsMargins(12 + self._theme.left_rail_px, 10, 12, 10)
         self._apply_theme_styles()
         self.update()
         if self.isVisible():
@@ -1563,11 +2189,19 @@ class CollectiblesOverlayWindow(_OverlayWindow):
 
     def set_dynamic_accent(self, accent_key: str | None) -> None:
         cleaned = accent_key.strip() if isinstance(accent_key, str) and accent_key.strip() else None
-        resolved = self._theme.resolve_accent(cleaned)
-        if resolved != self._theme.accent:
-            self._theme.accent = resolved
-            self._apply_theme_styles()
-            self.update()
+        self.set_accent_colors(cleaned, signal_key=self._signal_target_key)
+
+    def _apply_live_colors(self, *, finished: bool = False) -> None:
+        t = self._theme
+        badge_bg, badge_fg = t.badge_colors()
+        self._title_badge.setStyleSheet(f"color: {t.accent.name()}; background: transparent;")
+        self._zone_badge.setStyleSheet(
+            f"color: {t.text_primary.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+        )
+        self._count_badge.setStyleSheet(
+            f"color: {badge_fg.name()}; background: {badge_bg.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+        )
+        self.update()
 
     def _apply_theme_styles(self) -> None:
         t = self._theme
@@ -1578,18 +2212,21 @@ class CollectiblesOverlayWindow(_OverlayWindow):
         self._list_label.setFont(t.font(9))
         self._footer_label.setFont(meta_font)
 
+        badge_bg, badge_fg = t.badge_colors()
         self._title_badge.setStyleSheet(f"color: {t.accent.name()}; background: transparent;")
         self._zone_badge.setStyleSheet(
             f"color: {t.text_primary.name()}; background: rgba{t.key_fill.getRgb()}; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._count_badge.setStyleSheet(
-            f"color: {t.on_accent.name()}; background: {t.accent.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
+            f"color: {badge_fg.name()}; background: {badge_bg.name()}; font-weight: bold; padding: 1px 6px; border-radius: {t.badge_radius}px;"
         )
         self._list_label.setStyleSheet(f"color: {t.text_primary.name()}; background: transparent;")
         self._footer_label.setStyleSheet(f"color: {t.text_muted.name()}; background: transparent;")
 
     def render_snapshot(self, snapshot: CollectibleNavSnapshot | None) -> None:
         t = self._theme
+        self._title_badge.setText("全收集导航")
+        self._refresh_footer_text()
         if snapshot is None:
             self._zone_badge.setVisible(False)
             self._count_badge.setText("等待遥测")
@@ -1669,8 +2306,10 @@ class CollectiblesOverlayWindow(_OverlayWindow):
             self._zone_badge.setVisible(True)
         else:
             self._zone_badge.setVisible(False)
-        rows: list[str] = []
+        parsed_rows: list[tuple[str | None, str, str]] = []
         total_count = 0
+        fm = QFontMetrics(QFont(self._list_label.font().family(), self._list_label.font().pointSize(), QFont.Weight.Bold))
+        max_tag_w = 0
         for raw_line in (body or "").splitlines():
             line = raw_line.strip()
             if not line:
@@ -1681,17 +2320,37 @@ class CollectiblesOverlayWindow(_OverlayWindow):
                 spec = styles.get(head) if isinstance(styles.get(head), dict) else None
                 tag_text = str(spec.get("tag") or head) if spec else head
                 tag_color = tone_map.get(str(spec.get("tone") or ""), t.accent.name()) if spec else t.accent.name()
+                max_tag_w = max(max_tag_w, fm.horizontalAdvance(f"[{tag_text}]"))
                 for item in items:
                     total_count += 1
-                    rows.append(
-                        f"<b style='color:{tag_color};'>[{html.escape(tag_text)}]</b> {html.escape(item)}"
-                    )
+                    parsed_rows.append((tag_text, tag_color, item))
             else:
                 total_count += 1
-                rows.append(html.escape(line))
+                parsed_rows.append((None, t.text_primary.name(), line))
         self._count_badge.setText(f"共 {total_count} 项")
-        self._list_label.setText("<br/>".join(rows) if rows else html.escape(body or ""))
-        self._footer_label.setText(footer_label)
+        if parsed_rows:
+            col_w = max_tag_w + 8 if max_tag_w > 0 else 0
+            tr_html: list[str] = []
+            for tag_text, tag_color, item in parsed_rows:
+                if tag_text is not None:
+                    tr_html.append(
+                        f"<tr>"
+                        f"<td width='{col_w}' valign='top' style='padding-right:6px; padding-bottom:3px; white-space:nowrap;'>"
+                        f"<b style='color:{tag_color};'>[{html.escape(tag_text)}]</b></td>"
+                        f"<td valign='top' style='padding-bottom:3px;'>{html.escape(item)}</td>"
+                        f"</tr>"
+                    )
+                else:
+                    tr_html.append(
+                        f"<tr><td colspan='2' valign='top' style='padding-bottom:3px;'>{html.escape(item)}</td></tr>"
+                    )
+            self._list_label.setText(
+                f"<table cellspacing='0' cellpadding='0' width='100%'>{''.join(tr_html)}</table>"
+            )
+        else:
+            self._list_label.setText(html.escape(body or ""))
+        resolved_footer = (footer_label or "").replace("{toggle_key}", self._bindings.toggle_collectibles)
+        self._footer_label.setText(resolved_footer)
         self.reposition_to_target()
 
     def reposition_to_target(self, rect_override: tuple[int, int, int, int] | None = None) -> QRect:
@@ -1703,6 +2362,7 @@ class CollectiblesOverlayWindow(_OverlayWindow):
             min_w=260,
             max_w=360,
             anchor="top_left",
+            margin_top=self._theme.collectibles_margin_top_px,
         )
 
     def show_nav(self) -> None:
@@ -1777,9 +2437,23 @@ class QuickAskPopup(QWidget):
         btn_row.addWidget(self._send_btn)
         layout.addLayout(btn_row)
 
-    def set_theme(self, game_id: str | None, theme: ThemeSpec) -> None:
+    def set_theme(
+        self,
+        game_id: str | None,
+        theme: ThemeSpec,
+        *,
+        tier_labels: dict[str, Any] | None = None,
+    ) -> None:
         self._game_id = game_id
         self._theme = theme
+        tl = tier_labels if isinstance(tier_labels, dict) else {}
+        for rb, key, default_lbl in (
+            (self._r1, "direction", "L1 方向"),
+            (self._r2, "approach", "L2 思路"),
+            (self._r3, "walkthrough", "L3 步骤"),
+        ):
+            raw = tl.get(key)
+            rb.setText(raw.strip() if isinstance(raw, str) and raw.strip() else default_lbl)
         self._apply_styles()
         self.update()
 
@@ -1812,7 +2486,8 @@ class QuickAskPopup(QWidget):
         rect = self.rect().adjusted(1, 1, -1, -1)
         painter.setBrush(t.surface)
         painter.setPen(QPen(t.accent, 1.5))
-        painter.drawRoundedRect(rect, max(4, t.corner_radius_px), max(4, t.corner_radius_px))
+        radius = 0 if t.flat_panel else max(4, t.corner_radius_px)
+        painter.drawRoundedRect(rect, radius, radius)
         painter.end()
 
     def keyPressEvent(self, event: Any) -> None:
@@ -1908,7 +2583,7 @@ class HotkeySettingsDialog(QDialog):
             "progressive_guide": "渐进引导 + VLM (L1→L2→L3)",
             "toggle_collectibles": "全收集导航浮窗（常亮左侧）",
             "voice_assistant": "语音助手（按住说话，按下打断）",
-            "fade_hint": "渐隐主提示（继续播报）",
+            "fade_hint": "渐隐主提示（取消当前播报）",
             "screen_analyze": "单帧看图",
             "quick_ask": "文字提问 / 纠偏",
             "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
@@ -1916,13 +2591,22 @@ class HotkeySettingsDialog(QDialog):
         for key, label in labels.items():
             edit = QKeySequenceEdit(QKeySequence(getattr(bindings, key).replace("Num ", "Num+")))
             self._edits[key] = edit
-            err = reg_status.get(key)
-            if err in (None, "raw_input"):
-                suffix = " (OK)"
-            elif err.startswith("fallback_polling"):
-                suffix = " (轮询兜底)"
+            if key not in reg_status:
+                suffix = " (未验证)"
             else:
-                suffix = f" [冲突: {err}]"
+                err = reg_status.get(key)
+                if err is None:
+                    suffix = " (已注册)"
+                elif err == "raw_input":
+                    suffix = " (物理键)"
+                elif err == "disabled":
+                    suffix = " (已停用)"
+                elif err in ("non_windows_platform", "native_hotkeys_disabled"):
+                    suffix = " (未验证)"
+                elif isinstance(err, str) and err.startswith("fallback_polling"):
+                    suffix = " (轮询兜底)"
+                else:
+                    suffix = f" [冲突: {err}]"
             form.addRow(label + suffix + ":", edit)
         layout.addLayout(form)
 
@@ -1998,6 +2682,9 @@ class HudAppController(QObject):
         self._initial_auto_game = initial_game_id
         self._waypoint_picker: WaypointPicker | None = None
         self._pending_waypoint: tuple[str, Any] | None = None
+        self._pending_waypoint_session: str | None = None
+        self._selected_waypoint: tuple[str, Any] | None = None
+        self._selected_waypoint_collected = False
         self._auto: Any = None
         self._guide_generation: int = 0
         self._guide_scope: str | None = None
@@ -2045,6 +2732,7 @@ class HudAppController(QObject):
         self._voice = VoiceAudio()
         self._voice_settings = VoiceSettings.load()
         self._voice_active = self._voice_answered = self._reminding = False
+        self._voice_stage: str | None = None
         self._last_reminder = float("-inf")
         self._released_at = None
         self._voice_text = ""
@@ -2078,11 +2766,15 @@ class HudAppController(QObject):
         self.quick_ask = QuickAskPopup()
         self.quick_ask.submitted.connect(self._on_quick_ask_submitted)
 
-        self.hotkey_mgr = Win32HotkeyManager(self._emit_hotkey_action)
+        self._native_windows = app.platformName() == "windows"
+        hwnd = int(self.hud.winId()) if self._native_windows else None
+        self.hotkey_mgr = Win32HotkeyManager(self._emit_hotkey_action, hwnd, native_enabled=self._native_windows)
         if not voice_enabled:
             self.hotkey_mgr.disabled_actions.add("voice_assistant")
-        app.installNativeEventFilter(self.hotkey_mgr)
-        self.hotkey_action_signal.connect(self._handle_hotkey_action)
+        if self._native_windows:
+            app.installNativeEventFilter(self.hotkey_mgr)
+        # Complete native keyboard dispatch before creating or deleting Qt windows.
+        self.hotkey_action_signal.connect(self._handle_hotkey_action, Qt.ConnectionType.QueuedConnection)
 
         self._fallback_timer = QTimer(self)
         self._fallback_timer.setInterval(30)
@@ -2152,16 +2844,20 @@ class HudAppController(QObject):
             path = game_path
         self.hotkeys_path = path
         self._bindings = bindings
-        aliases = options.get("hotkey_aliases") if isinstance(options.get("hotkey_aliases"), dict) else None
-        self._reg_status = self.hotkey_mgr.reload(bindings, aliases)
-        if self.hotkey_mgr.has_fallback_bindings:
-            self._fallback_timer.start()
-        else:
-            self._fallback_timer.stop()
+        self._reload_hotkeys()
         self.hud.set_bindings(bindings)
         self.collectibles_hud.set_bindings(bindings)
         if self._tray is not None:
             self._setup_tray()
+
+    def _reload_hotkeys(self) -> None:
+        options = self._hud_options(self._active_game_id)
+        aliases = options.get("hotkey_aliases") if isinstance(options.get("hotkey_aliases"), dict) else None
+        self._reg_status = self.hotkey_mgr.reload(self._bindings, aliases)
+        if self.hotkey_mgr.has_fallback_bindings:
+            self._fallback_timer.start()
+        else:
+            self._fallback_timer.stop()
 
     def _standby(self):
         if self.always_on and not self._force_hidden:
@@ -2198,14 +2894,12 @@ class HudAppController(QObject):
                 self._asr_future = self._voice.worker.submit(recognizer)
         else:
             self.hotkey_mgr.disabled_actions.add("voice_assistant")
+            self._voice_stage = None
+            self.hud.set_voice_phase(None)
             if self._voice_active:
                 self._cancel_turn()
                 self.hud.fade_hint()
-        self._reg_status = self.hotkey_mgr.reload(self._bindings)
-        if self.hotkey_mgr.has_fallback_bindings:
-            self._fallback_timer.start()
-        else:
-            self._fallback_timer.stop()
+        self._reload_hotkeys()
         self.hud.set_bindings(self._bindings)
         self.hud.reposition_to_target()
         self._setup_tray()
@@ -2236,6 +2930,13 @@ class HudAppController(QObject):
             self._on_telemetry(frame, selected=True)
         else:
             self._active_game_id = game_id
+            self._selected_waypoint = None
+            self._pending_waypoint = None
+            self._pending_waypoint_session = None
+            self.hud.set_objective_nav(None)
+            if self._waypoint_picker is not None:
+                self._waypoint_picker.reject()
+            self._load_game_hotkeys()
             self._last_zone_label = self._latest_frame = self._last_altg_hint = None
             self._apply_game_theme(game_id)
             self._refresh_collectibles_hud()
@@ -2358,11 +3059,7 @@ class HudAppController(QObject):
             new_bindings = dlg.result_bindings()
             self._bindings = new_bindings
             save_hotkey_bindings(new_bindings, self.hotkeys_path)
-            self._reg_status = self.hotkey_mgr.reload(new_bindings)
-            if self.hotkey_mgr.has_fallback_bindings:
-                self._fallback_timer.start()
-            else:
-                self._fallback_timer.stop()
+            self._reload_hotkeys()
             self.hud.set_bindings(new_bindings)
             self.collectibles_hud.set_bindings(new_bindings)
             self._setup_tray()
@@ -2384,7 +3081,7 @@ class HudAppController(QObject):
         self.hud._tier_label_overrides = dict(tier_labels) if isinstance(tier_labels, dict) else {}
         self.hud.apply_theme(game_id, ui_theme, display_name=display_name)
         self.collectibles_hud.apply_theme(game_id, ui_theme)
-        self.quick_ask.set_theme(game_id, self.hud._theme)
+        self.quick_ask.set_theme(game_id, self.hud._theme, tier_labels=tier_labels if isinstance(tier_labels, dict) else None)
         self.quick_ask.set_include_screen(bool(manifest.get("quick_ask_include_screen", True)))
         self._voice.configure_vocabulary(manifest.get("voice_vocabulary"))
         if self._tray is not None:
@@ -2475,6 +3172,8 @@ class HudAppController(QObject):
         if suppressed:
             if self._voice_active:
                 self._cancel_turn()
+            self._voice_stage = None
+            self.hud.set_voice_phase(None)
             self._resume_hud = self.hud.isVisible()
             self._resume_collectibles |= self.collectibles_hud.isVisible()
             self.hud.hide()
@@ -2513,9 +3212,9 @@ class HudAppController(QObject):
         self.hud.set_objective_nav(None)
         if self._pinned:
             options = self._hud_options(self._active_game_id)
-            if options.get("status_line_extension"):
-                self.hud.set_live_status("遥测已离线 · 等待重连", accent_key=None)
-            self.collectibles_hud.set_dynamic_accent(None)
+            if options.get("status_line_extension") or options.get("status_chips_extension"):
+                self.hud.set_live_status("遥测已离线 · 等待重连", accent_key=None, chips=None, signal_key=None)
+            self.collectibles_hud.set_accent_colors(None, signal_key=None)
             return
         if not self.always_on:
             self.hud.hide()
@@ -2716,6 +3415,8 @@ class HudAppController(QObject):
             self._guide_future = None
         self._bundle_pending = False
         self._voice_active = self._request_in_flight = self._reminding = False
+        self._voice_stage = None
+        self.hud.set_voice_phase(None)
         self._hidden_reply = None
 
     def _check_release(self):
@@ -2777,6 +3478,8 @@ class HudAppController(QObject):
                 self.last_voice_metrics["total_ms"] = elapsed
         if kind == "done":
             self._voice_active = self._reminding = False
+            self._voice_stage = None
+            self.hud.set_voice_phase(None)
             self._release_timer.stop()
             return
         if kind == "metrics":
@@ -2787,7 +3490,10 @@ class HudAppController(QObject):
             return
         if kind == "text_delta":
             self._voice_text += value
+            if self._voice_stage != "playing":
+                self._voice_stage = "thinking"
             if not self._dismissed:
+                self.hud.set_voice_phase(self._voice_stage)
                 if self.hud._title_label.text() == "正在回答…":
                     self.hud._title_label.setText("实时指引")
                 self.hud._body_label.setText(html.escape(self._voice_text))
@@ -2799,6 +3505,9 @@ class HudAppController(QObject):
             now = value if kind == "playing" else time.monotonic()
             print(f"[voice] turn={turn} {stage}_ms={round(1000 * (now - self._released_at))}", flush=True)
         if kind == "playing":
+            self._voice_stage = "playing"
+            if not self._dismissed:
+                self.hud.set_voice_phase("playing")
             return
         if kind in ("answer", "bundle", "error"):
             self._request_in_flight = False
@@ -2808,20 +3517,35 @@ class HudAppController(QObject):
                     self.hud._footer_label.show()
                     self.hud.reposition_to_target()
                 return
+            if kind == "error":
+                self._voice_stage = None
+                self.hud.set_voice_phase(None)
             self._voice_answered = kind == "answer"
             if self._dismissed:
                 self._hidden_reply = (turn, kind, value)
                 return
             {"answer": self._on_ask_finished, "bundle": self._on_bundle_finished,
              "error": self._on_ask_failed}[kind](value)
+            if kind == "answer" and self._voice_stage == "playing" and not self._dismissed:
+                self.hud.set_voice_phase("playing")
         elif not self._dismissed:
             if kind == "cancel":
+                self._voice_stage = None
+                self.hud.set_voice_phase(None)
                 self.hud.fade_hint()
             else:
+                next_stage = {"opening": "opening", "partial": "listening", "thinking": "thinking"}.get(kind)
+                if next_stage and self._voice_stage != "playing":
+                    self._voice_stage = next_stage
                 self.hud.show_loading("direction", html.escape(value))
                 self.hud._tier_badge.setText("语音")
                 self.hud._title_label.setText(
                     {"opening": "准备中…", "partial": "正在听…", "thinking": "正在回答…"}[kind])
+                if self._voice_stage:
+                    self.hud.set_voice_phase(self._voice_stage)
+        elif kind == "cancel":
+            self._voice_stage = None
+            self.hud.set_voice_phase(None)
 
     def _open_waypoint_picker(self) -> bool:
         frame = self._latest_frame
@@ -2835,7 +3559,13 @@ class HudAppController(QObject):
         if not session or not snapshot or not snapshot.items:
             return False
         pack = self._knowledge_engine.load_pack(frame.game_id)
-        picker = WaypointPicker(snapshot, pack.pois, str(ext.get("waypoint_note") or ""), self.hud._theme.accent.name())
+        picker = WaypointPicker(
+            snapshot,
+            pack.pois,
+            str(ext.get("waypoint_note") or ""),
+            self.hud._theme.accent.name(),
+            theme=self.hud._theme.snapshot_for_picker(),
+        )
         self._waypoint_picker = picker
         area = _resolve_game_logical_rect(frame.game_id, self.games_dir)
         picker.resize(min(450, area.width()), min(550, area.height() - 32))
@@ -2844,7 +3574,7 @@ class HudAppController(QObject):
         def finished(_result: int) -> None:
             self._waypoint_picker = None
             picker.deleteLater()
-            if self._active_game_id != frame.game_id:
+            if self._hud_suppressed or self._active_game_id != frame.game_id:
                 return
             _restore_game_focus(frame.game_id)
             if picker.passive:
@@ -2855,12 +3585,20 @@ class HudAppController(QObject):
             if not point:
                 return
             current = self._latest_frame
-            cur_session = ((current.extensions or {}).get("waypoint_session") if current else None) or session
+            live = (current.extensions or {}) if current else {}
+            if (current is None or current.game_id != frame.game_id
+                    or current.objective or (current.session and current.session.mode == "mission")
+                    or live.get("waypoint_session") != session
+                    or point.poi_id in (live.get("collected_item_ids") or [])):
+                self._waypoint_message("点位状态已变化，请重新选择。")
+                return
             try:
-                token = request_waypoint(cur_session, point)
-            except Exception:
+                token = request_waypoint(session, point)
+            except (OSError, ValueError):
+                self._waypoint_message("导航请求写入失败，请检查本机临时目录。")
                 return
             self._pending_waypoint = (token, point)
+            self._pending_waypoint_session = session
             QTimer.singleShot(15500, lambda tok=token: self._waypoint_timeout(tok))
             self._waypoint_message(f"正在向游戏发送「{point.name}」导航点…")
 
@@ -2892,6 +3630,7 @@ class HudAppController(QObject):
     def _waypoint_timeout(self, token: str) -> None:
         if self._pending_waypoint and self._pending_waypoint[0] == token:
             self._pending_waypoint = None
+            self._pending_waypoint_session = None
             self._waypoint_message("游戏尚未确认。回到自由探索后请重新选择。")
 
     def _write_tier_waypoint(self, session: str, x: float, y: float, *, user_initiated: bool = False) -> str | None:
@@ -2950,17 +3689,55 @@ class HudAppController(QObject):
         if not self._pending_waypoint:
             return
         token, point = self._pending_waypoint
+        if resolved_session != self._pending_waypoint_session:
+            return
         if receipt not in (f"sent:{token}", f"rejected:{token}"):
             return
         self._pending_waypoint = None
+        self._pending_waypoint_session = None
         safe_print(f"[hud] {time.strftime('%H:%M:%S')} waypoint={receipt.split(':')[0]}", flush=True)
         if receipt.startswith("sent:"):
+            self._selected_waypoint = (resolved_session, point)
+            self._selected_waypoint_collected = False
             self._waypoint_message(f"已向游戏发送「{point.name}」路点。{point.summary or '请沿地图路线前往附近。'}")
+            self._apply_objective_nav_with_gate(self._latest_nav_payload)
         else:
             self._waypoint_message("当前无法导航，请在自由探索、角色可操作时重试。")
 
     def _apply_objective_nav_with_gate(self, nav: dict[str, Any] | None, *, user_initiated: bool = False) -> None:
         self._latest_nav_payload = nav if isinstance(nav, dict) else None
+        if self._selected_waypoint and self._latest_frame:
+            session, point = self._selected_waypoint
+            frame = self._latest_frame
+            waypoint = (frame.extensions or {}).get("waypoint")
+            moved = (isinstance(waypoint, dict)
+                     and isinstance(waypoint.get("x"), (int, float))
+                     and isinstance(waypoint.get("y"), (int, float))
+                     and math.hypot(waypoint["x"] - point.position.x, waypoint["y"] - point.position.y) > 5)
+            if (self._current_source_session() != session or frame.objective
+                    or (frame.session and frame.session.mode == "mission") or moved):
+                self._selected_waypoint = None
+            else:
+                anchor = SpatialAnchor(poi_id=point.poi_id, name=point.name, position=point.position)
+                state = resolve_anchor_state(anchor, frame, zone_group_divisor=self._active_zone_divisor())
+                danger = isinstance(nav, dict) and nav.get("tone") == "danger"
+                if state["status"] == "collected":
+                    if not self._selected_waypoint_collected:
+                        self._selected_waypoint_collected = True
+                        self._waypoint_message(f"「{point.name}」已完成收集。")
+                    if not danger:
+                        self.hud.set_objective_nav(None)
+                        return
+                elif not danger:
+                    self.hud.set_objective_nav({
+                        "label": point.name,
+                        "sub": point.summary or "",
+                        "bearing_deg": state["bearing_deg"],
+                        "distance_m": state["distance_m"],
+                        "vertical": state.get("vertical_label") or "",
+                        "tone": "accent",
+                    })
+                    return
         if isinstance(nav, dict) and isinstance(nav.get("min_tier"), int) and nav["min_tier"] > 0:
             unlocked = self._active_tier_idx >= int(nav["min_tier"])
             self.hud.set_objective_nav(nav if unlocked else None)
@@ -3070,6 +3847,8 @@ class HudAppController(QObject):
                 self._waypoint_picker.reject()
                 return
             if self.collectibles_hud.isVisible():
+                if self._briefing_was_auto_shown:
+                    self._briefing_dismissed_scope = self._guide_scope or "__active__"
                 self.collectibles_hud.hide()
                 print("[hud] collectibles_nav=hidden", flush=True)
             elif self._open_waypoint_picker():
@@ -3464,6 +4243,9 @@ class HudAppController(QObject):
         game_switched = gid != self._active_game_id
         changed = game_switched or replay != was_replay or old is None
         self._latest_frame = latest
+        if self._pending_waypoint and (latest.extensions or {}).get("waypoint_session") != self._pending_waypoint_session:
+            self._pending_waypoint = None
+            self._pending_waypoint_session = None
         if changed:
             if old is not None:
                 self._cancel_turn()
@@ -3473,6 +4255,12 @@ class HudAppController(QObject):
                 self._last_reminder = float("-inf")
             self._active_game_id = gid
             if game_switched:
+                self._selected_waypoint = None
+                self.hud.set_objective_nav(None)
+                self.hud.set_live_status(None, accent_key=None, chips=None, signal_key=None)
+                self.collectibles_hud.set_accent_colors(None, signal_key=None)
+                if self._waypoint_picker is not None:
+                    self._waypoint_picker.reject()
                 self._load_game_hotkeys()
             self._apply_game_theme(gid)
             self._progressive.reset()
@@ -3528,14 +4316,23 @@ class HudAppController(QObject):
         )
         accent_field = options.get("accent_extension")
         status_field = options.get("status_line_extension")
-        if (isinstance(status_field, str) and status_field) or (isinstance(accent_field, str) and accent_field):
-            status_val = ext.get(status_field) if isinstance(status_field, str) and status_field else None
-            accent_val = ext.get(accent_field) if isinstance(accent_field, str) and accent_field else None
+        chips_field = options.get("status_chips_extension")
+        if (
+            (isinstance(status_field, str) and status_field)
+            or (isinstance(chips_field, str) and chips_field)
+            or (isinstance(accent_field, str) and accent_field)
+        ):
+            status_info = read_hud_status(options, ext, self.hud._theme.dynamic_accents.keys())
             self.hud.set_live_status(
-                str(status_val) if isinstance(status_val, str) else None,
-                accent_key=str(accent_val) if isinstance(accent_val, str) else None,
+                status_info["line"],
+                accent_key=status_info["accent_key"],
+                chips=status_info["chips"],
+                signal_key=status_info["signal_key"],
             )
-            self.collectibles_hud.set_dynamic_accent(str(accent_val) if isinstance(accent_val, str) else None)
+            self.collectibles_hud.set_accent_colors(
+                status_info["accent_key"],
+                signal_key=status_info["signal_key"],
+            )
         scope = guide_scope(latest)
         if scope != self._guide_scope:
             self._nav_unlocked_scope = None
@@ -3677,6 +4474,7 @@ class HudAppController(QObject):
         self._clear_bundle()
         if hint.game_id != self._active_game_id:
             self._active_game_id = hint.game_id
+            self._load_game_hotkeys()
             self._apply_game_theme(hint.game_id)
         options = self._hud_options(hint.game_id)
         if options.get("auto_show_briefing_panel") and hint.kind == "briefing":
@@ -3793,12 +4591,15 @@ class HudAppController(QObject):
 
     def shutdown(self) -> None:
         self._stop_event.set()
+        if self._waypoint_picker is not None:
+            self._waypoint_picker.reject()
         if self.desktop:
             self.desktop.tour.stop()
             self.desktop.timer.stop()
         self._cancel_turn()
         self._fallback_timer.stop()
-        self.app.removeNativeEventFilter(self.hotkey_mgr)
+        if self._native_windows:
+            self.app.removeNativeEventFilter(self.hotkey_mgr)
         self.hotkey_mgr.unregister_all()
         self.collectibles_hud.hide()
         self.hud.hide()

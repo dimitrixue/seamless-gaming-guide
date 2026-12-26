@@ -680,7 +680,7 @@ class Gta5AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             route_path = Path(tmp) / "custom_route.json"
             state_path = Path(tmp) / "route_state.json"
-            adapter = Gta5Adapter(escape_route_path=route_path, escape_state_path=state_path)
+            adapter = Gta5Adapter(escape_route_path=route_path, escape_state_path=state_path, waypoint_dir=Path(tmp))
             with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient") as mock_llm:
                 mock_llm.return_value.is_configured = False
                 analyzer = AutoAnalyzer(escape_route_path=route_path, escape_state_path=state_path)
@@ -923,6 +923,131 @@ class Gta5AdapterTests(unittest.TestCase):
         ctrl._on_telemetry(adapter.transform(freeroam_raw).model_dump(mode="json"))
         app.processEvents()
         self.assertFalse(ctrl.collectibles_hud.isVisible())
+
+    def test_p0_01_protagonist_wanted_bars_tier_marks_and_briefing_reset(self) -> None:
+        import os
+        from PyQt6.QtWidgets import QApplication
+        from core.hud_overlay import CollectiblesOverlayWindow, HudOverlayWindow
+        from core.models import HudHint
+        from core.poi_matcher import CollectibleNavSnapshot
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        app = QApplication.instance() or QApplication([])
+        _ = app
+        adapter = Gta5Adapter()
+        ui_theme = json.loads((GAME_DIR / "ui_theme.json").read_text(encoding="utf-8"))
+
+        hud = HudOverlayWindow(games_dir=GAME_DIR.parent)
+        hud.apply_theme("gta5", ui_theme, display_name="Grand Theft Auto V")
+        manifest_hud = json.loads((GAME_DIR / "manifest.json").read_text(encoding="utf-8")).get("hud", {})
+        from core.hud_status import read_hud_status
+        dyn_keys = hud._theme.dynamic_accents.keys()
+        self.assertTrue(hud._theme.flat_panel)
+        self.assertEqual(hud._theme.left_rail_px, 4)
+        self.assertEqual(hud._theme.top_accent_bar_px, 0)
+        self.assertEqual(hud._theme.corner_radius_px, 0)
+        self.assertEqual(hud._theme.badge_radius, 0)
+        self.assertEqual(hud._theme.nav_radius_px, 0)
+        self.assertEqual(hud._theme.collectibles_margin_top_px, 102)
+        self.assertEqual(hud._theme.enter_ms, 140)
+        self.assertEqual(hud._theme.fade_ms, 260)
+        self.assertEqual(hud._theme.accent_transition_ms, 220)
+        bg_c, fg_c = hud._theme.badge_colors()
+        self.assertEqual(bg_c.name(), "#ffffff")
+        self.assertEqual(fg_c.name(), "#101010")
+
+        # Franklin -> Michael -> Trevor -> Wanted (blue rail + red stars/chips) -> Cleared
+        for actor, expected_hex in (
+            ("Franklin", "#5eb85c"),
+            ("Michael", "#5ba4e5"),
+            ("Trevor", "#ee8f3b"),
+        ):
+            raw = dict(route_frame(), protagonist=actor)
+            raw["player_status"] = {**raw["player_status"], "wanted_level": 0}
+            f = adapter.transform(raw)
+            st = read_hud_status(manifest_hud, f.extensions, dyn_keys)
+            hud.set_live_status(st["line"], accent_key=st["accent_key"], chips=st["chips"], signal_key=st["signal_key"])
+            self.assertEqual(hud._theme.accent.name(), expected_hex)
+            self.assertEqual(hud._theme.key_fill.name(), expected_hex)
+            self.assertEqual(hud._theme.signal_color.name(), expected_hex)
+            self.assertTrue(bool(hud._status_chips._chips))
+
+        wanted_raw = dict(route_frame(), protagonist="Michael", is_mission_active=False, active_mission_script="")
+        wanted_raw["player_status"] = {**wanted_raw["player_status"], "vehicle": "Buffalo", "stars_flashing": True, "in_police_sight": False}
+        wanted_f = adapter.transform(wanted_raw)
+        wanted_st = read_hud_status(manifest_hud, wanted_f.extensions, dyn_keys)
+        hud.set_live_status(wanted_st["line"], accent_key=wanted_st["accent_key"], chips=wanted_st["chips"], signal_key=wanted_st["signal_key"])
+        self.assertEqual(hud._dynamic_accent_key, "wanted")
+        self.assertEqual(hud._theme.accent.name(), "#ef5350")
+        self.assertEqual(hud._theme.signal_color.name(), "#5ba4e5")
+        self.assertEqual(hud._theme.key_fill.name(), "#ef5350")
+        self.assertTrue(any(c.get("pulse") for c in hud._status_chips._chips))
+        self.assertTrue(any(c.get("meter") for c in hud._status_chips._chips))
+
+        cleared_raw = dict(route_frame(), protagonist="Michael")
+        cleared_raw["player_status"] = {**cleared_raw["player_status"], "wanted_level": 0}
+        cleared_f = adapter.transform(cleared_raw)
+        cleared_st = read_hud_status(manifest_hud, cleared_f.extensions, dyn_keys)
+        hud.set_live_status(cleared_st["line"], accent_key=cleared_st["accent_key"], chips=cleared_st["chips"], signal_key=cleared_st["signal_key"])
+        self.assertEqual(hud._theme.accent.name(), "#5ba4e5")
+        self.assertEqual(hud._theme.signal_color.name(), "#5ba4e5")
+        self.assertFalse(any(c.get("pulse") for c in hud._status_chips._chips))
+        self.assertTrue(all(c["meter"]["value"] == 0 for c in hud._status_chips._chips if c.get("meter")))
+
+        # Voice phase chip preserved alongside flat left-rail HUD
+        hud.set_voice_phase("listening")
+        self.assertEqual(hud._voice_chip.text(), "正在听")
+        hud.set_voice_phase("playing")
+        self.assertEqual(hud._voice_chip.text(), "播报中")
+        hud.set_voice_phase(None)
+
+        # Adapter L1 gold-only copy has no hardcoded Alt+G and evasion nav carries category_label
+        from games.gta5.adapter import _format_l1_gold_only
+        self.assertNotIn("Alt+G", _format_l1_gold_only("金牌：限时通关"))
+        if isinstance(wanted_f.extensions.get("hud_objective_nav"), dict):
+            self.assertEqual(wanted_f.extensions["hud_objective_nav"].get("category_label"), "避险")
+
+        # Single-point distance color rule + category_label in nav title
+        hud.set_objective_nav({"label": "安全目标", "bearing_deg": 0.0, "distance_m": 2.0, "tone": "accent", "category_label": "潜行"})
+        self.assertIn("潜行", hud._nav_title_label.text())
+        self.assertIn(hud._theme.safe.name(), hud._nav_dist_label.styleSheet())
+        hud.set_objective_nav({"label": "危险目标", "bearing_deg": 0.0, "distance_m": 2.0, "tone": "danger", "category_label": "交战"})
+        self.assertIn("交战", hud._nav_title_label.text())
+        self.assertIn(hud._theme.danger.name(), hud._nav_dist_label.styleSheet())
+        hud.hide()
+
+        # Other games keep default non-flat behavior without left rail or 102px collectibles offset
+        re4_theme = json.loads((GAME_DIR.parent / "re4_remake" / "ui_theme.json").read_text(encoding="utf-8"))
+        hud.apply_theme("re4_remake", re4_theme, display_name="RE4")
+        self.assertFalse(hud._theme.flat_panel)
+        self.assertEqual(hud._theme.left_rail_px, 0)
+        self.assertEqual(hud._theme.collectibles_margin_top_px, 16)
+        hud.hide()
+
+        # Left panel: briefing hanging-indent table + {toggle_key} + snapshot restore
+        col = CollectiblesOverlayWindow(games_dir=GAME_DIR.parent)
+        col.apply_theme("gta5", ui_theme)
+        col.set_accent_colors("wanted", signal_key="michael")
+        self.assertEqual(col._dynamic_accent_key, "wanted")
+        self.assertEqual(col._theme.key_fill.name(), "#ef5350")
+        self.assertEqual(col._theme.signal_color.name(), "#5ba4e5")
+        self.assertEqual(col._theme.collectibles_margin_top_px, 102)
+        col.render_briefing("金牌：快", badge_label="任务", title="任务金牌与红线", footer_label="{toggle_key} 关闭 · 当前任务金牌与红线")
+        self.assertEqual(col._title_badge.text(), "任务金牌与红线")
+        self.assertIn(col._bindings.toggle_collectibles, col._footer_label.text())
+        self.assertNotIn("{toggle_key}", col._footer_label.text())
+        self.assertIn("<table", col._list_label.text())
+        empty_snap = CollectibleNavSnapshot(
+            zone_id="DAVIS", zone_display_name="戴维斯", items=[], counters=[], total_remaining=0, zone_complete=False
+        )
+        col.render_snapshot(empty_snap)
+        self.assertEqual(col._title_badge.text(), "全收集导航")
+        self.assertIn(col._bindings.toggle_collectibles, col._footer_label.text())
+        col.render_briefing("避免：受伤", badge_label="任务", title="任务金牌与红线", footer_label="旧简报页脚")
+        col.render_snapshot(None)
+        self.assertEqual(col._title_badge.text(), "全收集导航")
+        self.assertIn(col._bindings.toggle_collectibles, col._footer_label.text())
+        col.hide()
 
 
 class GuideLauncherTests(unittest.TestCase):
