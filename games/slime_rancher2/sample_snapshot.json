@@ -1,0 +1,41 @@
+{
+  "protocolVersion": 2,
+  "gameId": "slime-rancher-2",
+  "modVersion": "0.3.8",
+  "capturedAtUtc": "2026-11-29T10:00:00.0000000Z",
+  "status": "in-game",
+  "scene": {
+    "name": "environmentConservatoryFields"
+  },
+  "player": {
+    "position": {
+      "x": 10.5,
+      "y": 20,
+      "z": -30
+    },
+    "yaw": 15,
+    "positionSpace": "unity-world"
+  },
+  "inventory": {
+    "available": true,
+    "slots": [
+      {
+        "index": 0,
+        "itemId": "IdentifiableType.BoomPlort",
+        "count": 2,
+        "capacity": 20
+      },
+      {
+        "index": 1,
+        "itemId": null,
+        "count": 0,
+        "capacity": 20
+      }
+    ]
+  },
+  "currencies": {
+    "available": true,
+    "newbucks": 0
+  },
+  "errors": []
+}

@@ -6,6 +6,7 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, ExitStack, suppress
 from functools import lru_cache
+import re
 import threading
 import time
 
@@ -29,7 +30,7 @@ def recognizer():
     )
 
 
-def transcribe(blocks, partial):
+def transcribe(blocks, partial, normalize=None):
     import numpy as np
 
     model = recognizer()
@@ -40,6 +41,8 @@ def transcribe(blocks, partial):
         while model.is_ready(stream):
             model.decode_stream(stream)
         text = model.get_result(stream).strip()
+        if normalize and text:
+            text = normalize(text)
         if text and text != previous:
             partial(text)
             previous = text
@@ -47,18 +50,69 @@ def transcribe(blocks, partial):
     stream.input_finished()
     while model.is_ready(stream):
         model.decode_stream(stream)
-    return model.get_result(stream).strip()
+    final_text = model.get_result(stream).strip()
+    return normalize(final_text) if normalize and final_text else final_text
+
+
+class _SoundDeviceStream:
+    """Minimal PyAudio stream shim backed by sounddevice (e.g. Python 3.14 without PyAudio wheels)."""
+
+    def __init__(self, raw):
+        self.raw = raw
+
+    def read(self, frames, exception_on_overflow=False):
+        data, _ = self.raw.read(frames)
+        return bytes(data)
+
+    def write(self, data, exception_on_underflow=False):
+        import numpy as np
+
+        self.raw.write(np.frombuffer(data, dtype=np.int16))
+
+    def stop_stream(self):
+        self.raw.stop()
+
+    def close(self):
+        self.raw.close()
+
+
+class _SoundDeviceShim:
+    """Minimal PyAudio factory shim backed by sounddevice."""
+
+    paInt16 = 8
+
+    def open(self, format=None, channels=1, rate=16000, input=False, output=False, frames_per_buffer=640):
+        import sounddevice as sd
+
+        if input:
+            raw = sd.RawInputStream(samplerate=rate, channels=channels, dtype="int16", blocksize=frames_per_buffer)
+        else:
+            raw = sd.RawOutputStream(samplerate=rate, channels=channels, dtype="int16", blocksize=frames_per_buffer)
+        raw.start()
+        return _SoundDeviceStream(raw)
+
+    def terminate(self):
+        return None
+
+
+def _audio_backend():
+    try:
+        import pyaudio
+
+        return pyaudio, pyaudio.paInt16
+    except Exception:
+        return _SoundDeviceShim(), _SoundDeviceShim.paInt16
 
 
 @contextmanager
 def audio_stream(record, owner, release=None):
-    import pyaudio
+    backend, fmt = _audio_backend()
 
     if owner.audio is None:
-        owner.audio = pyaudio.PyAudio()
+        owner.audio = backend.PyAudio() if hasattr(backend, "PyAudio") else backend
     if record and release.is_set():
         raise InterruptedError
-    stream = owner.audio.open(format=pyaudio.paInt16, channels=1, rate=16000 if record else 24000,
+    stream = owner.audio.open(format=fmt, channels=1, rate=16000 if record else 24000,
                               input=record, output=not record, frames_per_buffer=640 if record else 480)
     try:
         yield stream
@@ -82,6 +136,10 @@ def record(release, partial, owner):
                     raise TimeoutError
                 yield mic.read(640, exception_on_overflow=False)
 
+    normalizer = getattr(owner, "normalize", None)
+    if callable(normalizer) and getattr(owner, "_corrections", None):
+        result = transcribe(blocks(), lambda text: partial(normalizer(text)))
+        return normalizer(result) if isinstance(result, str) else result
     return transcribe(blocks(), partial)
 
 
@@ -137,6 +195,34 @@ class VoiceAudio:
         self.interrupted = threading.Event()
         self.closed = False
         self.turn_lock = asyncio.Lock()
+        self._corrections = []
+
+    def configure_vocabulary(self, profile):
+        """Compile text-only ASR post-corrections from manifest.voice_vocabulary.
+
+        Byte-BPE models (e.g. zh-int8-2025-06-30) keep greedy_search intact; only
+        deterministic homophone corrections are applied after decoding.
+        """
+        profile = profile if isinstance(profile, dict) else {}
+        corrections = profile.get("corrections")
+        if not isinstance(corrections, dict):
+            self._corrections = []
+            return
+        compiled = []
+        for variant, target in corrections.items():
+            if (
+                isinstance(variant, str)
+                and isinstance(target, str)
+                and 2 <= len(variant) <= 32
+                and 2 <= len(target) <= 32
+            ):
+                compiled.append((re.compile(r"[\s，,、。]*".join(map(re.escape, variant))), target))
+        self._corrections = compiled
+
+    def normalize(self, text: str) -> str:
+        for pattern, target in self._corrections:
+            text = pattern.sub(target, text)
+        return text
 
     def cancel(self):
         self.release.set()

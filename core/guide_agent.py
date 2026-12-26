@@ -9,14 +9,16 @@ from collections import deque
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.runtime_paths import ROOT
 from core.companion_config import CompanionConfig
-from core.adapter_base import discover_manifests
-from core.interfaces import GuideRequest, HintLevel
+from core.adapter_base import BaseGameAdapter, discover_manifests
+import core.guide_search as _guide_search
+from core.guide_search import GuideSearchClient
+from core.interfaces import GuideRequest, HintLevel, LocalAdvisory as FrameLocalAdvisory, guide_scope
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import LlmResponse, OpenAICompatibleLlmClient, extract_json_object
 from core.models import HudHint, TelemetryFrame
@@ -528,7 +530,7 @@ def _summarize_voice_extensions(extensions: dict[str, Any] | None) -> dict[str, 
     if isinstance(cur_w, dict) and cur_w.get("name"):
         compact_cur = {
             k: cur_w[k]
-            for k in ("name", "ammo_loaded", "ammo_max", "ammo_in_case", "ammo_name")
+            for k in ("name", "ammo_loaded", "ammo_max", "ammo_total", "ammo_in_case", "ammo_name")
             if cur_w.get(k) is not None
         }
         if "ammo_loaded" not in compact_cur and cur_w.get("ammo_disp") is not None:
@@ -556,6 +558,8 @@ def _summarize_voice_extensions(extensions: dict[str, Any] | None) -> dict[str, 
                 entry["ammo_loaded"] = it["ammo_loaded"]
             elif it.get("ammo_disp") is not None:
                 entry["ammo_loaded"] = it["ammo_disp"]
+            if it.get("ammo_total") is not None:
+                entry["ammo_total"] = it["ammo_total"]
             if it.get("ammo_in_case") is not None:
                 entry["ammo_in_case"] = it["ammo_in_case"]
             w_list.append(entry if len(entry) > 1 else name)
@@ -611,13 +615,17 @@ def _summarize_voice_extensions(extensions: dict[str, Any] | None) -> dict[str, 
             summary[key] = val
         elif isinstance(val, str) and len(val) <= 64 and "\\" not in val and "/" not in val:
             summary[key] = val
-        elif isinstance(val, dict) and "name" in val:
+        elif isinstance(val, dict):
             compact = {
                 k: v
                 for k, v in val.items()
-                if isinstance(v, (str, int, float, bool)) and not _is_diagnostic_ext_key(k)
+                if not _is_diagnostic_ext_key(k)
+                and (
+                    isinstance(v, (int, float, bool))
+                    or (isinstance(v, str) and len(v) <= 64 and "\\" not in v and "/" not in v)
+                )
             }
-            if compact:
+            if compact and ("name" in val or len(val) <= 8):
                 summary[key] = dict(list(compact.items())[:6])
     return summary
 
@@ -739,6 +747,10 @@ def _is_telemetry_insufficient(frame: TelemetryFrame | None) -> bool:
     return not caps.position and not caps.region and not caps.objective
 
 
+class GuideContextChanged(RuntimeError):
+    """The original game context ended before a guide result was ready."""
+
+
 class LlmGuideAgent:
     """Game-agnostic anti-spoiler LLM + on-demand single-frame VLM guide agent."""
 
@@ -749,23 +761,46 @@ class LlmGuideAgent:
         screen_capture: ScreenCaptureService,
         corrections_log_path: Path | None = None,
         max_history_turns: int = 6,
+        adapters: dict[str, BaseGameAdapter] | None = None,
     ) -> None:
         self.knowledge_engine = knowledge_engine
         self.llm_client = llm_client
         self.screen_capture = screen_capture
         self.corrections_log_path = corrections_log_path or DEFAULT_CORRECTIONS_LOG
         self.max_history_turns = max_history_turns
+        self.adapters: dict[str, BaseGameAdapter] = dict(adapters or {})
+        self.guide_search = GuideSearchClient()
         self._voice_context: dict[str, tuple] = {}
         self._sessions: dict[str, deque[dict[str, str]]] = {}
+        self._session_scopes: dict[str, tuple[str, str | None]] = {}
         self._active_corrections: dict[str, str] = {}
+        self._correction_expires: dict[str, float] = {}
         self._bundle_cache: dict[tuple[Any, ...], tuple[float, ProgressiveBundle]] = {}
         self._bundle_cache_ttl_sec: float = 30.0
         self._bundle_cache_limit = 128
 
+    def observe_frame(self, frame: TelemetryFrame) -> None:
+        """Retire sessions bound to a game when its opaque guide_scope boundary changes."""
+        scope = guide_scope(frame)
+        seen_sids = set(self._session_scopes) | set(self._sessions)
+        for sid in list(seen_sids):
+            entry = self._session_scopes.get(sid)
+            if entry is not None:
+                gid, old_scope = entry
+                if gid == frame.game_id and old_scope != scope:
+                    self.reset_session(sid)
+            elif sid == frame.game_id and scope is not None:
+                self.reset_session(sid)
+
+    def _game_manifest(self, game_id: str) -> dict[str, Any]:
+        return (discover_manifests(self.knowledge_engine.games_dir).get(game_id) or {}).get("manifest") or {}
+
     def reset_session(self, session_id: str) -> None:
         self._voice_context.pop(session_id, None)
         self._sessions.pop(session_id, None)
+        self._session_scopes.pop(session_id, None)
         self._active_corrections.pop(session_id, None)
+        self._correction_expires.pop(session_id, None)
         stale_keys = [
             key
             for key in self._bundle_cache
@@ -892,7 +927,58 @@ class LlmGuideAgent:
             return "pre_capture", "visual_cue"
         if not request.voice and _is_telemetry_insufficient(frame):
             return "pre_capture", "telemetry_missing"
+        if not request.voice and frame and (frame.extensions or {}).get("guide_objective_pending") is True:
+            if not self.llm_client.is_configured:
+                return "never", None
+            return "pre_capture", "objective_pending"
         return "auto_defer", None
+
+    def _collect_visual_candidate_stages(self, frame: TelemetryFrame | None) -> list[dict[str, str]]:
+        if frame is None or frame.objective is None or not frame.objective.sub_objectives:
+            return []
+        quest_ids = [
+            str(o["id"])
+            for o in frame.objective.sub_objectives
+            if isinstance(o, dict) and o.get("kind") == "quest" and o.get("id")
+        ]
+        if not quest_ids:
+            return []
+        scoped = [qid for qid in quest_ids if ":" in qid] or quest_ids
+        try:
+            pack = self.knowledge_engine.load_pack(frame.game_id)
+        except Exception:
+            return []
+        current_chapter = (
+            frame.region.chapter
+            if frame.region and isinstance(frame.region.chapter, int)
+            else pack.config.minimum_chapter_when_unknown
+        )
+        candidates: list[dict[str, str]] = []
+        for node in pack.story_nodes:
+            if current_chapter is not None and node.chapter > current_chapter:
+                continue
+            matched = False
+            for oid in node.objective_ids:
+                oid_s = str(oid)
+                for qid in scoped:
+                    if (
+                        oid_s == qid
+                        or oid_s.startswith(f"{qid}:")
+                        or oid_s.startswith(f"{qid.replace(':', '_')}_")
+                    ):
+                        matched = True
+                        break
+                if matched:
+                    break
+            if matched:
+                candidates.append(
+                    {
+                        "node_id": node.node_id,
+                        "title": node.title,
+                        "direction": node.hints.direction,
+                    }
+                )
+        return candidates[:12]
 
     def _build_user_prompt(
         self,
@@ -958,6 +1044,24 @@ class LlmGuideAgent:
             "[TELEMETRY SUMMARY]\n"
             + json.dumps(telemetry_summary, ensure_ascii=False, indent=2)
         )
+        frame_advisory = FrameLocalAdvisory.from_frame(frame)
+        if frame and (frame.extensions or {}).get("guide_objective_pending") is True:
+            sections.append(
+                "[CURRENT OBJECTIVE UNCONFIRMED]\n"
+                "Use the player's correction first, then the current objective displayed in the game. "
+                "Distinguish it from tutorials and overlays. If unclear, ask for the exact objective text."
+            )
+            visual_candidates = self._collect_visual_candidate_stages(frame)
+            if visual_candidates:
+                sections.append(
+                    "[CANDIDATE STAGES FOR VISUAL MATCHING]\n"
+                    + json.dumps(visual_candidates, ensure_ascii=False, indent=2)
+                )
+        if frame_advisory is not None and not active_correction:
+            sections.append(
+                "[CURRENT LOCAL ADVICE]\n"
+                + f"{frame_advisory.title}\n{frame_advisory.approach}"
+            )
         sections.append(
             "[UNLOCKED ANTI-SPOILER KNOWLEDGE CONTEXT]\n"
             + json.dumps(
@@ -1049,8 +1153,15 @@ class LlmGuideAgent:
 
     def _build_fallback_answer(
         self, request: GuideRequest, session_id: str, context: dict[str, Any],
-        *, fallback_reason: str, **metadata: Any,
+        *, fallback_reason: str, advisory: FrameLocalAdvisory | None = None, **metadata: Any,
     ) -> GuideAnswer:
+        if advisory is not None:
+            hint = advisory.hint(request.game_id, request.hint_level)
+            return GuideAnswer(
+                game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
+                hud_hint=hint, **metadata, fallback_used=True, fallback_reason=fallback_reason,
+                context_summary=_context_summary(context),
+            )
         tier = self.local_tier(request.game_id, request.hint_level, context)
         return GuideAnswer(
             game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
@@ -1158,6 +1269,14 @@ class LlmGuideAgent:
         self, request: GuideRequest, frame: TelemetryFrame | None, *, bundle: bool = False,
     ) -> tuple[str, str | None, str, dict[str, Any]]:
         session_id = request.session_id or request.game_id
+        ext_epoch = (frame.extensions or {}).get("context_epoch") if frame else None
+        scope = guide_scope(frame) or (str(ext_epoch) if ext_epoch is not None else None)
+        prev_scope = self._session_scopes.get(session_id)
+        if prev_scope is not None and prev_scope != (request.game_id, scope):
+            self.reset_session(session_id)
+        elif ext_epoch is not None and session_id in self._active_corrections and prev_scope is None:
+            self.reset_session(session_id)
+        self._session_scopes[session_id] = (request.game_id, scope)
         if request.voice:
             region = frame.region if frame else None
             objective = frame.objective if frame else None
@@ -1165,9 +1284,19 @@ class LlmGuideAgent:
             if self._voice_context.get(session_id) != key:
                 self.reset_session(session_id)
                 self._voice_context[session_id] = key
+                self._session_scopes[session_id] = (request.game_id, scope)
+        now_mono = time.monotonic()
+        exp_at = self._correction_expires.get(session_id)
+        if exp_at is not None and now_mono >= exp_at:
+            self.reset_session(session_id)
+            self._session_scopes[session_id] = (request.game_id, scope)
         correction_text = (request.player_correction or "").strip()
         if correction_text:
+            prev_corr = self._active_corrections.get(session_id)
+            if prev_corr is not None and prev_corr != correction_text:
+                self._sessions.pop(session_id, None)
             self._active_corrections[session_id] = correction_text
+            self._correction_expires[session_id] = now_mono + 300.0
             if not request.voice:
                 self._log_correction(request, session_id, frame)
         active_correction = self._active_corrections.get(session_id)
@@ -1182,7 +1311,11 @@ class LlmGuideAgent:
             local = self._voice_local(request, frame)
             if local:
                 return session_id, None, retrieval_query, {"voice_local": local}
-        if frame is not None and (not request.voice or (frame.region and frame.region.chapter is not None)):
+        if frame is not None and (
+            not request.voice
+            or (frame.region and frame.region.chapter is not None)
+            or bool(self._location_terms_configured(request.game_id))
+        ):
             context = self.knowledge_engine.build_context(
                 frame,
                 query=retrieval_query,
@@ -1208,11 +1341,95 @@ class LlmGuideAgent:
 
         return session_id, active_correction, retrieval_query, context
 
-    async def _capture(self, request: GuideRequest) -> CapturedFrame:
+    def _location_terms_configured(self, game_id: str) -> bool:
+        try:
+            return bool(self.knowledge_engine.load_pack(game_id).config.poi_location_terms)
+        except Exception:
+            return False
+
+    @staticmethod
+    def _resolve_live_scope_guard(
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        frame_provider: Callable[[], TelemetryFrame | None] | None,
+    ) -> tuple[TelemetryFrame | None, bool, bool]:
+        live_frame = frame_provider() if frame_provider is not None else frame
+        live_scope = guide_scope(live_frame)
+        exp_scope = request.expected_guide_scope
+        has_nonempty_scope = isinstance(exp_scope, str) and bool(exp_scope.strip())
+        if has_nonempty_scope:
+            if exp_scope != live_scope:
+                return live_frame, True, False
+            return live_frame, False, live_scope is not None
+        return live_frame, False, False
+
+    @staticmethod
+    def _adapter_answer(
+        adapter: BaseGameAdapter,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool,
+    ) -> HudHint | None:
+        try:
+            return adapter.answer_question(question, frame, allow_side_effects=allow_side_effects)
+        except TypeError:
+            return adapter.answer_question(question, frame)
+
+    @staticmethod
+    def _location_answer(context: dict[str, Any], session_id: str) -> GuideAnswer | None:
+        pid = context.get("location_target_id")
+        if not pid:
+            return None
+        point = next((p for p in (context.get("query_matched_pois") or []) if p.get("poi_id") == pid), None)
+        suggested = context.get("suggested_hud_hint")
+        if point is None or not suggested:
+            return None
+        hint = HudHint.model_validate(suggested)
+        anchor = SpatialAnchor(
+            poi_id=pid,
+            name=point["name"],
+            position=point["position"],
+            zone_id=point.get("zone_id"),
+        )
+        return GuideAnswer(
+            game_id=hint.game_id,
+            session_id=session_id,
+            hint_level=hint.hint_level,
+            hud_hint=hint.model_copy(update={"kind": "location"}),
+            target_poi_id=pid,
+            spatial_anchors={pid: anchor},
+            context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_poi"},
+        )
+
+    async def _specialized_answer(
+        self, request: GuideRequest, session_id: str, frame: TelemetryFrame | None, correction: str | None,
+    ) -> GuideAnswer | None:
+        if (
+            correction
+            or request.image_path
+            or request.image_base64
+            or request.screen_mode == "always"
+            or request.include_screen is True
+        ):
+            return None
+        from core.advisory import load_hook
+
+        hook = load_hook(self.knowledge_engine.games_dir, request.game_id, "specialized_search")
+        if not hook:
+            return None
+        return await hook(request, session_id, frame, self.guide_search)
+
+    async def _capture(self, request: GuideRequest, *, save_override: bool | None = None) -> CapturedFrame:
+        game_only = request.voice or (
+            self._game_manifest(request.game_id).get("game_only_screen") is True
+            and not (request.image_path or request.image_base64)
+        )
+        save_flag = (not game_only) if save_override is None else save_override
         return await asyncio.to_thread(
             self.screen_capture.capture, request.game_id, image_path=request.image_path,
-            image_base64=request.image_base64, save=not request.voice,
-            **({"game_only": True} if request.voice else {}),
+            image_base64=request.image_base64, save=save_flag,
+            **({"game_only": True} if game_only else {}),
         )
 
     def _prompt_messages(
@@ -1405,6 +1622,90 @@ class LlmGuideAgent:
         metrics = {} if metrics is None else metrics
         session, correction, _, context = self._prepare_request(request, frame)
         local = context.get("voice_local")
+        if not local:
+            specialized = await self._specialized_answer(request, session, frame, correction)
+            if specialized is not None:
+                metrics["fast_path"] = True
+                spoken = str((specialized.context_summary or {}).get("spoken_text") or specialized.hud_hint.body)
+                if spoken:
+                    yield spoken
+                self._record_turn(session, request.question, specialized.hud_hint.body)
+                yield specialized
+                return
+            if (
+                context.get("location_target_id")
+                and not correction
+                and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)
+            ):
+                loc_ans = self._location_answer(context, session)
+                if loc_ans is not None:
+                    metrics["fast_path"] = True
+                    yield loc_ans.hud_hint.body
+                    self._record_turn(session, request.question, loc_ans.hud_hint.body)
+                    yield loc_ans
+                    return
+            adapter = self.adapters.get(request.game_id)
+            if (
+                adapter is not None
+                and not correction
+                and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)
+            ):
+                direct_hint = self._adapter_answer(adapter, request.question, frame, allow_side_effects=False)
+                if direct_hint is not None:
+                    metrics["fast_path"] = True
+                    direct_hint = direct_hint.model_copy(update={"hint_level": request.hint_level})
+                    ans = GuideAnswer(
+                        game_id=request.game_id,
+                        session_id=session,
+                        hint_level=request.hint_level,
+                        hud_hint=direct_hint,
+                        context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_knowledge"},
+                    )
+                    yield direct_hint.body
+                    self._record_turn(session, request.question, direct_hint.body)
+                    yield ans
+                    return
+            if (
+                not correction
+                and self._game_manifest(request.game_id).get("guide_search")
+                and any(w in request.question for w in ("联网", "搜一下", "查一下", "搜索"))
+            ):
+                search_level: HintLevel = (
+                    "approach"
+                    if request.hint_level == "direction" and not any(w in request.question for w in ("只给方向", "别剧透"))
+                    else request.hint_level
+                )
+                res = await _guide_search.search_game_guides(
+                    self.knowledge_engine.games_dir,
+                    request.game_id,
+                    request.question,
+                    level=search_level,
+                    explicit=True,
+                    client=self.guide_search,
+                )
+                if res.status not in {"skipped", "disabled"}:
+                    metrics["fast_path"] = True
+                    source = res.sources[0].url if res.sources and search_level != "direction" else None
+                    body = res.message(search_level)
+                    spoken = "已找到相关社区攻略，结果已显示在浮窗。" if res.sources else body
+                    ans = GuideAnswer(
+                        game_id=request.game_id,
+                        session_id=session,
+                        hint_level=search_level,
+                        hud_hint=HudHint(
+                            game_id=request.game_id,
+                            hint_level=search_level,
+                            title="社区攻略",
+                            body=body,
+                            source_ref=source,
+                        ),
+                        llm_metrics={"source": "guide_search", "search_status": res.status},
+                        context_summary={"spoken_text": spoken},
+                    )
+                    yield spoken
+                    self._record_turn(session, request.question, body)
+                    yield ans
+                    return
         title, body = local or ("实时指引", "")
         metrics["fast_path"] = bool(local)
         policy, reason = self._resolve_screen_policy(request, frame)
@@ -1449,7 +1750,8 @@ class LlmGuideAgent:
                 metrics["llm_error"] = type(exc).__name__
                 failed = True
                 if not body.strip():
-                    body = "暂时无法回答，请稍后再试。"
+                    adv = FrameLocalAdvisory.from_frame(frame)
+                    body = adv.hint(request.game_id, request.hint_level).body if adv else "暂时无法回答，请稍后再试。"
         body = body.strip()
         answer = GuideAnswer(
             game_id=request.game_id, session_id=session, hint_level=request.hint_level,
@@ -1463,32 +1765,128 @@ class LlmGuideAgent:
             self._record_turn(session, request.question, body)
         yield answer
 
-    async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
+    async def ask(
+        self,
+        request: GuideRequest,
+        frame: TelemetryFrame | None,
+        *,
+        frame_provider: Callable[[], TelemetryFrame | None] | None = None,
+    ) -> GuideAnswer:
         if request.voice:
             async for event in self.ask_voice_stream(request, frame):
                 if isinstance(event, GuideAnswer):
                     return event
             raise RuntimeError("missing voice answer")
-        if request.question.startswith("/search "):
-            # F9 defaults to screen capture. Explicit searches never use an image,
-            # corrections, telemetry or the chat model, even on lookup failure.
-            from core.guide_search import search_game_guides
-            result = await search_game_guides(
-                self.knowledge_engine.games_dir, request.game_id, request.question[8:].strip(),
-                level=request.hint_level, explicit=True,
+        if request.question.startswith("/search ") or request.web_search:
+            query_text = request.question[8:].strip() if request.question.startswith("/search ") else request.question.strip()
+            session_id = request.session_id or request.game_id
+            specialized = await self._specialized_answer(
+                replace(request, question=query_text, web_search=True), session_id, frame, None,
+            )
+            if specialized is not None:
+                return specialized
+            result = await _guide_search.search_game_guides(
+                self.knowledge_engine.games_dir, request.game_id, query_text,
+                level=request.hint_level, explicit=True, client=self.guide_search,
             )
             source = result.sources[0].url if result.sources and request.hint_level != "direction" else None
             body = "当前游戏未启用社区搜索。" if result.status == "disabled" else result.message(request.hint_level)
             return GuideAnswer(
-                game_id=request.game_id, session_id=request.session_id or request.game_id,
+                game_id=request.game_id, session_id=session_id,
                 hint_level=request.hint_level,
                 hud_hint=HudHint(game_id=request.game_id, hint_level=request.hint_level,
                                  title="社区攻略", body=body, source_ref=source),
+                llm_metrics={"source": "guide_search", "search_status": result.status},
             )
         session_id, correction, _, context = self._prepare_request(request, frame)
+        start_scope = self._session_scopes.get(session_id)
+        specialized = await self._specialized_answer(request, session_id, frame, correction)
+        if specialized is not None:
+            return specialized
+        if (
+            frame is not None
+            and not correction
+            and not request.image_path
+            and not request.image_base64
+            and request.screen_mode != "always"
+            and request.include_screen is not True
+        ):
+            from core.advisory import build_local_advisory
+
+            local_adv = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            if local_adv is not None:
+                return GuideAnswer(
+                    game_id=request.game_id,
+                    session_id=session_id,
+                    hint_level=request.hint_level,
+                    hud_hint=local_adv.tiers[request.hint_level],
+                    target_poi_id=local_adv.target_poi_id,
+                    spatial_anchors=local_adv.spatial_anchors,
+                    llm_metrics={"latency_ms": 0, "source": "local_advisory"},
+                    context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_advisory"},
+                )
+        if (
+            not correction
+            and not request.image_path
+            and not request.image_base64
+            and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)
+        ):
+            live_frame, scope_mismatch, allow_side_effects = self._resolve_live_scope_guard(
+                request, frame, frame_provider,
+            )
+            if scope_mismatch:
+                raise GuideContextChanged()
+            adapter = self.adapters.get(request.game_id)
+            if adapter is not None:
+                direct_hint = self._adapter_answer(
+                    adapter, request.question, live_frame, allow_side_effects=allow_side_effects,
+                )
+                if direct_hint is not None:
+                    direct_hint = direct_hint.model_copy(update={"hint_level": request.hint_level})
+                    self._record_turn(session_id, request.question, f"{direct_hint.title} {direct_hint.body}")
+                    return GuideAnswer(
+                        game_id=request.game_id,
+                        session_id=session_id,
+                        hint_level=request.hint_level,
+                        hud_hint=direct_hint,
+                        context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_knowledge"},
+                    )
+            if context.get("location_target_id"):
+                loc_ans = self._location_answer(context, session_id)
+                if loc_ans is not None:
+                    self._record_turn(session_id, request.question, f"{loc_ans.hud_hint.title} {loc_ans.hud_hint.body}")
+                    return loc_ans
         policy, reason = self._resolve_screen_policy(request, frame)
         capture_now = policy == "pre_capture"
-        captured = await self._capture(request) if capture_now else None
+        frame_advisory = FrameLocalAdvisory.from_frame(frame)
+        if not self.llm_client.is_configured:
+            if capture_now and frame_advisory is None and not context.get("suggested_hud_hint"):
+                return GuideAnswer(
+                    game_id=request.game_id,
+                    session_id=session_id,
+                    hint_level=request.hint_level,
+                    hud_hint=HudHint(
+                        game_id=request.game_id,
+                        hint_level=request.hint_level,
+                        title="未配置视觉模型",
+                        body="看图需要配置视觉模型 API Key，请先在设置中配置后再试。",
+                    ),
+                    correction_applied=bool(correction),
+                    used_screen=False,
+                    fallback_used=True,
+                    fallback_reason="llm_not_configured",
+                    context_summary=_context_summary(context),
+                )
+            return self._build_fallback_answer(
+                request, session_id, context, fallback_reason="llm_not_configured",
+                advisory=frame_advisory, correction_applied=bool(correction),
+                used_screen=False, screen_trigger_reason=None, capture_info=None,
+            )
+        captured = (
+            await self._capture(request, save_override=(False if reason == "objective_pending" else None))
+            if capture_now
+            else None
+        )
         responses: list[LlmResponse] = []
         answer = None
         for attempt in range(2):
@@ -1500,7 +1898,8 @@ class LlmGuideAgent:
             )
             if not self.llm_client.is_configured:
                 return self._build_fallback_answer(
-                    request, session_id, context, fallback_reason="llm_not_configured", **metadata,
+                    request, session_id, context, fallback_reason="llm_not_configured",
+                    advisory=frame_advisory, **metadata,
                 )
             stage = "llm_error"
             try:
@@ -1510,6 +1909,8 @@ class LlmGuideAgent:
                 response = await self.llm_client.chat(
                     messages, response_format={"type": "json_object"},
                 )
+                if start_scope is not None and self._session_scopes.get(session_id) != start_scope:
+                    raise GuideContextChanged()
                 responses.append(response)
                 stage = "llm_parse_error"
                 parsed = extract_json_object(response.content)
@@ -1522,11 +1923,14 @@ class LlmGuideAgent:
                     need_screen_requested=bool(attempt), target_poi_id=target, spatial_anchors=anchors,
                     llm_metrics=_metrics(*responses), context_summary=_context_summary(context),
                 )
+            except GuideContextChanged:
+                raise
             except Exception as exc:
                 if answer is not None:
                     break  # Keep the first answer if the optional visual pass failed.
                 return self._build_fallback_answer(
-                    request, session_id, context, fallback_reason=f"{stage}: {exc}", **metadata,
+                    request, session_id, context, fallback_reason=f"{stage}: {exc}",
+                    advisory=frame_advisory, **metadata,
                 )
 
             if attempt or policy != "auto_defer" or not parsed.get("need_screen"):
@@ -1566,11 +1970,18 @@ class LlmGuideAgent:
             "walkthrough": None,
         }
         ctx_summary: dict[str, Any] = {}
+        frame_advisory = FrameLocalAdvisory.from_frame(frame)
         for level, follow_up in follow_ups.items():
             ctx = self.knowledge_engine.build_context(frame, query=retrieval_query, hint_level=level) if frame else {}
             if not ctx_summary and ctx:
                 ctx_summary = _context_summary(ctx)
-            tiers[level] = self.local_tier(request.game_id, level, ctx, follow_up)
+            if frame_advisory is not None:
+                tiers[level] = ProgressiveTierItem(
+                    hud_hint=frame_advisory.hint(request.game_id, level),
+                    follow_up_prompt=follow_up,
+                )
+            else:
+                tiers[level] = self.local_tier(request.game_id, level, ctx, follow_up)
         return ProgressiveBundle(
             game_id=request.game_id,
             session_id=session_id,
@@ -1591,11 +2002,37 @@ class LlmGuideAgent:
         frame: TelemetryFrame | None,
     ) -> ProgressiveBundle:
         session_id, active_correction, retrieval_query, context = self._prepare_request(request, frame, bundle=True)
+        start_scope = self._session_scopes.get(session_id)
         if frame and not active_correction and request.screen_mode != "always" and not request.include_screen:
             from core.advisory import build_local_advisory
-            advice = build_local_advisory(frame, request.question, games_dir=self.knowledge_engine.games_dir)
+            advisory_query = "" if request.default_navigation else request.question
+            advice = build_local_advisory(frame, advisory_query, games_dir=self.knowledge_engine.games_dir)
             if advice:
                 return ProgressiveBundle.model_validate(advice.bundle(frame, session_id))
+        if (
+            request.default_navigation
+            and not active_correction
+            and self._game_manifest(request.game_id).get("local_navigation_only")
+        ):
+            if frame is None or (frame.session and frame.session.in_menu):
+                title = "等待游戏数据"
+                body = "进入游戏存档后可使用实时导航。现在也可以按 F9 查攻略。"
+            elif not (frame.capabilities and frame.capabilities.entities):
+                title = "当前区域没有导航数据"
+                body = "目前读不到附近目标。按 F9 输入物品或地名查攻略。"
+            else:
+                title = "附近暂无可导航目标"
+                body = "可以按 Alt+H 查看收集面板，或按 F9 查指定物品和位置。"
+            return ProgressiveBundle(
+                game_id=request.game_id,
+                session_id=session_id,
+                tiers={
+                    lvl: ProgressiveTierItem(hud_hint=HudHint(game_id=request.game_id, hint_level=lvl, title=title, body=body))
+                    for lvl in ("direction", "approach", "walkthrough")
+                },
+                llm_metrics={"latency_ms": 0, "total_tokens": 0, "source": "navigation_status"},
+                context_summary={"source": "navigation_status"},
+            )
         policy, trigger_reason = self._resolve_screen_policy(request, frame)
         if policy == "auto_defer":
             has_regional_cards = any(
@@ -1606,6 +2043,7 @@ class LlmGuideAgent:
                 context.get("active_story_node")
                 or has_regional_cards
                 or context.get("matched_enemies")
+                or FrameLocalAdvisory.from_frame(frame) is not None
             )
             if not has_structured_knowledge:
                 policy = "pre_capture"
@@ -1623,7 +2061,11 @@ class LlmGuideAgent:
                 return cached.model_copy(update={"llm_metrics": metrics})
             del self._bundle_cache[cache_key]
 
-        captured = await self._capture(request) if policy == "pre_capture" else None
+        captured = (
+            await self._capture(request, save_override=(False if trigger_reason == "objective_pending" else None))
+            if policy == "pre_capture"
+            else None
+        )
         used_screen = bool(captured and captured.ok)
         metadata = dict(
             used_screen=used_screen, screen_trigger_reason=trigger_reason if used_screen else None,
@@ -1635,20 +2077,40 @@ class LlmGuideAgent:
                 request, session_id, frame, retrieval_query, fallback_reason=reason, **metadata,
             )
 
-        if not self.llm_client.is_configured:
-            return fallback("llm_not_configured")
+        pending_without_evidence = (
+            frame is not None
+            and (frame.extensions or {}).get("guide_objective_pending") is True
+            and not used_screen
+            and not active_correction
+        )
+        if not self.llm_client.is_configured or pending_without_evidence:
+            return fallback("llm_not_configured" if not self.llm_client.is_configured else "objective_pending")
         try:
             messages = self._prompt_messages(
                 request, session_id, frame, context, active_correction, captured, policy, trigger_reason, bundle=True,
             )
+            first_budget = 4096 if (frame and (frame.extensions or {}).get("guide_objective_pending") is True) else 2048
             resp = await self.llm_client.chat(
                 messages,
                 response_format={"type": "json_object"},
-                max_tokens=2048,
+                max_tokens=first_budget,
                 temperature=0.0,
             )
-            parsed = extract_json_object(resp.content)
+            try:
+                parsed = extract_json_object(resp.content)
+            except Exception:
+                resp = await self.llm_client.chat(
+                    messages,
+                    response_format={"type": "json_object"},
+                    max_tokens=6144,
+                    temperature=0.0,
+                )
+                parsed = extract_json_object(resp.content)
+            if start_scope is not None and self._session_scopes.get(session_id) != start_scope:
+                raise GuideContextChanged()
             tiers, target_poi_id, spatial_anchors = self._render_tiers(request, frame, context, parsed, bundle=True)
+        except GuideContextChanged:
+            raise
         except Exception as exc:
             return fallback(f"llm_bundle_error: {exc}")
 

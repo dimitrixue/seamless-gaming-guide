@@ -37,8 +37,6 @@
     wikiGameId: null,
     wikiSpoilerFree: true,
     wikiHistory: {},
-    wikiStages: {},
-    wikiScope: {},
     wikiQueues: {},
     wikiAskedRaw: {},
     wikiPending: {},
@@ -204,8 +202,7 @@
     hudPill.textContent = hud.hud_connected ? "悬浮 HUD 已同步" : "桌面预览模式";
     hudPill.classList.toggle("online", !!hud.hud_connected);
 
-    $("btn-tour").textContent = hud.tour_active ? "停止巡演" : "四游戏换肤巡演";
-    for (const id of ["btn-tour", "btn-home-guide", "btn-home-compass", "toggle-always-on", "toggle-voice", "toggle-capture"]) {
+    for (const id of ["btn-home-guide", "btn-home-compass", "toggle-always-on", "toggle-voice", "toggle-capture"]) {
       $(id).disabled = !hud.hud_connected;
     }
     $("toggle-always-on").checked = !!hud.always_on;
@@ -315,28 +312,10 @@
   }
 
   /* ==================== RENDER: PAGE 2 WIKI ==================== */
-  function stageFor(game) {
-    const stages = game.chapters?.length ? game.chapters : [1];
-    const current = game.progress?.chapter ?? stages[0];
-    const choices = stages.filter(n => !game.has_frame || n <= current);
-    if (!choices.length) choices.push(current);
-    const selected = state.wikiStages[game.game_id];
-    const chapter = choices.includes(selected) ? selected : (choices.filter(n => n <= current).pop() ?? choices[0]);
-    return {choices, chapter};
-  }
-
-  function syncWikiStage(game) {
-    if (!game) return;
-    const gid = game.game_id;
-    const {chapter, choices} = stageFor(game);
-    const scope = JSON.stringify([state.wikiSpoilerFree, chapter, choices, game.has_frame]);
-    if (state.wikiScope[gid] === scope) return;
-    state.wikiScope[gid] = scope;
-    for (const map of [state.wikiHistory, state.wikiQueues, state.wikiAskedRaw, state.wikiPending, state.wikiFreshChip]) {
-      delete map[gid];
-    }
-    renderWiki();
-    return true;
+  function saveChapterFor(game) {
+    const stages = game && game.chapters && game.chapters.length ? game.chapters : [1];
+    const current = game && game.progress ? game.progress.chapter : null;
+    return typeof current === "number" ? current : stages[0];
   }
 
   function renderWiki() {
@@ -344,7 +323,6 @@
     if (!state.wikiGameId) state.wikiGameId = state.activeGameId || state.data.games[0].game_id;
     const game = currentGame(state.wikiGameId);
 
-    if (syncWikiStage(game)) return;
     // Game pills
     const pills = $("wiki-game-pills");
     pills.innerHTML = "";
@@ -361,14 +339,8 @@
     });
 
     // Sync spoiler toggle label with detected save progress
-    const {chapter, choices} = stageFor(game);
-    const select = $("wiki-stage");
-    select.replaceChildren(new Option("自动 · 第 " + (game.progress?.chapter ?? choices[0]) + " 阶段", ""));
-    choices.forEach(n => select.add(new Option("第 " + n + " 阶段", String(n))));
-    select.value = choices.includes(state.wikiStages[game.game_id]) ? String(chapter) : "";
-    select.disabled = !state.wikiSpoilerFree;
     $("toggle-wiki-spoiler").checked = !!state.wikiSpoilerFree;
-    $("wiki-spoiler-label").textContent = state.wikiSpoilerFree ? "防剧透" : "防剧透已关闭";
+    $("wiki-spoiler-label").textContent = state.wikiSpoilerFree ? "防剧透（按存档进度）" : "防剧透已关闭";
 
     // Quick question FIFO queue chips
     renderWikiChips(game);
@@ -382,8 +354,8 @@
     if (!list.length) {
       const p = currentPersona();
       const modeDesc = state.wikiSpoilerFree
-        ? `已按${game.has_frame ? "最近进度" : "样例资料"}限制到第 ${chapter} 阶段。`
-        : `当前已关闭防剧透，可直接查阅全流程与任意后期内容。`;
+        ? "已按你的存档进度自动开启防剧透，不会提前泄露后续剧情。"
+        : "当前已关闭防剧透，可直接查阅全流程与任意后期内容。";
       box.innerHTML = html`
         <div class="wiki-empty">
           <img src="/app/assets/mascot.png" alt="小引" />
@@ -463,8 +435,7 @@
     const gid = state.wikiGameId || state.activeGameId;
     if (state.wikiPending[gid]) return;
     const game = currentGame(gid);
-    const saveChapter = stageFor(game).chapter;
-    const level = $("wiki-level").value;
+    const saveChapter = saveChapterFor(game);
     const spoilerFree = !!state.wikiSpoilerFree;
 
     const queue = ensureWikiQueue(game);
@@ -525,7 +496,7 @@
       const res = await api("/api/v1/guide/ask", {
         game_id: gid,
         question: q,
-        hint_level: level,
+        hint_level: "approach",
         source: "desktop_wiki",
         chapter: saveChapter,
         spoiler_free: spoilerFree,
@@ -1052,7 +1023,6 @@
 
       if (st.games?.length) {
         state.data.games = st.games;
-        if (state.page === "wiki") syncWikiStage(currentGame(state.wikiGameId));
       }
       state.data.health = st.health;
       state.data.hud = { ...state.data.hud, ...st.hud };
@@ -1103,7 +1073,6 @@
     for (const [id, action] of [["toggle-always-on","set_always_on"], ["toggle-capture","set_capture"], ["toggle-voice","set_voice_enabled"]]) {
       $(id).addEventListener("change", e => command(action, { value: e.target.checked }));
     }
-    $("btn-tour").addEventListener("click", () => command("toggle_tour", {value: !state.data.hud.tour_active}));
     $("btn-home-guide").addEventListener("click", () => command("trigger_hotkey", {key:"progressive_guide"}));
     $("btn-home-compass").addEventListener("click", () => command("trigger_hotkey", {key:"toggle_collectibles"}));
     $("btn-goto-wiki").addEventListener("click", () => {
@@ -1113,14 +1082,8 @@
     $("btn-goto-persona").addEventListener("click", () => goPage("persona"));
 
     // Wiki
-    $("wiki-stage").addEventListener("change", e => {
-      state.wikiStages[state.wikiGameId] = Number(e.target.value) || null;
-      renderWiki();
-    });
     $("toggle-wiki-spoiler").addEventListener("change", (e) => {
       state.wikiSpoilerFree = e.target.checked;
-      state.wikiScope = {};
-      state.wikiQueues = {};
       renderWiki();
       showToast(state.wikiSpoilerFree ? "已开启防剧透保护（按当前存档进度）" : "已关闭防剧透，可自由查询全百科");
     });

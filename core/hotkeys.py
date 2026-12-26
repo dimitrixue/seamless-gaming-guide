@@ -2,6 +2,7 @@ from __future__ import annotations
 import ctypes
 import json
 from pathlib import Path
+import re
 import sys
 import time
 from typing import Any, Callable
@@ -21,6 +22,14 @@ MOD_SHIFT = 0x0004
 MOD_WIN = 0x0008
 MOD_NOREPEAT = 0x4000
 WM_HOTKEY = 0x0312
+VK_NUMPAD0 = 0x60
+_KEYPAD_SCAN_CODES = (0x52, 0x4F, 0x50, 0x51, 0x4B, 0x4C, 0x4D, 0x47, 0x48, 0x49)
+
+
+def _physical_key(scan_code: int, flags: int, virtual_key: int) -> int:
+    if not (flags & 0x06) and scan_code in _KEYPAD_SCAN_CODES:
+        return VK_NUMPAD0 + _KEYPAD_SCAN_CODES.index(scan_code)
+    return virtual_key
 
 _MODIFIER_ALIASES: dict[str, int] = {
     "alt": MOD_ALT,
@@ -146,6 +155,8 @@ def parse_hotkey(spec: str) -> tuple[int, int]:
     vk: int | None = None
     if len(key_token) == 1 and ("a" <= low_key <= "z" or "0" <= low_key <= "9"):
         vk = ord(low_key.upper())
+    elif match := re.fullmatch(r"num(?:pad)?\s*([0-9])", low_key):
+        vk = VK_NUMPAD0 + int(match[1])
     elif low_key.startswith("f") and low_key[1:].isdigit():
         f_num = int(low_key[1:])
         if 1 <= f_num <= 24:
@@ -260,7 +271,7 @@ class Win32HotkeyManager(_QtNativeFilterBase):
     def has_fallback_bindings(self) -> bool:
         return bool(self._fallback_bindings)
 
-    def reload(self, bindings: HotkeyBindings) -> dict[str, str | None]:
+    def reload(self, bindings: HotkeyBindings, aliases: dict[str, str] | None = None) -> dict[str, str | None]:
         self.unregister_all()
         self.bindings = bindings
         results: dict[str, str | None] = {}
@@ -289,6 +300,22 @@ class Win32HotkeyManager(_QtNativeFilterBase):
                 self._fallback_bindings[action] = (mods, vk)
                 self._fallback_pressed[action] = False
                 results[action] = f"fallback_polling (RegisterHotKey winerr={err})"
+        alias_hk_id = 0x4201
+        for action, spec in (aliases or {}).items():
+            if action not in self.ACTION_IDS or action in self.disabled_actions:
+                continue
+            try:
+                mods, vk = parse_hotkey(str(spec))
+            except ValueError:
+                continue
+            aid = alias_hk_id
+            alias_hk_id += 1
+            if bool(user32.RegisterHotKey(None, aid, mods | MOD_NOREPEAT, vk)):
+                self._registered_ids[aid] = action
+            else:
+                alias_key = f"{action}__alias_{aid}"
+                self._fallback_bindings[alias_key] = (mods, vk)
+                self._fallback_pressed[alias_key] = False
         return results
 
     def unregister_all(self) -> None:
@@ -316,8 +343,9 @@ class Win32HotkeyManager(_QtNativeFilterBase):
             was_down = self._fallback_pressed.get(action, False)
             self._fallback_pressed[action] = is_down
             if is_down and not was_down:
-                triggered.append(action)
-                self._on_action(action)
+                base_action = action.split("__alias_", 1)[0]
+                triggered.append(base_action)
+                self._on_action(base_action)
         return triggered
 
     def nativeEventFilter(self, event_type: Any, message: Any) -> tuple[bool, int]:

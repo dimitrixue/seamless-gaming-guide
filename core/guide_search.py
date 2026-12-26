@@ -122,30 +122,52 @@ class GuideSearchClient:
 
     async def page(self, game_id, app_id, term):
         key = (game_id, term.casefold())
+        data, _ = await self._fetch(
+            key,
+            f"{STEAM}/app/{app_id}/guides/",
+            {"browsefilter": "trend", "searchText": term},
+        )
+        return data
+
+    async def wiki_page(self, game_id, url):
+        """Fetch a fixed, catalog-owned page. Never interpolate player input."""
+        parsed = urlsplit(url)
+        if (
+            parsed.scheme != "https"
+            or not re.fullmatch(r"[a-z0-9-]+[.]wiki[.]gg", parsed.netloc)
+            or not parsed.path.startswith("/wiki/")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("Unsupported reference page")
+        return await self._fetch((game_id, "wiki", url), url, None)
+
+    async def _fetch(self, key, url, params):
         async with self.lock:
             cached = self.pages.get(key)
             if cached and cached[0] > time.monotonic():
-                return cached[1]
+                return cached[1], True
             if self.session is None or self.session.closed:
                 self.session = client_session(
                     timeout=aiohttp.ClientTimeout(total=6), trust_env=True,
                     cookie_jar=aiohttp.DummyCookieJar())
-            async with self.session.get(f"{STEAM}/app/{app_id}/guides/",
-                                        params={"browsefilter": "trend", "searchText": term},
-                                        allow_redirects=False) as response:
+            async with self.session.get(url, params=params, allow_redirects=False) as response:
                 if response.status != 200:
-                    return None
+                    return None, False
                 data = bytearray()
                 async for chunk in response.content.iter_chunked(65536):
                     data.extend(chunk)
                     if len(data) > _LIMIT:
-                        return None
+                        return None, False
             page = bytes(data)
             self.pages[key] = (time.monotonic() + 300, page)
             self.pages.move_to_end(key)
             if len(self.pages) > 24:
                 self.pages.popitem(last=False)
-            return page
+            return page, False
+
+    def discard_wiki_page(self, game_id, url):
+        self.pages.pop((game_id, "wiki", url), None)
 
 
 async def search_game_guides(games_dir, game_id, question, *, level="approach", explicit=False, client=None):

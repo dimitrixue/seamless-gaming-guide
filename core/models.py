@@ -169,6 +169,7 @@ class HudHint(BaseModel):
     direction_deg: float | None = None
     ttl_sec: float = Field(default=6.0, gt=0)
     source_ref: str | None = None
+    kind: str | None = None
 
 
 @lru_cache(maxsize=1)

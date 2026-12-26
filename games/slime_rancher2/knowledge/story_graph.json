@@ -1,0 +1,95 @@
+[
+  {
+    "node_id": "explore-rainbow-fields",
+    "chapter": 1,
+    "preferred_zone_ids": [
+      "rainbow-fields"
+    ],
+    "title": "彩虹原野 · 寻找通路",
+    "hints": {
+      "direction": "观察小路尽头和山丘洞口的大型史莱姆。",
+      "approach": "粉红戈多吃多种食物，棉花戈多只吃蔬菜。按想探索的地标准备食物。",
+      "walkthrough": "喂饱粉红戈多后借间歇泉登上岩台，启动灰烬山谷传送装置。喂饱棉花戈多后进入山丘洞穴，启动星光滨岸传送装置。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "keywords": [
+      "彩虹原野通路",
+      "彩虹原野出口"
+    ]
+  },
+  {
+    "node_id": "explore-ember-valley",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "ember-valley"
+    ],
+    "title": "灰烬山谷 · 山谷深处的通道",
+    "hints": {
+      "direction": "留意熔岩区深处被大型史莱姆堵住的洞口。",
+      "approach": "爆炸戈多吃肉。出发前备好鸡，经过熔岩时在岩台上恢复体力。",
+      "walkthrough": "给洞口的爆炸戈多投喂鸡，荆棘母鸡是它的最爱。通道露出后进入遗迹，检查光束与接收器的连接。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "keywords": [
+      "爆炸戈多",
+      "Boom Gordo",
+      "熔岩区洞口"
+    ]
+  },
+  {
+    "node_id": "explore-starlight-strand",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "starlight-strand"
+    ],
+    "title": "星光滨岸 · 山间洞口",
+    "hints": {
+      "direction": "观察山间洞口有没有一只带翅膀的戈多。",
+      "approach": "蝴蝶戈多只吃月露花蜜。入夜后检查高处盛开的花朵。",
+      "walkthrough": "在夜间从花朵附近收集月露花蜜，带回投喂蝴蝶戈多。洞口露出后下到遗迹，检查光束机关。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "keywords": [
+      "蝴蝶戈多",
+      "Flutter Gordo",
+      "月露花蜜"
+    ]
+  },
+  {
+    "node_id": "explore-powderfall-bluffs",
+    "chapter": 3,
+    "preferred_zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "title": "粉雪崖 · 核对入口与返程",
+    "hints": {
+      "direction": "记住雪洞传送门的位置，方便往返。",
+      "approach": "来路与灰烬山谷瀑布后的石像有关，每座石像都需要对应结晶。",
+      "walkthrough": "从灰烬山谷水晶戈多附近的瀑布进入洞穴。按石像外形分别投放爆炸、虎斑、蝙蝠结晶，通过雪洞抵达传送门。"
+    },
+    "source_ref": "https://steamcommunity.com/sharedfiles/filedetails/?id=3030445325",
+    "keywords": [
+      "粉雪崖返程",
+      "粉雪崖传送门"
+    ]
+  },
+  {
+    "node_id": "explore-grey-labyrinth",
+    "chapter": 4,
+    "preferred_zone_ids": [
+      "grey-labyrinth"
+    ],
+    "title": "灰色迷宫 · 引导光束",
+    "hints": {
+      "direction": "沿遗迹中的光束检查没有点亮的接收器。",
+      "approach": "若光路被拐角阻断，检查能否放置棱镜装置来改变光路。",
+      "walkthrough": "在光束经过的安放点布置棱镜，调整方向让光束射入接收器。逐段检查中断处，确认门旁装置点亮再通行。"
+    },
+    "source_ref": "https://sr2interactivemap.com/",
+    "keywords": [
+      "引导光束",
+      "棱镜机关",
+      "迷宫光束"
+    ]
+  }
+]

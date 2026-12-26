@@ -1502,9 +1502,4 @@ kbd {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .wiki-toolbar { flex-wrap: wrap; }
-#wiki-stage, #wiki-level {
-  width: auto; max-width: 165px; padding: 6px 10px;
-  font: inherit; font-size: 13px; color: inherit;
-  border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface);
-}
 #mon-summary { overflow-wrap: anywhere; line-height: 1.7; }

@@ -359,6 +359,27 @@ class DesktopApiTests(AioHTTPTestCase):
         self.assertEqual(res_dup.context_summary["follow_up_source"], "local")
         self.assertNotIn(res_dup.context_summary["follow_up_question"], initial_chips)
 
+        # Even when local cards don't match & spoiler_free=True, configured AI still answers safely
+        req_miss = GuideRequest(
+            "slime_rancher2", "这片区域有哪些容易错过的隐藏收集品？", hint_level="approach"
+        )
+        res_miss = await ask_wiki(
+            _FakeAgent(
+                "多抬头看悬崖边和洞穴夹层，顺着喷泉跳台常能摸到藏宝球。\n<<<NEXT>>>\n喷气背包能量不够怎么省着用？"
+            ),
+            req_miss,
+            Path("games/slime_rancher2"),
+            chapter=1,
+            spoiler_free=True,
+            exclude_questions=[],
+        )
+        self.assertEqual(res_miss.llm_metrics["source"], "ai")
+        self.assertIn("藏宝球", res_miss.hud_hint.body)
+        self.assertEqual(
+            res_miss.context_summary["follow_up_question"],
+            "喷气背包能量不够怎么省着用？",
+        )
+
         # HUD command + self-check
         cmd = await self.client.post(
             "/api/v1/desktop/command",

@@ -192,7 +192,13 @@ def lookup(folder, question, level, chapter, spoiler_free=True):
         hints = sample.get("extensions", {}).get("replay_hints", {})
         for tip in sample.get("wiki_tips", []):
             if any(term in question for term in tip["terms"]):
-                return [tip[level]] if tip.get(level) else []
+                return [
+                    tip.get(level)
+                    or tip.get("approach")
+                    or tip.get("walkthrough")
+                    or tip.get("direction")
+                    or ""
+                ]
         if hints.get("title") and score(hints) and hints.get(level):
             facts = [hints["title"] + " · " + hints[level]]
     return [f for f in facts if f]
@@ -224,24 +230,12 @@ async def ask_wiki(
         "回答正文结束后，另起一行单独输出 <<<NEXT>>>，紧接 1 条顺着刚才话题自然延展的短追问"
         "（16字以内、以问号结尾、严守防剧透规则、不要与已问或已有联想问题重复，不要加引号或序号）。"
     )
-    if request.hint_level == "direction":
-        facts = facts[:1]
-        answer = "\n".join(facts)
-    if (
-        not local_only
-        and (facts or not spoiler_free)
-        and agent.llm_client.is_configured
-    ):
+    if not local_only and agent.llm_client.is_configured:
         spoiler_rule = (
             f"已开启防剧透：仅基于当前存档进度（第 {chapter} 阶段及之前）回答，绝不剧透后续剧情、未到区域或后期Boss。"
             if spoiler_free
             else "已关闭防剧透：可基于整款游戏的完整内容直接、透彻地解答。"
         )
-        spoiler_rule += {
-            "direction": "仅提示方向，保留解法。",
-            "approach": "解释思路，避免逐步揭底。",
-            "walkthrough": "分步给出做法。",
-        }[request.hint_level]
         if facts:
             prompt = (
                 f"这是{request.game_id}的随行游戏百科。{spoiler_rule}"
@@ -299,7 +293,7 @@ async def ask_wiki(
         except Exception:
             reason = "service_unavailable"
     if not answer:
-        answer = "当前资料还没有覆盖这个问题。请换个关键词，或试试下方的推荐问题。"
+        answer = "当前进度的本地资料还没有覆盖这个问题。配置 AI API Key 后可直接自由问答，或试试下方的推荐问题。"
     if ai_followup:
         follow_up = ai_followup
         follow_up_source = "ai"

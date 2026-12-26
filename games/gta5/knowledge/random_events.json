@@ -1,0 +1,64 @@
+{
+  "events": [
+    {
+      "event_id": "altruist_hitchhikers_trevor",
+      "min_chapter": 2,
+      "max_chapter": 6,
+      "protagonists": ["Trevor"],
+      "zone_codes": ["CMSW", "CALAFB", "GREATC", "MTCHIL", "SANDY", "CANNY"],
+      "zone_keywords": ["Chiliad", "奇力耶德", "大丛林", "沙滩海岸", "雷通峡谷", "卡拉菲亚"],
+      "title": "崔佛 · 利他教隐藏线",
+      "reminder": "崔佛在布莱恩郡遇到搭便车或落单路人随机事件时，可选择送往奇力耶德山利他教营地触发隐藏奖励线。"
+    },
+    {
+      "event_id": "altruist_hitchhikers_switch",
+      "min_chapter": 2,
+      "max_chapter": 6,
+      "protagonists": ["Michael", "Franklin"],
+      "zone_codes": ["CMSW", "CALAFB", "GREATC", "CANNY"],
+      "zone_keywords": ["Chiliad", "奇力耶德", "大丛林", "雷通峡谷", "卡拉菲亚"],
+      "title": "主角切换 · 利他教防漏",
+      "reminder": "附近常刷搭便车随机事件，若想解锁奇力耶德山利他教营地隐藏线，建议切换崔佛后再接载。"
+    },
+    {
+      "event_id": "packie_mcreary_crew",
+      "min_chapter": 1,
+      "max_chapter": 5,
+      "protagonists": ["Michael", "Franklin", "Trevor"],
+      "zone_codes": ["STRAW"],
+      "zone_keywords": ["Strawberry", "草莓区"],
+      "title": "随机事件 · 劫案枪手帕奇",
+      "reminder": "草莓区药店附近有随机事件可解锁高水平劫案枪手帕奇，建议驾驶四门载具靠近触发。"
+    },
+    {
+      "event_id": "taliana_martinez_crew",
+      "min_chapter": 2,
+      "max_chapter": 6,
+      "protagonists": ["Michael", "Franklin", "Trevor"],
+      "zone_codes": ["BRADP", "MTGORDO", "PALCOV", "GRAPES"],
+      "zone_keywords": ["Braddock", "布拉多克", "戈多山", "佩立托湾", "葡萄籽"],
+      "title": "随机事件 · 劫案车手塔莉安娜",
+      "reminder": "东北高速布拉多克山口附近有车祸救援随机事件，可解锁低抽成高水平车手塔莉安娜（需多座载具）。"
+    },
+    {
+      "event_id": "simeon_yetarian_missable",
+      "min_chapter": 1,
+      "max_chapter": 1,
+      "protagonists": ["Michael", "Franklin"],
+      "zone_codes": ["PBOX", "TEXTI", "MISS"],
+      "zone_keywords": ["Pillbox", "圆堡山", "米申罗", "纺织城"],
+      "title": "限时随机事件 · 西米恩车行",
+      "reminder": "西米恩车行在解锁崔佛前有可错过的隐藏随机事件，路过车行时可顺道查看。"
+    },
+    {
+      "event_id": "epsilon_michael_side",
+      "min_chapter": 2,
+      "max_chapter": 6,
+      "protagonists": ["Michael"],
+      "zone_codes": ["RGLEN", "BANHAMC", "TONGVAH"],
+      "zone_keywords": ["Richman", "里奇曼", "班汉峡谷", "通瓦山"],
+      "title": "麦克专属 · 埃普西隆支线",
+      "reminder": "麦克专属的埃普西隆隐藏支线需在游戏内手机浏览器访问官网测验开启，其他主角无法触发。"
+    }
+  ]
+}

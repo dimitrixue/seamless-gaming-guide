@@ -12,13 +12,13 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.runtime_paths import ROOT
-from core.adapter_base import GAMES_DIR, discover_manifests
+from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
 from core.discovery import DiscoveryRecorder
-from core.guide_agent import LlmGuideAgent
-from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest
+from core.guide_agent import GuideContextChanged, LlmGuideAgent
+from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest, LocalAdvisory as FrameLocalAdvisory, guide_scope, safe_print
 from core.knowledge import FileKnowledgeEngine
 from core.llm_client import OpenAICompatibleLlmClient
-from core.models import HudHint, load_telemetry_schema, validate_telemetry_dict
+from core.models import HudHint, TelemetryFrame, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
 from core.voice import voice_socket
@@ -43,6 +43,7 @@ def create_app(
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
+    push_adapters = discover_push_adapters(resolved_games_dir)
     if screen_capture is None or guide_agent is None:
         llm_client = OpenAICompatibleLlmClient()
         screen_service = screen_capture or ScreenCaptureService(
@@ -53,15 +54,21 @@ def create_app(
             knowledge_engine=knowledge_engine,
             llm_client=llm_client,
             screen_capture=screen_service,
+            adapters=push_adapters,
         )
     else:
         screen_service = screen_capture
         agent = guide_agent
+        if push_adapters and hasattr(agent, "adapters") and not agent.adapters:
+            agent.adapters.update(push_adapters)
 
     async def close_clients(_app):
         clients = (getattr(agent, "llm_client", None), getattr(screen_service, "llm_client", None))
         for client in {c for c in clients if isinstance(c, OpenAICompatibleLlmClient)}:
             await client.aclose()
+        guide_search = getattr(agent, "guide_search", None)
+        if guide_search is not None and hasattr(guide_search, "close"):
+            await guide_search.close()
 
     app.on_cleanup.append(close_clients)
     app[HUB_KEY] = state_hub
@@ -103,9 +110,62 @@ def create_app(
             return
         try:
             for msg in discovery.record(frame):
-                print(f"[discovery] {msg}", flush=True)
+                safe_print(f"[discovery] {msg}", flush=True)
         except Exception:
             pass
+
+    def _adapt_telemetry(payload: Any) -> TelemetryFrame:
+        game_id = payload.get("adapter_game_id") if isinstance(payload, dict) else None
+        if game_id is None:
+            return validate_telemetry_dict(payload)
+        adapter = push_adapters.get(game_id) if isinstance(game_id, str) else None
+        raw = payload.get("raw")
+        if adapter is None or not isinstance(raw, dict):
+            raise ValueError("Raw telemetry requires a registered adapter and a raw object")
+        frame = adapter.transform(raw)
+        if frame.game_id != game_id:
+            raise ValueError("Adapter returned telemetry for a different game")
+        advisory = adapter.build_local_advisory(frame)
+        if advisory is not None:
+            frame.extensions = {
+                **(frame.extensions or {}),
+                "local_advisory": advisory.model_dump(exclude_none=True),
+            }
+        return validate_telemetry_dict(frame.model_dump(mode="json"))
+
+    async def _ingest(frame: TelemetryFrame) -> list[dict[str, Any]]:
+        adapter = push_adapters.get(frame.game_id)
+        if adapter is not None:
+            adapter.observe_frame(frame)
+        if hasattr(agent, "observe_frame"):
+            agent.observe_frame(frame)
+        current = FrameLocalAdvisory.from_frame(frame)
+        previous = FrameLocalAdvisory.from_frame(state_hub.latest_frames.get(frame.game_id))
+        events = await state_hub.ingest(frame)
+        _record_discovery(frame)
+        if current and current.reminder and (previous is None or current.reminder != previous.reminder):
+            hint = HudHint(
+                game_id=frame.game_id,
+                title=current.reminder_title or current.title,
+                body=current.reminder,
+                ttl_sec=10,
+                kind=current.reminder_kind,
+            )
+            await state_hub.publish_hud_hint(hint.model_dump(mode="json"))
+        return events
+
+    def _live_guide_frame(game_id: str, *, allow_paused_scope: str | None = None) -> TelemetryFrame | None:
+        if game_id in push_adapters and not state_hub.frame_is_recent(game_id):
+            cached = state_hub.latest_frames.get(game_id)
+            if (
+                allow_paused_scope
+                and cached is not None
+                and state_hub.frame_is_recent(game_id, max_age_sec=45.0)
+                and guide_scope(cached) == allow_paused_scope
+            ):
+                return cached
+            return None
+        return state_hub.latest_frames.get(game_id)
 
     async def handle_post_telemetry(request: web.Request) -> web.Response:
         try:
@@ -113,12 +173,11 @@ def create_app(
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         try:
-            frame = validate_telemetry_dict(payload)
-        except (JsonSchemaValidationError, PydanticValidationError) as exc:
+            frame = _adapt_telemetry(payload)
+        except (JsonSchemaValidationError, PydanticValidationError, ValueError, TypeError, OverflowError) as exc:
             return web.json_response({"error": f"validation_failed: {exc}"}, status=422)
 
-        events = await state_hub.ingest(frame)
-        _record_discovery(frame)
+        events = await _ingest(frame)
         return web.json_response(
             {
                 "ok": True,
@@ -241,6 +300,9 @@ def create_app(
             return web.json_response({"error": f"invalid_screen_mode: {screen_mode}"}, status=400)
 
         include = payload.get("include_screen")
+        raw_scope = payload.get("guide_scope")
+        paused_scope = raw_scope if isinstance(raw_scope, str) and raw_scope.strip() else None
+        raw_question = str(payload.get("question") or "").strip()
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -252,8 +314,15 @@ def create_app(
             image_base64=payload.get("image_base64"),
             session_id=payload.get("session_id"),
             push_to_hud=not progressive and bool(payload.get("push_to_hud")),
+            expected_guide_scope=raw_scope if isinstance(raw_scope, str) else None,
+            web_search=bool(payload.get("web_search", False)),
+            default_navigation=progressive and (not raw_question or raw_question == DEFAULT_PROGRESSIVE_QUESTION),
         )
-        frame = state_hub.latest_frames.get(guide_req.game_id)
+        frame = (
+            state_hub.latest_frames.get(guide_req.game_id)
+            if payload.get("source") == "desktop_wiki"
+            else _live_guide_frame(guide_req.game_id, allow_paused_scope=paused_scope)
+        )
         if not progressive and payload.get("source") == "desktop_wiki":
             from core.wiki import ask_wiki, library
 
@@ -287,12 +356,36 @@ def create_app(
                 )
             except ValueError:
                 return web.json_response({"error": "invalid_chapter"}, status=400)
-        elif progressive:
-            result = await agent.ask_progressive_bundle(guide_req, frame)
-            tier = result.tiers["direction"]
         else:
-            result = tier = await agent.ask(guide_req, frame)
-            if guide_req.push_to_hud:
+            scope = guide_scope(frame)
+            if paused_scope and paused_scope != scope:
+                return web.json_response(
+                    {"error": "游戏进度已变化，请重新提问。", "code": "guide_context_changed"},
+                    status=409,
+                )
+            try:
+                if progressive:
+                    result = await agent.ask_progressive_bundle(guide_req, frame)
+                    tier = result.tiers["direction"]
+                else:
+                    result = tier = await agent.ask(
+                        guide_req,
+                        frame,
+                        frame_provider=lambda: _live_guide_frame(guide_req.game_id, allow_paused_scope=paused_scope),
+                    )
+            except GuideContextChanged:
+                return web.json_response(
+                    {"error": "游戏进度已变化，请重新提问。", "code": "guide_context_changed"},
+                    status=409,
+                )
+            if paused_scope is not None or scope is not None:
+                post_frame = _live_guide_frame(guide_req.game_id, allow_paused_scope=scope)
+                if scope != guide_scope(post_frame):
+                    return web.json_response(
+                        {"error": "游戏进度已变化，请重新提问。", "code": "guide_context_changed"},
+                        status=409,
+                    )
+            if not progressive and guide_req.push_to_hud:
                 await state_hub.publish_hud_hint(tier.hud_hint.model_dump(mode="json"))
 
         hint = tier.hud_hint
@@ -311,7 +404,7 @@ def create_app(
         }
         tag = "guide_bundle" if progressive else "guide"
         fallback = f" fallback={result.fallback_reason}" if result.fallback_used else ""
-        print(
+        safe_print(
             f"[{tag}] source={source} level={hint.hint_level} used_screen={result.used_screen} "
             f"title={hint.title!r} latency={result.llm_metrics.get('latency_ms', '-')}ms "
             f"tokens={log_entry['total_tokens']} capture={log_entry['capture_path']}{fallback}",
@@ -347,7 +440,7 @@ def create_app(
             "enemy_tactics": payload.get("enemy_tactics") or [],
             "cached": bool(payload.get("cached", True)),
         }
-        print(
+        safe_print(
             f"[guide_log] source={entry['source']} level={entry['hint_level']} "
             f"cached={entry['cached']} title={entry['title']!r}",
             flush=True,
@@ -394,9 +487,8 @@ def create_app(
             if msg.type == WSMsgType.TEXT:
                 try:
                     payload = json.loads(msg.data)
-                    frame = validate_telemetry_dict(payload)
-                    events = await state_hub.ingest(frame)
-                    _record_discovery(frame)
+                    frame = _adapt_telemetry(payload)
+                    events = await _ingest(frame)
                     await ws.send_json({"ok": True, "game_id": frame.game_id, "events_emitted": len(events)})
                 except Exception as exc:
                     await ws.send_json({"ok": False, "error": str(exc)})

@@ -1,44 +1,45 @@
 {
   "game_id": "slime_rancher2",
   "display_name": "史莱姆农场 2 (Slime Rancher 2)",
-  "window_capture": {"process_names": ["SlimeRancher2.exe"], "window_titles": ["Slime Rancher 2"]},
-  "desktop": {
-    "integration": "C# · MelonLoader",
-    "questions": [
-      "灰烬山谷高处的藏宝球怎么飞上去？",
-      "出门前怎么整理温室和背包？",
-      "怎么快速攒新币解锁装备？",
-      "杂交史莱姆配哪几种最省心？",
-      "喷气背包和能量上限先升级哪个？",
-      "晶体市场什么时候卖收益最高？",
-      "怎么快速找到并喂饱巨型戈多？",
-      "辐光矿和丝滑沙去哪片区采最快？"
-    ],
-    "title": "史莱姆农场 2",
-    "description": "一起巡查温室，整理采集物资。",
-    "scene": "garden",
-    "order": 2
-  },
   "engine": "Unity (IL2CPP)",
-  "adapter_type": "unity_mod_or_screen_fallback",
+  "adapter_type": "melonloader_read_only",
   "transport": "http_push",
-  "status": "scaffold",
-  "coord_system": {
-    "up_axis": "y",
-    "handedness": "left",
-    "unit": "meter",
-    "yaw_zero": "north_+z"
+  "status": "prototype",
+  "window_capture": {
+    "process_names": [
+      "SlimeRancher2.exe"
+    ],
+    "window_titles": [
+      "Slime Rancher 2"
+    ]
   },
-  "capabilities": {
-    "position": false,
-    "heading": false,
-    "camera": false,
-    "vitals": false,
-    "objective": false,
-    "region": false,
-    "economy": false,
-    "entities": false,
-    "screen_capture": true
+  "telemetry_timeout_sec": 3,
+  "quick_ask_include_screen": false,
+  "game_only_screen": true,
+  "specialized_search": "recipe_search:lookup",
+  "voice_vocabulary": {
+    "hotwords": [
+      "喷气背包",
+      "飞行背包",
+      "藏宝球",
+      "宝藏球",
+      "辐光矿",
+      "荧光史莱姆",
+      "资源采集器",
+      "灰烬山谷",
+      "丝滑沙",
+      "奇异钻石",
+      "精炼厂",
+      "制造机"
+    ],
+    "corrections": {
+      "喷气被包": "喷气背包",
+      "喷气背宝": "喷气背包",
+      "喷气背抱": "喷气背包",
+      "喷汽背包": "喷气背包",
+      "喷汽被包": "喷气背包",
+      "飞行被包": "飞行背包"
+    }
   },
   "guide_search": {
     "steam_app_id": 1657630,
@@ -54,6 +55,7 @@
       "丝滑沙": "Silky Sand",
       "丝滑细沙": "Silky Sand",
       "喷气背包": "Jetpack",
+      "飞行背包": "Jetpack",
       "资源采集器": "Resource Harvester",
       "奇异钻石": "Strange Diamond",
       "太阳树液": "Sun Sap",
@@ -71,5 +73,43 @@
       "蜜糖史莱姆": "Honey Slime"
     }
   },
-  "notes": "Demonstrates honest screen-capture fallback when memory telemetry is unavailable; fill Unity IL2CPP fields when ready."
+  "local_navigation_only": true,
+  "local_advisory": "advisory:build_local_advisory",
+  "coord_system": {
+    "up_axis": "y",
+    "handedness": "left",
+    "unit": "world-unit",
+    "yaw_zero": "north_+z"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": true,
+    "vitals": true,
+    "objective": false,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": false,
+    "vacpack_inventory": true,
+    "treasure_pods": true
+  },
+  "notes": "Plugin 0.5.1 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable.",
+  "desktop": {
+    "integration": "C# · MelonLoader",
+    "questions": [
+      "灰烬山谷高处的藏宝球怎么飞上去？",
+      "出门前怎么整理温室和背包？",
+      "怎么快速攒新币解锁装备？",
+      "杂交史莱姆配哪几种最省心？",
+      "喷气背包和能量上限先升级哪个？",
+      "晶体市场什么时候卖收益最高？",
+      "怎么快速找到并喂饱巨型戈多？",
+      "辐光矿和丝滑沙去哪片区采最快？"
+    ],
+    "title": "史莱姆农场 2",
+    "description": "一起巡查温室，整理采集物资。",
+    "scene": "garden",
+    "order": 2
+  }
 }

@@ -2,32 +2,30 @@
   "theme_id": "slime_rancher2_rainbow_pastel",
   "display_name": "史莱姆农场 2 虹彩玻璃气泡",
   "palette": {
-    "background": "rgba(24, 34, 58, 0.78)",
-    "surface": "rgba(35, 50, 82, 0.88)",
-    "border": "#6FD4FF",
+    "background": "rgba(35, 38, 77, 0.90)",
+    "surface": "rgba(138, 161, 235, 0.13)",
+    "border": "#98CEE9",
     "text_primary": "#FFFFFF",
-    "text_muted": "#B8D4EE",
-    "accent": "#FF75B5",
-    "warning": "#FFD166",
-    "danger": "#FF5E7E",
-    "safe": "#64DFDF"
+    "text_muted": "#CDDAF4",
+    "accent": "#FFA6CE",
+    "warning": "#FFE09E",
+    "danger": "#FF98A8",
+    "safe": "#8DEEE1",
+    "background_bottom": "rgba(17, 22, 50, 0.97)",
+    "border_gradient": [
+      "#FF75B5",
+      "#6FD4FF",
+      "#64DFDF"
+    ]
   },
   "typography": {
-    "meta_pt": 8,
-    "title_pt": 13,
-    "body_pt": 11,
-    "font_family": "\"Nunito\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
-    "mono_font": "\"Cascadia Mono\", Consolas, monospace",
+    "font_family": "\"Microsoft YaHei UI\", \"PingFang SC\", sans-serif",
+    "mono_font": "Consolas, monospace",
     "title_letter_spacing": "0.01em"
   },
   "overlay": {
-    "badge_radius_px": 9,
-    "key_opacity": 0.13,
-    "enter_ms": 210,
-    "fade_ms": 330,
-    "highlight_stop": 0.38,
-    "corner_radius_px": 14,
-    "border_width_px": 2,
+    "corner_radius_px": 18,
+    "border_width_px": 1,
     "scanline_opacity": 0.0,
     "preferred_anchor": "top_right"
   }

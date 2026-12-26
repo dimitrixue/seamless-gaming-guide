@@ -46,12 +46,12 @@ def _manifest(games_dir: Path, game_id: str) -> dict[str, Any]:
 
 
 @lru_cache(maxsize=32)
-def load_hook(games_dir: Path, game_id: str) -> Callable | None:
-    spec = _manifest(games_dir, game_id).get("local_advisory")
+def load_hook(games_dir: Path, game_id: str, field: str = "local_advisory") -> Callable | None:
+    spec = _manifest(games_dir, game_id).get(field)
     if not spec:
         return None
     if not re.fullmatch(r"[a-z0-9_]+:[a-z0-9_]+", spec):
-        raise ValueError("Invalid local advisory hook")
+        raise ValueError("Invalid game hook")
     module, name = spec.split(":")
     return getattr(importlib.import_module(f"games.{game_id}.{module}"), name)
 

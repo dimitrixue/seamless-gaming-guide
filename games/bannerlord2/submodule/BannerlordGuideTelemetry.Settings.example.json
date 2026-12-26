@@ -1,0 +1,9 @@
+{
+  "server_url": "http://127.0.0.1:17890",
+  "enabled": true,
+  "dump_state": false,
+  "dump_path": "",
+  "campaign_interval_sec": 1.0,
+  "mission_interval_sec": 0.25,
+  "nearby_radius": 12.0
+}

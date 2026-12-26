@@ -13,3 +13,10 @@ telemetry_state.json
 
 /build/
 /dist/
+
+# Video motion-graphics heavy exports (keep video_demo source/scripts/docs)
+video_demo/exports/
+video_demo/qa/
+video_demo/audio/rendered/
+video_demo/.tmp/
+video_demo/node_modules/

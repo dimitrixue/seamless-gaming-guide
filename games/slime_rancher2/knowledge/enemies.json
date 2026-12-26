@@ -1,0 +1,45 @@
+[
+  {
+    "enemy_id": "tarr",
+    "name": "焦油怪",
+    "aliases": [
+      "焦油",
+      "焦油史莱姆",
+      "Tarr"
+    ],
+    "attack_patterns": [
+      "追逐并吞食附近史莱姆"
+    ],
+    "recommended_tools": [
+      "水箱"
+    ],
+    "hints": {
+      "direction": "先拉开距离，避免它接触成群的史莱姆。",
+      "approach": "用清水喷射焦油怪。没有水箱时可用吸尘器拖住它，投到远离牧场的海里。",
+      "walkthrough": "在淡水水源补满水箱，瞄准焦油怪连续喷水直到消失。清理散落结晶，避免大型史莱姆误食第三种结晶。"
+    },
+    "source_ref": "游戏内史莱姆百科 · The Tarr"
+  },
+  {
+    "enemy_id": "feral",
+    "name": "狂暴史莱姆",
+    "aliases": [
+      "狂暴",
+      "凶暴史莱姆",
+      "Feral",
+      "Feral Slime"
+    ],
+    "attack_patterns": [
+      "接近后扑击"
+    ],
+    "recommended_tools": [
+      "与其食性相符的食物"
+    ],
+    "hints": {
+      "direction": "先避开扑击，观察它由哪些史莱姆混合而成。",
+      "approach": "饥饿会使它狂暴。隔开一段距离投放符合其食性的食物。",
+      "walkthrough": "确认混合史莱姆的任一组成种类，选它能吃的食物投到附近。等它进食并恢复平静，再穿过狭窄通道。"
+    },
+    "source_ref": "游戏内史莱姆百科 · Feral Slimes"
+  }
+]

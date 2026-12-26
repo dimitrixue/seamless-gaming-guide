@@ -1,7 +1,117 @@
 {
   "game_id": "gta5",
   "display_name": "Grand Theft Auto V",
-  "window_capture": {"require_process": true, "window_only": true, "process_names": ["GTA5.exe", "GTA5_Enhanced.exe"], "window_titles": ["Grand Theft Auto V", "Grand Theft Auto V Enhanced"]},
+  "engine": "RAGE",
+  "adapter_type": "scripthookv_bridge",
+  "transport": "http_push",
+  "raw_push_adapter": "Gta5Adapter",
+  "auto_analysis": true,
+  "status": "active_integration",
+  "coord_system": {
+    "up_axis": "z",
+    "handedness": "right",
+    "unit": "meter",
+    "yaw_zero": "north_+y"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": true
+  },
+  "notes": "Story Mode SHVDN telemetry, the common server, and the PyQt6 HUD.",
+  "diagnostics": {
+    "required_files": {
+      "native_hook": [
+        "ScriptHookV.dll"
+      ],
+      "asi_loader": [
+        "dinput8.dll",
+        "xinput1_4.dll"
+      ],
+      "shvdn_bootstrap": [
+        "ScriptHookVDotNet.asi",
+        "ScriptHookVDotNet-Loader.asi"
+      ],
+      "shvdn_v3": [
+        "ScriptHookVDotNet3.dll"
+      ],
+      "telemetry_mod": [
+        "scripts/GTAVTelemetryServer.dll"
+      ]
+    }
+  },
+  "window_capture": {
+    "require_process": true,
+    "window_only": true,
+    "process_names": [
+      "GTA5.exe",
+      "GTA5_Enhanced.exe"
+    ],
+    "window_titles": [
+      "Grand Theft Auto V",
+      "Grand Theft Auto V Enhanced"
+    ]
+  },
+  "hud": {
+    "hotkey_defaults": {
+      "toggle_collectibles": "Num 2"
+    },
+    "hotkey_aliases": {
+      "screen_analyze": "Num 1",
+      "toggle_collectibles": "Alt+H"
+    },
+    "context_extensions": [
+      "guide_scope",
+      "protagonist",
+      "mission_stage_label",
+      "evasion_phase"
+    ],
+    "static_collectible_radius": 1800,
+    "waypoint_picker": true,
+    "collection_status_extension": "collection_status",
+    "telemetry_timeout_ms": 5000,
+    "suppress_extension": "is_cutscene_active",
+    "control_extension": "is_player_control_on",
+    "briefing_extension": "mission_briefing",
+    "briefing_title": "任务金牌与红线",
+    "briefing_footer": "关闭 · 当前任务金牌要求",
+    "briefing_empty_text": "当前任务暂无可用的红线与金牌条目。",
+    "briefing_tag_tones": {
+      "避免": {
+        "tag": "红线",
+        "tone": "danger"
+      },
+      "金牌": {
+        "tag": "金牌",
+        "tone": "warning"
+      }
+    },
+    "auto_show_briefing_panel": true,
+    "status_line_extension": "hud_status_line",
+    "accent_extension": "hud_accent_key",
+    "objective_nav_extension": "hud_objective_nav",
+    "tier_labels": {
+      "direction": "L1 · 金牌",
+      "approach": "L2 · 思路",
+      "walkthrough": "L3 · 导航"
+    },
+    "local_hints": {
+      "requires": "guidance_has_evidence",
+      "title": "guidance_title",
+      "title_direction": "guidance_l1_title",
+      "direction": "guidance_direction",
+      "direction_override": "guidance_l1_gold",
+      "approach": "guidance_approach",
+      "walkthrough": "guidance_walkthrough",
+      "bearing": "guidance_bearing"
+    }
+  },
   "desktop": {
     "integration": "C# · ScriptHookVDotNet",
     "questions": [
@@ -18,27 +128,5 @@
     "description": "跟进任务目标，畅游洛圣都。",
     "scene": "city",
     "order": 1
-  },
-  "engine": "RAGE",
-  "adapter_type": "scripthookv_bridge",
-  "transport": "http_push / ws_ingest",
-  "status": "scaffold",
-  "coord_system": {
-    "up_axis": "z",
-    "handedness": "right",
-    "unit": "meter",
-    "yaw_zero": "north_+y"
-  },
-  "capabilities": {
-    "position": false,
-    "heading": false,
-    "camera": false,
-    "vitals": false,
-    "objective": false,
-    "region": false,
-    "economy": false,
-    "entities": false,
-    "screen_capture": true
-  },
-  "notes": "Scaffold for ScriptHookV / SHVDN plugin pushing directly to POST /api/v1/telemetry or WS /ws/ingest. Toggle capability flags to true as fields are implemented."
+  }
 }

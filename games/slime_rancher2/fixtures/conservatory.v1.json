@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "game_id": "slime_rancher2",
+  "timestamp": "2000-01-01T00:00:00Z",
+  "source": {
+    "adapter": "synthetic_fixture",
+    "transport": "offline",
+    "engine": "Unity (IL2CPP)"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": false,
+    "camera": false,
+    "vitals": false,
+    "objective": false,
+    "region": true,
+    "economy": false,
+    "entities": true,
+    "screen_capture": false
+  },
+  "session": {
+    "mode": "exploration",
+    "in_menu": false
+  },
+  "region": {
+    "zone_id": "conservatory",
+    "zone_name": "温室",
+    "chapter": 1
+  },
+  "pose": {
+    "position": {
+      "x": 500,
+      "y": 50,
+      "z": 490
+    },
+    "heading_yaw_deg": null,
+    "coord_system": {
+      "up_axis": "y",
+      "handedness": "left",
+      "unit": "world-unit",
+      "yaw_zero": "north_+z"
+    }
+  },
+  "entities": {
+    "nearby_interactables": [
+      {
+        "id": "pod0863429762",
+        "name": "温室藏宝球 1",
+        "kind": "treasure_pod",
+        "position": {
+          "x": 511.26498,
+          "y": 60.541,
+          "z": 502.256
+        },
+        "distance": 19.7,
+        "status": "unopened",
+        "stage_id": "conservatory"
+      }
+    ]
+  },
+  "extensions": {
+    "unity_scene": "environmentConservatoryFields",
+    "synthetic_fixture": true
+  }
+}

@@ -64,6 +64,7 @@ class KnowledgeCard(BaseModel):
     quest_ids: list[int | str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
     requires_partner: bool = False
+    requires_active_quest: bool = False
     difficulty_variants: dict[str, str] | None = None
     hints: ProgressiveHints
     item_ids: list[int | str] = Field(default_factory=list)
@@ -76,6 +77,8 @@ class KnowledgePackConfig(BaseModel):
 
     game_id: str = Field(min_length=1)
     zone_group_divisor: int | None = None
+    minimum_chapter_when_unknown: int | None = None
+    unknown_chapter_policy: Literal["allow", "withhold"] = "allow"
     zone_names: dict[str, str] = Field(default_factory=dict)
     currency_names: dict[str, str] = Field(default_factory=dict)
     collectible_kinds: list[str] = Field(
@@ -110,6 +113,8 @@ class KnowledgePackConfig(BaseModel):
     )
     collectible_kind_labels: dict[str, str] = Field(default_factory=dict)
     elite_max_health_threshold: float | None = None
+    poi_location_exclusions: list[str] = Field(default_factory=list)
+    poi_location_terms: dict[str, list[str]] = Field(default_factory=dict)
     poi_coverage_kinds: list[str] | None = None
     poi_coverage_radius_m: float = 6.0
 
@@ -230,9 +235,13 @@ def _slice_hints(hints: ProgressiveHints, hint_level: HintLevel) -> dict[str, st
 def _active_quest_ids(frame: TelemetryFrame) -> set[str]:
     ext = frame.extensions or {}
     qp = ext.get("quest_progress")
+    active = {
+        str(objective["id"])
+        for objective in ((frame.objective.sub_objectives or []) if frame.objective else [])
+        if isinstance(objective, dict) and objective.get("kind") == "quest" and objective.get("id") is not None
+    }
     if not isinstance(qp, dict):
-        return set()
-    active: set[str] = set()
+        return active
     for order in qp.get("orders") or []:
         if not isinstance(order, dict):
             continue
@@ -306,6 +315,8 @@ def _rank_cards(
         )
         enemy_hit = any(ek.lower() in active_enemy_names for ek in card.enemy_kinds)
         quest_hit = any(str(qid) in active_quests for qid in card.quest_ids)
+        if card.requires_active_quest and not quest_hit:
+            continue
 
         score = 0.0
         if card.requires_partner and has_partner and (is_global_card or zone_matched or current_zone is None):
@@ -324,7 +335,7 @@ def _rank_cards(
         if enemy_hit:
             score += 4.0
         if quest_hit:
-            score += 1.0
+            score += 2.0 if card.requires_active_quest else 1.0
 
         has_local_signal = (
             is_global_card
@@ -344,7 +355,7 @@ def _rank_cards(
             body_hits = sum(1 for tok in tokens if tok in searchable)
             if body_hits > 0 and (has_local_signal or title_hits > 0):
                 score += body_hits * 5.0 + title_hits * 4.0 + direct_title_hits * 2.0
-            elif card.card_id not in triggered_card_ids and not (
+            elif not card.requires_active_quest and card.card_id not in triggered_card_ids and not (
                 card.requires_partner and (is_global_card or zone_matched)
             ):
                 score -= 3.0
@@ -461,6 +472,68 @@ def _match_enemies(
     return serialized_enemies, unlocked_enemies_catalog
 
 
+def _location_target(
+    frame: TelemetryFrame,
+    config: KnowledgePackConfig,
+    query: str,
+    unlocked: list[PoiEntry],
+) -> MatchedPoi | None:
+    """Match a location question against nearby, uncollected, annotated points only."""
+    if not query or not config.poi_location_terms or not frame.pose or not frame.pose.position:
+        return None
+    text = re.sub(r"\s+", "", query.casefold())
+    if any(term in text for term in config.poi_location_exclusions):
+        return None
+    kinds = {
+        k
+        for k, aliases in config.poi_location_terms.items()
+        if any(a.casefold().replace(" ", "") in text for a in aliases)
+    }
+    if re.search(r"奖励|剧情|多少|几张|几个|总数|收集完|用途|有什么用|解锁|前置|任务怎么|是什么", text):
+        return None
+    if kinds:
+        subject = text.strip("0123456789号第?？")
+        named = any(subject == a.casefold().replace(" ", "") for k in kinds for a in config.poi_location_terms[k])
+        if not named and not re.search(r"哪|找|看不|没看|位置|地方|地点|具体|怎么|收集点|藏|附近|桥|楼|上面|下面|where", text):
+            return None
+        radius = 120
+    else:
+        if frame.objective or (frame.session and frame.session.mode == "mission"):
+            return None
+        question = text.strip("啊呀呢吗？?。！!")
+        if not re.fullmatch(
+            r"(?:我已经|我|已经)?(?:到这了|到了|在这|这里|附近|这个点|这个|这张|这里的东西|到地方了|收藏品|收藏点|收集品|收集点)?"
+            r"(?:却|但是|还是|怎么|，|,)*(?:找不到|没找到|看不见|看不到|在哪儿?|在哪里|在什么地方|怎么找|具体位置|没看到|在?桥[上下]还是桥[上下])",
+            question,
+        ):
+            return None
+        kinds = set(config.poi_location_terms)
+        radius = 30
+    number = re.search(r"(?<![.\d])(\d{1,3})(?![.\d米层楼m])", text)
+    candidates = []
+    pos = frame.pose.position
+    z_up = frame.pose.coord_system and frame.pose.coord_system.up_axis == "z"
+    for poi in unlocked:
+        if poi.category not in kinds or not poi.summary:
+            continue
+        if number and not poi.name.endswith(f"{int(number[1]):02d}"):
+            continue
+        other = poi.position
+        lateral = other.y - pos.y if z_up else other.z - pos.z
+        if (other.x - pos.x) ** 2 + lateral ** 2 <= radius ** 2:
+            candidates.append(poi)
+    if not candidates:
+        return None
+    matches = match_pois(
+        frame,
+        candidates,
+        zone_group_divisor=config.zone_group_divisor,
+        max_distance=float("inf"),
+        limit=1,
+    )
+    return next(iter(matches.nearby_pois), None)
+
+
 class FileKnowledgeEngine:
     """Game-agnostic anti-spoiler structured knowledge and 3D POI retrieval engine."""
 
@@ -554,17 +627,29 @@ class FileKnowledgeEngine:
         pack = self.load_pack(frame.game_id)
         divisor = pack.config.zone_group_divisor
         current_chapter = frame.region.chapter if frame.region and isinstance(frame.region.chapter, int) else None
+        if current_chapter is None and pack.config.minimum_chapter_when_unknown is not None:
+            current_chapter = pack.config.minimum_chapter_when_unknown
         current_zone = frame.region.zone_id if frame.region else None
         current_obj_id = frame.objective.current_id if frame.objective else None
         difficulty = frame.session.difficulty if frame.session else None
 
         # Hard anti-spoiler gate: never surface content from future chapters
-        unlocked_nodes = [
-            node for node in pack.story_nodes if current_chapter is None or node.chapter <= current_chapter
-        ]
-        unlocked_cards = [
-            card for card in pack.cards if current_chapter is None or card.chapter <= current_chapter
-        ]
+        withhold_unknown = current_chapter is None and pack.config.unknown_chapter_policy == "withhold"
+        unlocked_nodes = (
+            []
+            if withhold_unknown
+            else [node for node in pack.story_nodes if current_chapter is None or node.chapter <= current_chapter]
+        )
+        unlocked_cards = (
+            []
+            if withhold_unknown
+            else [card for card in pack.cards if current_chapter is None or card.chapter <= current_chapter]
+        )
+        unlocked_pois = (
+            []
+            if withhold_unknown
+            else [poi for poi in pack.pois if current_chapter is None or poi.chapter is None or poi.chapter <= current_chapter]
+        )
 
         completed = completed_item_ids(frame, pack.pickups, divisor)
         available_cards = []
@@ -575,10 +660,12 @@ class FileKnowledgeEngine:
                 card = card.model_copy(update={"hints": card.hints_when_owned})
             available_cards.append(card)
 
+        location = _location_target(frame, pack.config, query, unlocked_pois)
+
         # 3D POI & live interactable matching
         poi_match = match_pois(
             frame=frame,
-            pois=pack.pois,
+            pois=unlocked_pois,
             completed=completed,
             zone_names=pack.config.zone_names,
             zone_group_divisor=divisor,
@@ -600,6 +687,8 @@ class FileKnowledgeEngine:
                 haystack = f"{item.name} {item.category} {item.summary or ''}".lower()
                 if any(tok in haystack for tok in tokens):
                     query_matched_pois.append(item)
+        if location:
+            query_matched_pois = [location, *(p for p in query_matched_pois if p.poi_id != location.poi_id)]
 
         serialized_enemies, unlocked_enemies_catalog = _match_enemies(
             frame, pack, current_chapter, divisor, tokens, hint_level,
@@ -665,7 +754,18 @@ class FileKnowledgeEngine:
         if target_poi and target_poi.direction_label:
             vert = f" · {target_poi.vertical_label}" if target_poi.vertical_label else ""
             poi_loc = f"[{target_poi.name} · {target_poi.direction_label}{vert} · 约{round(target_poi.distance_m)}米] "
-        if selected is not None:
+        if location:
+            height = f" · {location.vertical_label}" if location.vertical_label else ""
+            suggested_hint = HudHint(
+                game_id=frame.game_id,
+                hint_level=hint_level,
+                title=f"{location.name} · {location.distance_m:.1f} 米{height}",
+                body=location.summary or location.name,
+                direction_deg=location.relative_bearing_deg,
+                ttl_sec=12,
+                kind="location",
+            )
+        elif selected is not None:
             suggested_hint = HudHint(
                 game_id=frame.game_id,
                 hint_level=hint_level,
@@ -692,5 +792,6 @@ class FileKnowledgeEngine:
             "poi_match": poi_match.model_dump(mode="json"),
             "query_matched_pois": [p.model_dump(mode="json") for p in query_matched_pois],
             "suggested_target_poi_id": target_poi.poi_id if target_poi else None,
+            "location_target_id": location.poi_id if location else None,
             "suggested_hud_hint": suggested_hint.model_dump(mode="json") if suggested_hint else None,
         }

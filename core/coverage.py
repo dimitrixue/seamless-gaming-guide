@@ -94,7 +94,11 @@ def _evaluate_objectives(
                 issue = "no_node"
             elif not any(str(oid) == str(obj_id_str) for oid in matched_node.objective_ids):
                 issue = "objective_not_bound"
-            elif z_str is not None and not _zone_in_story_node(z_str, matched_node, divisor):
+            elif (
+                z_str is not None
+                and (matched_node.preferred_zone_ids or matched_node.allowed_zone_groups)
+                and not _zone_in_story_node(z_str, matched_node, divisor)
+            ):
                 issue = "zone_mismatch"
 
             if issue is not None:
@@ -184,7 +188,7 @@ def _evaluate_zones(
         covered = (
             any(_zone_in_story_node(z_str, node, divisor) for node in pack.story_nodes)
             or any(any(zones_match(z_str, cz, divisor) for cz in card.zone_ids) for card in pack.cards)
-            or any(zones_match(z_str, poi.zone_id, divisor) for poi in pack.pois)
+            or any(poi.across_zones or zones_match(z_str, poi.zone_id, divisor) for poi in pack.pois)
         )
         if not covered:
             issues.append(

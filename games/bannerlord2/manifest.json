@@ -1,7 +1,59 @@
 {
   "game_id": "bannerlord2",
   "display_name": "骑马与砍杀 2：霸主 (Mount & Blade II: Bannerlord)",
-  "window_capture": {"process_names": ["Bannerlord.exe", "Bannerlord.Native.exe"], "window_titles": ["Mount & Blade II: Bannerlord"]},
+  "engine": "TaleWorlds Engine",
+  "adapter_type": "csharp_submodule",
+  "transport": "http_push / ws_ingest",
+  "status": "active_dev",
+  "coord_system": {
+    "up_axis": "z",
+    "handedness": "right",
+    "unit": "meter",
+    "yaw_zero": "north_+y"
+  },
+  "capabilities": {
+    "position": true,
+    "heading": true,
+    "camera": false,
+    "vitals": true,
+    "objective": true,
+    "region": true,
+    "economy": true,
+    "entities": true,
+    "screen_capture": true
+  },
+  "window_capture": {
+    "process_names": [
+      "Bannerlord.exe",
+      "Bannerlord.Native.exe"
+    ],
+    "window_titles": [
+      "Mount & Blade II: Bannerlord"
+    ]
+  },
+  "voice_vocabulary": {
+    "hotwords": [
+      "库赛特",
+      "巴旦尼亚",
+      "费奥纳",
+      "瓦兰迪亚",
+      "斯特吉亚",
+      "阿塞莱",
+      "具装骑兵",
+      "可汗卫士",
+      "第纳尔",
+      "影响力",
+      "投石机",
+      "龙旗",
+      "藏身处",
+      "圆阵",
+      "方阵",
+      "工坊",
+      "忠诚度",
+      "波罗斯"
+    ]
+  },
+  "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping.",
   "desktop": {
     "integration": "C# · SubModule",
     "questions": [
@@ -18,27 +70,5 @@
     "description": "查看部队补给，规划远征路线。",
     "scene": "castle",
     "order": 3
-  },
-  "engine": "TaleWorlds Engine",
-  "adapter_type": "csharp_submodule",
-  "transport": "http_push / ws_ingest",
-  "status": "scaffold",
-  "coord_system": {
-    "up_axis": "z",
-    "handedness": "right",
-    "unit": "meter",
-    "yaw_zero": "north_+y"
-  },
-  "capabilities": {
-    "position": false,
-    "heading": false,
-    "camera": false,
-    "vitals": false,
-    "objective": false,
-    "region": false,
-    "economy": false,
-    "entities": false,
-    "screen_capture": true
-  },
-  "notes": "Scaffold for C# SubModule pushing campaign-map or battle-mission telemetry directly to the unified server."
+  }
 }

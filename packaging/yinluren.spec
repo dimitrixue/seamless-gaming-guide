@@ -12,10 +12,13 @@ a = Analysis(
         + collect_submodules("webview")
         + [
             "comtypes.client",
+            "bs4",
+            "core.advisory",
             "core.guide_search",
             "core.desktop_api",
             "core.companion_config",
             "core.process_watch",
+            "core.waypoint_picker",
             "core.wiki",
             "pythonnet",
             "clr_loader",

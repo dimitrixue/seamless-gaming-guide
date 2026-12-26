@@ -1,13 +1,15 @@
 from __future__ import annotations
 import json
 from abc import ABC, abstractmethod
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.interfaces import LocalAdvisory
 from core.runtime_paths import ROOT
-from core.models import Capabilities, CoordSystem, TelemetryFrame
+from core.models import Capabilities, CoordSystem, HudHint, TelemetryFrame
 
 
 GAMES_DIR = ROOT / "games"
@@ -72,3 +74,34 @@ class BaseGameAdapter(ABC):
     def read_raw(self) -> dict[str, Any] | None:
         """Optional pull hook for file-bridge or polling adapters."""
         return None
+
+    def answer_question(
+        self,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool = True,
+    ) -> HudHint | None:
+        """Answer an explicit knowledge query without a screenshot or model call."""
+        return None
+
+    def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:
+        return None
+
+    def observe_frame(self, frame: TelemetryFrame) -> None:
+        """Optional hook called on every ingested frame."""
+        return None
+
+
+def discover_push_adapters(games_dir: Path | None = None) -> dict[str, BaseGameAdapter]:
+    adapters: dict[str, BaseGameAdapter] = {}
+    for game_id, entry in discover_manifests(games_dir or GAMES_DIR).items():
+        name = entry["manifest"].get("raw_push_adapter")
+        if not name:
+            continue
+        module = import_module(f"games.{entry['directory']}.adapter")
+        implementation = getattr(module, name)
+        if not issubclass(implementation, BaseGameAdapter):
+            raise TypeError(f"Invalid push adapter '{name}' for {game_id}")
+        adapters[game_id] = implementation()
+    return adapters

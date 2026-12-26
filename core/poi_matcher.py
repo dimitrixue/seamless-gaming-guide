@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.models import CoordSystem, TelemetryFrame, Vec3, compute_relative_bearing_deg
+from core.models import CoordSystem, EntityEntry, TelemetryFrame, Vec3, compute_relative_bearing_deg
 
 
 class PoiEntry(BaseModel):
@@ -22,12 +22,15 @@ class PoiEntry(BaseModel):
     item_names: list[str] = Field(default_factory=list)
     chapter: int | None = None
     zone_id: str | int
+    across_zones: bool = False
     position: Vec3
     trigger_radius: float = Field(default=8.0, gt=0)
     priority: int = 0
     ref_card_id: str | None = None
     summary: str | None = None
     tags: list[str] = Field(default_factory=list)
+    live_entity_id: str | int | None = None
+    require_live_state: bool = False
 
 
 class MatchedPoi(BaseModel):
@@ -72,6 +75,8 @@ class CollectibleNavItem(BaseModel):
     kind: str
     kind_label: str
     distance_m: float
+    horizontal_m: float | None = None
+    height_delta_m: float | None = None
     direction_label: str
     arrow: str
     vertical_label: str | None = None
@@ -98,6 +103,7 @@ class CollectibleNavSnapshot(BaseModel):
     zone_id: str | None = None
     zone_display_name: str | None = None
     total_remaining: int = 0
+    zone_complete: bool = False
     items: list[CollectibleNavItem] = Field(default_factory=list)
     counters: list[CollectibleNavCounter] = Field(default_factory=list)
 
@@ -114,6 +120,12 @@ class SpatialAnchor(BaseModel):
     zone_id: str | None = None
     position: Vec3
     trigger_radius: float = 2.5
+    bearing_step_deg: float = Field(default=0, ge=0, le=180)
+    missing_is_collected: bool = True
+
+
+def _live_id(value: object) -> str | None:
+    return (str(value).strip() or None) if value is not None else None
 
 
 def bearing_to_direction_label(bearing_deg: float) -> str:
@@ -298,13 +310,24 @@ def match_pois(
     nearby: list[MatchedPoi] = []
 
     if observer_pos is not None:
+        live_by_id: dict[str, Any] = {}
+        if frame.entities and frame.entities.nearby_interactables:
+            for ent in frame.entities.nearby_interactables:
+                eid = _live_id(ent.id)
+                if eid is not None:
+                    live_by_id[eid] = ent
         for poi in pois:
-            if any(str(i) in completed for i in poi.item_ids):
+            if poi.poi_id in completed or any(str(i) in completed for i in poi.item_ids):
                 continue
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
-            if zone_id is not None and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
+            if zone_id is not None and not poi.across_zones and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
                 continue
+            if poi.require_live_state:
+                lid = _live_id(poi.live_entity_id)
+                ent = live_by_id.get(lid) if lid is not None else None
+                if ent is None or ent.status in {"collected", "opened"}:
+                    continue
 
             dist = round(_distance_3d(observer_pos, poi.position), 2)
             if dist > max_distance:
@@ -402,6 +425,7 @@ def build_collectible_navigation(
     zone_group_divisor: int | None = None,
     proximity_radius_m: float = 2.5,
     vertical_threshold_m: float = 1.8,
+    static_pois: list[PoiEntry] | None = None,
 ) -> CollectibleNavSnapshot:
     """Compute real-time dynamic distance & 8-way direction for all uncollected items in the active zone."""
     zone_id = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
@@ -422,8 +446,21 @@ def build_collectible_navigation(
     items: list[CollectibleNavItem] = []
     counter_map: dict[tuple[str, str], int] = {}
 
-    if frame.entities and frame.entities.nearby_interactables:
-        for idx, entity in enumerate(frame.entities.nearby_interactables):
+    live_entities = list(frame.entities.nearby_interactables or []) if frame.entities else []
+    if static_pois:
+        collected_ids, _ = owned_items(frame)
+        live_entities = [
+            *live_entities,
+            *(
+                EntityEntry(id=poi.poi_id, name=poi.name, kind=poi.category, position=poi.position)
+                for poi in static_pois
+                if poi.poi_id not in collected_ids
+            ),
+        ]
+    if live_entities:
+        for idx, entity in enumerate(live_entities):
+            if entity.status in {"collected", "opened"}:
+                continue
             kind = str(entity.kind or "interactable").strip().lower()
             if allowed_kinds and kind not in allowed_kinds:
                 continue
@@ -442,6 +479,14 @@ def build_collectible_navigation(
                 continue
 
             dist = round(_distance_3d(observer_pos, entity.position), 1)
+            up_axis = coord_sys.up_axis if coord_sys is not None else "y"
+            dx = entity.position.x - observer_pos.x
+            if up_axis == "z":
+                horiz = round(math.hypot(dx, entity.position.y - observer_pos.y), 1)
+                h_delta = round(entity.position.z - observer_pos.z, 1)
+            else:
+                horiz = round(math.hypot(dx, entity.position.z - observer_pos.z), 1)
+                h_delta = round(entity.position.y - observer_pos.y, 1)
             vert_label = vertical_delta_to_label(
                 observer_pos,
                 entity.position,
@@ -469,6 +514,8 @@ def build_collectible_navigation(
                     kind=kind,
                     kind_label=kind_label,
                     distance_m=dist,
+                    horizontal_m=horiz,
+                    height_delta_m=h_delta,
                     direction_label=dir_label,
                     arrow=arrow,
                     vertical_label=vert_label,
@@ -488,10 +535,17 @@ def build_collectible_navigation(
         for (k, n), cnt in sorted(counter_map.items(), key=lambda entry: entry[0])
     ]
     total = len(items) + sum(c.remaining_count for c in counters)
+    caps_entities = frame.capabilities.entities if frame.capabilities else True
+    zone_complete = bool(
+        caps_entities is not False
+        and (frame.extensions or {}).get("collection_zone_complete") is True
+        and total == 0
+    )
     return CollectibleNavSnapshot(
         zone_id=zone_id,
         zone_display_name=zone_display,
         total_remaining=total,
+        zone_complete=zone_complete,
         items=items,
         counters=counters,
     )
@@ -622,7 +676,20 @@ def resolve_anchor_state(
     if frame is None:
         return {"status": "static", "text": "", "bearing_deg": None, "distance_m": None}
 
+    if anchor.source == "static_poi" and anchor.poi_id in ((frame.extensions or {}).get("collected_item_ids") or []):
+        return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
+
+    if anchor.source == "live_entity":
+        anchor_lid = _live_id(anchor.entity_id)
+        if not anchor.missing_is_collected:
+            if anchor_lid is None or frame.entities is None or (frame.capabilities and frame.capabilities.entities is False):
+                return {"status": "unknown", "text": "", "bearing_deg": None, "distance_m": None, "vertical_label": None}
+            updates = (frame.extensions or {}).get("collection_updates") or []
+            for upd in updates:
+                if isinstance(upd, dict) and _live_id(upd.get("id")) == anchor_lid and upd.get("status") in {"collected", "opened"}:
+                    return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
     if anchor.source == "live_entity" and frame.entities is not None:
+        anchor_lid = _live_id(anchor.entity_id)
         frame_zone = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
         same_zone = (
             anchor.zone_id is None
@@ -632,18 +699,19 @@ def resolve_anchor_state(
         if same_zone:
             still_present = False
             for ent in frame.entities.nearby_interactables or []:
-                id_match = (
-                    anchor.entity_id is not None
-                    and ent.id is not None
-                    and str(ent.id) == str(anchor.entity_id)
-                )
-                name_match = bool(ent.name and ent.name == anchor.name)
+                ent_lid = _live_id(ent.id)
+                id_match = anchor_lid is not None and ent_lid is not None and ent_lid == anchor_lid
+                name_match = bool(anchor.missing_is_collected and ent.name and ent.name == anchor.name)
                 if not (id_match or name_match):
                     continue
+                if ent.status in {"collected", "opened"}:
+                    return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
                 if ent.position is None or _distance_3d(ent.position, anchor.position) <= 1.5:
                     still_present = True
                     break
             if not still_present:
+                if not anchor.missing_is_collected:
+                    return {"status": "unknown", "text": "", "bearing_deg": None, "distance_m": None, "vertical_label": None}
                 return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
 
     observer_pos = frame.pose.position if frame.pose else None
@@ -666,6 +734,9 @@ def resolve_anchor_state(
             compute_relative_bearing_deg(observer_pos, observer_yaw, anchor.position, coord_sys),
             1,
         )
+        if anchor.bearing_step_deg and anchor.bearing_step_deg > 0:
+            step = float(anchor.bearing_step_deg)
+            bearing = ((round(bearing / step) * step + 180.0) % 360.0) - 180.0
         arrow = bearing_to_arrow(bearing)
 
     is_nearby = dist <= min(proximity_radius_m, anchor.trigger_radius or proximity_radius_m)
@@ -675,6 +746,7 @@ def resolve_anchor_state(
         "text": text,
         "bearing_deg": bearing,
         "distance_m": dist,
+        "vertical_label": vert_label,
     }
 
 
