@@ -303,6 +303,7 @@ class ThemeSpec:
             "text_muted": self.text_muted.name(),
             "accent": self.accent.name(),
             "warning": self.warning.name(),
+            "flat_panel": self.flat_panel,
             "badge_radius_px": self.badge_radius,
             "corner_radius_px": self.corner_radius_px,
             "font_family": self.font_family,

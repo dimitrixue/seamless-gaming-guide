@@ -1306,17 +1306,20 @@
       table.innerHTML = "";
       HOTKEY_LABELS.forEach(([key, desc]) => {
         const reg = hotkeyRegBadge(key, hud);
-        const aliasSpec = aliases[key];
+        const aliasSpec = typeof aliases[key] === "string" ? aliases[key].trim() : "";
+        const aliasHtml = aliasSpec
+          ? html`<kbd class="hk-alias">${aliasSpec}</kbd><span class="hk-status alias">配置别名</span>`
+          : "";
         const row = document.createElement("div");
         row.className = "hk-row";
-        row.innerHTML = html`
+        row.innerHTML =
+          html`
           <span class="hk-desc">${desc}</span>
           <span class="hk-keys">
             <kbd>${b[key] || "-"}</kbd>
-            <span class="hk-status ${reg.cls}">${reg.text}</span>
-            ${aliasSpec ? html`<kbd class="hk-alias">${aliasSpec}</kbd><span class="hk-status alias">配置别名</span>` : ""}
-          </span>
-        `;
+            <span class="hk-status ${reg.cls}">${reg.text}</span>` +
+          aliasHtml +
+          `</span>`;
         table.appendChild(row);
       });
     }

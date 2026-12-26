@@ -548,9 +548,16 @@ class DesktopApiTests(AioHTTPTestCase):
         js_text = await (await self.client.get("/app/app.js")).text()
         for fn in ("function formatWeapon(", "function rotateWikiChips(", "function renderHudPreview(", "function renderLiveStatusStrip(", "function renderHotkeySpans("):
             self.assertIn(fn, js_text)
+        # Guard against nested html`` templates that double-escape alias <kbd> tags.
+        self.assertNotIn("${aliasSpec ? html`", js_text)
+        self.assertIn('<kbd class="hk-alias">${aliasSpec}</kbd>', js_text)
 
     async def test_ultimate_fusion_hud_status_theme_preview_and_question_pool(self):
+        from core.hud_overlay import ThemeSpec
         from core.hud_status import build_css_theme, normalize_chips, safe_css_color
+
+        self.assertTrue(ThemeSpec({"overlay": {"flat_panel": True}}).snapshot_for_picker()["flat_panel"])
+        self.assertFalse(ThemeSpec({}).snapshot_for_picker()["flat_panel"])
 
         self.assertIsNone(safe_css_color("javascript:alert(1)"))
         self.assertEqual(safe_css_color("#5EB85C"), "#5EB85C")
