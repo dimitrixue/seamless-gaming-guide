@@ -2036,6 +2036,122 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
 
         asyncio.run(_check_bundle_cache())
 
+    def test_p1_06_voice_phase_chip_transitions_and_hotkey_dialog_labels(self) -> None:
+        from core.hud_overlay import HotkeySettingsDialog
+
+        app = QApplication.instance() or QApplication([])
+        ctrl = HudAppController(app=app, server_url="http://127.0.0.1:17899", initial_game_id="re4_remake")
+        try:
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+            ctrl._voice_active = True
+            turn = ctrl._turn
+
+            # opening -> repeated partial -> thinking -> text_delta -> playing
+            ctrl._on_turn_event(turn, "opening", "准备麦克风")
+            self.assertEqual(ctrl._voice_stage, "opening")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "准备中")
+            self.assertTrue(ctrl.hud._voice_chip.isVisible())
+
+            ctrl._on_turn_event(turn, "partial", "前半句")
+            ctrl._on_turn_event(turn, "partial", "完整一句")
+            self.assertEqual(ctrl._voice_stage, "listening")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "正在听")
+
+            ctrl._on_turn_event(turn, "thinking", "思考中")
+            self.assertEqual(ctrl._voice_stage, "thinking")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "生成中")
+
+            ctrl._on_turn_event(turn, "text_delta", "先绕到")
+            self.assertEqual(ctrl._voice_stage, "thinking")
+
+            # First playing event confirms playback
+            ctrl._on_turn_event(turn, "playing", 1.0)
+            self.assertEqual(ctrl._voice_stage, "playing")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "播报中")
+
+            # Late text_delta or answer MUST NOT downgrade playing -> thinking
+            ctrl._on_turn_event(turn, "text_delta", "左侧。")
+            self.assertEqual(ctrl._voice_stage, "playing")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "播报中")
+            ctrl._on_turn_event(turn, "answer", {
+                "hud_hint": {"game_id": "re4_remake", "hint_level": "approach", "title": "回答", "body": "先绕到左侧。"},
+                "context_summary": {},
+                "llm_metrics": {},
+            })
+            self.assertEqual(ctrl._voice_stage, "playing")
+            self.assertEqual(ctrl.hud._voice_chip.text(), "播报中")
+
+            # Late event from previous turn ignored
+            ctrl._on_turn_event(turn - 1, "done", None)
+            self.assertEqual(ctrl._voice_stage, "playing")
+
+            # done clears chip
+            ctrl._on_turn_event(turn, "done", None)
+            self.assertIsNone(ctrl._voice_stage)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+
+            # Text-only answer never reports playing
+            ctrl._voice_active = True
+            turn = ctrl._turn
+            ctrl._on_turn_event(turn, "thinking", "分析")
+            ctrl._on_turn_event(turn, "answer", {
+                "hud_hint": {"game_id": "re4_remake", "hint_level": "approach", "title": "文本", "body": "内容"},
+                "context_summary": {},
+                "llm_metrics": {},
+            })
+            self.assertNotEqual(ctrl._voice_stage, "playing")
+            ctrl._on_turn_event(turn, "done", None)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+
+            # cancel + done clears cleanly
+            ctrl._voice_active = True
+            ctrl._on_turn_event(turn, "opening", "准备")
+            ctrl._on_turn_event(turn, "cancel", None)
+            self.assertIsNone(ctrl._voice_stage)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+            ctrl._on_turn_event(turn, "done", None)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+
+            # Disable voice clears chip immediately
+            ctrl._voice_active = True
+            ctrl._on_turn_event(ctrl._turn, "playing", 1.0)
+            self.assertTrue(ctrl.hud._voice_chip.isVisible())
+            ctrl.set_voice_enabled(False)
+            self.assertIsNone(ctrl._voice_stage)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+            ctrl.set_voice_enabled(True)
+
+            # Cutscene suppression clears chip immediately
+            ctrl._voice_active = True
+            ctrl._on_turn_event(ctrl._turn, "partial", "说话")
+            ctrl._set_hud_suppressed(True)
+            self.assertIsNone(ctrl._voice_stage)
+            self.assertFalse(ctrl.hud._voice_chip.isVisible())
+            ctrl._set_hud_suppressed(False)
+
+            # HotkeySettingsDialog status labels & F2 cancel wording
+            from PyQt6.QtWidgets import QLabel
+            dlg = HotkeySettingsDialog(
+                HotkeyBindings(),
+                {
+                    "progressive_guide": None,
+                    "toggle_collectibles": "raw_input",
+                    "voice_assistant": "disabled",
+                    "fade_hint": "fallback_polling (RegisterHotKey winerr=1409)",
+                    "screen_analyze": "non_windows_platform",
+                },
+            )
+            labels_text = " | ".join(w.text() for w in dlg.findChildren(QLabel))
+            self.assertIn("(已注册)", labels_text)
+            self.assertIn("(物理键)", labels_text)
+            self.assertIn("(已停用)", labels_text)
+            self.assertIn("(轮询兜底)", labels_text)
+            self.assertIn("(未验证)", labels_text)
+            self.assertIn("取消当前播报", labels_text)
+            dlg.close()
+        finally:
+            ctrl.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

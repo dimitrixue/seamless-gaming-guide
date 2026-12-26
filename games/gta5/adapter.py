@@ -5,10 +5,8 @@ import asyncio
 from datetime import datetime, timezone
 import json
 import math
-import os
 import re
 from pathlib import Path
-import tempfile
 import time
 from typing import Any
 from uuid import uuid4
@@ -16,6 +14,7 @@ from uuid import uuid4
 import aiohttp
 
 from core.adapter_base import BaseGameAdapter
+from core.file_bridge import bridge_file_candidates
 from core.interfaces import LocalAdvisory
 from core.models import (
     Capabilities,
@@ -128,7 +127,7 @@ def _format_l1_gold_only(briefing: str, mission_title: str | None = None) -> str
         rows = [f"★ 金牌：{item}" for item in gold_items]
     else:
         rows = other_lines or ([f"完成「{mission_title}」"] if mission_title else ["查看左侧金牌要求"])
-    rows.append("按 Alt+G 切到 L2 查看文字提示")
+    rows.append("继续切换下一层查看文字提示")
     return "\n".join(rows)
 
 
@@ -194,6 +193,7 @@ def _build_objective_nav(
         tone: str,
         dist_override: float | None = None,
         *,
+        category_label: str = "目标",
         requires_request: bool = False,
         min_tier: int | None = None,
         map_waypoint: dict[str, Any] | None = None,
@@ -205,6 +205,7 @@ def _build_objective_nav(
         nav: dict[str, Any] = {
             "label": label,
             "sub": sub,
+            "category_label": category_label,
             "bearing_deg": bearing,
             "distance_m": dist_m,
             "vertical": vertical,
@@ -252,6 +253,7 @@ def _build_objective_nav(
                 return {
                     "label": label,
                     "sub": sub,
+                    "category_label": "避险",
                     "spot_id": spot.spot_id,
                     "bearing_deg": round(float(ev_bearing), 1),
                     "distance_m": round(float(ev.distance_m), 1) if ev.distance_m is not None else None,
@@ -261,6 +263,7 @@ def _build_objective_nav(
             return {
                 "label": "脱警避险方向",
                 "sub": "朝远离警方视线方向转弯撤离",
+                "category_label": "避险",
                 "bearing_deg": round(float(ev_bearing), 1),
                 "distance_m": None,
                 "vertical": "",
@@ -275,7 +278,7 @@ def _build_objective_nav(
         enemies = [item for item in objs if item[0].get("role") == "Enemy_Target"]
         if enemies:
             _, tx, ty, tz, dist = min(enemies, key=lambda x: x[4])
-            return make_nav("西米恩 · 格斗反击", "空格闪避后立刻反击，不受伤拿金牌", tx, ty, tz, "danger", dist, min_tier=2)
+            return make_nav("西米恩 · 格斗反击", "空格闪避后立刻反击，不受伤拿金牌", tx, ty, tz, "danger", dist, category_label="交战", min_tier=2)
 
         in_vehicle = ext.get("in_vehicle")
         veh_model = str(raw.get("vehicle_model") or "").upper()
@@ -290,6 +293,7 @@ def _build_objective_nav(
                         "保持潜行出浴室，经楼梯下到一楼大厅进车库",
                         *_ARMENIAN3_GARAGE_DOOR,
                         "accent",
+                        category_label="潜行",
                         requires_request=True,
                         min_tier=2,
                     )
@@ -299,14 +303,15 @@ def _build_objective_nav(
                         "避开客厅厨房人员，从走廊内门进入车库",
                         *_ARMENIAN3_GARAGE_DOOR,
                         "accent",
+                        category_label="潜行",
                         requires_request=True,
                         min_tier=2,
                     )
                 veh_blips = [item for item in objs if item[0].get("role") == "Vehicle_Or_Item_Target" and item[4] <= 30.0]
                 if veh_blips:
                     _, tx, ty, tz, dist = veh_blips[0]
-                    return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", tx, ty, tz, "safe", dist, requires_request=True, min_tier=2)
-                return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", *_ARMENIAN3_JIMMYS_SUV, "safe", requires_request=True, min_tier=2)
+                    return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", tx, ty, tz, "safe", dist, category_label="潜行", requires_request=True, min_tier=2)
+                return make_nav("吉米的黄色越野车", "上车倒出车库，开回西米恩车行", *_ARMENIAN3_JIMMYS_SUV, "safe", category_label="潜行", requires_request=True, min_tier=2)
 
             dist_truck = math.hypot(px - _ARMENIAN3_GARDENER_TRUCK[0], py - _ARMENIAN3_GARDENER_TRUCK[1])
             dist_gardener = math.hypot(px - _ARMENIAN3_GARDENER[0], py - _ARMENIAN3_GARDENER[1])
@@ -316,6 +321,7 @@ def _build_objective_nav(
                     "沿低屋檐走到敞开窗户处翻进浴室",
                     *_ARMENIAN3_BATHROOM_WINDOW,
                     "safe",
+                    category_label="潜行",
                     requires_request=True,
                     min_tier=2,
                 )
@@ -325,6 +331,7 @@ def _build_objective_nav(
                     "翻墙进院后按 Ctrl 潜行，先去西侧草坪击昏园丁拿金牌",
                     *_MICHAEL_FRONT_WALL_CLIMB,
                     "accent",
+                    category_label="潜行",
                     requires_request=True,
                     min_tier=2,
                 )
@@ -335,6 +342,7 @@ def _build_objective_nav(
                     *_ARMENIAN3_GARDENER,
                     "safe" if dist_gardener <= 4.5 else "danger",
                     dist_gardener,
+                    category_label="潜行",
                     requires_request=True,
                     min_tier=2,
                 )
@@ -343,6 +351,7 @@ def _build_objective_nav(
                 "已过园丁！贴墙绕到侧院皮卡旁，爬车顶再上低屋檐",
                 *_ARMENIAN3_GARDENER_TRUCK,
                 "warning",
+                category_label="潜行",
                 requires_request=True,
                 min_tier=2,
             )
@@ -500,7 +509,17 @@ def _build_objective_nav(
             "跟随队友标记或保持安全距离" if role == "Ally_Target" else
             "沿实时指引方向前往任务标记"
         )
-        return make_nav(label, sub, tx, ty, tz, tone, dist, min_tier=2)
+        return make_nav(
+            label,
+            sub,
+            tx,
+            ty,
+            tz,
+            tone,
+            dist,
+            category_label="交战" if role == "Enemy_Target" else "目标",
+            min_tier=2,
+        )
 
     # 4. Freeroam player map waypoint fallback
     raw_wp = raw.get("waypoint")
@@ -509,23 +528,87 @@ def _build_objective_nav(
         wy = _parse_optional_float(raw_wp.get("y"))
         wz = _parse_optional_float(raw_wp.get("z"))
         if wx is not None and wy is not None and not (wx == 0.0 and wy == 0.0):
-            return make_nav("地图导航路点", "按方向前往已标记的地图路点", wx, wy, wz, "accent")
+            return make_nav("地图导航路点", "按方向前往已标记的地图路点", wx, wy, wz, "accent", category_label="路点")
 
     return None
 
 
-def _build_hud_status_and_accent(frame: dict[str, Any], coord: Any) -> tuple[str, str]:
+def _extract_hud_status_parts(frame: dict[str, Any], coord: Any) -> dict[str, Any]:
     ext = frame.get("extensions") or {}
     protagonist_en = str(ext.get("protagonist") or "").title()
     protagonist_zh = _PROTAGONIST_ZH.get(protagonist_en, "")
     region = frame.get("region") or {}
     zone = region.get("zone_name") or region.get("sub_zone") or region.get("zone_id") or ""
+    zone_str = str(zone).strip() if isinstance(zone, str) else ""
     in_vehicle = ext.get("in_vehicle")
     locomotion = "驾驶中" if in_vehicle is True else ("步行" if in_vehicle is False else "")
     wanted = ext.get("wanted_level")
-    is_wanted = isinstance(wanted, int) and wanted > 0
+    valid_wanted = type(wanted) is int and 0 <= wanted <= 5
+    evasion_obj = coord.evasion if coord and getattr(coord, "evasion", None) else None
+    evasion_phase = str(evasion_obj.phase or "") if evasion_obj else ""
+    evasion_label = str(evasion_obj.phase_label or "").strip() if evasion_obj else ""
+    return {
+        "protagonist_en": protagonist_en,
+        "protagonist_zh": protagonist_zh,
+        "zone": zone_str,
+        "locomotion": locomotion,
+        "wanted": wanted if valid_wanted else None,
+        "evasion_phase": evasion_phase,
+        "evasion_label": evasion_label,
+    }
+
+
+def _build_hud_status_chips(frame: dict[str, Any], coord: Any) -> list[dict[str, Any]]:
+    parts = _extract_hud_status_parts(frame, coord)
+    chips: list[dict[str, Any]] = []
+    if parts["protagonist_zh"]:
+        chips.append({
+            "text": parts["protagonist_zh"],
+            "tone": parts["protagonist_en"].lower(),
+            "emphasis": True,
+        })
+    if parts["zone"]:
+        chips.append({
+            "text": parts["zone"],
+            "tone": "normal",
+        })
+    if parts["locomotion"]:
+        chips.append({
+            "text": parts["locomotion"],
+            "tone": "muted",
+        })
+    wanted = parts["wanted"]
+    if wanted is not None:
+        is_pulsing = wanted > 0 and parts["evasion_phase"] in ("police_searching", "breaking_los")
+        chips.append({
+            "text": f"{wanted}星",
+            "tone": "danger" if wanted > 0 else "muted",
+            "meter": {
+                "value": wanted,
+                "max": 5,
+                "filled": "★",
+                "empty": "☆",
+            },
+            "pulse": is_pulsing,
+        })
+        if wanted > 0 and parts["evasion_label"]:
+            chips.append({
+                "text": parts["evasion_label"],
+                "tone": "warning" if parts["evasion_phase"] in ("police_searching", "breaking_los") else "danger",
+            })
+    return chips
+
+
+def _build_hud_status_and_accent(frame: dict[str, Any], coord: Any) -> tuple[str, str]:
+    parts = _extract_hud_status_parts(frame, coord)
+    protagonist_en = parts["protagonist_en"]
+    protagonist_zh = parts["protagonist_zh"]
+    zone = parts["zone"]
+    locomotion = parts["locomotion"]
+    wanted = parts["wanted"]
+    is_wanted = wanted is not None and wanted > 0
     if is_wanted:
-        evasion_phase = coord.evasion.phase_label if coord and coord.evasion else ""
+        evasion_phase = parts["evasion_label"]
         wanted_txt = f"{wanted}星" + (f" · {evasion_phase}" if evasion_phase else "")
     elif wanted == 0:
         wanted_txt = "0星"
@@ -1155,7 +1238,9 @@ class Gta5Adapter(BaseGameAdapter):
             [self._source_session, self._attempt, script if active else None], separators=(",", ":"),
         )
         status_line, accent_key = _build_hud_status_and_accent(frame, coord)
+        status_chips = _build_hud_status_chips(frame, coord)
         frame["extensions"]["hud_status_line"] = status_line
+        frame["extensions"]["hud_status_chips"] = status_chips
         frame["extensions"]["hud_accent_key"] = accent_key
 
         # Update waypoint receipt state with strict (session, token) ownership before formatting nav text
@@ -1488,13 +1573,8 @@ class Gta5Adapter(BaseGameAdapter):
 
 
 def _default_source() -> Path:
-    filename = "gtav_ai_telemetry.json"
-    path = Path(tempfile.gettempdir()) / filename
-    if os.name == "nt" and not path.is_file():
-        user_temp = Path.home() / "AppData" / "Local" / "Temp" / filename
-        if user_temp.is_file():
-            return user_temp
-    return path
+    paths = bridge_file_candidates("gtav_ai_telemetry.json")
+    return next((path for path in paths if path.is_file()), paths[0])
 
 
 def _fresh_frame(raw: dict[str, Any] | None) -> bool:

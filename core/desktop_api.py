@@ -24,6 +24,13 @@ from core.companion_config import (
     recent_feedback,
 )
 from core.hotkeys import load_hotkey_bindings
+from core.hud_status import (
+    build_css_theme,
+    read_hud_status,
+    safe_css_color,
+    safe_dynamic_css_map,
+    serialize_chips_for_web,
+)
 from core.llm_client import (
     LlmConfig,
     load_llm_config,
@@ -193,6 +200,178 @@ def _daily_advice(persona_id: str, text: str) -> str:
     return prefix + clean
 
 
+def _compute_collection_progress(
+    pack: Any,
+    *,
+    contract: dict[str, Any],
+    status_ext_key: str,
+    live_frame: Any,
+    is_connected: bool,
+    is_replay: bool,
+    chapter: int | None,
+    ext: dict[str, Any],
+) -> dict[str, Any]:
+    """Compute trusted stage-scoped, category-grouped collection progress from loaded pack."""
+    if is_replay:
+        return {"state": "replay", "groups": []}
+    if live_frame is None or not is_connected:
+        return {"state": "offline", "groups": []}
+    if type(chapter) is not int:
+        return {"state": "unknown", "groups": []}
+    raw_ids = ext.get("collected_item_ids")
+    if not isinstance(raw_ids, list):
+        return {"state": "unknown", "groups": []}
+    complete_val = str(contract.get("complete_value") or "complete").strip()
+    partial_prefix = str(contract.get("partial_prefix") or "unknown:").strip()
+    group_map = contract.get("groups") if isinstance(contract.get("groups"), dict) else {}
+    raw_status = ext.get(status_ext_key) if status_ext_key else None
+    status = raw_status.strip() if isinstance(raw_status, str) else ""
+
+    failed_kinds: set[str] = set()
+    if status == complete_val:
+        state = "complete"
+    elif partial_prefix and status.startswith(partial_prefix):
+        raw_failed = [s.strip() for s in status[len(partial_prefix):].split(",") if s.strip()]
+        if not raw_failed or any(g not in group_map or not isinstance(group_map[g], list) for g in raw_failed):
+            return {"state": "unknown", "groups": []}
+        for g in raw_failed:
+            for k in group_map[g]:
+                if isinstance(k, str) and k.strip():
+                    failed_kinds.add(k.strip())
+        state = "partial"
+    else:
+        return {"state": "unknown", "groups": []}
+
+    by_kind: dict[str, set[str]] = {}
+    for poi in pack.pois:
+        if poi.chapter is None or poi.chapter > chapter:
+            continue
+        pid = str(getattr(poi, "poi_id", "") or "").strip()
+        kind = str(getattr(poi, "category", "") or "").strip()
+        if not pid or not kind:
+            continue
+        by_kind.setdefault(kind, set()).add(pid)
+
+    collected_set = {str(x).strip() for x in raw_ids if isinstance(x, str) and str(x).strip()}
+    kind_labels = getattr(pack.config, "collectible_kind_labels", None) or {}
+    configured_order = list(getattr(pack.config, "collectible_kinds", None) or [])
+    ordered_kinds = [k for k in configured_order if k in by_kind]
+    ordered_kinds.extend(k for k in by_kind if k not in ordered_kinds)
+
+    groups: list[dict[str, Any]] = []
+    done_total = 0
+    eligible_total = 0
+    for kind in ordered_kinds:
+        eligible_ids = by_kind[kind]
+        total = len(eligible_ids)
+        if total <= 0:
+            continue
+        label = str(kind_labels.get(kind) or kind)
+        eligible_total += total
+        if kind in failed_kinds:
+            groups.append({"label": label, "done": None, "total": total})
+        else:
+            done = len(eligible_ids & collected_set)
+            done_total += done
+            groups.append({"label": label, "done": done, "total": total})
+
+    if state == "complete":
+        return {
+            "state": "complete",
+            "done": done_total,
+            "total": eligible_total,
+            "groups": groups,
+        }
+    return {
+        "state": "partial",
+        "groups": groups,
+    }
+
+
+def _parse_int_range(value: Any, default: int, lo: int, hi: int) -> int:
+    if type(value) is int:
+        return max(lo, min(hi, value))
+    return default
+
+
+def _build_theme_preview(
+    gid: str,
+    manifest: dict[str, Any],
+    ui_theme: dict[str, Any],
+    desktop_meta: dict[str, Any],
+    sample: dict[str, Any],
+    accent_hex: str,
+    dyn_accents: dict[str, str],
+) -> dict[str, Any]:
+    palette = ui_theme.get("palette") if isinstance(ui_theme.get("palette"), dict) else {}
+    overlay_meta = ui_theme.get("overlay") if isinstance(ui_theme.get("overlay"), dict) else {}
+    hud_meta = manifest.get("hud") if isinstance(manifest.get("hud"), dict) else {}
+    flat_panel = bool(overlay_meta.get("flat_panel", False))
+    raw_accent_labels = desktop_meta.get("accent_labels")
+    accent_labels = {
+        str(k).strip(): str(v).strip()
+        for k, v in (raw_accent_labels.items() if isinstance(raw_accent_labels, dict) else ())
+        if isinstance(k, str) and k.strip() and isinstance(v, str) and v.strip()
+    }
+    sample_ext = (sample.get("extensions") or {}) if isinstance(sample, dict) else {}
+    sample_hints = sample_ext.get("replay_hints") if isinstance(sample_ext.get("replay_hints"), dict) else {}
+    tier_labels_raw = hud_meta.get("tier_labels") if isinstance(hud_meta.get("tier_labels"), dict) else {}
+    return {
+        "theme_id": str(ui_theme.get("theme_id") or gid),
+        "display_name": str(ui_theme.get("display_name") or manifest.get("display_name") or gid),
+        "style_preset": str(overlay_meta.get("style_preset") or ("flat_rail" if flat_panel else "default")),
+        "flat_panel": flat_panel,
+        "left_rail_px": _parse_int_range(overlay_meta.get("left_rail_px"), 0, 0, 12),
+        "top_accent_bar_px": _parse_int_range(overlay_meta.get("top_accent_bar_px"), 0 if flat_panel else 2, 0, 8),
+        "corner_radius_px": _parse_int_range(overlay_meta.get("corner_radius_px"), 0 if flat_panel else 4, 0, 20),
+        "badge_radius_px": _parse_int_range(overlay_meta.get("badge_radius_px"), 0 if flat_panel else 3, 0, 12),
+        "nav_radius_px": _parse_int_range(overlay_meta.get("nav_radius_px"), 0 if flat_panel else 4, 0, 12),
+        "selection_bg": safe_css_color(palette.get("selection_bg")),
+        "selection_fg": safe_css_color(palette.get("selection_fg")),
+        "accent": accent_hex,
+        "surface": safe_css_color(palette.get("surface")) or "rgba(26, 30, 38, 0.94)",
+        "background": safe_css_color(palette.get("background")) or "rgba(16, 18, 24, 0.88)",
+        "border": safe_css_color(palette.get("border")) or "#4B5565",
+        "text_primary": safe_css_color(palette.get("text_primary")) or "#F1F3F6",
+        "text_muted": safe_css_color(palette.get("text_muted")) or "#9AA4B2",
+        "warning": safe_css_color(palette.get("warning")) or "#F2B84B",
+        "danger": safe_css_color(palette.get("danger")) or "#EF5350",
+        "safe": safe_css_color(palette.get("safe")) or "#4FC3F7",
+        "dynamic_accents": dyn_accents,
+        "accent_labels": accent_labels,
+        "tier_labels": {
+            "direction": str(tier_labels_raw.get("direction") or "L1 · 方向"),
+            "approach": str(tier_labels_raw.get("approach") or "L2 · 思路"),
+            "walkthrough": str(tier_labels_raw.get("walkthrough") or "L3 · 步骤"),
+        },
+        "sample_title": str(sample_hints.get("title") or desktop_meta.get("title") or gid),
+        "sample_tiers": {
+            "direction": str(sample_hints.get("direction") or desktop_meta.get("description") or "仅提示大方向与当前目标。"),
+            "approach": str(sample_hints.get("approach") or "补充机制解法、弱点思路与风险避让。"),
+            "walkthrough": str(sample_hints.get("walkthrough") or "给出清晰步骤与位置指引。"),
+        },
+    }
+
+
+def _extract_wiki_shortcuts(desktop_meta: dict[str, Any]) -> list[dict[str, str]]:
+    """Validate and pass through up to 3 read-only wiki shortcut pairs."""
+    raw = desktop_meta.get("wiki_shortcuts")
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, str]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        label = str(item.get("label") or "").strip()
+        question = str(item.get("question") or "").strip()
+        if not label or not question or len(label) > 24 or len(question) > 120:
+            continue
+        out.append({"label": label, "question": question})
+        if len(out) >= 3:
+            break
+    return out
+
+
 def attach_desktop_api(
     app: web.Application,
     *,
@@ -214,9 +393,12 @@ def attach_desktop_api(
         "include_in_capture": False,
         "voice_enabled": True,
         "voice_state": "ready",
+        "voice_stage": None,
         "collectibles_visible": False,
         "tour_active": False,
         "bindings": load_hotkey_bindings().model_dump(mode="json"),
+        "hotkey_status": {},
+        "hotkey_aliases": {},
         "last_voice_metrics": {},
         "updated_at": 0.0,
     }
@@ -226,6 +408,15 @@ def attach_desktop_api(
             hud_state["hud_connected"]
             and time.monotonic() - hud_state["updated_at"] < 5.0
         )
+
+    def public_hud_state() -> dict[str, Any]:
+        connected = hud_connected()
+        out = {**hud_state, "hud_connected": connected}
+        if not connected:
+            out["voice_stage"] = None
+            out["voice_state"] = "offline"
+            out["hotkey_status"] = {}
+        return out
 
     # Background-cached Windows process snapshot (never blocks request loop).
     proc_cache: dict[str, Any] = {"ts": 0.0, "games": set()}
@@ -257,7 +448,9 @@ def attach_desktop_api(
             entry = catalog[gid]
             manifest = entry.get("manifest") or {}
             desktop_meta = manifest.get("desktop") or {}
-            palette = (entry.get("ui_theme") or {}).get("palette") or {}
+            ui_theme = entry.get("ui_theme") if isinstance(entry.get("ui_theme"), dict) else {}
+            palette = ui_theme.get("palette") if isinstance(ui_theme.get("palette"), dict) else {}
+            hud_opts = manifest.get("hud") if isinstance(manifest.get("hud"), dict) else {}
             folder = games_dir / gid
             cards, pois, chapters, sample = library(folder)
             conn_info = connected_map.get(gid) or {}
@@ -285,6 +478,9 @@ def attach_desktop_api(
 
             collected_count: int | None = None
             eligible_count: int | None = None
+            collection_info: dict[str, Any] | None = None
+            coll_contract = desktop_meta.get("collection_progress")
+            status_ext_key = str((manifest.get("hud") or {}).get("collection_status_extension") or "")
             try:
                 pack = agent.knowledge_engine.load_pack(gid)
                 if not live_frame or not region.get("zone_name"):
@@ -296,7 +492,21 @@ def attach_desktop_api(
                         )
                         or zone_name
                     )
-                if chapter is not None and isinstance(
+                if isinstance(coll_contract, dict) and coll_contract.get("identity") == "poi_id":
+                    collection_info = _compute_collection_progress(
+                        pack,
+                        contract=coll_contract,
+                        status_ext_key=status_ext_key,
+                        live_frame=live_frame,
+                        is_connected=is_connected,
+                        is_replay=is_replay,
+                        chapter=chapter,
+                        ext=ext,
+                    )
+                    if collection_info.get("state") == "complete":
+                        collected_count = collection_info.get("done")
+                        eligible_count = collection_info.get("total")
+                elif chapter is not None and isinstance(
                     ext.get("collected_item_ids"), list
                 ):
                     eligible = [
@@ -322,6 +532,11 @@ def attach_desktop_api(
             except Exception:
                 pass
 
+            required_files = (manifest.get("diagnostics") or {}).get("required_files")
+            has_loader_checks = isinstance(required_files, dict) and any(
+                bool(v) for v in required_files.values()
+            )
+
             cover_rel = None
             for ext_name in (".jpg", ".png", ".webp"):
                 candidate = ui_root / "assets" / f"cover_{gid}{ext_name}"
@@ -344,6 +559,49 @@ def attach_desktop_api(
             vitals = (frame_source or {}).get("vitals") or {}
             position = ((frame_source or {}).get("pose") or {}).get("position")
 
+            progress_payload: dict[str, Any] = {
+                "chapter": chapter,
+                "zone_name": zone_name,
+                "objective": objective,
+                "collected": collected_count,
+                "eligible": eligible_count,
+                "chapter_pct": (
+                    round(
+                        100
+                        * sum(x <= chapter for x in chapters)
+                        / len(chapters)
+                    )
+                    if isinstance(chapter, int) and chapters
+                    else None
+                ),
+            }
+            if collection_info is not None:
+                progress_payload["collection"] = collection_info
+
+            dyn_css_map = safe_dynamic_css_map(palette)
+            status_obj: dict[str, Any] | None = None
+            live_status_payload: dict[str, Any] | None = None
+            if live_frame is not None and is_connected:
+                live_exts = live_frame.extensions or {}
+                status_obj = read_hud_status(hud_opts, live_exts, dyn_css_map.keys())
+                web_chips = serialize_chips_for_web(status_obj["chips"], dyn_css_map)
+                if status_obj["line"] or web_chips:
+                    live_status_payload = {
+                        "line": status_obj["line"],
+                        "chips": web_chips,
+                    }
+            css_theme = build_css_theme(palette, status_obj)
+            static_accent = safe_css_color(palette.get("accent")) or "#FA7924"
+            theme_preview = _build_theme_preview(
+                gid,
+                manifest,
+                ui_theme,
+                desktop_meta,
+                sample,
+                static_accent,
+                dyn_css_map,
+            )
+
             result.append(
                 {
                     "game_id": gid,
@@ -355,13 +613,19 @@ def attach_desktop_api(
                     or "",
                     "engine": manifest.get("engine") or "",
                     "adapter_type": manifest.get("adapter_type") or "",
-                    "accent": palette.get("accent") or "#FA7924",
+                    "accent": static_accent,
+                    "theme": css_theme,
+                    "live_status": live_status_payload,
+                    "theme_preview": theme_preview,
                     "scene": desktop_meta.get("scene") or "forest",
                     "cover_url": cover_rel,
                     "cards_count": len(cards),
                     "pois_count": len(pois),
                     "chapters": chapters,
                     "has_frame": live_frame is not None and not is_replay,
+                    "is_replay": is_replay,
+                    "has_loader_checks": has_loader_checks,
+                    "wiki_shortcuts": _extract_wiki_shortcuts(desktop_meta),
                     "wiki_tips": [
                         {
                             "terms": tip.get("terms") or [],
@@ -370,27 +634,13 @@ def attach_desktop_api(
                         for tip in (sample.get("wiki_tips") or [])
                     ],
                     "quick_questions": _default_quick_questions(desktop_meta, sample),
+                    "question_pool": _question_pool(desktop_meta, sample),
                     "running": gid in running_set,
                     "connected": is_connected,
                     "hz": float(conn_info.get("hz") or 0.0) if is_connected else 0.0,
                     "last_seen_age_sec": conn_info.get("last_seen_age_sec"),
                     "capabilities": caps,
-                    "progress": {
-                        "chapter": chapter,
-                        "zone_name": zone_name,
-                        "objective": objective,
-                        "collected": collected_count,
-                        "eligible": eligible_count,
-                        "chapter_pct": (
-                            round(
-                                100
-                                * sum(x <= chapter for x in chapters)
-                                / len(chapters)
-                            )
-                            if isinstance(chapter, int) and chapters
-                            else 0
-                        ),
-                    },
+                    "progress": progress_payload,
                     "daily_advice": _daily_advice(companion.persona_id, raw_advice),
                     "telemetry_summary": {
                         "hp": vitals.get("health"),
@@ -403,7 +653,7 @@ def attach_desktop_api(
             )
         return result
 
-    def _default_quick_questions(
+    def _question_pool(
         desktop_meta: dict[str, Any], sample: dict[str, Any]
     ) -> list[str]:
         configured = [
@@ -412,10 +662,16 @@ def attach_desktop_api(
             if str(q).strip()
         ]
         if configured:
-            return configured[:3]
+            return list(dict.fromkeys(configured))
         tips = sample.get("wiki_tips") or []
-        out = [str((t.get("terms") or [""])[0]) for t in tips if t.get("terms")]
-        return [q for q in out if q][:3] or ["当前阶段我该优先做什么？"]
+        out = [str((t.get("terms") or [""])[0]).strip() for t in tips if t.get("terms")]
+        dedup = list(dict.fromkeys([q for q in out if q]))
+        return dedup or ["当前阶段我该优先做什么？"]
+
+    def _default_quick_questions(
+        desktop_meta: dict[str, Any], sample: dict[str, Any]
+    ) -> list[str]:
+        return _question_pool(desktop_meta, sample)[:3]
 
     async def handle_bootstrap(_request: web.Request) -> web.Response:
         catalog = discover_manifests(games_dir)
@@ -463,10 +719,7 @@ def attach_desktop_api(
                     "is_configured": agent.llm_client.is_configured,
                     "presets": PROVIDER_PRESETS,
                 },
-                "hud": {
-                    **hud_state,
-                    "hud_connected": hud_connected(),
-                },
+                "hud": public_hud_state(),
                 "health": health,
                 "community": _safe_load_community(),
                 "feedback": recent_feedback(),
@@ -489,10 +742,7 @@ def attach_desktop_api(
                     catalog, running_set, health, CompanionConfig.load()
                 ),
                 "health": health,
-                "hud": {
-                    **hud_state,
-                    "hud_connected": hud_connected(),
-                },
+                "hud": public_hud_state(),
             }
         )
 
@@ -507,6 +757,18 @@ def attach_desktop_api(
             payload["active_game_id"]
         ) not in discover_manifests(games_dir):
             return web.json_response({"error": "unknown_game"}, status=400)
+        if "voice_stage" in payload and payload["voice_stage"] not in (
+            None,
+            "opening",
+            "listening",
+            "thinking",
+            "playing",
+        ):
+            payload = {**payload, "voice_stage": None}
+        if "hotkey_status" in payload and not isinstance(payload["hotkey_status"], dict):
+            payload = {**payload, "hotkey_status": {}}
+        if "hotkey_aliases" in payload and not isinstance(payload["hotkey_aliases"], dict):
+            payload = {**payload, "hotkey_aliases": {}}
         hud_state.update({k: v for k, v in payload.items() if k in hud_state})
         hud_state["hud_connected"] = True
         hud_state["updated_at"] = time.monotonic()
@@ -571,7 +833,7 @@ def attach_desktop_api(
             hud_state["active_game_id"] = str(payload["game_id"])
         await state_hub.publish_desktop_event("desktop_command", payload)
         return web.json_response(
-            {"ok": True, "hud": {**hud_state, "hud_connected": hud_connected()}}
+            {"ok": True, "hud": public_hud_state()}
         )
 
     async def handle_save_companion(request: web.Request) -> web.Response:

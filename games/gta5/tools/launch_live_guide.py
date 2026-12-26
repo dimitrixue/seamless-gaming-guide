@@ -7,12 +7,17 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 import time
 from urllib.request import urlopen
 
 
 ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from core.file_bridge import bridge_file_candidates
+
+
 RUNTIME = ROOT / "data" / "runtime"
 SERVER = "http://127.0.0.1:17890"
 
@@ -86,11 +91,8 @@ def _run_guide(stack: ExitStack, cli: list[str], hud_args: list[str] | None) -> 
 
 
 def _has_fresh_legacy_telemetry(max_age_sec: float = 30.0) -> bool:
-    candidates = [Path(tempfile.gettempdir()) / "gtav_ai_telemetry.json"]
-    if os.name == "nt":
-        candidates.append(Path.home() / "AppData" / "Local" / "Temp" / "gtav_ai_telemetry.json")
     now = time.time()
-    for path in candidates:
+    for path in bridge_file_candidates("gtav_ai_telemetry.json"):
         try:
             if path.is_file() and (now - path.stat().st_mtime) <= max_age_sec:
                 return True
@@ -118,8 +120,6 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.diagnose:
-        if str(ROOT) not in sys.path:
-            sys.path.insert(0, str(ROOT))
         from core.screen_capture import diagnose_game_environment
 
         status = diagnose_game_environment("gta5", game_dir=args.game_dir, hub_health=_health())

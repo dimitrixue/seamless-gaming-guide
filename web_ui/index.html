@@ -48,11 +48,11 @@
       <div class="sidebar-footer">
         <div class="active-card" id="sidebar-active-card">
           <div class="active-card-top">
-            <span class="active-kicker">正在陪伴</span>
+            <span class="active-kicker" id="sidebar-active-kicker">当前选中</span>
             <span class="active-hz" id="sidebar-hz">0.0 Hz</span>
           </div>
           <div class="active-game-name" id="sidebar-game-name">加载中…</div>
-          <div class="active-shortcuts" id="sidebar-shortcuts">Alt+G 指引 · F1 说话</div>
+          <div class="active-shortcuts" id="sidebar-shortcuts">加载热键中…</div>
         </div>
         <div class="sidebar-foot-row">
           <span class="port-hint" id="sidebar-port">127.0.0.1:17890</span>
@@ -85,8 +85,8 @@
             <span class="switch-track"><span class="switch-knob"></span></span>
           </label>
 
-          <label class="switch-row" title="启停 F1 全双工实时语音副驾">
-            <span class="switch-label" id="label-voice-switch">F1 语音陪玩</span>
+          <label class="switch-row" title="启停全双工实时语音副驾">
+            <span class="switch-label" id="label-voice-switch">语音陪玩</span>
             <input type="checkbox" id="toggle-voice" checked />
             <span class="switch-track"><span class="switch-knob"></span></span>
           </label>
@@ -104,6 +104,7 @@
             <div class="home-top-grid">
               <!-- Companion Spotlight Card -->
               <div class="card hero-card">
+                <div class="hero-accent-bar" id="home-game-accent-bar" aria-hidden="true" hidden></div>
                 <div class="hero-greeting-row">
                   <img class="hero-mascot" src="/app/assets/mascot.png" alt="伙伴" />
                   <div>
@@ -112,22 +113,24 @@
                   </div>
                 </div>
 
-                <div class="hero-game-block">
+                <div class="hero-game-block" id="hero-game-block">
                   <div class="hero-game-title-row">
                     <h2 class="hero-game-title" id="home-game-title">—</h2>
                     <span class="status-badge" id="home-game-badge">样例预览</span>
                   </div>
                   <p class="hero-game-desc" id="home-game-desc">—</p>
+                  <div class="live-status-strip" id="home-live-status" aria-label="实时游戏状态" hidden></div>
+                  <div class="hero-wiki-shortcuts" id="home-wiki-shortcuts" aria-label="快捷攻略入口" hidden></div>
                 </div>
 
                 <div class="hero-actions">
                   <button class="btn primary" id="btn-home-guide">
                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.6l-4.7 1.8L12 16.2l-1.8-4.8-4.7-1.8 4.7-1.8z"/></svg>
-                    <span id="lbl-btn-guide">试试看指引 Alt+G</span>
+                    <span id="lbl-btn-guide">试试看指引</span>
                   </button>
                   <button class="btn" id="btn-home-compass">
                     <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
-                    <span id="lbl-btn-compass">打开收集罗盘 Alt+H</span>
+                    <span id="lbl-btn-compass">打开收集罗盘</span>
                   </button>
                 </div>
               </div>
@@ -139,12 +142,12 @@
                   <span class="meta-chip" id="diary-stage">待机中</span>
                 </div>
 
-                <div class="diary-progress-group">
+                <div class="diary-progress-group" id="diary-coverage-row">
                   <div class="prog-row">
                     <span class="prog-label" id="diary-zone">区域待同步</span>
-                    <span class="prog-val" id="diary-chapter-pct">—</span>
+                    <span class="prog-val" id="diary-chapter-pct">暂无章节进度</span>
                   </div>
-                  <div class="prog-track"><div class="prog-fill" id="diary-chapter-bar" style="width:0%"></div></div>
+                  <div class="prog-track" id="diary-chapter-track" hidden><div class="prog-fill" id="diary-chapter-bar" style="width:0%"></div></div>
                 </div>
 
                 <div class="diary-stats-row">
@@ -154,13 +157,18 @@
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-pois">0</span>
-                    <span class="mini-stat-lbl">3D 点位库</span>
+                    <span class="mini-stat-lbl">静态点位库</span>
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-collected">—</span>
-                    <span class="mini-stat-lbl">当前收集</span>
+                    <span class="mini-stat-lbl">已确认收集</span>
                   </div>
                 </div>
+
+                <details class="collection-details" id="diary-collection-details" hidden>
+                  <summary class="collection-summary" id="diary-collection-summary">分类型收集进度</summary>
+                  <div class="collection-groups" id="diary-collection-groups"></div>
+                </details>
 
                 <div class="advice-callout" id="diary-advice">
                   点选下方任意游戏卡片，就能查看对应进度与防剧透建议。
@@ -179,10 +187,55 @@
                 <h2 class="section-title">我的游戏库</h2>
                 <p class="section-sub">点击卡片立刻切换当前陪伴游戏与真实悬浮 HUD 主题；实机启动游戏后自动接管</p>
               </div>
-              <span class="hint-kbd">F2 收起提示 · F10 显隐悬浮窗</span>
+              <span class="hint-kbd" id="home-hint-kbd">收起提示 · 显隐悬浮窗</span>
             </div>
 
             <div class="games-grid" id="games-grid"></div>
+
+            <!-- Interactive Offline HUD Skin & L1-L3 Tier Mini-Previewer -->
+            <div class="card hud-preview-card" id="hud-preview-section">
+              <div class="hud-preview-left">
+                <div class="card-head compact">
+                  <div>
+                    <h3 id="hpv-heading">HUD 皮肤与三层交互预览</h3>
+                    <p class="section-sub" id="hpv-sub">基于当前游戏 ui_theme.json 实时渲染 · 离线点击体验语义色与渐进防剧透</p>
+                  </div>
+                  <span class="meta-chip" id="hpv-source-chip">离线样例预览</span>
+                </div>
+
+                <div class="hpv-controls">
+                  <div class="hpv-control-row">
+                    <span class="hpv-control-lbl">动态语义色</span>
+                    <div class="pill-group" id="hpv-accent-swatches"></div>
+                  </div>
+                  <div class="hpv-control-row">
+                    <span class="hpv-control-lbl">渐进提示层</span>
+                    <div class="segmented" id="hpv-tier-seg">
+                      <button type="button" class="seg-btn active" data-tier="direction">L1</button>
+                      <button type="button" class="seg-btn" data-tier="approach">L2</button>
+                      <button type="button" class="seg-btn" data-tier="walkthrough">L3</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hud-preview-stage">
+                <div class="hud-mock" id="hud-mock">
+                  <div class="hud-mock-rail" id="hud-mock-rail" aria-hidden="true"></div>
+                  <div class="hud-mock-topbar" id="hud-mock-topbar" aria-hidden="true"></div>
+                  <div class="hud-mock-head">
+                    <span class="hud-mock-game" id="hud-mock-game">—</span>
+                    <span class="hud-mock-zone" id="hud-mock-zone">—</span>
+                    <span class="hud-mock-spacer"></span>
+                    <span class="hud-mock-tier" id="hud-mock-tier">L1</span>
+                  </div>
+                  <div class="hud-mock-status" id="hud-mock-status"></div>
+                  <div class="hud-mock-title" id="hud-mock-title">—</div>
+                  <div class="hud-mock-body" id="hud-mock-body">—</div>
+                  <div class="hud-mock-foot" id="hud-mock-foot"></div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <!-- ==================== PAGE 2: WIKI CHAT ==================== -->
@@ -191,7 +244,7 @@
               <div class="wiki-toolbar">
                 <div class="pill-group" id="wiki-game-pills"></div>
                 <div class="wiki-toolbar-right">
-                  <label class="switch-row" id="wiki-spoiler-wrap" title="开启后自动按当前游戏存档进度屏蔽后续剧透；关闭可自由查询全百科">
+                  <label class="switch-row" id="wiki-spoiler-wrap" title="开启后按可用阶段限制剧透；关闭可自由查询全百科">
                     <svg class="btn-icon accent" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
                     <span class="switch-label" id="wiki-spoiler-label">防剧透保护</span>
                     <input type="checkbox" id="toggle-wiki-spoiler" checked />
@@ -203,9 +256,19 @@
               <div class="wiki-messages" id="wiki-messages"></div>
 
               <div class="wiki-composer-wrap">
-                <div class="quick-chips" id="wiki-quick-chips"></div>
+                <div class="quick-chips-bar">
+                  <div class="quick-chips" id="wiki-quick-chips"></div>
+                  <button type="button" class="chip-btn rotate-btn" id="btn-wiki-rotate" title="换一批推荐问题" hidden>换一批</button>
+                </div>
+                <div class="wiki-draft-banner" id="wiki-draft-banner" hidden>
+                  <span id="wiki-draft-text">输入框已有草稿，是否替换为快捷问题？</span>
+                  <div class="wiki-draft-actions">
+                    <button type="button" class="btn small primary" id="btn-wiki-replace-draft">替换</button>
+                    <button type="button" class="btn small" id="btn-wiki-keep-draft">保留草稿</button>
+                  </div>
+                </div>
                 <form class="composer-box" id="wiki-form">
-                  <input type="text" id="wiki-input" placeholder="不用进游戏也能直接问：例如「村庄广场电锯怎么打？」" autocomplete="off" />
+                  <input type="text" id="wiki-input" placeholder="不用进游戏也能直接问：输入玩法、任务或收集问题…" autocomplete="off" />
                   <button type="submit" class="send-btn" id="wiki-send-btn" aria-label="发送问题">
                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                   </button>
@@ -219,7 +282,7 @@
             <div class="page-intro-bar">
               <div>
                 <h2 class="section-title">定制你的专属引路人</h2>
-                <p class="section-sub">这里的性格、称呼与音色会真实注入桌面百科和游戏内 F1 实时语音对话</p>
+                <p class="section-sub">这里的性格、称呼与音色会真实注入桌面百科和游戏内实时语音对话</p>
               </div>
               <button class="btn primary" id="btn-save-persona">保存并立即生效</button>
             </div>
@@ -436,9 +499,10 @@
                   <h3>运行详情与自检</h3>
                   <button class="btn" id="btn-run-selfcheck">运行自检</button>
                 </div>
+                <p id="mon-summary" class="muted-note"></p>
+                <div class="mon-status-strip" id="mon-status-strip"></div>
                 <div class="check-list" id="selfcheck-list">
-                  <p id="mon-summary" class="muted-note"></p>
-                <p class="muted-note">点击「运行自检」核验本地网关、4 款游戏插件、离线中文 ASR 模型、API 状态与悬浮窗连接。</p>
+                  <p class="muted-note">点击「运行自检」核验本地网关、游戏插件、离线中文 ASR 模型、API 状态与悬浮窗连接。</p>
                 </div>
               </div>
             </div>
@@ -462,13 +526,13 @@
                 </div>
                 <div class="card tut-card">
                   <span class="tut-num">02</span>
-                  <h4>Alt+G 三层防剧透</h4>
-                  <p>卡关时连按 <code>Alt+G</code>：第 1 次仅指方向，第 2 次给思路，第 3 次才给详细步骤，本地 0ms 响应不跳屏。</p>
+                  <h4 id="tut-guide-title">三层防剧透指引</h4>
+                  <p id="tut-guide-desc">卡关时连按指引键：第 1 次仅指方向，第 2 次给思路，第 3 次才给详细步骤，本地 0ms 响应不跳屏。</p>
                 </div>
                 <div class="card tut-card">
                   <span class="tut-num">03</span>
-                  <h4>F1 边玩边问，游戏自动压音</h4>
-                  <p>按住 <code>F1</code> 直接开口问（AI 知道你手上的武器、当前区域和收集情况），说完自动压低游戏音量语音回答，<code>F2</code> 淡出。</p>
+                  <h4 id="tut-voice-title">边玩边问，游戏自动压音</h4>
+                  <p id="tut-voice-desc">按住语音键直接开口问（结合当前上下文实时回答），说完自动压低游戏音量语音回复，淡出键可收起并取消播报。</p>
                 </div>
                 <div class="card tut-card">
                   <span class="tut-num">04</span>

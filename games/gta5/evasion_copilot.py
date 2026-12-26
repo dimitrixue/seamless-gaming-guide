@@ -17,13 +17,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
 import math
-import os
 from pathlib import Path
 import re
 import tempfile
 import time
 from typing import Any, Literal
 from uuid import uuid4
+
+from core.file_bridge import bridge_temp_dir
 
 from .wanted_knowledge import live_wanted_tip
 
@@ -1124,7 +1125,8 @@ def request_mission_evasion_waypoint(
     if not _HEX32_SESSION_RE.fullmatch(session):
         raise ValueError("Invalid waypoint session")
     token = uuid4().hex
-    destination = (waypoint_dir or Path(tempfile.gettempdir())) / f"sgg-waypoint-{session}.json"
+    directory = waypoint_dir if waypoint_dir is not None else bridge_temp_dir(tempfile.gettempdir())
+    destination = directory / f"sgg-waypoint-{session}.json"
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp = destination.with_suffix(f".{token}.tmp")
     payload = {
@@ -1493,11 +1495,7 @@ def build_clear_command_payload(notification: str = "") -> dict[str, Any]:
 
 
 def gtav_commands_path() -> Path:
-    if __package__:
-        from .capture_and_telemetry import telemetry_path
-    else:
-        from capture_and_telemetry import telemetry_path
-    return telemetry_path().with_name("gtav_ai_commands.json")
+    return bridge_temp_dir(tempfile.gettempdir()) / "gtav_ai_commands.json"
 
 
 def write_gtav_commands_file(

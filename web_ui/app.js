@@ -13,18 +13,22 @@
   const VOICE_LABELS = {
     ready: "语音就绪",
     local_fallback: "离线语音兜底",
-    listening: "正在听你说…",
-    answering: "正在回答…",
+    opening: "准备中",
+    listening: "正在听",
+    thinking: "生成中",
+    playing: "播报中",
+    answering: "生成中",
     loading: "识别模型加载中",
     asr_unavailable: "离线识别未就绪",
     off: "语音已关闭",
+    offline: "等待连接",
   };
 
   const HOTKEY_LABELS = [
     ["progressive_guide", "逐层展开防剧透提示（L1→L2→L3）"],
     ["toggle_collectibles", "开关 3D 收集罗盘"],
     ["voice_assistant", "按住开口说话（全双工语音副驾）"],
-    ["fade_hint", "丝滑淡出文字提示"],
+    ["fade_hint", "渐隐主提示（取消当前播报）"],
     ["screen_analyze", "按需单帧看图分析（VLM）"],
     ["quick_ask", "文字快速提问与纠偏"],
     ["toggle_hud", "强制隐藏或显示悬浮窗"],
@@ -38,9 +42,18 @@
     wikiSpoilerFree: true,
     wikiHistory: {},
     wikiQueues: {},
+    wikiPoolCursor: {},
     wikiAskedRaw: {},
     wikiPending: {},
     wikiFreshChip: {},
+    wikiPendingDraft: null,
+    diaryDetailsOpen: false,
+    previewAccentKey: {},
+    previewTier: {},
+    liveStatusSig: "",
+    pollOffline: false,
+    lastGamesSig: "",
+    lastShortcutsSig: "",
     workshopTab: "community",
     workshopCat: "all",
     workshopQuery: "",
@@ -50,6 +63,168 @@
     ws: null,
     toastTimer: null,
   };
+
+  const GAME_CSS_PROP_MAP = [
+    ["signal", "--game-signal"],
+    ["accent", "--game-accent"],
+    ["background", "--game-bg"],
+    ["surface", "--game-surface"],
+    ["border", "--game-border"],
+    ["text_primary", "--game-text"],
+    ["text_muted", "--game-muted"],
+    ["on_accent", "--game-on-accent"],
+    ["warning", "--game-warning"],
+    ["danger", "--game-danger"],
+    ["safe", "--game-safe"],
+  ];
+
+  function safeAccentColor(val) {
+    const s = String(val || "").trim();
+    return /^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:\d+(?:\.\d+)?|\.\d+))?\s*\))$/.test(s) ? s : "";
+  }
+
+  function applyGameCssVars(el, themeObj) {
+    if (!el) return;
+    const t = themeObj && typeof themeObj === "object" ? themeObj : null;
+    for (const [key, cssVar] of GAME_CSS_PROP_MAP) {
+      const val = t && typeof t[key] === "string" && t[key].trim() ? safeAccentColor(t[key].trim()) : "";
+      if (val) {
+        el.style.setProperty(cssVar, val);
+      } else {
+        el.style.removeProperty(cssVar);
+      }
+    }
+  }
+
+  function formatWeapon(weapon) {
+    if (typeof weapon === "string") {
+      const cleaned = weapon.trim();
+      return cleaned || "未上报";
+    }
+    if (!weapon || typeof weapon !== "object" || Array.isArray(weapon)) {
+      return "未上报";
+    }
+    const name = typeof weapon.name === "string" ? weapon.name.trim() : "";
+    if (!name) return "未上报";
+    const hasLoaded = typeof weapon.ammo_loaded === "number" && Number.isFinite(weapon.ammo_loaded);
+    const hasTotal = typeof weapon.ammo_total === "number" && Number.isFinite(weapon.ammo_total);
+    if (hasLoaded && hasTotal) return `${name} (${weapon.ammo_loaded}/${weapon.ammo_total})`;
+    if (hasLoaded) return `${name} (弹匣 ${weapon.ammo_loaded})`;
+    if (hasTotal) return `${name} (总计 ${weapon.ammo_total})`;
+    return name;
+  }
+
+  function formatPosition(pos) {
+    if (!pos || typeof pos !== "object") return "未上报";
+    const vals = ["x", "y", "z"].map((k) => {
+      const v = pos[k];
+      return typeof v === "number" && Number.isFinite(v) ? v.toFixed(1) : null;
+    });
+    if (vals.every((v) => v === null)) return "未上报";
+    return vals.map((v) => (v === null ? "—" : v)).join(", ");
+  }
+
+  function renderHotkeySpans(bindings) {
+    const b = bindings || {};
+    const defaults = {
+      progressive_guide: "指引键",
+      toggle_collectibles: "罗盘键",
+      voice_assistant: "语音键",
+      fade_hint: "收起键",
+      toggle_hud: "显隐键",
+    };
+    document.querySelectorAll("[data-hotkey]").forEach((el) => {
+      const key = el.dataset.hotkey;
+      const bound = typeof b[key] === "string" && b[key].trim() ? b[key].trim() : "";
+      el.textContent = bound || defaults[key] || "";
+    });
+  }
+
+  function renderLiveStatusStrip(container, game) {
+    if (!container) return;
+    const ls = !state.pollOffline && game && game.connected ? game.live_status : null;
+    const chips = ls && Array.isArray(ls.chips) ? ls.chips : [];
+    const line = ls && typeof ls.line === "string" && ls.line.trim() ? ls.line.trim() : "";
+    if (!chips.length && !line) {
+      if (state.liveStatusSig !== "") {
+        container.textContent = "";
+        container.hidden = true;
+        state.liveStatusSig = "";
+      } else {
+        container.hidden = true;
+      }
+      return;
+    }
+    const sig = JSON.stringify({ gid: game.game_id, chips, line });
+    if (sig === state.liveStatusSig) {
+      container.hidden = false;
+      return;
+    }
+    state.liveStatusSig = sig;
+    container.textContent = "";
+    if (chips.length) {
+      chips.forEach((chip) => {
+        if (!chip || typeof chip.text !== "string" || !chip.text.trim()) return;
+        const el = document.createElement("span");
+        const tone = typeof chip.tone === "string" ? chip.tone : "normal";
+        el.className = "live-chip tone-" + tone;
+        if (chip.emphasis === true) el.classList.add("is-emphasis");
+        if (chip.pulse === true) el.classList.add("is-pulse");
+        const safeChipCol = typeof chip.color === "string" ? safeAccentColor(chip.color) : "";
+        if (safeChipCol) {
+          el.style.setProperty("--chip-color", safeChipCol);
+          el.classList.add("has-color");
+        }
+        const m = chip.meter;
+        if (
+          m &&
+          Number.isInteger(m.value) &&
+          Number.isInteger(m.max) &&
+          m.max >= 1 &&
+          m.max <= 10 &&
+          m.value >= 0 &&
+          m.value <= m.max &&
+          typeof m.filled === "string" &&
+          m.filled.length === 1 &&
+          typeof m.empty === "string" &&
+          m.empty.length === 1
+        ) {
+          el.textContent = m.filled.repeat(m.value) + m.empty.repeat(m.max - m.value);
+          el.setAttribute("aria-label", chip.text);
+          el.title = chip.text;
+          el.classList.add("is-meter");
+        } else {
+          el.textContent = chip.text;
+        }
+        container.appendChild(el);
+      });
+    } else {
+      const el = document.createElement("span");
+      el.className = "live-chip tone-muted";
+      el.textContent = line;
+      container.appendChild(el);
+    }
+    container.hidden = false;
+  }
+
+  function hotkeyRegBadge(actionKey, hud) {
+    if (!hud || !hud.hud_connected) return { text: "未验证", cls: "unknown" };
+    const statusMap = hud.hotkey_status;
+    if (!statusMap || typeof statusMap !== "object" || !(actionKey in statusMap)) {
+      return { text: "未验证", cls: "unknown" };
+    }
+    const val = statusMap[actionKey];
+    if (val === null) return { text: "已注册", cls: "ok" };
+    if (val === "raw_input") return { text: "物理键", cls: "ok" };
+    if (val === "disabled") return { text: "已停用", cls: "muted" };
+    if (val === "non_windows_platform" || val === "native_hotkeys_disabled") {
+      return { text: "未验证", cls: "unknown" };
+    }
+    if (typeof val === "string" && val.startsWith("fallback_polling")) {
+      return { text: "轮询兜底", cls: "warn" };
+    }
+    return { text: "注册异常", cls: "warn" };
+  }
 
   // Interpolated values always represent text, including quoted attribute values.
   function html(parts, ...values) {
@@ -190,13 +365,17 @@
     const game = currentGame();
     const b = hud.bindings || {};
     const anyLive = state.data.games.some((g) => g.connected);
+    const activeLive = !!(game && game.connected);
+    const guideKey = b.progressive_guide || "Alt+G";
+    const voiceKey = b.voice_assistant || "F1";
 
     $("sidebar-status-text").textContent = anyLive ? "实机陪伴中" : "随时待命";
+    $("sidebar-active-kicker").textContent = activeLive ? "正在陪伴" : "当前选中";
     $("sidebar-game-name").textContent = game ? game.title : "等待游戏";
     $("sidebar-hz").textContent = `${(game ? game.hz : 0).toFixed(1)} Hz`;
     $("sidebar-shortcuts").textContent = hud.voice_enabled
-      ? `${b.progressive_guide || "Alt+G"} 指引 · ${b.voice_assistant || "F1"} 说话`
-      : `${b.progressive_guide || "Alt+G"} 指引 · 语音已关`;
+      ? `${guideKey} 指引 · ${voiceKey} 说话`
+      : `${guideKey} 指引 · 语音已关`;
 
     const hudPill = $("topbar-hud-pill");
     hudPill.textContent = hud.hud_connected ? "悬浮 HUD 已同步" : "桌面预览模式";
@@ -208,8 +387,117 @@
     $("toggle-always-on").checked = !!hud.always_on;
     $("toggle-capture").checked = !!hud.include_in_capture;
     $("toggle-voice").checked = !!hud.voice_enabled;
-    $("label-voice-switch").textContent = `${b.voice_assistant || "F1"} 语音陪玩`;
-    $("topbar-voice-state").textContent = hud.hud_connected ? (VOICE_LABELS[hud.voice_state] || "语音就绪") : "等待连接";
+    $("label-voice-switch").textContent = `${voiceKey} 语音陪玩`;
+    const activeVoiceKey = hud.voice_stage && VOICE_LABELS[hud.voice_stage] ? hud.voice_stage : hud.voice_state;
+    $("topbar-voice-state").textContent = hud.hud_connected
+      ? (VOICE_LABELS[activeVoiceKey] || "语音就绪")
+      : "等待连接";
+    renderHotkeySpans(b);
+    renderHotkeys();
+  }
+
+  /* ==================== RENDER: HUD MINI-PREVIEWER ==================== */
+  function renderHudPreview(game) {
+    const mock = $("hud-mock");
+    if (!mock || !game) return;
+    const tp = game.theme_preview || {};
+    const gid = game.game_id;
+    const dyn = tp.dynamic_accents && typeof tp.dynamic_accents === "object" ? tp.dynamic_accents : {};
+    const labels = tp.accent_labels && typeof tp.accent_labels === "object" ? tp.accent_labels : {};
+    const dynKeys = Object.keys(dyn);
+    const chosenKey =
+      state.previewAccentKey[gid] && dyn[state.previewAccentKey[gid]]
+        ? state.previewAccentKey[gid]
+        : dynKeys[0] || "__base__";
+    const activeAccent =
+      safeAccentColor(chosenKey === "__base__" ? tp.accent || game.accent : dyn[chosenKey]) || "#FA7924";
+    const tier = state.previewTier[gid] || "direction";
+    const flatPanel = !!tp.flat_panel;
+    const railPx = Number.isInteger(tp.left_rail_px) ? tp.left_rail_px : 0;
+    const topBarPx = Number.isInteger(tp.top_accent_bar_px) ? tp.top_accent_bar_px : (flatPanel ? 0 : 2);
+    const radiusPx = Number.isInteger(tp.corner_radius_px) ? tp.corner_radius_px : (flatPanel ? 0 : 4);
+    const badgeRadiusPx = Number.isInteger(tp.badge_radius_px) ? tp.badge_radius_px : (flatPanel ? 0 : 3);
+    const selBg = safeAccentColor(tp.selection_bg);
+    const selFg = safeAccentColor(tp.selection_fg);
+
+    mock.className = "hud-mock" + (flatPanel ? " is-flat" : "") + (railPx > 0 ? " has-rail" : "");
+    mock.style.setProperty("--mock-accent", activeAccent);
+    mock.style.setProperty("--mock-bg", safeAccentColor(tp.surface) || safeAccentColor(tp.background) || "rgba(16, 18, 24, 0.90)");
+    mock.style.setProperty("--mock-border", safeAccentColor(tp.border) || "rgba(104, 122, 148, 0.5)");
+    mock.style.setProperty("--mock-text", safeAccentColor(tp.text_primary) || "#F5F7FA");
+    mock.style.setProperty("--mock-muted", safeAccentColor(tp.text_muted) || "#9AA8BA");
+    mock.style.setProperty("--mock-radius", `${radiusPx}px`);
+    mock.style.setProperty("--mock-badge-radius", `${badgeRadiusPx}px`);
+    mock.style.setProperty("--mock-rail-w", `${railPx}px`);
+    mock.style.setProperty("--mock-topbar-h", `${topBarPx}px`);
+    mock.style.setProperty("--mock-tier-bg", selBg || activeAccent);
+    mock.style.setProperty("--mock-tier-fg", selFg || "#0B0F14");
+
+    const chip = $("hpv-source-chip");
+    if (chip) {
+      chip.textContent = game.connected ? "实机已连接 · 皮肤预览" : "离线样例预览";
+      chip.className = "meta-chip " + (game.connected ? "green" : "");
+    }
+    const swatches = $("hpv-accent-swatches");
+    if (swatches) {
+      swatches.innerHTML = "";
+      const entries = dynKeys.length
+        ? dynKeys.map((k) => [k, labels[k] || k, safeAccentColor(dyn[k]) || activeAccent])
+        : [["__base__", "默认主色", safeAccentColor(tp.accent || game.accent) || "#FA7924"]];
+      entries.forEach(([key, lbl, color]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hpv-swatch" + (key === chosenKey ? " active" : "");
+        btn.style.setProperty("--swatch-color", color);
+        const dot = document.createElement("i");
+        const txt = document.createElement("span");
+        txt.textContent = lbl;
+        btn.appendChild(dot);
+        btn.appendChild(txt);
+        btn.addEventListener("click", () => {
+          state.previewAccentKey[gid] = key;
+          renderHudPreview(game);
+        });
+        swatches.appendChild(btn);
+      });
+    }
+    document.querySelectorAll("#hpv-tier-seg .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tier === tier);
+    });
+
+    const tierLabels = tp.tier_labels || {};
+    $("hud-mock-game").textContent = game.title;
+    $("hud-mock-zone").textContent = (game.progress && game.progress.zone_name) || "区域预览";
+    $("hud-mock-tier").textContent = tierLabels[tier] || (tier === "walkthrough" ? "L3 · 步骤" : tier === "approach" ? "L2 · 思路" : "L1 · 方向");
+    const statusEl = $("hud-mock-status");
+    if (statusEl) {
+      const ls = !state.pollOffline && game.connected ? game.live_status : null;
+      const liveChips = ls && Array.isArray(ls.chips) ? ls.chips : [];
+      if (liveChips.length) {
+        statusEl.textContent = liveChips.map((c) => c.text).join("  ·  ");
+      } else {
+        const swLbl = labels[chosenKey] || (chosenKey === "__base__" ? "默认" : chosenKey);
+        const styleTag = railPx > 0 ? `${railPx}px 左信号轨` : `顶光 ${topBarPx}px`;
+        statusEl.textContent = `● ${swLbl} · ${styleTag} · 圆角 ${radiusPx}px`;
+      }
+    }
+    $("hud-mock-title").textContent = tp.sample_title || game.title;
+    const sampleTiers = tp.sample_tiers || {};
+    $("hud-mock-body").textContent = sampleTiers[tier] || game.description || "切换上方层数可体验零剧透渐进引导。";
+    const foot = $("hud-mock-foot");
+    if (foot) {
+      const b = (state.data && state.data.hud && state.data.hud.bindings) || {};
+      foot.innerHTML = "";
+      [
+        [b.progressive_guide || "Alt+G", "下一层"],
+        [b.toggle_collectibles || "Alt+H", "辅助面板"],
+        [b.fade_hint || "F2", "渐隐"],
+      ].forEach(([k, lbl]) => {
+        const wrap = document.createElement("span");
+        wrap.textContent = `${k} ${lbl}`;
+        foot.appendChild(wrap);
+      });
+    }
   }
 
   /* ==================== RENDER: PAGE 1 HOME ==================== */
@@ -226,9 +514,45 @@
     $("home-greeting").textContent = `嗨，我是${comp.partner_name}。${persona ? persona.greeting : ""}`;
     $("home-persona-meta").textContent = `${persona ? persona.name : "暖心老友"} · ${modeLabel}`;
 
+    const homeSection = document.querySelector('section.page[data-page="home"]');
+    const heroBlock = $("hero-game-block");
     if (game) {
+      const gameTheme = !state.pollOffline ? (game.theme || { accent: game.accent, signal: game.accent }) : null;
+      applyGameCssVars(homeSection, gameTheme);
+      applyGameCssVars(heroBlock, gameTheme);
       $("home-game-title").textContent = game.title;
       $("home-game-desc").textContent = game.description || game.engine;
+
+      const accentBar = $("home-game-accent-bar");
+      if (accentBar) accentBar.hidden = true;
+
+      renderLiveStatusStrip($("home-live-status"), game);
+
+      const scWrap = $("home-wiki-shortcuts");
+      if (scWrap) {
+        const shortcuts = Array.isArray(game.wiki_shortcuts) ? game.wiki_shortcuts.slice(0, 3) : [];
+        const scSig = `${game.game_id}:${shortcuts.map((sc) => `${sc.label}=${sc.question}`).join("|")}`;
+        if (shortcuts.length) {
+          if (scSig !== state.lastShortcutsSig) {
+            state.lastShortcutsSig = scSig;
+            scWrap.innerHTML = "";
+            shortcuts.forEach((sc) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "wiki-shortcut-btn";
+              btn.textContent = String(sc.label || "");
+              btn.title = String(sc.question || "");
+              btn.addEventListener("click", () => openWikiShortcut(game.game_id, sc));
+              scWrap.appendChild(btn);
+            });
+          }
+          scWrap.hidden = false;
+        } else {
+          state.lastShortcutsSig = "";
+          scWrap.innerHTML = "";
+          scWrap.hidden = true;
+        }
+      }
 
       const badge = $("home-game-badge");
       if (game.connected) {
@@ -244,21 +568,100 @@
 
       $("lbl-btn-guide").textContent = `试试看指引 ${b.progressive_guide || "Alt+G"}`;
       $("lbl-btn-compass").textContent = `${hud.collectibles_visible ? "收起" : "打开"}收集罗盘 ${b.toggle_collectibles || "Alt+H"}`;
+      const hintKbd = $("home-hint-kbd");
+      if (hintKbd) {
+        hintKbd.textContent = `${b.fade_hint || "F2"} 收起提示 · ${b.toggle_hud || "F10"} 显隐悬浮窗`;
+      }
 
-      // Diary Card
+      // Diary Card (honest chapter progress: 0% shown as 0%, null hidden as 暂无章节进度)
       const p = game.progress || {};
       $("diary-stage").textContent = p.chapter != null ? `第 ${p.chapter} 阶段` : "自由探索";
       $("diary-zone").textContent = p.zone_name || "待机预览";
-      $("diary-chapter-pct").textContent = p.chapter_pct ? `${p.chapter_pct}% 进度` : "已就绪";
-      $("diary-chapter-bar").style.width = `${Math.max(8, p.chapter_pct || 12)}%`;
+      const trackEl = $("diary-chapter-track");
+      const hasChapterPct =
+        Number.isInteger(p.chapter) &&
+        Array.isArray(game.chapters) &&
+        game.chapters.length > 0 &&
+        p.chapter_pct != null &&
+        Number.isFinite(Number(p.chapter_pct));
+      if (hasChapterPct) {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(p.chapter_pct))));
+        $("diary-chapter-pct").textContent = `${pct}% 进度`;
+        $("diary-chapter-bar").style.width = `${pct}%`;
+        if (trackEl) trackEl.hidden = false;
+      } else {
+        $("diary-chapter-pct").textContent = "暂无章节进度";
+        $("diary-chapter-bar").style.width = "0%";
+        if (trackEl) trackEl.hidden = true;
+      }
       $("diary-cards").textContent = String(game.cards_count || 0);
       $("diary-pois").textContent = String(game.pois_count || 0);
-      $("diary-collected").textContent =
-        p.collected != null && p.eligible ? `${p.collected}/${p.eligible}` : "待同步";
+
+      const detailsEl = $("diary-collection-details");
+      const summaryEl = $("diary-collection-summary");
+      const groupsEl = $("diary-collection-groups");
+      const coll = p.collection;
+      if (coll && typeof coll === "object") {
+        const groups = Array.isArray(coll.groups) ? coll.groups : [];
+        if (coll.state === "complete" && coll.done != null && coll.total != null) {
+          $("diary-collected").textContent = `${coll.done}/${coll.total}`;
+          summaryEl.textContent = `当前阶段已确认 ${coll.done}/${coll.total}（分类明细）`;
+        } else if (coll.state === "partial") {
+          $("diary-collected").textContent = "部分可核验";
+          summaryEl.textContent = "部分可核验 · 缺失项不算零";
+        } else if (coll.state === "replay") {
+          $("diary-collected").textContent = "回放样例";
+          summaryEl.textContent = "回放样例 · 不计入实时进度";
+        } else if (coll.state === "offline") {
+          $("diary-collected").textContent = "未连接";
+          summaryEl.textContent = "未连接 · 无实时进度";
+        } else {
+          $("diary-collected").textContent = "待核验";
+          summaryEl.textContent = "读取等待或阶段未知";
+        }
+        if (groups.length) {
+          detailsEl.hidden = false;
+          detailsEl.open = !!state.diaryDetailsOpen;
+          groupsEl.innerHTML = groups.map((grp) => {
+            const total = Number(grp.total) || 0;
+            const hasDone = grp.done != null && Number.isFinite(Number(grp.done));
+            const done = hasDone ? Math.max(0, Number(grp.done)) : 0;
+            const pct = hasDone && total > 0 ? Math.max(0, Math.min(100, Math.round((100 * done) / total))) : 0;
+            const valText = hasDone ? `${done}/${total}` : `未知/${total}`;
+            const cls = hasDone ? "coll-group" : "coll-group is-unknown";
+            return html`
+              <div class="${cls}">
+                <div class="coll-group-row">
+                  <span class="coll-group-lbl">${grp.label}</span>
+                  <span class="coll-group-val">${valText}</span>
+                </div>
+                <div class="coll-group-track"><div class="coll-group-fill" style="width:${pct}%"></div></div>
+              </div>`;
+          }).join("");
+        } else {
+          detailsEl.hidden = true;
+          groupsEl.innerHTML = "";
+        }
+      } else {
+        detailsEl.hidden = true;
+        groupsEl.innerHTML = "";
+        $("diary-collected").textContent =
+          p.collected != null && p.eligible ? `${p.collected}/${p.eligible}` : "待同步";
+      }
       $("diary-advice").textContent = game.daily_advice || "进入游戏后会自动同步你的实时目标与建议。";
+      renderHudPreview(game);
+    } else {
+      applyGameCssVars(homeSection, null);
+      applyGameCssVars(heroBlock, null);
+      renderLiveStatusStrip($("home-live-status"), null);
     }
 
-    // 4-Game Cards
+    // 4-Game Cards (skip DOM rebuild if visual state unchanged to preserve keyboard focus)
+    const sig = state.data.games
+      .map((g) => `${g.game_id}:${game && g.game_id === game.game_id ? 1 : 0}:${g.connected ? 1 : 0}:${g.running ? 1 : 0}:${g.hz.toFixed(0)}:${g.cards_count}:${g.pois_count}`)
+      .join("|");
+    if (sig === state.lastGamesSig) return;
+    state.lastGamesSig = sig;
     const grid = $("games-grid");
     grid.innerHTML = "";
     state.data.games.forEach((g) => {
@@ -268,7 +671,7 @@
         : g.running
         ? "运行中"
         : isSelected
-        ? "陪伴中"
+        ? "当前选中"
         : "点击切换";
       const pillCls = g.connected ? "live" : isSelected ? "selected" : "";
       const card = document.createElement("button");
@@ -311,6 +714,25 @@
     }
   }
 
+  function openWikiShortcut(gid, sc) {
+    if (!sc || !sc.question) return;
+    state.wikiGameId = gid;
+    goPage("wiki");
+    const inp = $("wiki-input");
+    const existing = inp.value.trim();
+    const banner = $("wiki-draft-banner");
+    if (existing && existing !== sc.question) {
+      state.wikiPendingDraft = { gameId: gid, label: sc.label, question: sc.question };
+      $("wiki-draft-text").textContent = `输入框已有草稿，是否替换为「${sc.label}」快捷问题？`;
+      banner.hidden = false;
+    } else {
+      state.wikiPendingDraft = null;
+      banner.hidden = true;
+      inp.value = sc.question;
+    }
+    inp.focus();
+  }
+
   /* ==================== RENDER: PAGE 2 WIKI ==================== */
   function saveChapterFor(game) {
     const stages = game && game.chapters && game.chapters.length ? game.chapters : [1];
@@ -322,6 +744,12 @@
     if (!state.data) return;
     if (!state.wikiGameId) state.wikiGameId = state.activeGameId || state.data.games[0].game_id;
     const game = currentGame(state.wikiGameId);
+
+    const draftBanner = $("wiki-draft-banner");
+    if (draftBanner && (!state.wikiPendingDraft || state.wikiPendingDraft.gameId !== game.game_id)) {
+      state.wikiPendingDraft = null;
+      draftBanner.hidden = true;
+    }
 
     // Game pills
     const pills = $("wiki-game-pills");
@@ -338,9 +766,9 @@
       pills.appendChild(btn);
     });
 
-    // Sync spoiler toggle label with detected save progress
+    // Sync spoiler toggle label with stage-based anti-spoiler policy
     $("toggle-wiki-spoiler").checked = !!state.wikiSpoilerFree;
-    $("wiki-spoiler-label").textContent = state.wikiSpoilerFree ? "防剧透（按存档进度）" : "防剧透已关闭";
+    $("wiki-spoiler-label").textContent = state.wikiSpoilerFree ? "防剧透（按可用阶段）" : "防剧透已关闭";
 
     // Quick question FIFO queue chips
     renderWikiChips(game);
@@ -354,7 +782,7 @@
     if (!list.length) {
       const p = currentPersona();
       const modeDesc = state.wikiSpoilerFree
-        ? "已按你的存档进度自动开启防剧透，不会提前泄露后续剧情。"
+        ? "已按可用阶段限制剧透，不会提前泄露后续剧情。"
         : "当前已关闭防剧透，可直接查阅全流程与任意后期内容。";
       box.innerHTML = html`
         <div class="wiki-empty">
@@ -427,6 +855,32 @@
       loader.innerHTML = '<span class="chip-dot"></span>正在联想新问题…';
       chips.appendChild(loader);
     }
+
+    const rotateBtn = $("btn-wiki-rotate");
+    if (rotateBtn) {
+      const pool = Array.isArray(game.question_pool) ? game.question_pool : [];
+      rotateBtn.hidden = pool.length <= 3;
+      rotateBtn.disabled = !!pending;
+    }
+  }
+
+  function rotateWikiChips() {
+    const gid = state.wikiGameId || state.activeGameId;
+    if (!gid || state.wikiPending[gid]) return;
+    const game = currentGame(gid);
+    if (!game) return;
+    const pool = Array.isArray(game.question_pool) ? game.question_pool.filter(Boolean) : [];
+    if (pool.length <= 3) return;
+    const cur = ((state.wikiPoolCursor[gid] || 0) + 3) % pool.length;
+    state.wikiPoolCursor[gid] = cur;
+    const next = [];
+    for (let i = 0; i < 3; i += 1) {
+      const q = pool[(cur + i) % pool.length];
+      if (!next.includes(q)) next.push(q);
+    }
+    state.wikiQueues[gid] = next;
+    state.wikiFreshChip[gid] = next[0] || null;
+    renderWikiChips(game);
   }
 
   async function askWikiQuestion(questionText, opts = {}) {
@@ -783,31 +1237,108 @@
     $("mon-hz-sub").textContent = active ? active.title : "无活跃游戏";
 
     const t = active?.telemetry_summary || {};
-    const point = t.position ? ["x", "y", "z"].map(k => Number(t.position[k]).toFixed(1)).join(", ") : "未上报";
+    const point = formatPosition(t.position);
+    const hpText = typeof t.hp === "number" && Number.isFinite(t.hp) ? String(t.hp) : "未上报";
+    const weaponText = formatWeapon(t.weapon);
     const caps = Object.entries(active?.capabilities || {}).filter(([, on]) => on === true).map(([key]) => key);
-    $("mon-summary").textContent = `${active?.connected ? "实时" : active?.has_frame ? "最近一帧" : "样例"} · ${active?.progress?.zone_name ?? "未知区域"} · 坐标 ${point} · 生命值 ${t.hp ?? "未上报"} · 装备 ${t.weapon || "未上报"}` +
-      (caps.length ? " · 支持 " + caps.join("、") : "");
+    const monSummary = $("mon-summary");
+    if (monSummary) {
+      const sourceLabel = active?.connected ? "实时" : active?.is_replay ? "回放样例" : active?.has_frame ? "最近一帧" : "样例";
+      monSummary.textContent = `${sourceLabel} · ${active?.progress?.zone_name ?? "未知区域"} · 坐标 ${point} · 生命值 ${hpText} · 装备 ${weaponText}` +
+        (caps.length ? " · 支持 " + caps.join("、") : "");
+    }
+    const strip = $("mon-status-strip");
+    if (strip) {
+      const ageRaw = active ? active.last_seen_age_sec : null;
+      const hasAge = ageRaw != null && Number.isFinite(Number(ageRaw));
+      const ageText = hasAge ? ` · ${Number(ageRaw).toFixed(1)}s` : "";
+      const procBadge = active?.running
+        ? { text: "运行中", cls: "ok" }
+        : { text: "未启动", cls: "unknown" };
+      let telBadge;
+      if (active?.connected) {
+        telBadge = { text: `实时${ageText}`, cls: "ok" };
+      } else if (active?.is_replay) {
+        telBadge = { text: "回放样例", cls: "warn" };
+      } else if (active?.has_frame && hasAge) {
+        telBadge = { text: `超时${ageText}`, cls: "warn" };
+      } else if (active?.running) {
+        telBadge = { text: "等待遥测，请检查插件是否启用", cls: "warn" };
+      } else {
+        telBadge = { text: "未连接", cls: "unknown" };
+      }
+      const hudBadge = hud.hud_connected
+        ? { text: "在线", cls: "ok" }
+        : { text: "未连接", cls: "warn" };
+      const items = [
+        { k: "进程", ...procBadge },
+        { k: "遥测", ...telBadge },
+        { k: "HUD", ...hudBadge },
+      ];
+      if (active?.has_loader_checks) {
+        items.push({ k: "安装", text: "安装文件未检查", cls: "unknown" });
+      }
+      strip.innerHTML = items.map((it) => html`
+        <span class="mon-pill ${it.cls}">
+          <span class="mon-dot" aria-hidden="true"></span>
+          <span>${it.k}：${it.text}</span>
+        </span>
+      `).join("");
+    }
     const vm = hud.last_voice_metrics || {};
+    const voiceKey = (hud.bindings || {}).voice_assistant || "F1";
     if (vm.total_ms || vm.llm_first_ms || vm.asr_ms) {
       $("mon-voice-ms").textContent = `${vm.total_ms || vm.llm_first_ms || vm.asr_ms} ms`;
       $("mon-voice-sub").textContent = `ASR ${vm.asr_ms ?? "-"} / LLM ${vm.llm_first_ms ?? "-"} / TTS ${vm.tts_first_ms ?? "-"} ms`;
     } else {
       $("mon-voice-ms").textContent = "待触发";
-      $("mon-voice-sub").textContent = "按下 F1 提问后自动统计";
+      $("mon-voice-sub").textContent = `按住 ${voiceKey} 提问后自动统计`;
     }
+  }
+
+  function renderHotkeys() {
+    if (!state.data) return;
+    const hud = state.data.hud || {};
+    const b = hud.bindings || {};
+    const aliases = hud.hotkey_aliases && typeof hud.hotkey_aliases === "object" ? hud.hotkey_aliases : {};
+    const table = $("hotkey-table");
+    if (table) {
+      table.innerHTML = "";
+      HOTKEY_LABELS.forEach(([key, desc]) => {
+        const reg = hotkeyRegBadge(key, hud);
+        const aliasSpec = typeof aliases[key] === "string" ? aliases[key].trim() : "";
+        const aliasHtml = aliasSpec
+          ? html`<kbd class="hk-alias">${aliasSpec}</kbd><span class="hk-status alias">配置别名</span>`
+          : "";
+        const row = document.createElement("div");
+        row.className = "hk-row";
+        row.innerHTML =
+          html`
+          <span class="hk-desc">${desc}</span>
+          <span class="hk-keys">
+            <kbd>${b[key] || "-"}</kbd>
+            <span class="hk-status ${reg.cls}">${reg.text}</span>` +
+          aliasHtml +
+          `</span>`;
+        table.appendChild(row);
+      });
+    }
+    const guideKey = b.progressive_guide || "Alt+G";
+    const voiceKey = b.voice_assistant || "F1";
+    const fadeKey = b.fade_hint || "F2";
+    const gTitle = $("tut-guide-title");
+    const gDesc = $("tut-guide-desc");
+    const vTitle = $("tut-voice-title");
+    const vDesc = $("tut-voice-desc");
+    if (gTitle) gTitle.textContent = `${guideKey} 三层防剧透`;
+    if (gDesc) gDesc.innerHTML = html`卡关时连按 <code>${guideKey}</code>：第 1 次仅指方向，第 2 次给思路，第 3 次才给详细步骤，本地 0ms 响应不跳屏。`;
+    if (vTitle) vTitle.textContent = `${voiceKey} 边玩边问，游戏自动压音`;
+    if (vDesc) vDesc.innerHTML = html`按住 <code>${voiceKey}</code> 直接开口问（结合当前上下文实时回答），说完自动压低游戏音量语音回答，<code>${fadeKey}</code> 淡出并取消当前播报。`;
   }
 
   function renderHotkeysAndFeedback() {
     if (!state.data) return;
-    const b = state.data.hud.bindings || {};
-    const table = $("hotkey-table");
-    table.innerHTML = "";
-    HOTKEY_LABELS.forEach(([key, desc]) => {
-      const row = document.createElement("div");
-      row.className = "hk-row";
-      row.innerHTML = html`<span>${desc}</span><kbd>${b[key] || "-"}</kbd>`;
-      table.appendChild(row);
-    });
+    renderHotkeys();
 
     const list = $("fb-recent");
     const items = state.data.feedback || [];
@@ -982,7 +1513,7 @@
           <div class="ob-key-card"><kbd>${b.progressive_guide || "Alt+G"}</kbd><strong>三层防剧透指引</strong><span class="muted-note">连按 3 次从方向逐步展开到详步</span></div>
           <div class="ob-key-card"><kbd>${b.toggle_collectibles || "Alt+H"}</kbd><strong>3D 实时收集罗盘</strong><span class="muted-note">随视角实时旋转方向与距离</span></div>
           <div class="ob-key-card"><kbd>${b.voice_assistant || "F1"}</kbd><strong>按住语音提问</strong><span class="muted-note">结合手上武器与位置语音秒回</span></div>
-          <div class="ob-key-card"><kbd>${b.fade_hint || "F2"}</kbd><strong>丝滑收起文字</strong><span class="muted-note">收起提示回复待命，不挡画面</span></div>
+          <div class="ob-key-card"><kbd>${b.fade_hint || "F2"}</kbd><strong>渐隐并取消播报</strong><span class="muted-note">收起提示并取消当前语音播报</span></div>
         </div>
       `;
     }
@@ -1018,9 +1549,28 @@
   async function pollStatus() {
     if (!state.data || state.polling) return;
     state.polling = true;
+    let st;
     try {
-      const st = await api("/api/v1/desktop/status");
-
+      st = await api("/api/v1/desktop/status");
+    } catch (_) {
+      state.pollOffline = true;
+      state.data.health.status = "offline";
+      state.data.hud.hud_connected = false;
+      state.data.hud.voice_stage = null;
+      state.data.hud.hotkey_status = {};
+      try {
+        renderChrome();
+        if (state.page === "home") renderHome();
+        if (state.page === "settings") renderMonitor();
+      } catch (renderErr) {
+        console.error("desktop render error (offline):", renderErr);
+      } finally {
+        state.polling = false;
+      }
+      return;
+    }
+    try {
+      state.pollOffline = false;
       if (st.games?.length) {
         state.data.games = st.games;
       }
@@ -1030,11 +1580,8 @@
       renderChrome();
       if (state.page === "home") renderHome();
       if (state.page === "settings") renderMonitor();
-    } catch (_) {
-      state.data.health.status = "offline";
-      state.data.hud.hud_connected = false;
-      renderChrome();
-      if (state.page === "settings") renderMonitor();
+    } catch (renderErr) {
+      console.error("desktop render error:", renderErr);
     } finally {
       state.polling = false;
     }
@@ -1081,15 +1628,53 @@
     });
     $("btn-goto-persona").addEventListener("click", () => goPage("persona"));
 
+    const diaryDetails = $("diary-collection-details");
+    if (diaryDetails) {
+      diaryDetails.addEventListener("toggle", () => {
+        state.diaryDetailsOpen = diaryDetails.open;
+      });
+    }
+    const btnReplaceDraft = $("btn-wiki-replace-draft");
+    if (btnReplaceDraft) {
+      btnReplaceDraft.addEventListener("click", () => {
+        if (state.wikiPendingDraft) {
+          $("wiki-input").value = state.wikiPendingDraft.question;
+        }
+        state.wikiPendingDraft = null;
+        $("wiki-draft-banner").hidden = true;
+        $("wiki-input").focus();
+      });
+    }
+    const btnKeepDraft = $("btn-wiki-keep-draft");
+    if (btnKeepDraft) {
+      btnKeepDraft.addEventListener("click", () => {
+        state.wikiPendingDraft = null;
+        $("wiki-draft-banner").hidden = true;
+        $("wiki-input").focus();
+      });
+    }
+
     // Wiki
     $("toggle-wiki-spoiler").addEventListener("change", (e) => {
       state.wikiSpoilerFree = e.target.checked;
       renderWiki();
-      showToast(state.wikiSpoilerFree ? "已开启防剧透保护（按当前存档进度）" : "已关闭防剧透，可自由查询全百科");
+      showToast(state.wikiSpoilerFree ? "已开启防剧透保护（按可用阶段）" : "已关闭防剧透，可自由查询全百科");
     });
     $("wiki-form").addEventListener("submit", (e) => {
       e.preventDefault();
       askWikiQuestion($("wiki-input").value);
+    });
+    const rotateBtn = $("btn-wiki-rotate");
+    if (rotateBtn) {
+      rotateBtn.addEventListener("click", rotateWikiChips);
+    }
+    document.querySelectorAll("#hpv-tier-seg .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const g = currentGame();
+        if (!g) return;
+        state.previewTier[g.game_id] = btn.dataset.tier || "direction";
+        renderHudPreview(g);
+      });
     });
 
     // Persona
@@ -1221,7 +1806,9 @@
     });
 
     $("btn-run-selfcheck").addEventListener("click", async () => {
+      const btn = $("btn-run-selfcheck");
       const box = $("selfcheck-list");
+      btn.disabled = true;
       box.innerHTML = html`<p class="muted-note">正在执行全链路环境检测…</p>`;
       try {
         const res = await api("/api/v1/desktop/self-check", {});
@@ -1236,6 +1823,8 @@
           .join("");
       } catch (err) {
         box.innerHTML = html`<p class="muted-note">自检失败：${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1244,7 +1833,7 @@
     $("btn-edit-hotkeys").addEventListener("click", () =>
       api("/api/v1/desktop/command", { action: "open_hotkey_settings" })
         .then(() => showToast("已唤起快捷键设置弹窗"))
-        .catch(() => {})
+        .catch((err) => showToast("打开快捷键设置失败：" + (err.message || "HUD 未连接")))
     );
 
     $("btn-open-github").addEventListener("click", () =>
