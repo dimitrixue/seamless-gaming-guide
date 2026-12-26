@@ -33,5 +33,22 @@
       "圆阵", "方阵", "工坊", "忠诚度", "波罗斯"
     ]
   },
+  "desktop": {
+    "integration": "C# · SubModule",
+    "questions": [
+      "占领异文化城镇忠诚度狂掉怎么防叛乱？",
+      "对面库赛特弓骑太多怎么摆阵？",
+      "当雇佣兵前要准备什么？",
+      "前期商队和工坊哪个回本更稳？",
+      "部队士气和粮草怎么维持最省心？",
+      "家族等级怎么刷最快？",
+      "攻城前要不要先拆对面防御器械？",
+      "同伴该优先招哪类技能型角色？"
+    ],
+    "title": "骑马与砍杀 2：霸主",
+    "description": "查看部队补给，规划远征路线。",
+    "scene": "castle",
+    "order": 3
+  },
   "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping."
 }
