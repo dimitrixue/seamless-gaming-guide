@@ -69,7 +69,11 @@ namespace BannerlordGuideTelemetry
                     string wantMode = battleLike ? "battle" : "settlement";
                     if (cachedMode == wantMode)
                     {
-                        return (JObject)cached.DeepClone();
+                        // 缓存命中：DeepClone 后必须强制刷新时间戳，否则整场战斗所有帧
+                        // 共用开战第 1 帧的 timestamp，会被 adapter 的 ts 去重吞掉（P0 修复）
+                        var clone = (JObject)cached.DeepClone();
+                        clone["timestamp"] = TelemetryJson.NowUtcTimestamp();
+                        return clone;
                     }
                 }
                 catch (Exception)
@@ -257,7 +261,9 @@ namespace BannerlordGuideTelemetry
                         if (isAlly)
                         {
                             if (state == AgentState.Active) allyAlive++;
-                            else if (state == AgentState.Unconscious) allyDowned++;
+                            // ally_downed 语义 = 己方倒下（阵亡 + 击晕）：AgentState.Killed 的己方
+                            // 士兵同样失去战斗力，此前只统计 Unconscious 会系统性漏计己方战死（P1 回归修复）
+                            else if (state == AgentState.Killed || state == AgentState.Unconscious) allyDowned++;
                         }
                         else if (isEnemy)
                         {

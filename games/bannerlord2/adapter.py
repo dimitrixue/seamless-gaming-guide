@@ -233,8 +233,13 @@ class Bannerlord2Adapter(BaseGameAdapter):
             return None
         for attempt in range(3):
             try:
-                with self.source_path.open("r", encoding="utf-8") as handle:
-                    return json.load(handle)
+                # 容忍历史版本落盘的 UTF-8 BOM（.NET Framework Encoding.UTF8 会带 BOM，
+                # 新版 C# 已改为无 BOM 写入，这里兜底兼容旧文件）
+                with self.source_path.open("rb") as handle:
+                    payload = handle.read()
+                if payload.startswith(b"\xef\xbb\xbf"):
+                    payload = payload[3:]
+                return json.loads(payload.decode("utf-8"))
             except json.JSONDecodeError:
                 if attempt == 2:
                     raise
@@ -392,7 +397,9 @@ class Bannerlord2Adapter(BaseGameAdapter):
         current_id = quest_raw.get("current_id") or raw.get("main_story_id")
         current_text = quest_raw.get("current_text") or raw.get("main_story_text")
 
-        # 沙盒/无主线任务：合成确定性阶段目标 ID，确保 L1 永远有稳定 story 节点命中
+        # 沙盒/无主线任务：合成确定性阶段目标 ID，确保 L1 永远有稳定 story 节点命中。
+        # 兜底约定：只要快照带有真实主线 QuestBase.StringId 就绝不覆盖——即使该 ID 尚未被
+        # story_graph.json 收录也原样保留，供 core.discovery 实机采集后回填知识库
         if not current_id or not current_text:
             synthetic_id, synthetic_text = _synthetic_objective(mode, stage)
             if not current_id:
@@ -511,6 +518,24 @@ class Bannerlord2Adapter(BaseGameAdapter):
         return validate_telemetry_dict(frame_dict)
 
 
+def _dedupe_decision(
+    raw: dict[str, Any],
+    last_timestamp: str | None,
+    last_content_key: str | None,
+) -> tuple[bool, str | None, str | None]:
+    """文件桥推流去重决策（纯函数，供单测覆盖）。
+
+    返回 (should_push, new_timestamp, new_content_key)。
+    - 有时间戳快照按时间戳去重：C# 端毫秒级时间戳保证 4Hz 战斗帧同秒内也不被吞；
+    - 无时间戳快照按内容哈希去重（修复 None == None 导致永不推流）。
+    """
+    ts = raw.get("timestamp")
+    if isinstance(ts, str) and ts:
+        return ts != last_timestamp, ts, last_content_key
+    content_key = json.dumps(raw, sort_keys=True, ensure_ascii=False)
+    return content_key != last_content_key, last_timestamp, content_key
+
+
 async def _push_loop(source: Path, server_url: str, interval: float) -> None:
     adapter = Bannerlord2Adapter(source_path=source)
     endpoint = server_url.rstrip("/") + "/api/v1/telemetry"
@@ -522,16 +547,9 @@ async def _push_loop(source: Path, server_url: str, interval: float) -> None:
             try:
                 raw = adapter.read_raw()
                 if raw is not None:
-                    ts = raw.get("timestamp")
-                    # 修复：timestamp 缺失时 None == None 导致永不推流；
-                    # 无时间戳快照按内容哈希去重，有时间戳按时间戳去重
-                    if isinstance(ts, str) and ts:
-                        should_push = ts != last_timestamp
-                        new_key = ts
-                    else:
-                        content_key = json.dumps(raw, sort_keys=True, ensure_ascii=False)
-                        should_push = content_key != last_content_key
-                        new_key = content_key
+                    should_push, new_timestamp, new_content_key = _dedupe_decision(
+                        raw, last_timestamp, last_content_key
+                    )
                     if should_push:
                         frame = adapter.transform(raw)
                         async with session.post(endpoint, json=frame.model_dump(mode="json")) as resp:
@@ -539,10 +557,8 @@ async def _push_loop(source: Path, server_url: str, interval: float) -> None:
                                 text = await resp.text()
                                 print(f"[bannerlord2_bridge] push failed ({resp.status}): {text}")
                             else:
-                                if isinstance(new_key, str) and ts:
-                                    last_timestamp = new_key
-                                else:
-                                    last_content_key = new_key
+                                last_timestamp = new_timestamp
+                                last_content_key = new_content_key
             except (json.JSONDecodeError, OSError):
                 pass
             except Exception as exc:

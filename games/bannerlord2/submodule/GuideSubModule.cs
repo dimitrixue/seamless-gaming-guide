@@ -19,6 +19,27 @@ namespace BannerlordGuideTelemetry
         {
             base.OnSubModuleLoad();
             TelemetryConfig.Load();
+            TryEnableNativeCommandRegistration();
+        }
+
+        /// <summary>
+        /// 测试环境辅助（v1.5.7 发行版）：开发者控制台 UI 已被移除，游戏原生
+        /// CommandLineFunctionality.CollectCommandLineFunctions() 因此无人调用，
+        /// AllFunctions 字典为空，导致 Bannerlord.GameMaster（BLGM）的 gm.* 命令
+        /// 全部返回 "Command not found"。这里在模块加载时手动触发一次原生命令注册，
+        /// 使 BLGM 的 /systemconsole 控制台命令可用。
+        /// 纯只读、无游戏状态副作用：仅填充命令字典，不注册任何自定义命令。
+        /// </summary>
+        private static void TryEnableNativeCommandRegistration()
+        {
+            try
+            {
+                TaleWorlds.Library.CommandLineFunctionality.CollectCommandLineFunctions();
+            }
+            catch (Exception)
+            {
+                // 注册失败静默降级：绝不影响遥测与游戏运行
+            }
         }
 
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)

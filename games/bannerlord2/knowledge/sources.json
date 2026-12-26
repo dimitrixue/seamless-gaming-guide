@@ -56,7 +56,8 @@
           "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
           "lang": "en",
           "selector": null,
-          "source_group": "blink5"
+          "source_group": "blink5",
+          "note": "2026-12-13 实测 HTTP 200 存活；路径中的 bannor 为站点自身 slug（Mount & BladeBannerlord II Wiki），非本清单拼写错误"
         }
       ]
     },
@@ -76,13 +77,6 @@
           "lang": "zh",
           "selector": null,
           "source_group": "9game"
-        },
-        {
-          "name": "Vaagame 开局赚钱与第一支部队（跑商与工坊）",
-          "url": "https://vaagame.com/zh-CN/guides/bannerlord-early-money-first-party",
-          "lang": "zh",
-          "selector": null,
-          "source_group": "vaagame"
         }
       ],
       "verify_sources": [
@@ -118,24 +112,9 @@
           "lang": "zh",
           "selector": ".news_warp_center",
           "source_group": "3dm"
-        },
-        {
-          "name": "骑砍中文站：1.3 版本自立求助（忠诚度与政策实战）",
-          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
-          "lang": "zh",
-          "selector": null,
-          "source_group": "mountblade_bbs"
         }
       ],
-      "verify_sources": [
-        {
-          "name": "GamerOfPassion Best Workshops（领地经济）",
-          "url": "https://gamerofpassion.com/bannerlord-best-workshops/",
-          "lang": "en",
-          "selector": null,
-          "source_group": "gamerofpassion"
-        }
-      ]
+      "verify_sources": []
     },
     {
       "chapter": 4,
@@ -148,29 +127,14 @@
           "source_group": "3dm"
         },
         {
-          "name": "3DM 图文全教程攻略：后期自立篇",
-          "url": "https://www.3dmgame.com/gl/3804481_84.html",
-          "lang": "zh",
-          "selector": ".news_warp_center",
-          "source_group": "3dm"
-        },
-        {
-          "name": "骑砍中文站：1.3 版本自立求助",
+          "name": "骑砍中文站：1.3 版本自立求助（自立建国与政策实战）",
           "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
           "lang": "zh",
           "selector": null,
           "source_group": "mountblade_bbs"
         }
       ],
-      "verify_sources": [
-        {
-          "name": "Blink5 Clan Tier Progression（家族阶段）",
-          "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
-          "lang": "en",
-          "selector": null,
-          "source_group": "blink5"
-        }
-      ]
+      "verify_sources": []
     },
     {
       "chapter": 5,
@@ -190,26 +154,11 @@
           "source_group": "mountblade_bbs"
         }
       ],
-      "verify_sources": [
-        {
-          "name": "Blink5 家族与王国阶段参考",
-          "url": "https://blink5.org/mountandblade-bannor-lords-2/clan-tier-progression",
-          "lang": "en",
-          "selector": null,
-          "source_group": "blink5"
-        }
-      ]
+      "verify_sources": []
     },
     {
       "chapter": 6,
       "primary_sources": [
-        {
-          "name": "骑砍中文站：1.3 版本自立求助（攻城器械微操）",
-          "url": "https://bbs.mountblade.com.cn/forum.php?mod=viewthread&action=printable&tid=2112961",
-          "lang": "zh",
-          "selector": null,
-          "source_group": "mountblade_bbs"
-        },
         {
           "name": "3DM 图文全教程攻略：攻城与统一篇",
           "url": "https://www.3dmgame.com/gl/3804481_84.html",
@@ -225,15 +174,7 @@
           "source_group": "3dm"
         }
       ],
-      "verify_sources": [
-        {
-          "name": "GamerOfPassion 领地经济参考",
-          "url": "https://gamerofpassion.com/bannerlord-best-workshops/",
-          "lang": "en",
-          "selector": null,
-          "source_group": "gamerofpassion"
-        }
-      ]
+      "verify_sources": []
     }
   ]
 }

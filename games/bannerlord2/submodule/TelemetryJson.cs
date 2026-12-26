@@ -17,6 +17,15 @@ namespace BannerlordGuideTelemetry
         internal const string SchemaVersion = "1.0";
 
         /// <summary>
+        /// 统一 UTC 时间戳生成（毫秒精度）：4Hz 战斗帧在同一秒内也能保证时间戳单调、
+        /// 绝不被 adapter 的 ts != last_timestamp 去重吞掉，避免整场战斗只有第 1 帧可见。
+        /// </summary>
+        internal static string NowUtcTimestamp()
+        {
+            return DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'");
+        }
+
+        /// <summary>
         /// 家族等级 + 龙旗递交/阴谋进度 → 整数战役阶段 1~6（与 games/bannerlord2/adapter.py 完全一致）。
         /// 修复点：
         ///  - 龙旗/阴谋判定不再被 clanTier == 4 卡死：2~3 级封臣递交龙旗、5 级仍在阴谋期都应稳定落在阶段 5；
@@ -112,7 +121,7 @@ namespace BannerlordGuideTelemetry
             {
                 ["schema_version"] = SchemaVersion,
                 ["game_id"] = GameId,
-                ["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
+                ["timestamp"] = NowUtcTimestamp(),
                 ["source"] = new JObject
                 {
                     ["adapter"] = "bannerlord_submodule",
@@ -136,7 +145,9 @@ namespace BannerlordGuideTelemetry
                 ["session"] = new JObject
                 {
                     ["mode"] = mode,
-                    ["in_combat"] = mode == "battle" || mode == "siege",
+                    // 与 adapter.py 对齐：只有真正进入战斗场景才是 in_combat=true；
+                    // 大地图围城（mode == "siege"）只是扎营状态，如实返回 false
+                    ["in_combat"] = mode == "battle",
                 },
                 ["pose"] = new JObject
                 {

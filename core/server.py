@@ -12,6 +12,7 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.adapter_base import GAMES_DIR, discover_manifests
+from core.freshness import is_frame_fresh, telemetry_timeout
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import LlmGuideAgent
 from core.interfaces import GuideRequest
@@ -61,6 +62,11 @@ def create_app(
     app[KNOWLEDGE_KEY] = knowledge_engine
     app[SCREEN_CAPTURE_KEY] = screen_service
     app[GUIDE_AGENT_KEY] = agent
+    if isinstance(agent, LlmGuideAgent):
+        async def close_search(_app):
+            await agent.guide_search.close()
+        app.on_cleanup.append(close_search)
+
     discovery: DiscoveryRecorder | None = None
     if discovery_dir is not None:
         discovery = DiscoveryRecorder(discovery_dir)
@@ -74,8 +80,20 @@ def create_app(
 
         app.on_cleanup.append(_flush_discovery_on_cleanup)
 
+    # The diagnostic state endpoint retains its last sample. Guidance and initial
+    # WS replay must respect games that opt into live-only navigation.
+    timeouts = {gid: telemetry_timeout(info["manifest"], default=None)
+                for gid, info in discover_manifests(resolved_games_dir).items()}
+
+    def guidance_frame(game_id: str):
+        frame = state_hub.latest_frames.get(game_id)
+        timeout = timeouts.get(game_id)
+        if frame is not None and timeout is not None and not is_frame_fresh(frame, timeout):
+            return None
+        return frame
+
     async def handle_health(_request: web.Request) -> web.Response:
-        return web.json_response(state_hub.health_snapshot())
+        return web.json_response({**state_hub.health_snapshot(), "features": ["voice", "guide_search"]})
 
     async def handle_games(_request: web.Request) -> web.Response:
         return web.json_response({"games": discover_manifests(resolved_games_dir)})
@@ -168,7 +186,7 @@ def create_app(
 
     async def handle_get_context(request: web.Request) -> web.Response:
         game_id = request.match_info["game_id"]
-        frame = state_hub.latest_frames.get(game_id)
+        frame = guidance_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = request.rel_url.query.get("query", "")
@@ -185,7 +203,7 @@ def create_app(
         game_id = payload.get("game_id") or state_hub.active_game_id
         if not game_id:
             return web.json_response({"error": "missing_game_id_and_no_active_game"}, status=400)
-        frame = state_hub.latest_frames.get(game_id)
+        frame = guidance_frame(game_id)
         if frame is None:
             return web.json_response({"error": f"game_not_found: {game_id}"}, status=404)
         query = str(payload.get("query") or "")
@@ -226,7 +244,7 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = guidance_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
@@ -238,6 +256,7 @@ def create_app(
             image_base64=payload.get("image_base64"),
             session_id=payload.get("session_id"),
             push_to_hud=bool(payload.get("push_to_hud")),
+            web_search=payload.get("web_search") is True,
         )
         answer = await agent.ask(guide_req, frame)
         if guide_req.push_to_hud:
@@ -294,11 +313,12 @@ def create_app(
             bool(include_screen_raw) if include_screen_raw is not None else None
         )
 
-        frame = state_hub.latest_frames.get(str(game_id))
+        frame = guidance_frame(str(game_id))
         guide_req = GuideRequest(
             game_id=str(game_id),
             question=question,
             hint_level="direction",
+            default_navigation=not str(payload.get("question") or "").strip(),
             player_correction=payload.get("player_correction"),
             include_screen=include_screen,
             screen_mode=screen_mode,
@@ -431,7 +451,7 @@ def create_app(
         state_hub.subscribe(push)
         try:
             if state_hub.active_game_id:
-                active = state_hub.latest_frames.get(state_hub.active_game_id)
+                active = guidance_frame(state_hub.active_game_id)
                 if active and (not filter_game or active.game_id == filter_game):
                     await ws.send_json({"type": "telemetry", "payload": active.model_dump(mode="json")})
             async for msg in ws:
@@ -440,6 +460,10 @@ def create_app(
         finally:
             state_hub.unsubscribe(push)
         return ws
+
+    async def handle_voice(request):
+        from core.voice import voice_socket
+        return await voice_socket(request, state_hub, agent, resolved_games_dir)
 
     app.add_routes(
         [
@@ -461,6 +485,7 @@ def create_app(
             web.post("/api/v1/screen/capture", handle_screen_capture),
             web.get("/ws/ingest", handle_ws_ingest),
             web.get("/ws/stream", handle_ws_stream),
+            web.get("/ws/voice", handle_voice),
         ]
     )
     return app

@@ -32,15 +32,12 @@
   "mount_hp": null,
   "mount_max_hp": null,
   "quest": {
-    "current_id": "become_mercenary",
-    "current_text": "受雇成为雇佣兵",
-    "sub_objectives": [
-      { "id": "become_mercenary_find_kingdom", "text": "寻找王国受雇", "days_left": null },
-      { "id": "become_mercenary_earn_influence", "text": "积累影响力", "days_left": null }
-    ]
+    "current_id": "rebuild_player_clan_storymode_quest",
+    "current_text": "重建你的家族",
+    "sub_objectives": []
   },
-  "main_story_id": "dragon_banner_find_pieces",
-  "main_story_text": "追寻龙旗碎片的下落",
+  "main_story_id": "rebuild_player_clan_storymode_quest",
+  "main_story_text": "重建你的家族",
   "active_quests": [
     { "id": "escort_merchant_caravan", "name": "护送商队", "days_left": 8 },
     { "id": "extortion_by_deserters", "name": "清剿逃兵", "days_left": 14 }

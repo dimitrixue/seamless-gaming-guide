@@ -29,7 +29,14 @@ GAME_ID = "bannerlord2"
 # 战役阶段（region.chapter 1~6）对应的目标 ID 目录：
 #  - synthetic_stage_id：与 C# / adapter.py 合成的确定性阶段目标 ID 严格一致，
 #    只进 catalog_index，story_graph.json 中对应节点由人工维护；
-#  - verified_by_discovery：已通过实机 data/runtime/discovery/bannerlord2.json 校验的真实任务 ID。
+#  - verified_by_discovery：仅限已通过实机 data/runtime/discovery/bannerlord2.json
+#    的真实游玩帧（数百帧、跨多小时）校验命中的真实任务 ID；
+#  - native_string_id：真实存在于本机游戏二进制（PC@v1.3.4 StoryMode.dll，字节级
+#    UTF-16 字面量核验）的原生主线 QuestBase.StringId，尚未经实机 discovery 帧回验，
+#    不得标注 verified_by_discovery。
+# 红线提醒：become_mercenary / kingdom_defense_war 曾是样例夹具自造 ID（discovery 中
+# 仅 1 帧、时间戳与 fixtures 完全一致），且在本机 v1.3.4 全量游戏 DLL 字节扫描中
+# 均不存在，已从目录彻底移除，严禁标注 verified_by_discovery。
 # ---------------------------------------------------------------------------
 STAGE_OBJECTIVES: dict[int, list[tuple[str, str, str]]] = {
     1: [
@@ -37,23 +44,37 @@ STAGE_OBJECTIVES: dict[int, list[tuple[str, str, str]]] = {
         ("travel_to_village_tutorial_quest", "前往村庄（教程）", "verified_by_discovery"),
         ("talk_to_the_headman_tutorial_quest", "与头人交谈（教程）", "verified_by_discovery"),
         ("purchase_grain_tutorial_quest", "购买谷物（教程）", "verified_by_discovery"),
+        ("locate_and_rescue_traveler_tutorial_quest", "寻找并营救旅行者（教程）", "verified_by_discovery"),
+        ("recruit_troops_tutorial_quest", "招募部队（教程）", "native_string_id"),
+        ("find_hideout_tutorial_quest", "寻找藏身处（教程）", "verified_by_discovery"),
+        ("encounter_raiders_quest", "遭遇掠袭者", "native_string_id"),
+        ("rescue_family_quest", "营救家人", "native_string_id"),
+        ("rebuild_player_clan_storymode_quest", "重建家族", "native_string_id"),
+        ("talk_to_villagers_in_village_quest", "与村民交谈", "native_string_id"),
     ],
     2: [
         ("stage_2_economy", "阶段目标：雇佣兵与经济起飞（合成）", "synthetic_stage_id"),
-        ("become_mercenary", "受雇成为雇佣兵", "verified_by_discovery"),
     ],
     3: [
         ("stage_3_vassal", "阶段目标：效忠封臣与领地运营（合成）", "synthetic_stage_id"),
     ],
     4: [
         ("stage_4_kingdom", "阶段目标：自立建国与外交扩张（合成）", "synthetic_stage_id"),
-        ("kingdom_defense_war", "王国保卫战", "verified_by_discovery"),
     ],
     5: [
         ("stage_5_banner", "阶段目标：龙旗主线与阴谋决战（合成）", "synthetic_stage_id"),
+        ("assemble_the_banner_story_mode_quest", "组装龙旗", "native_string_id"),
+        ("istiana_banner_piece_quest", "伊思提安娜的龙旗碎片", "native_string_id"),
+        ("meet_with_arzagos_story_mode_quest", "会见阿尔扎戈斯", "native_string_id"),
+        ("meet_with_istiana_story_mode_quest", "会见伊思提安娜", "native_string_id"),
+        ("support_kingdom_quest", "支持王国（帝国路线）", "native_string_id"),
+        ("weaken_empire_quest", "削弱帝国（反帝国路线）", "native_string_id"),
+        ("destroy_raiders_conspiracy_quest", "阴谋：清剿掠袭者", "native_string_id"),
+        ("defeat_the_conspiracy_quest", "阴谋：决战", "native_string_id"),
     ],
     6: [
         ("stage_6_conquest", "阶段目标：攻城略地与统一卡拉迪亚（合成）", "synthetic_stage_id"),
+        ("assemble_empire_quest", "统一帝国（帝国终局）", "native_string_id"),
     ],
 }
 

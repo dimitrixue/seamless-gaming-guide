@@ -26,6 +26,8 @@ class PoiEntry(BaseModel):
     ref_card_id: str | None = None
     summary: str | None = None
     tags: list[str] = Field(default_factory=list)
+    live_entity_id: str | int | None = None
+    require_live_state: bool = False
 
 
 class MatchedPoi(BaseModel):
@@ -70,6 +72,8 @@ class CollectibleNavItem(BaseModel):
     kind: str
     kind_label: str
     distance_m: float
+    horizontal_m: float | None = None
+    height_delta_m: float | None = None
     direction_label: str
     arrow: str
     vertical_label: str | None = None
@@ -96,6 +100,7 @@ class CollectibleNavSnapshot(BaseModel):
     zone_id: str | None = None
     zone_display_name: str | None = None
     total_remaining: int = 0
+    zone_complete: bool = False
     items: list[CollectibleNavItem] = Field(default_factory=list)
     counters: list[CollectibleNavCounter] = Field(default_factory=list)
 
@@ -112,6 +117,8 @@ class SpatialAnchor(BaseModel):
     zone_id: str | None = None
     position: Vec3
     trigger_radius: float = 2.5
+    bearing_step_deg: float = Field(default=0, ge=0, le=180)
+    missing_is_collected: bool = True
 
 
 def bearing_to_direction_label(bearing_deg: float) -> str:
@@ -218,6 +225,10 @@ def _observer_yaw_deg(frame: TelemetryFrame) -> float | None:
     return frame.pose.heading_yaw_deg
 
 
+def _live_id(value: object) -> str | None:
+    return (str(value).strip() or None) if value is not None else None
+
+
 def match_pois(
     frame: TelemetryFrame,
     pois: list[PoiEntry],
@@ -247,7 +258,13 @@ def match_pois(
     nearby: list[MatchedPoi] = []
 
     if observer_pos is not None:
+        unopened_live_ids: set[str] = {
+            identifier for entity in ((frame.entities.nearby_interactables or []) if frame.entities else [])
+            if entity.status == "unopened" and (identifier := _live_id(entity.id)) is not None
+        }
         for poi in pois:
+            if poi.require_live_state and _live_id(poi.live_entity_id) not in unopened_live_ids:
+                continue
             if current_chapter is not None and poi.chapter is not None and poi.chapter > current_chapter:
                 continue
             if zone_id is not None and not zones_match(zone_id, poi.zone_id, zone_group_divisor):
@@ -387,6 +404,10 @@ def build_collectible_navigation(
                 continue
 
             dist = round(_distance_3d(observer_pos, entity.position), 1)
+            dx = entity.position.x - observer_pos.x
+            dy = entity.position.y - observer_pos.y
+            dz = entity.position.z - observer_pos.z
+            height, depth = (dz, dy) if coord_sys and coord_sys.up_axis == "z" else (dy, dz)
             vert_label = vertical_delta_to_label(
                 observer_pos,
                 entity.position,
@@ -414,6 +435,8 @@ def build_collectible_navigation(
                     kind=kind,
                     kind_label=kind_label,
                     distance_m=dist,
+                    horizontal_m=round(math.hypot(dx, depth), 1),
+                    height_delta_m=round(height, 1),
                     direction_label=dir_label,
                     arrow=arrow,
                     vertical_label=vert_label,
@@ -437,6 +460,9 @@ def build_collectible_navigation(
         zone_id=zone_id,
         zone_display_name=zone_display,
         total_remaining=total,
+        zone_complete=bool(frame.capabilities.entities and frame.entities and zone_id
+                           and (frame.extensions or {}).get("collection_zone_complete") is True
+                           and not total),
         items=items,
         counters=counters,
     )
@@ -567,6 +593,15 @@ def resolve_anchor_state(
     if frame is None:
         return {"status": "static", "text": "", "bearing_deg": None, "distance_m": None}
 
+    anchor_id = _live_id(anchor.entity_id)
+    if not anchor.missing_is_collected and anchor.source == "live_entity":
+        if not frame.capabilities.entities or not frame.entities or not frame.region or frame.region.zone_id is None:
+            return {"status": "unknown", "text": "状态待确认", "bearing_deg": None, "distance_m": None}
+        updates = (frame.extensions or {}).get("collection_updates") or []
+        if anchor_id is not None and any(_live_id(row.get("id")) == anchor_id and row.get("status") == "collected"
+               for row in updates if isinstance(row, dict)):
+            return {"status": "collected", "text": "✓ 已开启", "bearing_deg": None, "distance_m": 0.0}
+
     if anchor.source == "live_entity" and frame.entities is not None:
         frame_zone = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
         same_zone = (
@@ -574,14 +609,14 @@ def resolve_anchor_state(
             or frame_zone is None
             or zones_match(frame_zone, anchor.zone_id, zone_group_divisor)
         )
+        if not same_zone and not anchor.missing_is_collected:
+            return {"status": "unknown", "text": "已离开目标区域", "bearing_deg": None, "distance_m": None}
         if same_zone:
             still_present = False
             for ent in frame.entities.nearby_interactables or []:
-                id_match = (
-                    anchor.entity_id is not None
-                    and ent.id is not None
-                    and str(ent.id) == str(anchor.entity_id)
-                )
+                id_match = anchor_id is not None and _live_id(ent.id) == anchor_id
+                if not anchor.missing_is_collected and (not id_match or ent.status != "unopened"):
+                    continue
                 name_match = bool(ent.name and ent.name == anchor.name)
                 if not (id_match or name_match):
                     continue
@@ -589,6 +624,8 @@ def resolve_anchor_state(
                     still_present = True
                     break
             if not still_present:
+                if not anchor.missing_is_collected:
+                    return {"status": "unknown", "text": "状态待确认", "bearing_deg": None, "distance_m": None}
                 return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
 
     observer_pos = frame.pose.position if frame.pose else None
@@ -611,6 +648,8 @@ def resolve_anchor_state(
             compute_relative_bearing_deg(observer_pos, observer_yaw, anchor.position, coord_sys),
             1,
         )
+        if anchor.bearing_step_deg:
+            bearing = ((round(bearing / anchor.bearing_step_deg) * anchor.bearing_step_deg + 180) % 360) - 180
         arrow = bearing_to_arrow(bearing)
 
     is_nearby = dist <= min(proximity_radius_m, anchor.trigger_radius or proximity_radius_m)

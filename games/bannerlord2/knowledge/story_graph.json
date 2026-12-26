@@ -6,7 +6,14 @@
       "stage_1_rebuild",
       "travel_to_village_tutorial_quest",
       "talk_to_the_headman_tutorial_quest",
-      "purchase_grain_tutorial_quest"
+      "purchase_grain_tutorial_quest",
+      "locate_and_rescue_traveler_tutorial_quest",
+      "recruit_troops_tutorial_quest",
+      "find_hideout_tutorial_quest",
+      "encounter_raiders_quest",
+      "rescue_family_quest",
+      "rebuild_player_clan_storymode_quest",
+      "talk_to_villagers_in_village_quest"
     ],
     "title": "开局发展：家族重建",
     "preferred_zone_ids": null,
@@ -71,7 +78,7 @@
   {
     "node_id": "bl2_ch2_economy",
     "chapter": 2,
-    "objective_ids": ["stage_2_economy", "become_mercenary"],
+    "objective_ids": ["stage_2_economy"],
     "title": "经济起飞：跑商与工坊",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -183,7 +190,7 @@
   {
     "node_id": "bl2_ch4_war_defense",
     "chapter": 4,
-    "objective_ids": ["kingdom_defense_war"],
+    "objective_ids": [],
     "title": "王国保卫战与战场指挥",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -199,7 +206,15 @@
   {
     "node_id": "bl2_ch5_dragon_banner",
     "chapter": 5,
-    "objective_ids": ["stage_5_banner"],
+    "objective_ids": [
+      "stage_5_banner",
+      "assemble_the_banner_story_mode_quest",
+      "istiana_banner_piece_quest",
+      "meet_with_arzagos_story_mode_quest",
+      "meet_with_istiana_story_mode_quest",
+      "support_kingdom_quest",
+      "weaken_empire_quest"
+    ],
     "title": "龙旗主线：碎片与递交",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -215,7 +230,10 @@
   {
     "node_id": "bl2_ch5_conspiracy",
     "chapter": 5,
-    "objective_ids": [],
+    "objective_ids": [
+      "destroy_raiders_conspiracy_quest",
+      "defeat_the_conspiracy_quest"
+    ],
     "title": "阴谋值与决战准备",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,
@@ -247,7 +265,7 @@
   {
     "node_id": "bl2_ch6_unify",
     "chapter": 6,
-    "objective_ids": [],
+    "objective_ids": ["assemble_empire_quest"],
     "title": "统一卡拉迪亚收尾",
     "preferred_zone_ids": null,
     "allowed_zone_groups": null,

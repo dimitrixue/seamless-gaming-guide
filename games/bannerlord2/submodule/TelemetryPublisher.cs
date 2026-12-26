@@ -41,20 +41,26 @@ namespace BannerlordGuideTelemetry
                 _running = true;
                 _endpoint = (TelemetryConfig.Instance.ServerUrl ?? "http://127.0.0.1:17890").TrimEnd('/') + "/api/v1/telemetry";
                 // 每次启动重建队列与取消令牌：彻底规避 CompleteAdding 后无法再次入队的死局
-                _queue = new BlockingCollection<string>(8);
-                _cts = new CancellationTokenSource();
+                var queue = new BlockingCollection<string>(8);
+                var cts = new CancellationTokenSource();
+                HttpClient client = null;
                 try
                 {
-                    _client = new HttpClient
+                    client = new HttpClient
                     {
                         Timeout = TimeSpan.FromMilliseconds(800),
                     };
                 }
                 catch (Exception)
                 {
-                    _client = null;
+                    client = null;
                 }
-                _worker = new Thread(WorkerLoop)
+                _queue = queue;
+                _cts = cts;
+                _client = client;
+                // 把本次创建的局部 queue/cts/client 通过闭包传给工作线程：
+                // Stop() 清空静态字段后，本轮 WorkerLoop 仍持有自己的引用，绝无空引用竞态
+                _worker = new Thread(() => WorkerLoop(queue, cts, client))
                 {
                     IsBackground = true,
                     Name = "BannerlordGuideTelemetry.Publisher",
@@ -147,7 +153,14 @@ namespace BannerlordGuideTelemetry
             }
         }
 
-        private static void WorkerLoop()
+        /// <summary>
+        /// 工作循环只消费 Start() 通过闭包传入的本轮 queue/cts/client，
+        /// 不再读取可能被 Stop() 清空的静态字段（P2 竞态修复）。
+        /// </summary>
+        private static void WorkerLoop(
+            BlockingCollection<string> queue,
+            CancellationTokenSource cts,
+            HttpClient client)
         {
             DateTime nextNetworkAttemptUtc = DateTime.MinValue;
             while (_running)
@@ -155,8 +168,8 @@ namespace BannerlordGuideTelemetry
                 string frame = null;
                 try
                 {
-                    CancellationToken token = _cts != null ? _cts.Token : CancellationToken.None;
-                    if (!_queue.TryTake(out frame, 500, token))
+                    CancellationToken token = cts != null ? cts.Token : CancellationToken.None;
+                    if (!queue.TryTake(out frame, 500, token))
                     {
                         continue;
                     }
@@ -180,13 +193,13 @@ namespace BannerlordGuideTelemetry
                     continue;
                 }
 
-                if (_client != null && DateTime.UtcNow >= nextNetworkAttemptUtc)
+                if (client != null && DateTime.UtcNow >= nextNetworkAttemptUtc)
                 {
                     bool pushed = false;
                     try
                     {
                         using (var content = new StringContent(frame, Encoding.UTF8, "application/json"))
-                        using (var resp = _client.PostAsync(_endpoint, content).GetAwaiter().GetResult())
+                        using (var resp = client.PostAsync(_endpoint, content).GetAwaiter().GetResult())
                         {
                             pushed = resp.IsSuccessStatusCode;
                         }
@@ -224,7 +237,9 @@ namespace BannerlordGuideTelemetry
                 string path = TelemetryConfig.Instance.ResolvedDumpPath();
                 Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
                 string tmp = path + ".tmp";
-                File.WriteAllText(tmp, frame, Encoding.UTF8);
+                // 必须使用不带 BOM 的 UTF-8（.NET Framework 的 Encoding.UTF8 会写 BOM，
+                // 导致 Python json.load / adapter.py read_raw 直接 JSONDecodeError 断链）
+                File.WriteAllText(tmp, frame, new UTF8Encoding(false));
                 if (File.Exists(path))
                 {
                     File.Replace(tmp, path, null);

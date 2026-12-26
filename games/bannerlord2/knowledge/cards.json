@@ -263,7 +263,7 @@
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
-      "direction": "敌方重骑多时，长枪步兵结方阵（F2+F5）顶在最前吸收冲锋。",
+      "direction": "敌方重骑多时，长枪步兵结方阵（F2+F5）顶在迎敌侧吸收冲锋。",
       "approach": "方阵 + 弩手射马是第一优先级：重骑失去战马就是重甲步兵；己方骑兵绕后对冲，避免在开阔地背对冲锋线。",
       "walkthrough": "1. 长枪步兵 F2+F5 方阵，侧翼贴地形。2. 弩手后排集火战马。3. 敌方冲锋陷阵后己方骑兵绕后。4. 落马重骑交给步兵围剿。"
     },
@@ -322,5 +322,265 @@
       "walkthrough": "1. 打开队伍面板看四岗位技能值。2. 按 HUD 同伴雷达提示前往最近城镇。3. 酒馆招募对应技能流浪者。4. 指派到缺口岗位。"
     },
     "source_ref": "开局思路分享 + 3DM 队友选择心得"
+  },
+  {
+    "card_id": "card_trade_spread_formula",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "高利润差价速判公式",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["跑商", "差价", "利润", "商路"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "利润只看「卖出价 − 买入价 − 路费」再乘以能带的件数；HUD 跑商参谋已按实时价格排好差价榜，直接看榜首商路。",
+      "approach": "同一件货跨城镇价差 40% 以上才值得专程跑；优先选单价高、不拖累行军速度的大宗货（铁、盐、橄榄油、陶器、羊毛），一次拉满再动身。",
+      "walkthrough": "1. 在城镇交易界面记下榜首货品的买入价。2. 打开 HUD 跑商参谋，读出卖出城的实时卖价。3. 估算利润＝（卖价−买价）×件数−路费。4. 装货到上限后直奔卖出城。5. 回程顺带买当地低价货，凑成往返环线。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站 + 3DM）"
+  },
+  {
+    "card_id": "card_caravan_start",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "商队起步：护卫、路线与回本",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["商队", "护卫", "路线", "回本"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "手头有 1.5 万第纳尔再考虑开商队；先解决护卫和回本周期，再谈扩线。",
+      "approach": "商队在城镇开，需指派一名同伴带队；走你熟悉的差价环线，避开交战区与劫匪高发商路，商队被劫一票血本无归。",
+      "walkthrough": "1. 攒够启动资金并备 30+ 护卫兵。2. 到目标城镇找商人/总督选项开设商队并指派同伴。3. 在商队面板观察每日收益与损耗。4. 战争或劫匪活跃时改线或暂停。5. 首条稳定后再开第二条。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站 + 3DM）"
+  },
+  {
+    "card_id": "card_workshop_supply_cycle",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "工坊利润链：原料村→工坊→城镇",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["工坊", "原料", "利润", "特产"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "工坊利润来自「绑定村庄供原料 → 工坊加工 → 城镇卖出」这条链，断一环就亏。",
+      "approach": "开厂前先看该城绑定村庄产出什么原料；原料村被劫掠或被围困时工坊会停摆。同城同类工坊越多，单厂利润越低。",
+      "walkthrough": "1. 在城镇界面查看绑定村庄的产出。2. 选原料对应的工坊类型（产铁村→铁匠铺，产羊毛村→织布坊，产橄榄村→榨油坊）。3. 确认同城同类工坊少于 2 家。4. 买下后按月看利润，亏损就换型。5. 优先保住为它供货的原料村。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站 + 3DM）"
+  },
+  {
+    "card_id": "card_trade_war_shock",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "战争与围城期的物价套利与避险",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["战争", "围城", "物价", "避险"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "战争会打乱物价和商路——既是套利窗口，也是破产窗口。",
+      "approach": "城镇被围或商路被切断时，缺货城价格飙升，但你的商队走那条线会被劫；优先在安全城之间跑短线，或趁开战前囤积刚需货。",
+      "walkthrough": "1. 开战前后盯 HUD 的商路与战争提示。2. 避开交战区的城镇买卖。3. 战争期把商队改到远离战线的安全环线。4. 战后价格回落再恢复原路线。5. 商队路线与宣战状态联动检查。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站 + 3DM）"
+  },
+  {
+    "card_id": "card_loyalty_daily_decomp",
+    "card_type": "hazard",
+    "chapter": 3,
+    "title": "忠诚日变化来源拆解",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["忠诚度", "叛乱", "异文化", "每日变化"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "忠诚天天在变，先把日变化来源拆开看：文化惩罚、总督、政策、粮食、治安、周边藏身处各占多少。",
+      "approach": "异文化城镇没有同文化总督每天吃负分；断粮、周边藏身处、负向政策会继续扣。逐项补正的优先级：同文化总督 → 粮食 → 政策 → 清藏身处。",
+      "walkthrough": "1. 打开城镇忠诚面板看每日变化来源。2. 缺同文化总督就先换人。3. 粮食库存告急先补粮。4. 清掉周边藏身处。5. 回王国界面争取加忠诚政策。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_festival_games_trigger",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "「节庆与游戏」的触发与收益",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["节庆", "游戏", "忠诚", "建设队列"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "忠诚告急时清空城镇建设队列，挂上「节庆与游戏」——这是用钱换忠诚的项目。",
+      "approach": "「节庆与游戏」每天花一点钱换稳定忠诚；配合同文化总督和加忠诚政策，几周内能把忠诚拉回安全线，期间别再动工其他建筑。",
+      "walkthrough": "1. 打开城镇管理界面。2. 清空当前建设队列。3. 把「节庆与游戏」加进队列并让它在跑。4. 同时补齐粮食与驻军。5. 忠诚回到 50 以上后，再切回经济建设。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_loyalty_policy_vote",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "忠诚向王国政策投票清单",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["政策", "王国", "影响力", "忠诚"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "王国界面里有一批专门加忠诚/治安、减叛乱的政策法案，影响力够就投。",
+      "approach": "加忠诚法案（宽恕类、公民权类）一次影响全境封地；投票花影响力，优先投给忠诚最低的那片领地所在方向。",
+      "walkthrough": "1. 打开王国政策界面。2. 找到加忠诚与治安的条目。3. 看自己影响力够不够。4. 提案并投票通过。5. 过一周回城镇面板确认忠诚变化。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_food_loyalty_link",
+    "card_type": "hazard",
+    "chapter": 3,
+    "title": "断粮致忠诚崩盘的急救",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["粮食", "忠诚", "断粮", "村庄"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "城镇粮食见底会立刻拖垮忠诚与繁荣——库存跌到 0 等于慢性叛乱。",
+      "approach": "粮食来自绑定村庄与商队；村庄被劫掠或被围困时粮荒最快。粮荒期先靠手动卖粮/商队补粮，再保村庄。",
+      "walkthrough": "1. 城镇面板看粮食库存。2. 库存低就手动运粮进城。3. 清周边劫匪，保住绑定村庄。4. 优先升级粮仓类建筑。5. 粮足后再回头补忠诚。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_garrison_loyalty",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "驻军规模与治安/忠诚平衡",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["驻军", "治安", "忠诚", "城防"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "城防驻军低于安全线会降治安与忠诚，但驻军太多又吃粮吃工资。",
+      "approach": "按威胁等级留够驻军（交战边界多留）换治安与忠诚加成；后备兵员放远离战线的城，避免交战线城镇被吃空。",
+      "walkthrough": "1. 城镇面板看治安和驻军数。2. 交战线城镇留足守军。3. 远离战线的城只留最低线。4. 用民兵/低阶兵填驻军。5. 观察几天治安是否回升。"
+    },
+    "source_ref": "3DM 封地经营指南 + 骑砍中文站"
+  },
+  {
+    "card_id": "card_f2_command_tree",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "F1–F9 阵型与指令菜单速查",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["阵型", "指令", "F1", "F2", "键位"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "战场指令是一级一级开的：F1~F8 各自展开一个指令菜单，F9 返回上一层。",
+      "approach": "常用三组：F2 菜单切阵型（F2+F4 即圆阵）；F1 菜单发移动/冲锋类命令（F1+F1 移动、F1+F3 截停或掩杀）。HUD 战术卡会直接告诉你该按哪一组。",
+      "walkthrough": "1. 先用兵种选择编好步兵/弓兵/骑兵。2. 按 F2 进阵型菜单选阵（如 F2+F4 圆阵）。3. 按 F1 发移动或冲锋命令。4. 按 F9 退回上一层。5. 每按一下听提示音确认当前菜单层，再按下一键。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站）"
+  },
+  {
+    "card_id": "card_hold_fire_volley",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "弓弩手停射与齐射节奏",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["弓兵", "停射", "齐射", "弹药"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "弓弩手不是一直射最好：先停射省箭，等敌人进射界再放开齐射，伤害更集中。",
+      "approach": "开局让弓弩手停射待命，把敌人放到中近距离再放开；敌骑冲脸时切散阵后撤。箭快尽前用近战或收队收尾。",
+      "walkthrough": "1. 开局选中弓弩手编队。2. 用停射指令让全员待命。3. 敌人进到中近距离再放开射击。4. 敌骑逼近时切散阵并往纵深退。5. 齐射后看弹药条，预留最后几轮给收尾。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站）"
+  },
+  {
+    "card_id": "card_khuzait_horde_counters",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "对库赛特弓骑群的战法",
+    "zone_ids": [],
+    "enemy_kinds": [
+      "库赛特可汗卫士",
+      "库赛特重装骑射手",
+      "库赛特达尔罕"
+    ],
+    "quest_ids": [],
+    "tags": ["库赛特", "弓骑", "圆阵", "地形"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "库赛特以弓骑骚扰为主：别在开阔地跟它绕圈，逼它进你的射界或用步兵阵锁住它。",
+      "approach": "步兵抱团结圆阵、弓弩手站阵内；骑兵不去追绕射的弓骑（追不上），把它引到地形边缘/林线再用骑兵短促反冲。",
+      "walkthrough": "1. 步兵结圆阵（F2+F4）。2. 弓弩手入阵内。3. 骑兵留作预备，不追弓骑。4. 敌骑减速绕阵时，骑兵短促冲锋截停。5. 步兵出阵跟进收尾。"
+    },
+    "source_ref": "多源战术讨论（骑砍中文站）"
+  },
+  {
+    "card_id": "card_vlandia_lance_counter",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "对瓦兰迪亚重骑冲击的应对",
+    "zone_ids": [],
+    "enemy_kinds": [
+      "瓦兰迪亚方旗骑士",
+      "瓦兰迪亚刎戟兵",
+      "瓦兰迪亚狙击弩手"
+    ],
+    "quest_ids": [],
+    "tags": ["瓦兰迪亚", "重骑", "长枪", "方阵"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "瓦兰迪亚重骑冲阵可怕，但怕长枪方阵与集中射击。",
+      "approach": "长枪步兵排方阵迎住冲锋，弓弩手优先集火最先冲到的骑士；己方骑兵等敌方骑兵撞阵减速后再反冲。",
+      "walkthrough": "1. 长枪步兵结成方阵。2. 弓弩手集火最先冲到的骑士。3. 骑士撞阵减速后，己方骑兵反冲。4. 步兵切回线列跟进收割。"
+    },
+    "source_ref": "多源战术讨论（骑砍中文站）"
+  },
+  {
+    "card_id": "card_siege_trebuchet_reserve",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "围城投石机预备队与集火顺序",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": ["攻城", "投石机", "预备队", "集火"],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "围城器械别乱轰：先打掉敌方远程器械，再集中砸同一段城墙，并留预备队防敌军开门突袭。",
+      "approach": "投石机开局优先点掉城墙上的弩炮/投石机，再连续砸同一段城墙；预备队守在营地口，防敌人出城反扑。",
+      "walkthrough": "1. 器械建好后先暂停部署，确认目标。2. 集火敌方远程器械。3. 选定一段城墙连续轰。4. 留一队步兵在营地口当预备队。5. 破口后再全军压上。"
+    },
+    "source_ref": "多源攻略归纳（骑砍中文站）"
   }
 ]

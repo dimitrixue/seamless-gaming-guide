@@ -32,12 +32,12 @@
   "mount_hp": 88.0,
   "mount_max_hp": 100.0,
   "quest": {
-    "current_id": "kingdom_defense_war",
-    "current_text": "王国保卫战",
+    "current_id": "battle_active",
+    "current_text": "野外战场作战中",
     "sub_objectives": []
   },
-  "main_story_id": "dragon_banner_find_pieces",
-  "main_story_text": "追寻龙旗碎片的下落",
+  "main_story_id": null,
+  "main_story_text": null,
   "active_quests": [
     { "id": "destroy_raider_party", "name": "击溃库赛特掠袭队", "days_left": 6 }
   ],

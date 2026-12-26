@@ -503,6 +503,9 @@ namespace BannerlordGuideTelemetry
             TelemetryJson.SetRegion(frame, stage, mapZoneId, zoneName, null);
 
             // ---- 沙盒/无主线任务时合成确定性阶段目标 ID（0ms L1 稳定命中）----
+            // 兜底约定：只要 FillCampaignContext 拿到了真实主线 QuestBase.StringId（current_id 非空），
+            // 就绝不覆盖它——即使该 ID 尚未被 story_graph.json 收录，也原样保留，
+            // 供 core.discovery 实机采集后回填知识库，避免剧情模式大地图断链丢信息
             try
             {
                 var obj = (JObject)frame["objective"];
@@ -562,8 +565,14 @@ namespace BannerlordGuideTelemetry
                             hostile = other.IsBandit;
                             if (!hostile)
                             {
-                                // 统一用 FactionManager：未加入王国时也能正确判定与玩家家族开战的独立家族
-                                hostile = FactionManager.IsAtWarAgainstFaction(Clan.PlayerClan, other.MapFaction);
+                                // 以玩家当前所属势力（party.MapFaction）为基准判定敌对：
+                                // 独立家族 → 自身 Clan，封臣/雇佣兵 → 所属王国，均准确；
+                                // 修复此前固定用 Clan.PlayerClan 导致雇佣兵时期漏判王敌的问题
+                                IFaction playerFaction = party.MapFaction ?? Clan.PlayerClan;
+                                if (playerFaction != null)
+                                {
+                                    hostile = FactionManager.IsAtWarAgainstFaction(playerFaction, other.MapFaction);
+                                }
                             }
                         }
                         catch (Exception)
@@ -609,11 +618,17 @@ namespace BannerlordGuideTelemetry
                             bool isAlly = false;
                             try
                             {
+                                // Kingdom.AlliedKingdoms（MBReadOnlyList<Kingdom>）已在本机
+                                // PC@v1.3.4（Steam buildid 26566465）TaleWorlds.CampaignSystem.dll
+                                // 反射核验存在并以真实 DLL 编译通过；旧版（v1.2.x）无此属性的机型请改用
+                                // 仅 other.MapFaction == kingdom 判定，切勿直接引用该属性
                                 isAlly = other.MapFaction == kingdom ||
                                          kingdom.AlliedKingdoms.Any(f => ReferenceEquals(f, other.MapFaction));
                             }
                             catch (Exception)
                             {
+                                // AlliedKingdoms 访问异常时退化为直属王国判定，绝不中断采集
+                                isAlly = other.MapFaction == kingdom;
                             }
                             if (isAlly && allies.Count < 3)
                             {
@@ -861,10 +876,16 @@ namespace BannerlordGuideTelemetry
                     DateTime nowUtc = DateTime.UtcNow;
                     if (!string.IsNullOrEmpty(hereId))
                     {
-                        if (_cachedTradeTownId == hereId && _cachedTradeTip != null &&
+                        // 缓存命中只按「城镇 ID + 30 秒」判定：无利润城镇算出的空结果（null）
+                        // 也必须走缓存，避免每秒对无利润城镇做全量重算（P2 缓存穿透修复）；
+                        // 仅在缓存确实有内容时才写 extensions["trade_tip"]
+                        if (_cachedTradeTownId == hereId &&
                             (nowUtc - _lastTradeTipUtc).TotalSeconds < 30.0)
                         {
-                            extensions["trade_tip"] = _cachedTradeTip;
+                            if (_cachedTradeTip != null)
+                            {
+                                extensions["trade_tip"] = _cachedTradeTip;
+                            }
                         }
                         else
                         {
@@ -1085,7 +1106,9 @@ namespace BannerlordGuideTelemetry
         {
             if (!px.HasValue)
             {
-                return null;
+                // 无位置时返回空 JArray（而非 null），与跑商参谋一致：
+                // 空结果同样进入 60s 节流缓存，杜绝每秒全量重扫（P2 缓存穿透修复）
+                return new JArray();
             }
             var candidates = new List<Tuple<float, string>>();
             try

@@ -26,6 +26,7 @@ from core.skeleton import (
 )
 from games.bannerlord2.adapter import (
     Bannerlord2Adapter,
+    _dedupe_decision,
     derive_campaign_stage,
 )
 from games.bannerlord2.tools.import_skeleton import (
@@ -128,7 +129,7 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         # 大地图 in_combat 必须是 False 而不是 None
         self.assertFalse(frame.session.in_combat)
         self.assertEqual(frame.economy.currencies["denars"], 45680.0)
-        self.assertEqual(frame.objective.current_id, "become_mercenary")
+        self.assertEqual(frame.objective.current_id, "rebuild_player_clan_storymode_quest")
         self.assertEqual(len(frame.entities.nearby_hostiles), 1)
         self.assertEqual(frame.entities.nearby_hostiles[0].kind, "looter")
         self.assertEqual(len(frame.entities.nearby_interactables), 3)
@@ -252,6 +253,92 @@ class TestBannerlord2AdapterFixtures(unittest.TestCase):
         self.assertEqual(frame.pose.position.z, 0.0)
         self.assertEqual(frame.region.chapter, 1)
 
+    def test_bridge_dedupe_monotonic_timestamps(self) -> None:
+        # P0-2 链路回归：C# 毫秒时间戳保证同秒内多帧不被 adapter 的 ts 去重吞掉
+        base = _load_fixture("sample_campaign.json")
+        raw_a = dict(base)
+        raw_a["timestamp"] = "2026-12-13T12:00:00.100Z"
+        raw_b = dict(base)
+        raw_b["timestamp"] = "2026-12-13T12:00:00.350Z"
+        push1, ts1, _ = _dedupe_decision(raw_a, None, None)
+        self.assertTrue(push1)
+        push2, ts2, _ = _dedupe_decision(raw_b, ts1, None)
+        self.assertTrue(push2, "同秒不同毫秒的战斗帧绝不能被去重吞掉")
+        push3, _, _ = _dedupe_decision(raw_b, ts2, None)
+        self.assertFalse(push3, "相同时间戳必须去重")
+        # 无时间戳快照按内容哈希去重（None == None 永不推流的回归）
+        raw_c = dict(base)
+        raw_c.pop("timestamp")
+        push4, _, key4 = _dedupe_decision(raw_c, None, None)
+        self.assertTrue(push4)
+        push5, _, _ = _dedupe_decision(raw_c, None, key4)
+        self.assertFalse(push5)
+
+
+SUBMODULE_DIR = REPO_ROOT / "games" / "bannerlord2" / "submodule"
+
+
+class TestBannerlord2SubmoduleContract(unittest.TestCase):
+    """C# SubModule 源级规则校验：防止 P0/P1/P2 复审修复被后续改动回退。"""
+
+    @staticmethod
+    def _read(name: str) -> str:
+        return (SUBMODULE_DIR / name).read_text(encoding="utf-8")
+
+    def test_bat_no_where_on_venv(self) -> None:
+        # P0-1：.venv 存在时直接采用；where 校验只允许出现在全局 python 回退分支
+        bat = (REPO_ROOT / "start_bannerlord2_guide.bat").read_text(encoding="utf-8")
+        self.assertIn("set PY=.venv\\Scripts\\python.exe", bat)
+        self.assertIn("where python >nul 2>nul", bat)
+        self.assertNotIn("where %PY%", bat, "带反斜杠相对路径的 where 必然误报退出")
+
+    def test_battle_timestamp_refreshed_every_frame(self) -> None:
+        # P0-2：缓存命中分支必须强制刷新 timestamp，统一生成器带毫秒精度
+        battle = self._read("BattleTelemetryMissionLogic.cs")
+        telemetry = self._read("TelemetryJson.cs")
+        self.assertIn('clone["timestamp"] = TelemetryJson.NowUtcTimestamp();', battle)
+        self.assertIn("internal static string NowUtcTimestamp()", telemetry)
+        self.assertIn("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", telemetry)
+        self.assertNotIn('yyyy-MM-dd\'T\'HH:mm:ss\'Z\'', telemetry)
+
+    def test_siege_in_combat_false_in_csharp(self) -> None:
+        # P1-5：C# 围城态 in_combat 必须与 adapter.py 一致（只有 battle 为 true）
+        telemetry = self._read("TelemetryJson.cs")
+        self.assertIn('["in_combat"] = mode == "battle"', telemetry)
+        self.assertNotIn('mode == "battle" || mode == "siege"', telemetry)
+
+    def test_ally_downed_counts_killed(self) -> None:
+        # P1-4：己方 AgentState.Killed 必须与 Unconscious 合并计入 ally_downed
+        battle = self._read("BattleTelemetryMissionLogic.cs")
+        self.assertIn(
+            "state == AgentState.Killed || state == AgentState.Unconscious",
+            battle,
+        )
+
+    def test_hostile_check_uses_party_mapfaction(self) -> None:
+        # P0-3：敌对判定基准必须是玩家当前所属势力（封臣/雇佣兵/独立家族均准确）
+        campaign = self._read("CampaignTelemetryBehavior.cs")
+        self.assertIn("playerFaction = party.MapFaction ?? Clan.PlayerClan", campaign)
+        self.assertNotIn("IsAtWarAgainstFaction(Clan.PlayerClan, other.MapFaction)", campaign)
+
+    def test_publisher_worker_uses_closure_locals(self) -> None:
+        # P2-8：WorkerLoop 必须带参并通过闭包传入本轮局部 queue/cts/client，
+        # 工作线程内不得再读取可能被 Stop() 清空的静态 _queue/_cts/_client
+        publisher = self._read("TelemetryPublisher.cs")
+        self.assertIn("WorkerLoop(queue, cts, client)", publisher)
+        self.assertIn("private static void WorkerLoop(", publisher)
+        self.assertIn("BlockingCollection<string> queue,", publisher)
+        self.assertNotIn("_queue.TryTake", publisher)
+        self.assertNotIn("_cts != null ? _cts.Token", publisher)
+        self.assertNotIn("_client.PostAsync", publisher)
+
+    def test_trade_cache_no_null_penetration(self) -> None:
+        # P2-7：跑商空结果同样进入 30s 缓存（命中条件不再要求 _cachedTradeTip != null）
+        campaign = self._read("CampaignTelemetryBehavior.cs")
+        self.assertNotIn("_cachedTradeTownId == hereId && _cachedTradeTip != null", campaign)
+        self.assertIn("if (_cachedTradeTip != null)", campaign)
+        self.assertIn("return new JArray();", campaign)
+
 
 class TestBannerlord2KnowledgePack(unittest.TestCase):
     @classmethod
@@ -265,6 +352,79 @@ class TestBannerlord2KnowledgePack(unittest.TestCase):
         self.assertGreaterEqual(len(self.pack.enemies), 12)
         self.assertGreater(len(self.pack.pois), 200)
         self.assertGreater(len(self.pack.config.zone_names), 200)
+
+    def test_demo_scenario_tactical_cards_present(self) -> None:
+        # 期末 Demo 三大招牌场景的战术卡（12-26 扩充）必须可加载且章节已解锁
+        card_map = {c.card_id: c for c in self.pack.cards}
+        for cid in (
+            "card_trade_spread_formula",
+            "card_caravan_start",
+            "card_workshop_supply_cycle",
+            "card_trade_war_shock",
+            "card_loyalty_daily_decomp",
+            "card_festival_games_trigger",
+            "card_loyalty_policy_vote",
+            "card_food_loyalty_link",
+            "card_garrison_loyalty",
+            "card_f2_command_tree",
+            "card_hold_fire_volley",
+            "card_khuzait_horde_counters",
+            "card_vlandia_lance_counter",
+            "card_siege_trebuchet_reserve",
+        ):
+            self.assertIn(cid, card_map, f"缺少招牌场景战术卡 {cid}")
+        self.assertGreaterEqual(len(self.pack.cards), 30)
+        # 每张新卡的 L1/L2/L3 都必须非空且逐级加长（防剧透梯度）
+        for cid in ("card_f2_command_tree", "card_trade_spread_formula", "card_loyalty_daily_decomp"):
+            hints = card_map[cid].hints
+            self.assertTrue(hints.direction.strip() and hints.approach.strip() and hints.walkthrough.strip())
+            self.assertLessEqual(len(hints.direction), len(hints.walkthrough))
+
+    def test_synthetic_zone_names_zh(self) -> None:
+        # P1-6：合成区域必须带中文名，远离城镇时 HUD 不露英文 ID
+        zone_names = self.pack.config.zone_names
+        self.assertEqual(zone_names.get("calradia_map"), "卡拉迪亚大地图")
+        self.assertEqual(zone_names.get("battle_zone"), "战场")
+        self.assertEqual(zone_names.get("siege_zone"), "围城营地")
+
+    def test_fixture_invented_ids_removed(self) -> None:
+        # 红线：夹具自造任务 ID 严禁残留于正式知识库与骨架目录（更严禁标 verified）
+        story_path = REPO_ROOT / "games" / "bannerlord2" / "knowledge" / "story_graph.json"
+        story_content = story_path.read_text(encoding="utf-8")
+        self.assertNotIn("become_mercenary", story_content)
+        self.assertNotIn("kingdom_defense_war", story_content)
+        importer = (REPO_ROOT / "games" / "bannerlord2" / "tools" / "import_skeleton.py").read_text(encoding="utf-8")
+        self.assertNotIn('"become_mercenary"', importer)
+        self.assertNotIn('"kingdom_defense_war"', importer)
+        self.assertNotIn('"travel_to_village_tutorial_quest", "前往村庄（教程）", "verified_by_discovery"', importer.replace(" ", ""))
+
+    def test_native_main_story_ids_hit_nodes(self) -> None:
+        # 剧情模式大地图命中：已回填的原生主线 QuestBase.StringId 在章节一致时必须命中 story 节点
+        cases = [
+            ("travel_to_village_tutorial_quest", "bl2_ch1_start", 1),
+            ("talk_to_the_headman_tutorial_quest", "bl2_ch1_start", 1),
+            ("purchase_grain_tutorial_quest", "bl2_ch1_start", 1),
+            ("recruit_troops_tutorial_quest", "bl2_ch1_start", 1),
+            ("find_hideout_tutorial_quest", "bl2_ch1_start", 1),
+            ("rebuild_player_clan_storymode_quest", "bl2_ch1_start", 1),
+            ("assemble_the_banner_story_mode_quest", "bl2_ch5_dragon_banner", 5),
+            ("istiana_banner_piece_quest", "bl2_ch5_dragon_banner", 5),
+            ("support_kingdom_quest", "bl2_ch5_dragon_banner", 5),
+            ("destroy_raiders_conspiracy_quest", "bl2_ch5_conspiracy", 5),
+            ("defeat_the_conspiracy_quest", "bl2_ch5_conspiracy", 5),
+            ("assemble_empire_quest", "bl2_ch6_unify", 6),
+        ]
+        for objective_id, expected_node, chapter in cases:
+            raw = _load_fixture("sample_campaign.json")
+            raw["quest"]["current_id"] = objective_id
+            raw["quest"]["current_text"] = "主线任务"
+            raw["main_story_id"] = None
+            raw["main_story_text"] = None
+            raw["campaign"]["campaign_stage"] = chapter
+            frame = Bannerlord2Adapter().transform(raw)
+            ctx = self.engine.build_context(frame, query="", hint_level="direction", card_limit=10)
+            self.assertIsNotNone(ctx["active_story_node"], f"{objective_id} 剧情模式未命中 story 节点")
+            self.assertEqual(ctx["active_story_node"]["node_id"], expected_node)
 
     def test_no_skeleton_leaked_into_story_graph(self) -> None:
         story_path = REPO_ROOT / "games" / "bannerlord2" / "knowledge" / "story_graph.json"
@@ -315,7 +475,9 @@ class TestBannerlord2KnowledgePack(unittest.TestCase):
         ctx = self.engine.build_context(frame, query="", hint_level="direction", card_limit=10)
         self.assertEqual(ctx["chapter"], 2)
         self.assertEqual(ctx["zone_id"], "calradia_map")
-        self.assertEqual(ctx["zone_display_name"], "厄庇克洛忒亚")
+        # 合成区域中文名（P1-6）：远离城镇时不再露出英文 ID；帧内 zone_name 仍保留最近城镇名供 HUD
+        self.assertEqual(ctx["zone_display_name"], "卡拉迪亚大地图")
+        self.assertEqual(frame.region.zone_name, "厄庇克洛忒亚")
 
         # 第 1 阶段 + 合成阶段目标 → 命中 ch1 起始节点
         raw_ch1 = _load_fixture("sample_campaign.json")
@@ -385,7 +547,7 @@ class TestBannerlord2KnowledgePack(unittest.TestCase):
         passthrough = Bannerlord2Adapter().transform(frame_dict)
         self.assertEqual(passthrough.schema_version, "1.0")
         self.assertEqual(passthrough.region.zone_id, "calradia_map")
-        self.assertEqual(passthrough.objective.current_id, "become_mercenary")
+        self.assertEqual(passthrough.objective.current_id, "rebuild_player_clan_storymode_quest")
         self.assertEqual(passthrough.economy.currencies["denars"], 45680.0)
         self.assertEqual(len(passthrough.entities.nearby_interactables), 3)
 

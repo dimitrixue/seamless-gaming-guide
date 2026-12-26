@@ -12,6 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.adapter_base import discover_manifests
+from core.advisory import build_local_advisory
 from core.interfaces import GuideRequest, HintLevel
 from core.knowledge import FileKnowledgeEngine, _tokenize_query
 from core.llm_client import OpenAICompatibleLlmClient
@@ -597,6 +598,8 @@ class LlmGuideAgent:
         corrections_log_path: Path | None = None,
         max_history_turns: int = 6,
     ) -> None:
+        from core.guide_search import GuideSearchClient
+        self.guide_search = GuideSearchClient()
         self.knowledge_engine = knowledge_engine
         self.llm_client = llm_client
         self.screen_capture = screen_capture
@@ -604,10 +607,26 @@ class LlmGuideAgent:
         self.max_history_turns = max_history_turns
         self._sessions: dict[str, deque[dict[str, str]]] = {}
         self._active_corrections: dict[str, str] = {}
+        self._session_epochs: dict[str, Any] = {}
         self._bundle_cache: dict[tuple[Any, ...], tuple[float, ProgressiveBundle]] = {}
         self._bundle_cache_ttl_sec: float = 30.0
 
+    def _prepare_session(self, request: GuideRequest, frame: TelemetryFrame | None) -> str:
+        session_id = request.session_id or request.game_id
+        if frame and "context_epoch" in (frame.extensions or {}):
+            epoch = frame.extensions["context_epoch"]
+            if session_id in self._session_epochs and self._session_epochs[session_id] != epoch:
+                self.reset_session(session_id)
+            self._session_epochs[session_id] = epoch
+        return session_id
+
+    def _can_use_local(self, request: GuideRequest, session_id: str) -> bool:
+        return not (request.player_correction or self._active_corrections.get(session_id)
+                    or request.screen_mode == "always" or request.include_screen
+                    or request.image_path or request.image_base64)
+
     def reset_session(self, session_id: str) -> None:
+        self._session_epochs.pop(session_id, None)
         self._sessions.pop(session_id, None)
         self._active_corrections.pop(session_id, None)
         stale_keys = [
@@ -679,6 +698,7 @@ class LlmGuideAgent:
             enemy_ids,
             prog_items,
             active_correction or "",
+            str(ext.get("context_epoch")),
             request.question.strip(),
         )
 
@@ -851,7 +871,8 @@ class LlmGuideAgent:
         need_screen_requested: bool = False,
     ) -> GuideAnswer:
         suggested = context.get("suggested_hud_hint")
-        if isinstance(suggested, dict) and suggested.get("title") and suggested.get("body"):
+        if (isinstance(suggested, dict) and suggested.get("title") and suggested.get("body")
+                and not (request.screen_mode == "always" and fallback_reason == "llm_not_configured")):
             hud_hint = HudHint.model_validate(
                 {
                     "game_id": request.game_id,
@@ -865,11 +886,17 @@ class LlmGuideAgent:
                 }
             )
         else:
+            body = "当前没有可用指引。按 F9 输入具体的物品、区域或机关名称。"
+            if fallback_reason == "llm_not_configured":
+                if request.screen_mode == "always":
+                    body = "看图需要配置支持图片的 AI 服务。也可以按 F9 输入物品或机关名称，查文字攻略。"
+                else:
+                    body = "本地没有匹配的指引，AI 服务尚未配置。按 F9 输入具体名称查攻略。"
             hud_hint = HudHint(
                 game_id=request.game_id,
                 hint_level=request.hint_level,
                 title="当前指引",
-                body="暂未接入大模型或服务不可用，请根据当前区域与目标提示继续探索。",
+                body=body,
                 direction_deg=None,
                 source_ref=None,
             )
@@ -1123,8 +1150,64 @@ class LlmGuideAgent:
         )
         return answer, parsed
 
+    async def ask_voice_stream(self, request: GuideRequest, frame: TelemetryFrame | None):
+        from core.voice_context import stream_answer
+        async for event in stream_answer(self, request, frame):
+            yield event
+
+    def _game_manifest(self, game_id: str) -> dict[str, Any]:
+        from core.adapter_base import discover_manifests
+        return (discover_manifests(self.knowledge_engine.games_dir).get(game_id) or {}).get("manifest") or {}
+
+    def _capture_options(self, request: GuideRequest) -> dict[str, bool]:
+        manifest = self._game_manifest(request.game_id)
+        if manifest.get("game_only_screen") is True and not (request.image_path or request.image_base64):
+            return {"save": False, "game_only": True}
+        return {"save": True}
+
+    async def specialized_answer(self, request, session_id, frame):
+        from core.advisory import _load_hook
+        if not self._can_use_local(request, session_id):
+            return None
+        hook = _load_hook(self.knowledge_engine.games_dir, request.game_id, "specialized_search")
+        if hook:
+            return await hook(request, session_id, frame, self.guide_search)
+        return None
+
+    async def search_answer(self, request: GuideRequest, session_id: str) -> GuideAnswer | None:
+        from core.guide_search import search_game_guides
+        result = await search_game_guides(self.knowledge_engine.games_dir, request.game_id,
+                                          request.question, level=request.hint_level,
+                                          explicit=request.web_search, client=self.guide_search)
+        if result.status in {"skipped", "disabled"}:
+            return None
+        source = result.sources[0] if result.sources and request.hint_level != "direction" else None
+        return GuideAnswer(game_id=request.game_id, session_id=session_id, hint_level=request.hint_level,
+                           hud_hint=HudHint(game_id=request.game_id, hint_level=request.hint_level,
+                                            title="联网查攻略", body=result.message(request.hint_level),
+                                            source_ref=source.url if source else None, ttl_sec=24),
+                           llm_metrics={"source": "guide_search", "search_status": result.status})
+
     async def ask(self, request: GuideRequest, frame: TelemetryFrame | None) -> GuideAnswer:
-        session_id = request.session_id or request.game_id
+        session_id = self._prepare_session(request, frame)
+        special = await self.specialized_answer(request, session_id, frame)
+        if special is not None:
+            return special
+        if request.web_search:
+            online = await self.search_answer(request, session_id)
+            if online is not None:
+                return online
+        if self._can_use_local(request, session_id):
+            local = build_local_advisory(
+                frame, "" if request.default_navigation else request.question, games_dir=self.knowledge_engine.games_dir,
+            )
+            if local is not None:
+                anchors = {key: value.model_copy(update={"bearing_step_deg": 0 if request.hint_level == "walkthrough" else value.bearing_step_deg})
+                           for key, value in local.spatial_anchors.items()}
+                return GuideAnswer(game_id=frame.game_id, session_id=session_id, hint_level=request.hint_level,
+                                   hud_hint=local.tiers[request.hint_level], body_template=local.body_templates.get(request.hint_level),
+                                   target_poi_id=local.target_poi_id, spatial_anchors=anchors,
+                                   llm_metrics={"latency_ms": 0, "source": "local_advisory"})
         correction_text = (request.player_correction or "").strip()
         if correction_text:
             self._active_corrections[session_id] = correction_text
@@ -1166,19 +1249,16 @@ class LlmGuideAgent:
         capture_info: dict[str, Any] | None = None
         extra_screen_note: str | None = None
 
-        if policy == "pre_capture":
-            captured = await asyncio.to_thread(
-                self.screen_capture.capture,
-                request.game_id,
-                image_path=request.image_path,
-                image_base64=request.image_base64,
-                save=True,
-            )
-            capture_info = captured.metadata_dict()
-            if not captured.ok:
-                extra_screen_note = f"Screen capture was attempted ({trigger_reason}) but unavailable: {captured.error}"
-
         if not self.llm_client.is_configured:
+            if (policy != "pre_capture" or (request.screen_mode == "auto" and not request.image_path
+                                              and not request.image_base64 and not request.include_screen)):
+                online = await self.search_answer(request, session_id)
+                if online is not None:
+                    return online
+            if self._game_manifest(request.game_id).get("guide_search"):
+                # A regional card can score without matching the player's terms.
+                # Do not show it as an answer to an unrelated question.
+                context = {**context, "suggested_hud_hint": None}
             return self._build_fallback_answer(
                 request,
                 session_id,
@@ -1189,6 +1269,18 @@ class LlmGuideAgent:
                 used_screen=bool(captured and captured.ok),
                 screen_trigger_reason=trigger_reason if (captured and captured.ok) else None,
             )
+
+        if policy == "pre_capture":
+            captured = await asyncio.to_thread(
+                self.screen_capture.capture,
+                request.game_id,
+                image_path=request.image_path,
+                image_base64=request.image_base64,
+                **self._capture_options(request),
+            )
+            capture_info = captured.metadata_dict()
+            if not captured.ok:
+                extra_screen_note = f"Screen capture was attempted ({trigger_reason}) but unavailable: {captured.error}"
 
         game_display_name = self._display_name_for_game(request.game_id)
         if captured is not None and captured.ok:
@@ -1234,6 +1326,10 @@ class LlmGuideAgent:
                 response_format={"type": "json_object"},
             )
         except Exception as exc:
+            if request.screen_mode != "always":
+                online = await self.search_answer(request, session_id)
+                if online is not None:
+                    return online
             return self._build_fallback_answer(
                 request,
                 session_id,
@@ -1294,7 +1390,7 @@ class LlmGuideAgent:
                 request.game_id,
                 image_path=request.image_path,
                 image_base64=request.image_base64,
-                save=True,
+                **self._capture_options(request),
             )
             capture_info = captured2.metadata_dict()
             if captured2.ok and captured2.image_base64:
@@ -1402,6 +1498,7 @@ class LlmGuideAgent:
                 hint_level=lvl_typed,
                 player_correction=request.player_correction,
                 session_id=session_id,
+                default_navigation=request.default_navigation,
             )
             fb = self._build_fallback_answer(
                 req_lvl,
@@ -1435,7 +1532,28 @@ class LlmGuideAgent:
         request: GuideRequest,
         frame: TelemetryFrame | None,
     ) -> ProgressiveBundle:
-        session_id = request.session_id or request.game_id
+        session_id = self._prepare_session(request, frame)
+        if self._can_use_local(request, session_id):
+            local = build_local_advisory(
+                frame, "" if request.default_navigation else request.question, games_dir=self.knowledge_engine.games_dir,
+            )
+            if local is not None:
+                return ProgressiveBundle.model_validate(local.bundle(frame, session_id))
+        if request.default_navigation and self._game_manifest(request.game_id).get("local_navigation_only"):
+            if frame is None or (frame.session and frame.session.in_menu):
+                title = "等待游戏数据"
+                body = "进入游戏存档后可使用实时导航。现在也可以按 F9 查攻略。"
+            elif not frame.capabilities.entities:
+                title = "当前区域没有导航数据"
+                body = "目前读不到附近藏宝球。按 F9 输入物品或地名查攻略。"
+            else:
+                title = "附近暂无可导航目标"
+                body = "可以按 Alt+H 查看收集面板，或按 F9 查指定物品和位置。"
+            return ProgressiveBundle(game_id=request.game_id, session_id=session_id,
+                                     tiers={level: ProgressiveTierItem(hud_hint=HudHint(
+                                         game_id=request.game_id, hint_level=level, title=title, body=body))
+                                         for level in ("direction", "approach", "walkthrough")},
+                                     llm_metrics={"source": "navigation_status"})
         correction_text = (request.player_correction or "").strip()
         if correction_text:
             self._active_corrections[session_id] = correction_text
@@ -1518,13 +1636,13 @@ class LlmGuideAgent:
         capture_info: dict[str, Any] | None = None
         extra_screen_note: str | None = None
 
-        if policy == "pre_capture":
+        if policy == "pre_capture" and self.llm_client.is_configured:
             captured = await asyncio.to_thread(
                 self.screen_capture.capture,
                 request.game_id,
                 image_path=request.image_path,
                 image_base64=request.image_base64,
-                save=True,
+                **self._capture_options(request),
             )
             capture_info = captured.metadata_dict()
             if not captured.ok:
