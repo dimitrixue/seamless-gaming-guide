@@ -61,7 +61,8 @@ if (-not (Test-Path $settingsTarget)) {
   "dump_path": "",
   "campaign_interval_sec": 1.0,
   "mission_interval_sec": 0.25,
-  "nearby_radius": 12.0
+  "nearby_radius": 12.0,
+  "enable_console_command_registration": false
 }
 "@ | Out-File -FilePath $settingsTarget -Encoding utf8
 }

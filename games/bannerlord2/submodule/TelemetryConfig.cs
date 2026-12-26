@@ -43,6 +43,12 @@ namespace BannerlordGuideTelemetry
         [JsonProperty("nearby_radius")]
         public double NearbyRadius { get; set; } = 12.0;
 
+        /// <summary>测试环境开关：模块加载时补触发原生命令注册（v1.5.7 发行版移除控制台 UI 后，
+        /// CommandLineFunctionality.CollectCommandLineFunctions() 无人调用，BLGM /systemconsole
+        /// 的 gm.* 命令因此失效）。默认 false：发布态零额外引擎写入；仅测试环境在 Settings.json 开启。</summary>
+        [JsonProperty("enable_console_command_registration")]
+        public bool EnableConsoleCommandRegistration { get; set; } = false;
+
         /// <summary>候选配置路径：按程序集实际位置向上定位模块目录，兼容非默认安装路径/创意工坊路径。</summary>
         private static string[] CandidateConfigPaths()
         {

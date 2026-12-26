@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `re4_remake` | 生化危机 4 重制版 | RE Engine | REFramework Lua → HTTP Push | **完整参考实现（全 16 章知识包 + 实机跑通）** |
 | `gta5` | Grand Theft Auto V | RAGE | ScriptHookV / SHVDN → HTTP/WS | 标准适配骨架 |
-| `bannerlord2` | 骑马与砍杀 2：霸主 | TaleWorlds Engine | C# SubModule → HTTP/WS | 标准适配骨架 |
+| `bannerlord2` | 骑马与砍杀 2：霸主 | TaleWorlds Engine | C# SubModule → HTTP/WS Push | C# SubModule 完整接入 + 全图知识包（已实机验收） |
 | `slime_rancher2` | 史莱姆农场 2 | Unity (IL2CPP) | MelonLoader 只读插件 v0.5.0 → 文件 IPC → 统一网关 17890 | [只读遥测与攻略浮窗原型](games/slime_rancher2/README.md) |
 
 > 本仓库已用统一的**多游戏基准接入层**彻底替代早期的演示 Demo。所有组员与 AI 编码助手请先阅读 [AGENTS.md](AGENTS.md)，最新开发进展与工程经验复盘见 [docs/DEV_EXPERIENCE_AND_PROGRESS.md](docs/DEV_EXPERIENCE_AND_PROGRESS.md)。
@@ -48,7 +48,7 @@ seamless-gaming-guide/
 ├── games/
 │   ├── re4_remake/             # 生化危机 4 重制版（完整参考实现 + Lua + 全 16 章知识包 + 工具）
 │   ├── gta5/                   # GTA V 接入骨架
-│   ├── bannerlord2/            # 骑砍 2 接入骨架
+│   ├── bannerlord2/            # 骑砍 2 C# SubModule 完整接入（知识包 + 构建部署工具）
 │   └── slime_rancher2/         # 史莱姆农场 2 只读遥测与攻略
 ├── docs/
 │   ├── ARCHITECTURE.md         # 统一接入层架构与数据流
@@ -88,6 +88,12 @@ start_re4_guide.bat
 python -m games.re4_remake.tools.launch_live_guide
 ```
 
+### 2.1 一键启动骑砍 2 实时引导栈
+```bash
+# Windows 直接运行（direct：C# SubModule 直推统一服务；bridge：文件桥接调试）
+start_bannerlord2_guide.bat [direct|bridge]
+```
+
 默认 HUD 全局热键（可在系统托盘「热键设置...」自定义并持久化）：
 - `Alt+G`：唤醒 HUD 并秒出本地 L1 方向指引，后台异步生成/精修 L1→L2→L3（已显示时继续按可瞬时切换 L1/L2/L3）
 - `Alt+H`：开/关左侧常亮动态全收集导航面板
@@ -105,6 +111,9 @@ python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry
 
 # 持续推流到统一接入服务
 python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry_state.json --server http://127.0.0.1:17890 --interval 0.25
+
+# 单次转换验证骑砍 2 遥测（不推送，样例帧已内置）
+python -m games.bannerlord2.adapter --source games/bannerlord2/fixtures/sample_campaign.json --once
 ```
 
 ### 4. 查看实时状态与接口

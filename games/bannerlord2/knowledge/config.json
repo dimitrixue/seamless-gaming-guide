@@ -20,6 +20,10 @@
   "progression_item_kinds": [
     "dragon_banner_piece"
   ],
+  "currency_names": {
+    "denars": "第纳尔",
+    "influence": "影响力"
+  },
   "collectible_kind_labels": {
     "town": "城镇",
     "castle": "城堡",

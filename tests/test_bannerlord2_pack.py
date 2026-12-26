@@ -339,6 +339,15 @@ class TestBannerlord2SubmoduleContract(unittest.TestCase):
         self.assertIn("if (_cachedTradeTip != null)", campaign)
         self.assertIn("return new JArray();", campaign)
 
+    def test_console_registration_gated_by_config(self) -> None:
+        # P1：v1.5.7 控制台命令注册必须受 Settings.json 开关控制，发布态默认关闭
+        submodule = self._read("GuideSubModule.cs")
+        config = self._read("TelemetryConfig.cs")
+        self.assertIn("TelemetryConfig.Instance.EnableConsoleCommandRegistration", submodule)
+        self.assertIn('"enable_console_command_registration"', config)
+        self.assertIn("EnableConsoleCommandRegistration { get; set; } = false", config)
+        self.assertIn("CollectCommandLineFunctions()", submodule)
+
 
 class TestBannerlord2KnowledgePack(unittest.TestCase):
     @classmethod
@@ -379,6 +388,37 @@ class TestBannerlord2KnowledgePack(unittest.TestCase):
             hints = card_map[cid].hints
             self.assertTrue(hints.direction.strip() and hints.approach.strip() and hints.walkthrough.strip())
             self.assertLessEqual(len(hints.direction), len(hints.walkthrough))
+
+    def test_voice_context_preserves_extensions_and_currency_names(self) -> None:
+        # P1：四大扩展字段经适配器转换后必须被语音上下文摘要保留；
+        # F1 问「我还有多少钱」必须命中 currency_names 输出中文币种名
+        from types import SimpleNamespace
+
+        from core.voice_context import summarize_extensions, voice_local
+        from games.bannerlord2.adapter import Bannerlord2Adapter
+
+        adapter = Bannerlord2Adapter()
+        campaign_frame = adapter.transform(_load_fixture("sample_campaign.json"))
+        battle_frame = adapter.transform(_load_fixture("sample_battle.json"))
+
+        camp_summary = summarize_extensions(campaign_frame.extensions)
+        self.assertIn("trade_tip", camp_summary)
+        self.assertIn("fief_alert", camp_summary)
+        battle_summary = summarize_extensions(battle_frame.extensions)
+        self.assertIn("battle_summary", battle_summary)
+        # 围城态扩展（浅字典契约）同样必须被保留
+        self.assertIn(
+            "siege_state",
+            summarize_extensions({"siege_state": {"breaches": 0, "defenders": 220}}),
+        )
+
+        answer = voice_local(
+            self.engine,
+            SimpleNamespace(question="我还有多少钱"),
+            campaign_frame,
+        )
+        self.assertIn("第纳尔", answer)
+        self.assertIn("影响力", answer)
 
     def test_synthetic_zone_names_zh(self) -> None:
         # P1-6：合成区域必须带中文名，远离城镇时 HUD 不露英文 ID

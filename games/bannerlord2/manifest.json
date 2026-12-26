@@ -26,5 +26,12 @@
     "process_names": ["Bannerlord.exe", "Bannerlord.Native.exe"],
     "window_titles": ["Mount & Blade II: Bannerlord"]
   },
+  "voice_vocabulary": {
+    "hotwords": [
+      "库赛特", "巴旦尼亚", "费奥纳", "瓦兰迪亚", "斯特吉亚", "阿塞莱",
+      "具装骑兵", "可汗卫士", "第纳尔", "影响力", "投石机", "龙旗", "藏身处",
+      "圆阵", "方阵", "工坊", "忠诚度", "波罗斯"
+    ]
+  },
   "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping."
 }
