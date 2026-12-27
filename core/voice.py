@@ -50,7 +50,10 @@ class VoiceTurn(BaseModel):
     voice_id: VoiceId = "stella"
     auto_screen: bool = False
     reminder: bool = False
+    speak_text: str | None = Field(default=None, max_length=160)
     recent_hud_hint: str | None = Field(default=None, max_length=320)
+    prompt_id: str | None = Field(default=None, max_length=512)
+    prompt_context: str | None = Field(default=None, max_length=512)
 
     def request(self) -> GuideRequest:
         q = self.question
@@ -161,8 +164,9 @@ def _store_pcm(path, pcm):
 
 class SpeechPipeline:
     """Two ordered slots, each holding at most ~320 ms of queued audio."""
-    def __init__(self, ws, client, voice, metrics):
+    def __init__(self, ws, client, voice, metrics, *, cache_all: bool = False):
         self.ws, self.client, self.voice, self.metrics = ws, client, voice, metrics
+        self.cache_all = cache_all
         # At most 160 spoken characters plus a bridge and a terminator.
         self.sentences = asyncio.Queue(maxsize=162)
         self.slots = asyncio.Semaphore(2)
@@ -195,7 +199,7 @@ class SpeechPipeline:
     async def _produce(self, text, chunks, first):
         start = time.monotonic()
         path = CACHE_DIR / f"{self.voice}-{sha256(text.encode()).hexdigest()}.pcm"
-        cacheable = text in STATIC
+        cacheable = self.cache_all or text in STATIC
         try:
             cached = await asyncio.to_thread(_read_pcm, path) if cacheable else None
             self.metrics["tts_cache_hit"] |= bool(cached)
@@ -249,7 +253,11 @@ async def _send_text(ws, messages):
 
 
 async def _generate(messages, turn, frame, agent, speech):
-    if turn.reminder:
+    if turn.speak_text:
+        splitter = SentenceSplitter()
+        for text in splitter.feed(turn.speak_text, final=True):
+            speech.sentences.put_nowait(text)
+    elif turn.reminder:
         speech.sentences.put_nowait(REMINDER)
     else:
         req = turn.request()
@@ -281,13 +289,20 @@ async def _generate(messages, turn, frame, agent, speech):
 
 async def respond(ws, turn: VoiceTurn, hub: StateHub, agent: LlmGuideAgent):
     frame = fresh_frame(hub, turn.game_id)
-    if turn.reminder:
+    if turn.speak_text and (turn.prompt_id or turn.prompt_context):
+        ext = frame.extensions if frame is not None else {}
+        cue = ext.get("proactive_voice_prompt") or {}
+        if (not frame or (frame.session and (frame.session.in_cutscene or frame.session.in_menu or frame.session.paused))
+                or cue.get("id") != turn.prompt_id or cue.get("context") != turn.prompt_context):
+            await ws.send_json({"code": "stale_prompt", "error": "语音提示已失效"})
+            return
+    if turn.reminder and not turn.speak_text:
         ratio = frame.vitals.health_ratio if frame and frame.vitals else None
         if (ratio is None or not 0 < ratio <= 0.30 or (frame.capabilities and not frame.capabilities.vitals)
                 or (frame.session and (frame.session.in_cutscene or frame.session.in_menu or frame.session.paused))):
             return
-    metrics = dict(fast_path=turn.reminder, tts_cache_hit=False)
-    speech = SpeechPipeline(ws, agent.llm_client, turn.voice_id, metrics)
+    metrics = dict(fast_path=bool(turn.reminder or turn.speak_text), tts_cache_hit=False)
+    speech = SpeechPipeline(ws, agent.llm_client, turn.voice_id, metrics, cache_all=bool(turn.speak_text))
     # Both frame types share one socket. A blocked writer must not stall the SSE reader.
     messages = asyncio.Queue(maxsize=512)
     tasks = [

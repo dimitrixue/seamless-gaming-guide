@@ -1,4 +1,5 @@
 from __future__ import annotations
+import inspect
 import json
 from abc import ABC, abstractmethod
 from importlib import import_module
@@ -66,6 +67,16 @@ class BaseGameAdapter(ABC):
     """Abstract adapter contract implemented inside games/<game_id>/adapter.py."""
 
     game_id: str
+    supports_voice_navigation = False
+
+    def navigation_side_effects_allowed(self, frame: TelemetryFrame | None) -> bool:
+        """Adapters must explicitly opt in and validate game-specific control ownership."""
+        return False
+
+    @staticmethod
+    def decode_legacy_telemetry(text: str) -> dict[str, Any] | None:
+        """Optional, strictly scoped decoder for an adapter's own legacy wire format."""
+        return None
 
     @abstractmethod
     def transform(self, raw: dict[str, Any]) -> TelemetryFrame:
@@ -80,10 +91,23 @@ class BaseGameAdapter(ABC):
         question: str,
         frame: TelemetryFrame | None,
         *,
-        allow_side_effects: bool = True,
+        allow_side_effects: bool = False,
     ) -> HudHint | None:
         """Answer an explicit knowledge query without a screenshot or model call."""
         return None
+
+    def answer_voice_question(
+        self,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool = False,
+    ) -> tuple[HudHint, str | None] | HudHint | None:
+        """Optional voice fast-path hook returning a HudHint or (HudHint, spoken_text)."""
+        hook = self.answer_question
+        if "allow_side_effects" in inspect.signature(hook).parameters:
+            return hook(question, frame, allow_side_effects=allow_side_effects)
+        return hook(question, frame)
 
     def build_local_advisory(self, frame: TelemetryFrame) -> LocalAdvisory | None:
         return None

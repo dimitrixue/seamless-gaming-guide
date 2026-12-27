@@ -455,10 +455,14 @@ namespace GTAVCopilotTelemetry
                 int blip = Function.Call<int>(Hash.GET_FIRST_BLIP_INFO_ID, 8);
                 if (!Function.Call<bool>(Hash.DOES_BLIP_EXIST, blip)) return "null";
                 Vector3 wp = Function.Call<Vector3>(Hash.GET_BLIP_COORDS, blip);
-                return string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{{\"x\":{0:F2},\"y\":{1:F2},\"z\":{2:F2}}}",
-                    wp.X, wp.Y, wp.Z);
+                if (float.IsNaN(wp.X) || float.IsInfinity(wp.X) ||
+                    float.IsNaN(wp.Y) || float.IsInfinity(wp.Y) ||
+                    float.IsNaN(wp.Z) || float.IsInfinity(wp.Z)) return "null";
+                return new JavaScriptSerializer().Serialize(new Dictionary<string, object> {
+                    { "x", Math.Round((double)wp.X, 2) },
+                    { "y", Math.Round((double)wp.Y, 2) },
+                    { "z", Math.Round((double)wp.Z, 2) }
+                });
             }
             catch (Exception)
             {

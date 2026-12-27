@@ -1531,6 +1531,9 @@ class HudOverlayWindow(_OverlayWindow):
         self._tier_badge.setText(tier_labels.get(level, level.upper()))
         self._vlm_badge.setVisible(used_screen)
         self._compass.set_bearing(None)
+        self._active_target_poi_id = None
+        self._live_location_title = False
+        self._active_body_template = None
         self._title_label.setText("正在分析当前局势...")
         self._body_label.setText(message)
         self._enemy_label.setVisible(False)
@@ -2735,6 +2738,14 @@ class HudAppController(QObject):
         self._voice_active = self._voice_answered = self._reminding = False
         self._voice_stage: str | None = None
         self._last_reminder = float("-inf")
+        self._last_proactive_voice_id: str | None = None
+        self._proactive_context: str | None = None
+        self._proactive_stage: str | None = None
+        self._interactive_prompt_id: str | None = None
+        self._pending_proactive: dict[str, Any] | None = None
+        self._playing_proactive: dict[str, Any] | None = None
+        self._proactive_confirmed: set[str] = set()
+        self._proactive_attempts: dict[str, int] = {}
         self._released_at = None
         self._voice_text = ""
         self._release_timer = QTimer(self)
@@ -3409,6 +3420,7 @@ class HudAppController(QObject):
 
     def _cancel_turn(self):
         self._turn += 1
+        self._playing_proactive = None
         self._release_timer.stop()
         self._voice.cancel()
         if self._guide_future:
@@ -3426,7 +3438,57 @@ class HudAppController(QObject):
             self._released_at = time.monotonic()
             self._voice.release.set()
 
-    def _start_voice(self, reminder=False):
+    def _queue_proactive(self, cue: Any, context: str | None, *, valid: bool, stage: str | None = None) -> None:
+        if stage is not None and stage != self._proactive_stage:
+            self._pending_proactive = None
+            # A silent new stage invalidates in-flight automatic speech too.
+            # PTT owns its turn and must never be canceled by telemetry.
+            if cue is None and self._playing_proactive is not None and self._reminding:
+                self._cancel_turn()
+        self._proactive_stage = stage
+        if not valid or context != self._proactive_context:
+            self._pending_proactive = None
+            self._proactive_confirmed.clear()
+            self._proactive_attempts.clear()
+            if self._playing_proactive is not None:
+                self._cancel_turn()
+            self._playing_proactive = None
+            self._proactive_context = context if valid else None
+        if not valid:
+            return
+        if (isinstance(cue, dict) and isinstance(cue.get("id"), str) and cue["id"]
+                and isinstance(cue.get("text"), str) and cue["text"].strip()
+                and cue.get("context") == context
+                and cue["id"] not in self._proactive_confirmed
+                and self._proactive_attempts.get(cue["id"], 0) < 2
+                and (self._playing_proactive or {}).get("id") != cue["id"]):
+            self._pending_proactive = dict(cue)
+            self._pending_proactive["_stage"] = stage
+            # Only preempt an automatic normal prompt; user push-to-talk always wins.
+            if (cue.get("priority") == "urgent" and self._playing_proactive is not None
+                    and self._playing_proactive.get("priority") != "urgent" and self._reminding):
+                self._cancel_turn()
+                self._playing_proactive = None
+        self._consume_proactive()
+
+    def _consume_proactive(self) -> None:
+        cue = self._pending_proactive
+        if (cue is None or not self.voice_enabled or self._voice_active or self._request_in_flight
+                or self._loop is None or not self._active_game_id
+                or self._hud_suppressed or cue.get("context") != self._proactive_context):
+            return
+        if cue.get("_stage") != self._proactive_stage:
+            self._pending_proactive = None
+            return
+        if cue["id"] in self._proactive_confirmed or self._proactive_attempts.get(cue["id"], 0) >= 2:
+            self._pending_proactive = None
+            return
+        self._pending_proactive = None
+        self._playing_proactive = cue
+        self._proactive_attempts[cue["id"]] = self._proactive_attempts.get(cue["id"], 0) + 1
+        self._start_voice(reminder=True, speak_text=cue["text"].strip()[:160])
+
+    def _start_voice(self, reminder=False, speak_text: str | None = None):
         if not self.voice_enabled:
             return
         gid = self._active_game_id
@@ -3436,9 +3498,10 @@ class HudAppController(QObject):
             return
         if not reminder:
             self._cancel_turn()
+            self._interactive_prompt_id = None
         self.last_voice_metrics = {}
-        self._voice_active, self._voice_answered, self._reminding = True, False, reminder
-        if not reminder:
+        self._voice_active, self._voice_answered, self._reminding = True, False, bool(reminder or speak_text)
+        if not reminder and not speak_text:
             self._dismissed = False
             self._clear_bundle()
             self._released_at = None
@@ -3448,7 +3511,7 @@ class HudAppController(QObject):
         manifest = (self._games_catalog.get(gid) or {}).get("manifest") or {}
         processes = (manifest.get("window_capture") or {}).get("process_names") or []
         recent_hud_hint = None
-        if not reminder and self._last_altg_hint and self._last_altg_hint.get("game_id") == gid:
+        if not reminder and not speak_text and self._last_altg_hint and self._last_altg_hint.get("game_id") == gid:
             lvl_tag = {"direction": "L1", "approach": "L2", "walkthrough": "L3"}.get(
                 str(self._last_altg_hint.get("hint_level") or ""), "HUD"
             )
@@ -3464,24 +3527,52 @@ class HudAppController(QObject):
             self._voice_settings,
             processes,
             lambda kind, value: self.turn_event.emit(turn, kind, value),
-            reminder,
+            bool(reminder or speak_text),
             recent_hud_hint=recent_hud_hint,
+            speak_text=speak_text,
+            prompt_id=(self._playing_proactive or {}).get("id") if speak_text else None,
+            prompt_context=(self._playing_proactive or {}).get("context") if speak_text else None,
         )
 
     def _on_turn_event(self, turn, kind, value):
         if turn != self._turn:
             return
+        if kind == "answer" and not self._reminding and isinstance(value, dict):
+            summary = value.get("context_summary") or {}
+            context = summary.get("spoken_prompt_context")
+            if context and context != self._proactive_context:
+                self._pending_proactive = None
+                self._proactive_confirmed.clear()
+                self._proactive_attempts.clear()
+                self._proactive_context = context
+            self._interactive_prompt_id = summary.get("spoken_prompt_id")
+            if self._interactive_prompt_id and self._voice_stage == "playing":
+                self._proactive_confirmed.add(self._interactive_prompt_id)
+        if kind == "playing" and self._interactive_prompt_id and not self._reminding:
+            self._proactive_confirmed.add(self._interactive_prompt_id)
         if self._voice_active and self._released_at and not self._reminding:
             elapsed = max(0, round(1000 * (time.monotonic() - self._released_at)))
             if kind == "thinking":
                 self.last_voice_metrics["asr_ms"] = elapsed
             if kind == "done":
                 self.last_voice_metrics["total_ms"] = elapsed
+        if kind == "playing" and self._playing_proactive is not None:
+            key = self._playing_proactive["id"]
+            self._proactive_confirmed.add(key)
+            self._last_proactive_voice_id = key
         if kind == "done":
+            cue = self._playing_proactive
+            self._playing_proactive = None
+            if (cue is not None and cue["id"] not in self._proactive_confirmed
+                    and self._proactive_attempts.get(cue["id"], 0) < 2
+                    and self._pending_proactive is None and cue.get("context") == self._proactive_context
+                    and cue.get("_stage") == self._proactive_stage):
+                self._pending_proactive = cue
             self._voice_active = self._reminding = False
             self._voice_stage = None
             self.hud.set_voice_phase(None)
             self._release_timer.stop()
+            QTimer.singleShot(0, self._consume_proactive)
             return
         if kind == "metrics":
             self.last_voice_metrics.update(value)
@@ -4296,7 +4387,12 @@ class HudAppController(QObject):
         chapter_changed = chapter is not None and prev_chapter is not None and str(chapter) != str(prev_chapter)
         zone_changed = (raw_zid is not None and prev_zone is not None
                         and not zones_match(raw_zid, prev_zone, self._active_zone_divisor()))
-        if self._voice_active and ((prev_gid and not same_game) or chapter_changed or zone_changed):
+        cancel_on_zone = self._hud_options(gid).get("cancel_voice_on_zone_change", True) is not False
+        if self._voice_active and (
+            (prev_gid and not same_game)
+            or chapter_changed
+            or (cancel_on_zone and zone_changed and not self._reminding)
+        ):
             if not self._reminding:
                 self.hud.fade_hint()
             self._cancel_turn()
@@ -4358,6 +4454,12 @@ class HudAppController(QObject):
         if isinstance(nav_field, str) and nav_field:
             nav_val = ext.get(nav_field)
             self._apply_objective_nav_with_gate(nav_val if isinstance(nav_val, dict) else None)
+        proactive_cue = ext.get("proactive_voice_prompt")
+        self._queue_proactive(proactive_cue, ext.get("proactive_voice_context"), stage=ext.get("proactive_voice_stage"), valid=bool(
+            self.voice_enabled and not replay and not self._hud_suppressed
+            and ext.get("proactive_voice_context")
+            and not (latest.session and (latest.session.in_cutscene or latest.session.in_menu or latest.session.paused))
+        ))
         if self._resume_collectibles and not self._hud_suppressed and self._latest_frame is not None:
             self._resume_collectibles = False
             self.collectibles_hud.show_nav()

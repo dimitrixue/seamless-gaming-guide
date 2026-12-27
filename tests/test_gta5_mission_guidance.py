@@ -250,7 +250,36 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
                     ext = adapter.transform(raw).extensions
                     self.assertTrue(ext["guidance_source"])
                     for tier in ("guidance_approach", "guidance_walkthrough"):
-                        self.assertNotRegex(ext[tier], r"https?://|来源：|[<>]=?|\d+\.?\d*m\b|-837, 165")
+                        self.assertNotRegex(
+                            ext[tier],
+                            r"https?://|powerpyx|来源：|[<>]=?|\d+\.?\d*m\b|\(\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*\)",
+                        )
+
+    def test_jewelry_player_copy_hides_world_coordinates(self) -> None:
+        from games.gta5.adapter import Gta5Adapter
+
+        cases = [
+            ("enter_store", {"x": -635.0, "y": -238.0, "z": 38.0, "interior_id": 0}),
+            ("roof_vantage", {"x": -625.9, "y": -216.6, "z": 58.4, "interior_id": 0}),
+        ]
+        for label, pos in cases:
+            with self.subTest(stage=label):
+                adapter = Gta5Adapter()
+                raw = _mission_frame(
+                    script="jewelry_setup1",
+                    is_mission=True,
+                    x=pos["x"],
+                    y=pos["y"],
+                    z=pos["z"],
+                )
+                raw["interior_id"] = pos["interior_id"]
+                ext = adapter.transform(raw).extensions
+                self.assertTrue(ext["guidance_source"])
+                for tier in ("guidance_direction", "guidance_approach", "guidance_walkthrough"):
+                    self.assertNotRegex(
+                        ext[tier],
+                        r"https?://|powerpyx|来源：|[<>]=?|\d+\.?\d*m\b|（-?\d+\.\d+,\s*-?\d+\.\d+）|\(\s*-?\d+\.\d+\s*,\s*-?\d+\.\d+\s*\)",
+                    )
 
     def test_mission_death_replay_and_restart_reset_state(self) -> None:
         coord = MissionCoordinator()
@@ -576,6 +605,33 @@ class Gta5MissionGuidanceTests(unittest.TestCase):
             self.assertIn("已拾取", hud._title_label.text())
             self.assertIn("已完成收集", hud._body_label.text())
             self.assertIsNone(hud._compass._bearing_deg)
+
+            # Re-render live shard card, then enter loading state: telemetry must not overwrite loading title/body.
+            hud.render_hint(
+                ans.hud_hint,
+                spatial_anchors=ans.spatial_anchors,
+                target_poi_id=ans.target_poi_id,
+                live_frame=start_frame,
+            )
+            hud.show_loading("direction", "正在听…")
+            hud.refresh_dynamic_state(
+                closer_frame,
+                supplies_nav=None,
+                collectibles_nav=None,
+                hide_collectible_missables=True,
+            )
+            app.processEvents()
+            self.assertEqual(hud._title_label.text(), "正在分析当前局势...")
+            self.assertEqual(hud._body_label.text(), "正在听…")
+            hud.refresh_dynamic_state(
+                picked_frame,
+                supplies_nav=None,
+                collectibles_nav=None,
+                hide_collectible_missables=True,
+            )
+            app.processEvents()
+            self.assertEqual(hud._title_label.text(), "正在分析当前局势...")
+            self.assertEqual(hud._body_label.text(), "正在听…")
         finally:
             hud.close()
 

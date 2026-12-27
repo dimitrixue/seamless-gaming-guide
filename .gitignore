@@ -10,6 +10,8 @@ telemetry_state.json
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.acceptance_encoding_20261224/
+.acceptance_round5_20261224/
 
 /build/
 /dist/

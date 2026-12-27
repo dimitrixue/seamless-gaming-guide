@@ -260,14 +260,27 @@ class VoiceAudio:
             self.worker.submit(terminate)
             self.worker.shutdown(wait=True)
 
-    def start(self, loop, url, gid, settings: VoiceSettings, processes, notify, reminder=False, recent_hud_hint=None):
+    def start(
+        self,
+        loop,
+        url,
+        gid,
+        settings: VoiceSettings,
+        processes,
+        notify,
+        reminder=False,
+        recent_hud_hint=None,
+        speak_text=None,
+        prompt_id=None,
+        prompt_context=None,
+    ):
         if self.closed:
             return
         self.cancel()
         self.release = threading.Event()
         self.interrupted = threading.Event()
         task = self._serial_turn(
-            url, gid, settings, processes, notify, self.release, reminder, self.interrupted, recent_hud_hint,
+            url, gid, settings, processes, notify, self.release, reminder, self.interrupted, recent_hud_hint, speak_text, prompt_id, prompt_context,
         )
         self.future = asyncio.run_coroutine_threadsafe(task, loop)
 
@@ -278,15 +291,28 @@ class VoiceAudio:
                 await self._run(*args)
 
     async def _run(
-        self, url, gid, settings, processes, notify, release, reminder, interrupted=None, recent_hud_hint=None,
+        self,
+        url,
+        gid,
+        settings,
+        processes,
+        notify,
+        release,
+        reminder,
+        interrupted=None,
+        recent_hud_hint=None,
+        speak_text=None,
+        prompt_id=None,
+        prompt_context=None,
     ):
         self.loop = loop = asyncio.get_running_loop()
         interrupted = interrupted or self.interrupted
         stack = ExitStack()
         prepared = None
         try:
-            question = "低生命值提醒"
-            if not reminder:
+            clean_speak = str(speak_text or "").strip()[:160] or None
+            question = "主动语音导航" if clean_speak else "低生命值提醒"
+            if not reminder and not clean_speak:
                 try:
                     question = await loop.run_in_executor(
                         self.worker, record, release, lambda text: notify("partial", text), self,
@@ -309,7 +335,10 @@ class VoiceAudio:
                 question=question,
                 voice_id=settings.voice_id,
                 auto_screen=settings.auto_screen,
-                reminder=reminder,
+                reminder=bool(reminder or clean_speak),
+                speak_text=clean_speak,
+                prompt_id=prompt_id,
+                prompt_context=prompt_context,
                 recent_hud_hint=recent_hud_hint[:320] if isinstance(recent_hud_hint, str) and recent_hud_hint.strip() else None,
             )
 

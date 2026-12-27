@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "generated_from": "curated_evasion_routes.json",
+  "routes": [
+    {
+      "route_id": "underground_garage",
+      "display_name": "阿尔塔街地铁施工隧道",
+      "short_name": "阿尔塔街施工隧道",
+      "priority_bias_m": 0.0,
+      "hide_stage_counter": true,
+      "aliases": [
+        "阿尔塔街施工隧道",
+        "阿尔塔施工隧道",
+        "阿尔塔隧道",
+        "施工隧道",
+        "alta tunnel"
+      ],
+      "source_notes": "Calibrated 2026-12-26 23:45-23:46 via F6 live run + continuous trail. Stage 1 uses legal GTA purple GPS to Integrity Way / Power St fork (119.68, -569.01); Stages 2-7 disable GTA purple GPS (one-way fence shortcut + underground bore) and use proactive Gaode-style voice + HUD arrow.",
+      "stages": [
+        {
+          "id": "tunnel_s1_fork",
+          "stage": 1,
+          "x": 119.68,
+          "y": -569.01,
+          "z": 31.18,
+          "radius_m": 34.0,
+          "max_dz": 6.0,
+          "hold_spot": false,
+          "write_map_waypoint": true,
+          "entry_anchor": true,
+          "label": "阿尔塔街施工隧道 · 岔口前（别上天桥）",
+          "sub": "沿紫线开到正直小道岔口，千万不要上天桥",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "先跟着紫线开到正直小道岔口，千万不要上天桥，到了岔口立刻往下走。",
+          "voice_prompt": "收到，先跟着导航走。"
+        },
+        {
+          "id": "tunnel_s2_fence_ramp",
+          "stage": 2,
+          "x": 37.88,
+          "y": -537.0,
+          "z": 33.48,
+          "radius_m": 13.0,
+          "max_dz": 4.5,
+          "hold_spot": false,
+          "write_map_waypoint": false,
+          "label": "阿尔塔街施工隧道 · 撞栅栏进桥底逆行道",
+          "sub": "不要上天桥，右转撞破栅栏进入桥底逆行道",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "不要上天桥，右转撞破栅栏进入桥底逆行道。",
+          "voice_prompt": "前方不要上天桥，右转，撞破栅栏进入桥底逆行道。"
+        },
+        {
+          "id": "tunnel_s3_underpass_mid",
+          "stage": 3,
+          "x": -1.46,
+          "y": -536.48,
+          "z": 33.13,
+          "radius_m": 13.0,
+          "max_dz": 4.5,
+          "hold_spot": false,
+          "write_map_waypoint": false,
+          "label": "阿尔塔街施工隧道 · 靠左行驶左转进洞",
+          "sub": "出栅栏后立刻靠左行驶，前方左转进入洞口",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "出栅栏后立刻靠左行驶，前方左转进入洞口。",
+          "voice_prompt": "立刻靠左行驶，前方左转进入洞口。"
+        },
+        {
+          "id": "tunnel_s4_turn_approach",
+          "stage": 4,
+          "x": -39.37,
+          "y": -537.36,
+          "z": 32.24,
+          "radius_m": 15.0,
+          "max_dz": 5.0,
+          "hold_spot": false,
+          "write_map_waypoint": false,
+          "label": "阿尔塔街施工隧道 · 靠左准备左转进洞",
+          "sub": "贴左侧向前，准备左转进入洞口",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "贴左侧向前，前方左转进入洞口。",
+          "voice_prompt": ""
+        },
+        {
+          "id": "tunnel_s5_portal",
+          "stage": 5,
+          "x": -59.6,
+          "y": -545.19,
+          "z": 31.39,
+          "radius_m": 24.0,
+          "max_dz": 7.0,
+          "hold_spot": false,
+          "write_map_waypoint": false,
+          "require_interior_ids": [
+            23298,
+            104962,
+            36610
+          ],
+          "trigger_interior_ids": [
+            23298
+          ],
+          "label": "阿尔塔街施工隧道 · 左急转进入施工洞口",
+          "sub": "前方路口立刻左急转，钻进地下施工洞口",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "前方路口立刻左急转，直接开进地下施工洞口！",
+          "voice_prompt": ""
+        },
+        {
+          "id": "tunnel_s6_deep_run",
+          "stage": 6,
+          "x": 13.4,
+          "y": -641.37,
+          "z": 15.73,
+          "radius_m": 26.0,
+          "max_dz": 8.0,
+          "hold_spot": false,
+          "write_map_waypoint": false,
+          "require_interior_ids": [
+            104962,
+            36610
+          ],
+          "label": "阿尔塔街施工隧道 · 洞内继续往前走",
+          "sub": "已进入洞口，继续往前走",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "已进入洞口，继续往前走。",
+          "voice_prompt": "已进洞，继续往前走。"
+        },
+        {
+          "id": "tunnel_s7_safe_hold",
+          "stage": 7,
+          "x": -9.59,
+          "y": -747.74,
+          "z": 16.6,
+          "radius_m": 24.0,
+          "max_dz": 8.0,
+          "hold_spot": true,
+          "write_map_waypoint": false,
+          "require_interior_ids": [
+            36610
+          ],
+          "label": "阿尔塔街施工隧道 · 接近内层遮蔽点",
+          "sub": "继续接近遮蔽点，到点后确认警方视线",
+          "hud_title": "消星导航 · 阿尔塔街施工隧道",
+          "hud_body": "按指引继续前往内层遮蔽点，到点后确认是否脱离警方视线。",
+          "voice_prompt": "",
+          "arrived_voice_prompt": "已到安全点，静待消星。"
+        }
+      ],
+      "priority_tier": "highest",
+      "priority_label": "最高优先级藏身"
+    }
+  ]
+}
