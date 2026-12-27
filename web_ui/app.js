@@ -3,7 +3,7 @@
   "use strict";
 
   const PAGE_TITLES = {
-    home: "首页与今日建议",
+    home: "首页",
     wiki: "随行百科问答",
     persona: "定制引路人",
     workshop: "创意工坊",
@@ -12,7 +12,7 @@
 
   const VOICE_LABELS = {
     ready: "语音就绪",
-    local_fallback: "离线语音兜底",
+    local_fallback: "离线语音",
     opening: "准备中",
     listening: "正在听",
     thinking: "生成中",
@@ -452,13 +452,12 @@
     $("sidebar-status-text").textContent = anyLive ? "实机陪伴中" : "随时待命";
     $("sidebar-active-kicker").textContent = activeLive ? "正在陪伴" : "当前选中";
     $("sidebar-game-name").textContent = game ? game.title : "等待游戏";
-    $("sidebar-hz").textContent = `${(game ? game.hz : 0).toFixed(1)} Hz`;
     $("sidebar-shortcuts").textContent = hud.voice_enabled
       ? `${guideKey} 指引 · ${voiceKey} 说话`
       : `${guideKey} 指引 · 语音已关`;
 
     const hudPill = $("topbar-hud-pill");
-    hudPill.textContent = hud.hud_connected ? "悬浮 HUD 已同步" : "桌面预览模式";
+    hudPill.textContent = hud.hud_connected ? "悬浮 HUD 已同步" : "悬浮窗未连接";
     hudPill.classList.toggle("online", !!hud.hud_connected);
 
     for (const id of ["btn-home-guide", "btn-home-compass", "toggle-always-on", "toggle-voice", "toggle-capture"]) {
@@ -515,7 +514,7 @@
 
     const chip = $("hpv-source-chip");
     if (chip) {
-      chip.textContent = game.connected ? "实机已连接 · 皮肤预览" : "离线样例预览";
+      chip.textContent = game.connected ? "实机已连接" : "离线模式";
       chip.className = "meta-chip " + (game.connected ? "green" : "");
     }
     const swatches = $("hpv-accent-swatches");
@@ -556,9 +555,7 @@
       if (liveChips.length) {
         statusEl.textContent = liveChips.map((c) => c.text).join("  ·  ");
       } else {
-        const swLbl = labels[chosenKey] || (chosenKey === "__base__" ? "默认" : chosenKey);
-        const styleTag = railPx > 0 ? `${railPx}px 左信号轨` : `顶光 ${topBarPx}px`;
-        statusEl.textContent = `● ${swLbl} · ${styleTag} · 圆角 ${radiusPx}px`;
+        statusEl.textContent = "";
       }
     }
     $("hud-mock-title").textContent = tp.sample_title || game.title;
@@ -645,7 +642,7 @@
         badge.textContent = `实机已连 · ${game.hz.toFixed(1)} Hz`;
         badge.className = "status-badge live";
       } else if (th.state === "mod_fallback") {
-        badge.textContent = "运行中 · 纯画面降级陪伴";
+        badge.textContent = "纯画面模式";
         badge.className = "status-badge running";
       } else if (th.state === "screen_only") {
         badge.textContent = game.running ? "运行中 · 纯画面陪伴" : "纯画面零 Mod 包";
@@ -654,7 +651,7 @@
         badge.textContent = "游戏运行中 · 待接插件";
         badge.className = "status-badge running";
       } else {
-        badge.textContent = `样例预览 · ${game.engine}`;
+        badge.textContent = "离线模式";
         badge.className = "status-badge";
       }
 
@@ -668,7 +665,7 @@
         }
       }
 
-      $("lbl-btn-guide").textContent = `试试看指引 ${b.progressive_guide || "Alt+G"}`;
+      $("lbl-btn-guide").textContent = `获取指引 ${b.progressive_guide || "Alt+G"}`;
       $("lbl-btn-compass").textContent = `${hud.collectibles_visible ? "收起" : "打开"}收集罗盘 ${b.toggle_collectibles || "Alt+H"}`;
       const hintKbd = $("home-hint-kbd");
       if (hintKbd) {
@@ -817,7 +814,7 @@
     try {
       const result = await api("/api/v1/desktop/command", { action: "select_game", game_id: gid, preview: true });
       const g = currentGame(gid);
-      showToast(result.hud.hud_connected ? `已请求切换至「${g ? g.title : gid}」` : "已切换桌面预览");
+      showToast(result.hud.hud_connected ? `已请求切换至「${g ? g.title : gid}」` : "已切换游戏");
     } catch (err) {
       showToast("切换游戏失败：" + err.message);
     }
@@ -1099,10 +1096,9 @@
       if (state.wikiQueues[gid] !== queue) return;
       const body = (res.hud_hint && res.hud_hint.body) || "暂时没有查到相关内容。";
       const src = (res.llm_metrics && res.llm_metrics.source) === "ai" ? "AI 伴侣实时回答" : "本地知识库";
-      const ms = (res.llm_metrics && res.llm_metrics.latency_ms) || 0;
       const modeTag = spoilerFree ? "防剧透已开" : "全百科模式";
       hist.push({ ...scope, role: "assistant", text: body, personaId: res.context_summary?.persona_id,
-        partnerName: res.context_summary?.partner_name, meta: `${src} · ${modeTag} · ${ms}ms` });
+        partnerName: res.context_summary?.partner_name, meta: `${src} · ${modeTag}` });
 
       const pending = state.wikiPending[gid];
       const followUp = String(
@@ -1210,11 +1206,10 @@
             </span>
             <span class="persona-card-name">${p.name}</span>
           </div>
-          <span class="meta-chip ${p.id === comp.persona_id ? "accent" : ""}">${p.tag}</span>
         </div>
-        <div class="persona-card-desc">${p.style_desc}</div>
         <div class="persona-card-quote">“${p.greeting}”</div>
       `;
+      card.title = p.style_desc || p.tag || "";
       card.addEventListener("click", async () => {
         if (state.personaSaving || comp.persona_id === p.id) return;
         state.personaSaving = true;
@@ -1230,7 +1225,7 @@
           renderHome();
           renderPersona();
           renderWiki();
-          showToast(`已切换为「${saved.companion.partner_name} · ${p.name}」，随行百科与语音已实时生效`);
+          showToast(`已切换为${saved.companion.partner_name}`);
         } catch (err) {
           showToast("切换保存失败：" + err.message);
         } finally {
@@ -1286,9 +1281,9 @@
             <span class="ws-badge-icon" style="background:${g.accent}">${g.title.slice(0, 1)}</span>
             <div class="ws-title-wrap">
               <div class="ws-title">${g.title}</div>
-              <div class="ws-author">${g.engine} · ${isCommunity ? "社区 Tier-1 纯数据包" : (g.adapter_type || "官方只读插件")}</div>
+              <div class="ws-author">${g.engine}</div>
             </div>
-            <span class="meta-chip ${isCommunity ? "accent" : "green"}">${isCommunity ? "社区导入" : "内置已装"}</span>
+            <span class="meta-chip ${isCommunity ? "accent" : "green"}">${isCommunity ? "社区导入" : "内置"}</span>
           </div>
           <div class="ws-summary">${g.description || "已完整接入统一网关与防剧透知识引擎"}</div>
           <div class="ws-foot">
@@ -1296,7 +1291,6 @@
             <div class="btn-row">
               <button class="btn small" data-agent-setup="${g.game_id}">AI 帮装</button>
               <button class="btn small" data-open="${g.game_id}">目录</button>
-              ${isCommunity ? html`<button class="btn small danger-ghost" data-remove="${g.game_id}">卸载</button>` : ""}
             </div>
           </div>
         `;
@@ -1308,8 +1302,12 @@
             showToast("打开目录失败：" + err.message);
           }
         });
-        const removeBtn = card.querySelector("[data-remove]");
-        if (removeBtn) {
+        if (isCommunity) {
+          const removeBtn = document.createElement("button");
+          removeBtn.className = "btn small danger-ghost";
+          removeBtn.dataset.remove = g.game_id;
+          removeBtn.textContent = "卸载";
+          card.querySelector(".btn-row").appendChild(removeBtn);
           removeBtn.addEventListener("click", async () => {
             if (!window.confirm(`确定卸载社区插件「${g.title}」吗？（不会影响任何游戏本体文件）`)) return;
             try {
@@ -1349,15 +1347,15 @@
           <span class="ws-badge-icon" style="background:${item.accent}">${item.title.slice(0, 1)}</span>
           <div class="ws-title-wrap">
             <div class="ws-title">${item.title}</div>
-            <div class="ws-author">作者：${item.author} · ★ ${item.rating} · ${item.downloads}</div>
+            <div class="ws-author">${item.author}</div>
           </div>
           <span class="meta-chip">${item.category}</span>
         </div>
         <div class="ws-summary">${item.summary}</div>
         <div class="ws-foot">
-          <span class="ws-author">社区预览概念</span>
+          <span class="ws-author">概念展示</span>
           <button class="btn small ${added ? "" : "primary"}" ${busy ? "disabled" : ""}>
-            ${busy ? "模拟安装中…" : added ? "已加入预览库 ✓" : "体验安装"}
+            ${busy ? "保存中…" : added ? "已加入收藏夹 ✓" : "加入收藏"}
           </button>
         </div>
       `;
@@ -1381,7 +1379,7 @@
       if (!remove) ids.add(item.id);
       const result = await api("/api/v1/desktop/companion", { workshop_preview_ids: [...ids] });
       state.data.companion.workshop_preview_ids = result.companion.workshop_preview_ids;
-      showToast(remove ? `已从预览库移除「${item.title}」` : `「${item.title}」已加入预览库（概念演示）`);
+      showToast(remove ? `已从收藏夹移除「${item.title}」` : `「${item.title}」已加入收藏夹`);
     }).catch(err => showToast("保存失败：" + err.message)).finally(() => {
       state.installingIds.delete(item.id);
       renderWorkshop();

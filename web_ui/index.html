@@ -25,7 +25,7 @@
       <nav class="nav-list" id="nav-list" aria-label="主导航">
         <button class="nav-item active" data-page="home">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
-          <span>首页与今日建议</span>
+          <span>首页</span>
         </button>
         <button class="nav-item" data-page="wiki">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6M9 11h4"/></svg>
@@ -49,13 +49,11 @@
         <div class="active-card" id="sidebar-active-card">
           <div class="active-card-top">
             <span class="active-kicker" id="sidebar-active-kicker">当前选中</span>
-            <span class="active-hz" id="sidebar-hz">0.0 Hz</span>
           </div>
           <div class="active-game-name" id="sidebar-game-name">加载中…</div>
           <div class="active-shortcuts" id="sidebar-shortcuts">加载热键中…</div>
         </div>
         <div class="sidebar-foot-row">
-          <span class="port-hint" id="sidebar-port">127.0.0.1:17890</span>
           <button class="icon-btn" id="btn-theme-toggle" title="切换浅色/深色外观" aria-label="切换浅色/深色外观">
             <svg id="icon-theme" class="nav-icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           </button>
@@ -68,7 +66,7 @@
       <!-- Slim Top Header Bar -->
       <header class="topbar">
         <div class="topbar-left">
-          <h1 class="topbar-title" id="topbar-title">首页与今日建议</h1>
+          <h1 class="topbar-title" id="topbar-title">首页</h1>
           <span class="topbar-pill" id="topbar-hud-pill">HUD 同步中</span>
         </div>
 
@@ -116,16 +114,16 @@
                 <div class="hero-game-block" id="hero-game-block">
                   <div class="hero-game-title-row">
                     <h2 class="hero-game-title" id="home-game-title">—</h2>
-                    <span class="status-badge" id="home-game-badge">样例预览</span>
+                    <span class="status-badge" id="home-game-badge">离线模式</span>
                   </div>
                   <p class="hero-game-desc" id="home-game-desc">—</p>
                   <div class="live-status-strip" id="home-live-status" aria-label="实时游戏状态" hidden></div>
                   <div class="fallback-banner" id="home-fallback-banner" hidden>
-                    <div class="fallback-banner-title">Mod 遥测离线 · 已优雅降级为纯画面与百科陪伴</div>
+                    <div class="fallback-banner-title">Mod 已断开，仍可看图或查询百科</div>
                     <p class="fallback-banner-desc" id="home-fallback-desc"></p>
                     <div class="fallback-banner-actions">
                       <button type="button" class="btn small" id="btn-fallback-wiki">去随行百科</button>
-                      <button type="button" class="btn small primary" id="btn-fallback-agent">让 AI 帮我排查修复</button>
+                      <button type="button" class="btn small primary" id="btn-fallback-agent">AI 排查</button>
                     </div>
                   </div>
                   <div class="hero-wiki-shortcuts" id="home-wiki-shortcuts" aria-label="快捷攻略入口" hidden></div>
@@ -134,14 +132,14 @@
                 <div class="hero-actions">
                   <button class="btn primary" id="btn-home-guide">
                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.6l-4.7 1.8L12 16.2l-1.8-4.8-4.7-1.8 4.7-1.8z"/></svg>
-                    <span id="lbl-btn-guide">试试看指引</span>
+                    <span id="lbl-btn-guide">获取指引</span>
                   </button>
                   <button class="btn" id="btn-home-compass">
                     <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
-                    <span id="lbl-btn-compass">打开收集罗盘</span>
+                    <span id="lbl-btn-compass">收集罗盘</span>
                   </button>
                   <button class="btn" id="btn-home-agent-setup" title="复制专属配置 Skill 与本机环境摘要给你的 AI Agent 自动安装配置">
-                    <span id="lbl-btn-agent">让 AI 帮我装</span>
+                    <span id="lbl-btn-agent">AI 帮装</span>
                   </button>
                 </div>
               </div>
@@ -164,11 +162,11 @@
                 <div class="diary-stats-row">
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-cards">0</span>
-                    <span class="mini-stat-lbl">攻略知识卡</span>
+                    <span class="mini-stat-lbl">攻略卡</span>
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-pois">0</span>
-                    <span class="mini-stat-lbl">静态点位库</span>
+                    <span class="mini-stat-lbl">收集点位</span>
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-collected">—</span>
@@ -196,7 +194,7 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">我的游戏库</h2>
-                <p class="section-sub">点击卡片立刻切换当前陪伴游戏与真实悬浮 HUD 主题；实机启动游戏后自动接管</p>
+                <p class="section-sub">选择游戏，同步切换悬浮窗主题</p>
               </div>
               <span class="hint-kbd" id="home-hint-kbd">收起提示 · 开关常显</span>
             </div>
@@ -208,10 +206,9 @@
               <div class="hud-preview-left">
                 <div class="card-head compact">
                   <div>
-                    <h3 id="hpv-heading">HUD 皮肤与三层交互预览</h3>
-                    <p class="section-sub" id="hpv-sub">基于当前游戏 ui_theme.json 实时渲染 · 离线点击体验语义色与渐进防剧透</p>
+                    <h3 id="hpv-heading">悬浮窗与分层指引</h3>
                   </div>
-                  <span class="meta-chip" id="hpv-source-chip">离线样例预览</span>
+                  <span class="meta-chip" id="hpv-source-chip">离线模式</span>
                 </div>
 
                 <div class="hpv-controls">
@@ -297,7 +294,7 @@
             <div class="page-intro-bar">
               <div>
                 <h2 class="section-title">定制你的专属引路人</h2>
-                <p class="section-sub">这里的性格、称呼与音色会真实注入桌面百科和游戏内实时语音对话</p>
+                <p class="section-sub">性格与音色同步应用于百科和语音对话</p>
               </div>
               <button class="btn primary" id="btn-save-persona">保存并立即生效</button>
             </div>
@@ -398,7 +395,7 @@
             <div class="page-intro-bar">
               <div>
                 <h2 class="section-title">创意工坊与游戏插件</h2>
-                <p class="section-sub">一套底座扩展多款单机游戏：管理本地已安装插件，浏览社区共创助手蓝图</p>
+                <p class="section-sub">管理本地插件，浏览社区创意</p>
               </div>
               <div class="btn-row">
                 <input type="file" id="plugin-file-input" accept=".zip" hidden />
@@ -446,7 +443,7 @@
                 <div class="card-head">
                   <div>
                     <h3>AI 模型服务商快捷预设</h3>
-                    <p class="section-sub">参考 Pudding 本地优先理念：配置仅保存在本机 <code>.env</code>，不配置也可正常使用本地 0ms 知识库</p>
+                    <p class="section-sub">配置仅保存在本机 <code>.env</code>，无需密钥即可使用本地知识库</p>
                   </div>
                   <span class="meta-chip" id="api-status-chip">检测中</span>
                 </div>
