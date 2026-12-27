@@ -827,7 +827,7 @@ class DesktopApiTests(AioHTTPTestCase):
         boot = await (await self.client.get("/api/v1/desktop/bootstrap")).json()
         by_id = {g["game_id"]: g for g in boot["games"]}
         gta = by_id["gta5"]
-        self.assertEqual(len(gta["question_pool"]), 8)
+        self.assertGreaterEqual(len(gta["question_pool"]), 8)
         self.assertTrue(gta["theme_preview"]["flat_panel"])
         self.assertEqual(gta["theme_preview"]["left_rail_px"], 4)
         self.assertEqual(gta["theme_preview"]["top_accent_bar_px"], 0)

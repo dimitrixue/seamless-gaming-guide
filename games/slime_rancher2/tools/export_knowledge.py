@@ -45,11 +45,21 @@ def export(destination: Path | None = None) -> None:
                "community": "https://sr2interactivemap.com/ （来源点位目录；未打包网站图片、原始JS或无许可证的大型dump）",
                "guides": "各卡片 source_ref 保留 Wiki 来源，配方未核对部分继续标为待验证。"}
     # Hand-authored, zone-scoped entries are canonical. Never overwrite them with empty exports.
+    existing_cards_path = GAME / "knowledge" / "cards.json"
+    if existing_cards_path.is_file():
+        core_ids = {c["card_id"] for c in cards}
+        for row in json.loads(existing_cards_path.read_text(encoding="utf-8")):
+            if isinstance(row, dict) and row.get("card_id") not in core_ids:
+                cards.append(row)
     tables = {"config": config, "cards": cards, "pois": pois, "sources": sources}
     for name in ("story_graph", "enemies"):
         tables[name] = json.loads((GAME / "knowledge" / f"{name}.json").read_text(encoding="utf-8"))
     for name, value in tables.items():
-        (destination / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (destination / f"{name}.json").write_text(
+            json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
 
 
 if __name__ == "__main__":

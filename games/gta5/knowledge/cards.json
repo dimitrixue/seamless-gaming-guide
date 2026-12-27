@@ -575,5 +575,1778 @@
     ],
     "requires_active_quest": true,
     "title": "结局预警"
+  },
+  {
+    "card_id": "gta5_ext_ch1_evasion_tunnels",
+    "card_type": "tactic",
+    "chapter": 1,
+    "title": "高星通缉钻地铁与排水隧道消星",
+    "zone_ids": [
+      "DOWNT",
+      "LMESA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "消星",
+      "甩警察",
+      "地铁隧道",
+      "排水道",
+      "通缉"
+    ],
+    "hints": {
+      "direction": "三星以上警用直升机压头时，优先把车开进地下轨道或河道隧道切视线。",
+      "approach": "直升机视野覆盖范围极大，在地面高速狂飙很难脱战；改走市区地铁施工口、洛圣都河排水涵洞或穿山铁路隧道，等警星闪烁后停稳等倒计时结束最稳。",
+      "walkthrough": "1. 三至五星被追时朝市区东北河道或纺织城旁的地铁施工口行驶。\n2. 冲入隧道深处至少 150 米，确认小地图警方视野锥全部消失且警星开始闪烁。\n3. 熄火或低速原地待命约 30 至 45 秒，直到警星彻底清零再驶出。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Wanted System / PowerPyx）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_wanted_los_rules",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "通缉视野锥机制与换车隐蔽脱战",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "视野锥",
+      "换车消星",
+      "草丛藏身",
+      "通缉机制",
+      "甩警察"
+    ],
+    "hints": {
+      "direction": "警星开始闪烁后别急着踩油门乱窜，盯着小地图扇形视野锥就能安全躲过。",
+      "approach": "摆脱警方直视后通缉星会闪烁并进入搜索阶段，此时在无人看到的角落换乘路边车辆，小地图箭头变暗即代表警方不再识别你的车牌；在车内低头或躲进小巷死角可进一步缩小暴露距离。",
+      "walkthrough": "1. 拐过两个街区脱离警方直视，确认右上角警星开始闪烁后再规划藏身点。\n2. 若车损严重，在警方视野外迅速换乘一辆路边车，观察小地图主角图标变灰确认伪装生效。\n3. 驶入小巷、停车场或灌木后熄火等待，只要不撞进红蓝视野锥就能安稳消星。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Wanted Level）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_armor_snacks_heal",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "防弹衣购买与自动回血机制详解",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "防弹衣",
+      "回血",
+      "武装国度",
+      "医疗包",
+      "保命"
+    ],
+    "hints": {
+      "direction": "单机血量掉到一半以下能靠掩体自动回半血，想满血必须找饮料机或医疗包。",
+      "approach": "线下单机模式不像线上那样能随身囤一堆零食在快捷栏吃，但脱战后生命值会自动恢复至 50%，路边自动售货机、24/7 便利店或任务现场的绿色医疗包可直接补满；出重火力任务前务必先去武装国度买满超重型防弹衣。",
+      "walkthrough": "1. 开枪战任务前先逛一趟武装国度，把当前阶段可买的最高级防弹衣穿满。\n2. 实战残血时立刻缩回硬掩体几秒，等自动回血抬回半血线再探头反击。\n3. 野外自由探索需要满血时，去便利店买饮料、喝路边易拉罐售货机，或直接回家睡一觉。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Health & Body Armor）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_quick_save_slots",
+    "card_type": "planning",
+    "chapter": 1,
+    "title": "手机快速存档与多槽位防坏档习惯",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "快速存档",
+      "手机存档",
+      "多槽位",
+      "防坏档",
+      "存档技巧"
+    ],
+    "hints": {
+      "direction": "不用每次都跑回安全屋睡觉，掏出手机随时都能建立独立的手动存档。",
+      "approach": "自动存档只有单一槽位，一旦在关键抉择、高风险探索或突发随机事件中失误就会被立刻覆盖；利用手机里的“快速存档”功能分槽保存，既能免去睡觉推进 6 小时游戏时间，也能随时回溯重来。",
+      "walkthrough": "1. 在非任务、非通缉状态下打开手机，选中左下角“快速存档”图标。\n2. 重要主线分歧或大额消费前新建独立槽位，不要只覆盖同一个存档。\n3. 注意快速存档会保存主角当前站位与血量，若需刷新时间或回满血再回安全屋睡觉。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Manual & Saving System）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_cover_gunfight",
+    "card_type": "tactic",
+    "chapter": 1,
+    "title": "掩体枪战、盲射与爆头控枪基本功",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "掩体枪战",
+      "爆头",
+      "盲射",
+      "射击技巧",
+      "枪战保命"
+    ],
+    "hints": {
+      "direction": "硬站马路对枪极易瞬间被集火秒杀，养成遇敌先贴硬掩体的肌肉记忆。",
+      "approach": "木箱和车门在持续扫射下会被打穿，石墙、水泥墩与车辆引擎盖才是可靠硬掩体；贴墙瞄准时只需轻微上抬准星即可稳定爆头，近距离敌兵贴脸时直接不探头盲射，能大幅减少换血损耗。",
+      "walkthrough": "1. 枪战爆发第一时间按掩体键贴住水泥墙或车辆前轮引擎位置，绝不暴露在开阔地。\n2. 探头瞄准后轻推视角上移到头部高度点射，两三发带走一个目标立刻缩回换弹。\n3. 敌人绕侧或贴脸时不用开镜探头，直接按开火键盲射压制并翻滚拉开身位。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Combat Guide）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_special_abilities_ch1",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "富兰克林与麦克特殊能力实战用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "特殊能力",
+      "子弹时间",
+      "驾驶减速",
+      "富兰克林",
+      "麦克"
+    ],
+    "hints": {
+      "direction": "右下角黄条满着不用太浪费，关键弯道与多敌枪战时记得随时点开再关。",
+      "approach": "富兰克林的驾驶减速不仅放慢时间，还能瞬间赋予车辆极强抓地力，过急弯或穿车流极稳；麦克的射击子弹时间能轻松连点爆头且大幅降低受击风险。两者均可随时开关，短按点用最省能量条。",
+      "walkthrough": "1. 用富兰克林高速过弯或穿插车阵时，临近弯心瞬间开启特殊能力，出弯立刻关闭留槽。\n2. 用麦克进门清房或对付多名持枪敌兵时，探头瞬间开子弹时间连续点杀头部。\n3. 日常逆行超车、擦车而过能帮富兰克林快速充能，麦克则靠爆头和高速驾驶回能。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Special Abilities）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_character_switch_heal",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "主角自由切换与脱险回血小技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "切换主角",
+      "回血技巧",
+      "修车",
+      "角色轮盘",
+      "实用机制"
+    ],
+    "hints": {
+      "direction": "自由探索时如果车快炸了或困在荒郊，切去别的主角再切回来常有奇效。",
+      "approach": "在非通缉、非任务状态下通过角色轮盘切换主角，游戏会重新加载原主角的日常状态；不仅能把残血或快起火的专属座驾恢复完好，还能在相距较远的主角之间实现变相快速传送。",
+      "walkthrough": "1. 确保当前没有警星且未处于任务中，按住角色切换键选中另一位主角。\n2. 等待镜头拉高再落回新主角后，若只想重置状态，等几秒再切回原主角即可。\n3. 探索远处地图前可把另一主角停在市区，需要快速回城时直接切换省去长途开车。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Character Switching Mechanics）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_early_money_guide",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "前期安稳攒第一桶金的靠谱途径",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "前期赚钱",
+      "第一桶金",
+      "运钞车",
+      "海底公文包",
+      "攒钱"
+    ],
+    "hints": {
+      "direction": "开局别靠抢便利店苦苦攒钱，留意路边蓝点随机事件与海底沉船公文包。",
+      "approach": "前期资金缺口主要在改车和买武器配件；路边偶遇的武装运钞车、归还钱包类蓝点事件和沿海海底沉船旁的隐藏手提箱都能提供可观启动资金，而且前期大额收益仍以推进首个主线劫案为主。",
+      "walkthrough": "1. 自由逛街时见到小地图蓝点运钞车，等保安拿钱上车前或用黏弹炸开后门抢完立刻消星。\n2. 路过便利店、加油站触发的劫匪蓝点事件时顺手拦截，既能拿回扣也能顺便练枪。\n3. 切勿把钱浪费在买昂贵跑车上，优先留给防弹衣、关键武器配件与后续主线筹备。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Early Game Money Guide）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_vehicle_mod_garage",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "专属座驾改装与车库防丢车机制",
+    "zone_ids": [
+      "BURTON",
+      "LMESA",
+      "AIRP"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "改车",
+      "防弹轮胎",
+      "洛圣都改车王",
+      "丢车",
+      "专属座驾"
+    ],
+    "hints": {
+      "direction": "路上抢来的豪车改装完一旦弃车极易永久丢失，前期优先改主角专属座驾。",
+      "approach": "单机模式没有线上那套永久保险理赔机制，街车改装后只要任务切换或遗弃就可能只进一次扣押场甚至彻底消失；唯有主角自带的专属座驾改装件会永久保留，优先升满防弹轮胎与护甲性价比最高。",
+      "walkthrough": "1. 驾驶主角默认专属车辆前往洛圣都改车王，优先改装防弹轮胎、最高级护甲与涡轮引擎。\n2. 街头抢到的稀有跑车必须开回主角安全屋车库或独立大型车库存好，切忌开去做长主线。\n3. 若心爱车辆不慎遗失，第一时间查看地图白色汽车图标的警局扣押场，花 250 美元赎回。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Los Santos Customs & Impound）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_early_weapons_pick",
+    "card_type": "tactic",
+    "chapter": 1,
+    "title": "前期实用武器选购与配件改装优先级",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "武器选择",
+      "穿甲手枪",
+      "卡宾步枪",
+      "扩容弹匣",
+      "武装国度"
+    ],
+    "hints": {
+      "direction": "前期不必把武装国度墙上的枪全买一遍，把钱集中在两三把主力枪的配件上。",
+      "approach": "车战靠连发手枪或冲锋枪，中距离掩体战靠步枪，近战室内靠霰弹枪；给主力武器装上扩容弹匣、握把和瞄准镜，比换一堆同类白板枪实用得多，且给一把副武器配消音器能应付潜行环节。",
+      "walkthrough": "1. 步枪类优先解锁并主力培养卡宾步枪，第一时间装齐扩容弹匣、前握把与瞄准镜。\n2. 车内射击先用微型冲锋枪过渡，解锁穿甲手枪后立刻换装为车战绝对主力。\n3. 为手枪或冲锋枪额外装好消音器，遇到需要暗杀哨兵的任务时直接切出来避免拉警报。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Weapons Guide）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_taxi_fast_travel",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "出租车快速传送与省时跨图技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "快速传送",
+      "出租车",
+      "跳过路程",
+      "赶路",
+      "实用技巧"
+    ],
+    "hints": {
+      "direction": "不想每次做支线都横穿半张地图开车，手机通讯录里的出租车公司能直接跳路程。",
+      "approach": "单机模式没有直接点地图瞬间传送的功能，但拨打市中心出租车公司电话叫车并在上车后选择“跳过行程”，只需花几十美元就能秒达地图任意自定义标记点，大幅节省长途跑图时间。",
+      "walkthrough": "1. 先打开大地图在目标地点打上紫色路径点，再掏出手机拨打“市中心出租车公司”。\n2. 等出租车停稳后长按上车键以乘客身份坐入后排（短按会变成抢车）。\n3. 选中目标路径点并按下跳过行程键，数秒加载后即可直接抵达目的地门口。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Downtown Cab Co.）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_stat_training_basics",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "主角六维属性速刷与日常成长规律",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "属性提升",
+      "体力",
+      "射击属性",
+      "潜行",
+      "肺活量"
+    ],
+    "hints": {
+      "direction": "体力刷满后就能无限冲刺不掉血，平时跑图顺手就能把几项核心属性拉高。",
+      "approach": "角色六维属性直接影响后坐力、载弹量、冲刺耐力与水下憋气时长：跑步骑车加体力、潜行模式走路加潜行、打靶和爆头加射击、开飞机加飞行；其中体力与射击收益最直观，开局顺路练起最划算。",
+      "walkthrough": "1. 自由探索时多骑自行车或长距离奔跑，把体力拉到 100 即可获得无限冲刺能力。\n2. 没事时按潜行键在安全区绕圈走几分钟，可快速补齐潜行属性降低脚步声。\n3. 射击属性去带靶场的武装国度刷金牌挑战，既能涨属性还能解锁全店武器永久折扣。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Skills & Stats）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_gold_medal_rules",
+    "card_type": "planning",
+    "chapter": 1,
+    "title": "主线金牌判定机制与分段重玩补全技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "金牌",
+      "任务重玩",
+      "全金牌",
+      "成就奖杯",
+      "任务目标"
+    ],
+    "hints": {
+      "direction": "不需要在一次任务里同时达成所有金牌条件，系统会永久累计你单项达成的勾选。",
+      "approach": "GTA V 主线与陌客任务的金牌条件支持分次累计：比如第一次专注达成“高爆头率与零伤”，第二次重玩直接跳过过场冲“限时通关”，只要所有条目都曾勾选过就会自动合成金牌，但注意跳过检查点会令部分条件失效。",
+      "walkthrough": "1. 初次推进剧情时按自己节奏享受故事，不必为了限时条件频繁读档破坏体验。\n2. 事后在暂停菜单“游戏→重玩任务”里查看未勾选条目，针对性分两轮补齐限时与精准度。\n3. 冲限时条件时务必快速跳过全部过场动画，且全程不要阵亡读检查点，否则计时与零伤会作废。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Gold Medal）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_letter_scraps_plan",
+    "card_type": "collectible",
+    "chapter": 1,
+    "title": "50 份信件碎片收集规划与解锁回报",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "信件碎片",
+      "50封信",
+      "收集规划",
+      "凶案支线",
+      "全收集"
+    ],
+    "hints": {
+      "direction": "从第一章起全图就已刷新发光白纸片，集齐 50 份会解锁一桩隐蔽凶案支线。",
+      "approach": "50 份信件碎片无主线前置限制，任意主角收集进度互通；由于部分碎片位于高楼天台、桥梁顶拱或山崖，前期顺路捡市区地面点位，其余建议等拿到直升机后配合小查嗅探或分区扫图一次性收齐。",
+      "walkthrough": "1. 前期在洛圣都做任务路过明显发光纸片时顺手拾取，不必刻意绕远路。\n2. 准备集中清图时先搞定一架轻便直升机（如秃鹰或小蛮牛），按市区→北郊→海岸分区扫荡。\n3. 凑齐全部 50 份碎片后，切换富兰克林即可在好麦坞山触发专属结局支线。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Letter Scraps / PowerPyx）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_stunt_jumps_tips",
+    "card_type": "collectible",
+    "chapter": 1,
+    "title": "50 处特技跳跃稳过技巧与载具推荐",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "特技跳跃",
+      "飞车特技",
+      "50跳",
+      "富兰克林",
+      "收集技巧"
+    ],
+    "hints": {
+      "direction": "飞得越远不代表一定成功，特技跳跃必须四轮平稳落在指定落地判定区内。",
+      "approach": "全图 50 处特技跳跃对起跳速度和落点区域都有严格要求，速度太快飞过头反而算失败；强烈推荐用富兰克林驾驶操控轻巧的摩托车（如八百或双梯）配合驾驶减速微调入坡角度，起跳前务必手机快速存档。",
+      "walkthrough": "1. 切换富兰克林并准备一辆满改摩托或轻跑车，抵达跳台助跑起点前先用手机快速存档。\n2. 起跳瞬间开启慢动作对准斜坡中线，空中用方向键微调车身保持水平平稳落地。\n3. 100% 完成度只需达成 25 处，若飞过头判定失败直接读档微调减速重跳。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Stunt Jumps）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_under_bridge_plan",
+    "card_type": "collectible",
+    "chapter": 1,
+    "title": "50 处桥下飞行与侧飞挑战入门准备",
+    "zone_ids": [
+      "AIRP",
+      "LOSPUER",
+      "LMESA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "桥下飞行",
+      "直升机",
+      "50座桥",
+      "收集规划",
+      "飞行技巧"
+    ],
+    "hints": {
+      "direction": "别拿大型固定翼硬钻狭窄桥洞，机身小巧的轻型直升机才是过桥神器。",
+      "approach": "50 处桥下飞行要求飞行器全程不碰桥墩、不触水面且不擦挂桥底穿过，一旦蹭到哪怕一下就不会计数；使用体积最小、悬停最稳的秃鹰直升机逐条河道推进，并在钻窄桥前养成快速存档习惯最省心。",
+      "walkthrough": "1. 找一架小巧灵活的直升机（优先秃鹰直升机），沿洛圣都河道与港口连续桥洞集中推进。\n2. 进桥前降低高度并稳住机头，轻点油门低速平飞通过，确认左下角弹出进度计数再飞下一座。\n3. 遇到极窄的铁路或公路桥时先降落旁边手机存档，失败炸机直接读档免去重新找飞机。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Under the Bridge）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_chop_dog_utility",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "带着小查散步与嗅探隐藏收集品功能",
+    "zone_ids": [
+      "STRAW",
+      "VINE"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "小查",
+      "Chop",
+      "找收集品",
+      "富兰克林",
+      "宠物互动"
+    ],
+    "hints": {
+      "direction": "小查不只是看家狗，带它出门散步时它会自动帮你闻出附近的隐藏收集品。",
+      "approach": "切换富兰克林靠近小查并按互动键就能带它同行上车；当靠近信件碎片等隐蔽收集品时，小查会主动吠叫并跑向目标点，非常适合在市区复杂建筑群里找不到死角收集品时用来辅助定位。",
+      "walkthrough": "1. 控制富兰克林在安全屋院子里对准小查按瞄准键再按互动键，即可让它跟随出门。\n2. 驾驶有副驾空位的车辆，小查会自动跳上副驾驶陪你一起前往收集点附近。\n3. 下车后若只听见收集品音效却找不到位置，跟着小查奔跑和吠叫的方向即可锁定目标。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Chop）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_jewel_crew_logic",
+    "card_type": "planning",
+    "chapter": 1,
+    "title": "珠宝店劫案双路线与队员培养长线思路",
+    "zone_ids": [
+      "ROCKF",
+      "LMESA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "珠宝店劫案",
+      "抢劫队员",
+      "智取",
+      "强攻",
+      "分红最大化"
+    ],
+    "hints": {
+      "direction": "第一场劫案就决定后续低抽成队员的成长起点，选对人比盲目雇最贵的更赚。",
+      "approach": "珠宝店劫案“智取”路线整体更稳且更容易拿满展柜；黑客选低抽成的里奇虽会缩短时间但够拿全柜还能顺便练满级，枪手若提前解锁了高性价比随机事件队友可零损通吃，车手选低抽成卡里姆则可在后续逐步成长。",
+      "walkthrough": "1. 路线优先选“智取”（毒气放倒保安），不仅交火压力小，还能从容扫光全部玻璃展柜。\n2. 车手可选低抽成新人顺便培养等级，但枪手若用低级菜鸟会中途翻车丢一半钱，需用中高级或随机事件枪手。\n3. 冲进店内后按顺时针快速砸柜，确保主角亲手清光展柜并紧盯倒计时，撤离隧道时跟紧队友。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Jewel Store Job）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_sp_vs_online_diff",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "单机故事模式与 GTA Online 差异避坑提醒",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "单机区别",
+      "线上区别",
+      "暴君Mk2",
+      "佩里科岛",
+      "防混淆"
+    ],
+    "hints": {
+      "direction": "网上搜到的许多飞天摩托、核潜艇抢岛或随身吃零食攻略，其实都只属于线上模式。",
+      "approach": "GTA V 单机剧情模式与 GTA Online 内容并不互通：单机没有暴君 Mk2、虎鲸潜艇、佩里科岛抢劫、军团资产、车辆保险理赔和互动菜单随身吃零食，单机的核心经济与载具获取完全围绕主线劫案、股票与固定车库展开。",
+      "walkthrough": "1. 查攻略或找载具时先确认标注为“单机/故事模式”，避免按线上攻略满地图找不存在的载具。\n2. 单机没有购买永久保险功能，改装街车务必存回安全屋或独立车库防丢失。\n3. 单机后期赚钱核心依靠主线劫案与股市规律，而不是线上那些拉货和商战玩法。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Story Mode vs GTA Online）"
+  },
+  {
+    "card_id": "gta5_ext_ch1_strip_club_hospital_fee",
+    "card_type": "hazard",
+    "chapter": 1,
+    "title": "阵亡医疗费、被捕没收弹药与止损原则",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "死亡惩罚",
+      "被捕",
+      "医疗费",
+      "没收弹药",
+      "读档止损"
+    ],
+    "hints": {
+      "direction": "被警察当场活捉的代价远大于直接阵亡，宁可突围战死也别站着举手投降。",
+      "approach": "主角阵亡进医院会按当前现金比例扣除医疗费（上限 5000 美元），但武器弹药完好无损；而若被警方逮捕，不仅扣保释金，还会把防弹衣和全套武器弹药全部没收，重新补满弹药往往要花上万美元。",
+      "walkthrough": "1. 被警察包围且血量见底时，继续反抗或拉响手雷避免被近身逮捕。\n2. 自由探索不慎阵亡或被捕后，若损失大量现金或整套弹药，直接读取最近的手机快速存档止损。\n3. 高风险自由探图前先随手快速存档，养成“先存再浪”的习惯即可零成本试错。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Wasted & Busted）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_trevor_rage_tactic",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "崔佛红温狂暴无敌与沙漠近战清场",
+    "zone_ids": [
+      "SANDY",
+      "DESRT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "崔佛",
+      "狂暴",
+      "无敌",
+      "红温",
+      "特殊能力"
+    ],
+    "hints": {
+      "direction": "崔佛开启特殊能力后近乎免疫一切伤害，连贴脸爆炸都能硬扛下来。",
+      "approach": "崔佛的“红温”状态能极大降低所受伤害并大幅翻倍输出，是三人中最强的正面硬冲与绝境保命神技；无论是在沙漠据点被围攻还是高空坠落瞬间，开启狂暴都能直接化险为夷，短开短关续航极佳。",
+      "walkthrough": "1. 遭遇重火力包围、防弹衣被打空或即将从高处摔落地面前，瞬间触发崔佛特殊能力。\n2. 趁狂暴期间换上霰弹枪或步枪直接拉近距离清场，每击杀一名敌人还会回复部分怒气条。\n3. 敌人清空或撤回掩体后立刻手动关闭能力，留足怒气应付下一波突袭。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Trevor Special Ability）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_sandy_airfield_ops",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "沙滩海岸机场资产与走私支线收益",
+    "zone_ids": [
+      "SANDY",
+      "GRAPES"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "沙漠机场",
+      "麦肯锡机场",
+      "走私任务",
+      "崔佛",
+      "开飞机"
+    ],
+    "hints": {
+      "direction": "拿下葡萄籽麦肯锡机场后，空运和陆运走私都能帮崔佛快速练满飞行与赚钱。",
+      "approach": "崔佛解锁沙漠区域后，除了沙滩海岸自带停机坪可停放直升机和飞机，花 15 万美元购入葡萄籽麦肯锡机场还能反复接取空运与越野车走私差事，单趟数千美元且是前期极佳的练飞行技巧渠道。",
+      "walkthrough": "1. 资金宽裕后控制崔佛前往葡萄籽购入麦肯锡机场机库。\n2. 坐上停机坪的飞机或越野车即可开启走私差事，空运注意低空过桥与投弹提前量。\n3. 跑完各 5 次空运与陆运即可解锁对应成就，且机场机库可永久存放购买的飞行载具。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki McKenzie Field Hangar）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_lester_hotel_rule",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "莱斯特饭店暗杀必做与后四暗杀留档铁律",
+    "zone_ids": [
+      "DELPE",
+      "ROCKF"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "饭店暗杀",
+      "莱斯特暗杀",
+      "留档原则",
+      "炒股",
+      "暴富前置"
+    ],
+    "hints": {
+      "direction": "富兰克林地图上亮起绿色 L 标志时，只做第一个饭店暗杀，后面四个千万先忍住。",
+      "approach": "“饭店暗杀行动”是推进主线剧情的强制前置任务，必须完成；但随后的四次暗杀任务完全可以留到主线大结局拿到巨额分红后再集中操作，那时用本金滚雪球才能把三位主角资产推到数亿乃至二十亿美元上限。",
+      "walkthrough": "1. 接取第一个“饭店暗杀行动”前，先让三位主角把手头全部闲钱投入对应的目标制药股（联网 BAWSAQ 板块）。\n2. 完成暗杀后回家反复睡觉推进时间，在股价涨至阶段高点（约 50% 至 80% 区间）果断全部抛售。\n3. 之后地图上再次出现绿色 L 标记时绝不去触碰，留到通关拿到终局巨款后再统一操作。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Hotel Assassination）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_packie_recruitment",
+    "card_type": "planning",
+    "chapter": 2,
+    "title": "随机事件招募神级枪手帕奇·麦克雷里",
+    "zone_ids": [
+      "STRAW",
+      "DAVIS"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "帕奇",
+      "枪手招募",
+      "随机事件",
+      "斯卓贝利",
+      "劫案队友"
+    ],
+    "hints": {
+      "direction": "开一辆四门车路过富兰克林旧家旁的药店停车场，能救下全游戏最靠谱的隐藏枪手。",
+      "approach": "帕奇·麦克雷里是隐藏的顶配枪手，属性极高且抽成远低于面板同级高手；他在斯卓贝利药店外的抢劫蓝点随机事件中登场，只要帮他甩掉警星送达安全点，后续所有主线劫案都能直接雇佣他。",
+      "walkthrough": "1. 驾驶四门轿车（双门车坐不下两人）前往斯卓贝利药店停车场触发蓝点劫案事件。\n2. 停在帕奇与同伙身边按喇叭接上两人，切忌开枪误伤他们，立刻朝地铁隧道或小巷消星。\n3. 彻底清零警星并将两人送达接应点，收到提示后即可在后续劫案计划板选用帕奇。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Patrick McReary）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_taliana_recruitment",
+    "card_type": "planning",
+    "chapter": 2,
+    "title": "东北高速随机事件招募顶配车手塔莉安娜",
+    "zone_ids": [
+      "BRADP",
+      "ELGORL"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "塔莉安娜",
+      "隐藏车手",
+      "随机事件",
+      "高速翻车",
+      "低抽成"
+    ],
+    "hints": {
+      "direction": "东北高速公路翻车现场爬出来的受伤女子千万别无视，她是全游戏性价比最高车手。",
+      "approach": "塔莉安娜·马丁内斯抽成仅 5% 却拥有顶级驾驶能力，能帮你大幅省下大劫案分红；她在地图东北角塞诺拉高速布拉多克山口附近的车祸蓝点事件中受伤倒地，必须火速送医否则会失血身亡永久错过。",
+      "walkthrough": "1. 驾驶速度快且稳的车辆沿东北高速行驶至布拉多克山口以北，留意路边翻车蓝点。\n2. 靠近扶起塔莉安娜让她上车，立刻开启富兰克林或高速冲刺把她送往目标安全点。\n3. 在她血条耗尽前送达并听到对话确认，此后所有大劫案均可雇佣这名仅收 5% 的神级车手。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Taliana Martinez）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_flight_school_guide",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "洛圣都飞行学校快速拉满飞行属性指南",
+    "zone_ids": [
+      "AIRP"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "飞行学校",
+      "飞行属性",
+      "开飞机",
+      "机场",
+      "直升机操控"
+    ],
+    "hints": {
+      "direction": "开飞机总感觉机身乱晃难控制，先去国际机场门口报一趟飞行学校课。",
+      "approach": "飞行属性偏低时游戏会强行施加剧烈气流颠簸；前往洛圣都国际机场完成飞行学校课程，只需全铜牌以上就能迅速把麦克或富兰克林的飞行属性拉近满格，大幅消除空中晃动并熟练掌握起降与悬停。",
+      "walkthrough": "1. 前往洛圣都国际机场正门右侧的飞行学校入口，依次完成 12 项飞行训练课程。\n2. 直升机穿环关卡不要把机头压得太低，轻点油门配合左右方向键（Q/E）平稳转向。\n3. 特技与跳伞关善用低速俯冲与开伞后双肩键精准刹车，通完全部课程即可告别气流乱晃。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Flight School）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_shooting_range_discount",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "武装国度靶场挑战与永久买枪折扣",
+    "zone_ids": [
+      "CYPRE",
+      "PBOX",
+      "DOWNT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "射击场",
+      "靶场",
+      "武器折扣",
+      "武装国度",
+      "射击属性"
+    ],
+    "hints": {
+      "direction": "带地下靶场的武装国度不只是练枪，刷满牌子还能拿到全店永久打折。",
+      "approach": "在市区和柏树公寓带靶场图标的武装国度中，每种枪械完成全部挑战可按铜、银、金分别解锁 10%、15% 与最高 25% 的全店永久折扣，同时还能飞速提升角色射击属性、扩大携弹量与换弹速度。",
+      "walkthrough": "1. 找地图上带靶标符号的武装国度进入后方靶场，先给参赛主力枪装好扩容弹匣。\n2. 挑战时尽量保持连击不空枪，优先点射靶心与高分翻转靶以维持倍率加成。\n3. 全项目拿到银牌或金牌后，该角色在所有武装国度买枪、买防弹衣和弹药都能永久省钱。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Shooting Range）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_cargobob_flight_tips",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "运兵直升机吊钩稳定操控与防摇摆技巧",
+    "zone_ids": [
+      "SANDY",
+      "ELYSIAN"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "运兵直升机",
+      "吊钩",
+      "Cargobob",
+      "吊装",
+      "直升机"
+    ],
+    "hints": {
+      "direction": "吊挂重物时别猛推前倾急加速，吊索一甩起来极易把机身带翻。",
+      "approach": "运兵直升机在梅利威瑟劫案及自由探索吊车玩法中都很实用；挂钩必须在目标正上方 2 至 3 米低空悬停微调才能精准吸住，起飞后保持平缓爬升与匀速前飞，降放前先完全停稳再松钩。",
+      "walkthrough": "1. 靠近目标载具前先放开吊钩，切到第三人称高视角观察吊钩与车顶的垂直对齐位置。\n2. 轻点下降键让吊钩贴近目标顶部触发自动吸附，吸稳后先垂直拉升到安全高度再缓慢前飞。\n3. 抵达卸货点上空后松开油门让机身彻底稳住，确认下方无障碍物再按右键释放吊钩。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Cargobob）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_merryweather_choice",
+    "card_type": "planning",
+    "chapter": 2,
+    "title": "梅利威瑟劫案双路线体验对比与省心选法",
+    "zone_ids": [
+      "ELYSIAN",
+      "OCEANA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "梅利威瑟劫案",
+      "货轮",
+      "近海",
+      "路线选择",
+      "劫案筹备"
+    ],
+    "hints": {
+      "direction": "这场劫案选哪条路线都不会改变最终结果，按自己更擅长狙击还是开飞机选即可。",
+      "approach": "梅利威瑟劫案提供“货轮”与“近海”两条路线：货轮路线前置少，主打夜间潜行狙击与爆破；近海路线需要多偷一架运兵直升机，但实际执行过程流程更干脆、战斗压力更低，适合不想折腾货轮潜行的玩家。",
+      "walkthrough": "1. 擅长狙击与夜间清哨选“货轮”，进船舱前用富兰克林消音狙清掉高台与甲板守卫。\n2. 偏好爽快空投、少打正面枪战选“近海”，开潜艇拿到目标后由运兵直升机吊走撤离。\n3. 撤离时注意及时切换崔佛或麦克击落追击直升机，稳稳飞回沙漠机场即告完成。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Merryweather Heist）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_three_char_combat",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "三人同场任务切换协同与架枪节奏",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "三人切换",
+      "协同作战",
+      "任务切换",
+      "闪红提示",
+      "枪战节奏"
+    ],
+    "hints": {
+      "direction": "右下角其他主角头像开始泛红闪烁时，说明那边正被压制或出现最佳输出时机。",
+      "approach": "三人并肩作战的主线任务中，未操控的队友会自动依托掩体交火，但遇到装甲目标、狙击手或侧翼包抄时必须主动切人解围；频繁利用切人衔接麦克子弹时间与崔佛狂暴，能把高难群战打得极轻松。",
+      "walkthrough": "1. 战斗中留意右下角轮盘：头像闪白代表有剧情高光位，闪红代表该队友血量告急需立刻切过去救场。\n2. 高处有狙击位时优先切麦克或富兰克林远程点杀重火力，地面突围再切崔佛开狂暴清场。\n3. 切人瞬间视角拉高可顺便俯瞰全局敌兵分布，摸清侧翼包抄路线后再落地反打。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Multi-Protagonist Combat）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_trevor_bounty_hunt",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "茉德赏金猎人支线活捉技巧与双倍报酬",
+    "zone_ids": [
+      "DESRT",
+      "ZQ_UAR",
+      "MTCHIL"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "赏金猎人",
+      "茉德",
+      "活捉",
+      "崔佛支线",
+      "电击枪"
+    ],
+    "hints": {
+      "direction": "把逃犯直接打死只能拿一半奖金，想拿全额赏金必须用非致命手段逼他投降。",
+      "approach": "崔佛在沙漠触发茉德的赏金任务后，共需追踪 4 名藏在采石场、农庄与山顶的逃犯；击杀仅得 5000 美元，活捉送回可得 10000 美元。打腿、撞倒或用电击枪麻痹是最稳的活捉方式。",
+      "walkthrough": "1. 每次收到茉德发来的卫星照片邮件后，对照采石场、谷仓或山顶等明显地标前往抓捕。\n2. 发现目标后切电击枪电击或用手枪轻打腿部，切忌用步枪连射误杀，逃犯举手后让他上车。\n3. 沿途防止翻车或剧烈撞击导致目标逃跑，顺利送回茉德拖车屋即可拿满双倍赏金。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Bail Bond Missions）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_altruist_cult_warning",
+    "card_type": "hazard",
+    "chapter": 2,
+    "title": "崔佛送路人去利他教营地的收益与风险",
+    "zone_ids": [
+      "MTCHIL",
+      "CHU"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "利他教",
+      "崔佛",
+      "搭便车",
+      "随机事件",
+      "彩蛋枪战"
+    ],
+    "hints": {
+      "direction": "开崔佛接到搭便车路人时，山顶会出现一个神秘“A”标志，送够 4 人会触发大事。",
+      "approach": "唯独崔佛可以把搭便车随机事件的路人拐去奇力耶德山腰的利他教营地换钱（每人 1000 美元）；但千万别把高回报的塔莉安娜等有用路人送过去！累计送满 4 人后会触发全营地枪战，清场可在营地捡到大量现金公文包。",
+      "walkthrough": "1. 筛选无后续价值的普通搭便车路人（绝不送塔莉安娜或股票路人），沿山路送往“A”点营地。\n2. 送入第 4 名路人时提前备满防弹衣与主力步枪，动画结束后立刻触发营地包围战。\n3. 善用崔佛狂暴清光营地教徒，战后绕营地木屋搜刮 4 个现金公文包（合计约 10 万美元）。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Altruist Cult）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_offroad_desert_driving",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "布莱恩郡越野爬山与翻车自救技巧",
+    "zone_ids": [
+      "DESRT",
+      "MTCHIL",
+      "CANNY"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "越野",
+      "翻车自救",
+      "爬山",
+      "沙漠跑图",
+      "驾驶技巧"
+    ],
+    "hints": {
+      "direction": "底盘翻朝天时别急着弃车跑路，左右打方向配合轻给油就能把车摇正。",
+      "approach": "进入沙漠与奇力耶德山区后土路陡坡极多，超跑极易打滑托底；优先选四驱越野车或越野摩托（如桑切斯），翻车时持续向一侧打满方向盘即可将车翻回轮上，空中飞坡时微调车头能避免车顶着地炸车。",
+      "walkthrough": "1. 在布莱恩郡长途探山优先开桑切斯越野摩托或崔佛的越野皮卡，爬坡抓地力远胜超跑。\n2. 车辆四脚朝天时不要立刻下车，长按左或右方向键配合轻微油门即可借物理惯性把车翻正。\n3. 飞越山坡悬崖时空中轻推前后键让四轮平行于坡面落地，防止车头直插地面引发爆炸。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Vehicle Physics & Offroad Guide）"
+  },
+  {
+    "card_id": "gta5_ext_ch2_sub_controls_basics",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "潜水艇基础操控与深海下潜安全线",
+    "zone_ids": [
+      "OCEANA",
+      "PALCOV"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "潜水艇",
+      "深海压溃",
+      "下潜操作",
+      "海域探索",
+      "水下载具"
+    ],
+    "hints": {
+      "direction": "开潜艇千万别一味往海沟深处钻，超过承压红线会直接船体爆裂。",
+      "approach": "单机潜艇航速偏慢且转向惯性大，通过独立升降键配合前后俯仰可精准贴近海底地形；进入外海深水区时务必留意水深警告，一旦屏幕出现船体嘎吱声和红色警示就必须立刻拉升上浮。",
+      "walkthrough": "1. 驾驶潜艇时善用独立上浮/下潜键贴着海底缓坡推进，避免反复上下剧烈摆动浪费时间。\n2. 下潜接近深海海沟时留意仪表与异响警告，超过安全深度（约 150 米上下）立即拉头上浮。\n3. 若只是在浅海沉船附近短时拾取物品，直接从潜艇出舱会自动穿戴水肺潜水装备，无需担心溺水。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Submersible）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_spaceship_parts_plan",
+    "card_type": "collectible",
+    "chapter": 3,
+    "title": "50 个宇宙飞船零件解锁前提与扫图策略",
+    "zone_ids": [
+      "DESRT",
+      "SANDY",
+      "MTCHIL"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "宇宙飞船零件",
+      "50个零件",
+      "欧米茄",
+      "极度深寒",
+      "太空码头工"
+    ],
+    "hints": {
+      "direction": "地图上不会默认刷出飞船零件，必须先用富兰克林在沙漠见完怪人欧米茄才会激活。",
+      "approach": "完成“名声或耻辱”后，切换富兰克林前往沙漠东南触发陌客任务“极度深寒”即可解锁全图 50 个发光发声的飞船零件；零件进度三主角互通，集齐后交还欧米茄可获得专属外星越野车“太空码头工”。",
+      "walkthrough": "1. 用富兰克林前往塞诺拉沙漠东南侧问号点接取“极度深寒”，触发后全图 50 个零件才会出现。\n2. 驾驶秃鹰直升机按“北部山海→沙漠→市区→水下”四区顺序集中扫图，靠近时听独特高频嗡鸣定位。\n3. 集齐全部 50 个零件后切富兰克林回沙漠车库交任务，将奖励车太空码头工直接存进车库。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Spaceship Parts / PowerPyx）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_tinkle_stock_event",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "送机场商务男随机事件与天高股票暴赚",
+    "zone_ids": [
+      "CHU",
+      "AIRP"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "机场蓝点",
+      "天高股票",
+      "Tinkle",
+      "随机事件赚钱",
+      "股市贴士"
+    ],
+    "hints": {
+      "direction": "西海岸高速边拦车赶飞机的西装男千万别错过，他会送你一条稳赚不赔的内幕股。",
+      "approach": "在丘马什西海岸公路附近触发“送商人去机场”蓝点事件并按时送达洛圣都国际机场，他会明确告诉你买进“天高（Tinkle / TNK）”股票；这波涨幅约 30% 左右，留到后期本金充裕时再触发甚至能净赚上亿。",
+      "walkthrough": "1. 若想利益最大化，可将西海岸丘马什一带的这个蓝点留到本金较多时再驾快车前往触发。\n2. 接到西装男后开启富兰克林或全速走西海岸高速，务必在限时倒计时归零前抵达机场航站楼。\n3. 下车听完内幕提示后立刻让三位主角全仓买入 TNK 股票，睡几觉涨到约 30% 峰值时全部抛售。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Hitch Lift 1 - Tinkle）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_bike_thief_animalark",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "归还失窃自行车随机事件领 10 万股票",
+    "zone_ids": [
+      "PBOX",
+      "TEXTI",
+      "RANCHO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "偷自行车",
+      "动物方舟",
+      "10万股票",
+      "随机事件",
+      "免费赚钱"
+    ],
+    "hints": {
+      "direction": "市区街头偶遇喊着自行车被偷的路人时顺手帮一把，事后邮件里藏着大惊喜。",
+      "approach": "在市区部分街区触发“自行车大盗”蓝点事件，追回自行车并原样还给失主，对方看似只道了声谢，实则是科技公司创始人，几天后会发邮件直接送你价值 10 万美元的动物方舟（Animal Ark）股票。",
+      "walkthrough": "1. 在市区逛街遇到自行车被抢的蓝点时，立刻开车拦停或撞倒骑车小偷（切忌碾坏自行车）。\n2. 骑上自行车原路返回交给失主，确认完成随机事件后正常继续游玩。\n3. 过一两天查看手机邮件，打开股票面板把获赠的 10 万美元动物方舟股票直接套现即可。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Bike Thief Random Event）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_property_roi_analysis",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "单机产业购买回本周期与避坑指南",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "买产业",
+      "不动产",
+      "回本周期",
+      "洛圣都改车王",
+      "避坑"
+    ],
+    "hints": {
+      "direction": "千万别指望买下昂贵电影院或高尔夫球场靠每周分红赚钱，它们几十年都回不了本。",
+      "approach": "单机大部分不动产周收益极低、回本动辄上百个游戏周，购买前必须分清“功能型”与“烧钱型”：富兰克林买沙漠洛圣都改车王可终身免费改车，买声呐码头可解锁深海收集，拖车场回本最快，高价影院留到通关暴富后再买。",
+      "walkthrough": "1. 前中期优先用富兰克林花 34.9 万买下沙漠洛圣都改车王，从此富兰克林改任何车全部免费。\n2. 中期按需购入拖车场（单次拖车 500 美元、回本快）或声呐收集码头（解锁深海收集任务）。\n3. 高尔夫球场、市中心影院等千万级以上资产前期一律不买，留作后期炒股暴富后的收藏。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Properties ROI）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_lsc_free_mods",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "沙漠改车王免费满改所有主角车辆妙招",
+    "zone_ids": [
+      "DESRT",
+      "HARMO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "免费改车",
+      "沙漠改车王",
+      "富兰克林产业",
+      "省钱技巧",
+      "满改"
+    ],
+    "hints": {
+      "direction": "富兰克林买下和谐镇的改车王后，不只自己的车，其实能顺带帮全员省下巨额改车费。",
+      "approach": "位于塞诺拉沙漠和谐镇的洛圣都改车王被富兰克林购入后，富兰克林开进去的所有改装项目全部 0 元免费；想给麦克或崔佛的车免费满改，只需约出来碰头或把车停在路边换富兰克林开进去改完再交回即可。",
+      "walkthrough": "1. 用富兰克林购入和谐镇的洛圣都改车王产业，确认进店所有改件价格显示为免费。\n2. 若要帮麦克或崔佛改专属座驾，先操控他们把车停在沙漠改车王门口附近。\n3. 立刻切换富兰克林赶来把车开进店内免费升满护甲、引擎与防弹轮胎，再开回门口交还。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Los Santos Customs Property）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_stealth_takedown_tips",
+    "card_type": "tactic",
+    "chapter": 3,
+    "title": "中段潜行任务无声击倒与视野判定规律",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "潜行",
+      "无声暗杀",
+      "消音武器",
+      "摸背",
+      "不触发警报"
+    ],
+    "hints": {
+      "direction": "潜行时小地图的蓝色涟漪圈代表你的脚步声，只要圈不碰到红点就不会惊动敌人。",
+      "approach": "GTA V 的潜行判定依赖视觉锥与声音波纹双重检测：按潜行键行走可极大缩小脚步声圈，从背后贴近徒手击倒完全静音，远距离则用消音武器一枪爆头；切忌在两名面对面站立的哨兵前击杀其中一人。",
+      "walkthrough": "1. 进入潜行区前先切出装好消音器的手枪或冲锋枪，并开启潜行模式压低脚步声圈。\n2. 盯紧小地图敌人红点的灰色视野扇形，优先清理落单的背身哨兵或高台观察员。\n3. 遇到双人结伴巡逻时，等他们错开视线或切麦克子弹时间在 1 秒内连续双爆头，防止拉响警报。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Stealth Mechanics）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_blitz_play_prep",
+    "card_type": "tactic",
+    "chapter": 3,
+    "title": "闪击战高强度街头围剿战保命与架枪要点",
+    "zone_ids": [
+      "CYPRE"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "闪击战",
+      "柏树公寓",
+      "街头枪战",
+      "高强度战斗",
+      "三人协同"
+    ],
+    "hints": {
+      "direction": "这场街区围剿战警力从三面涌来，善用高台狙击和及时切换主角是零伤关键。",
+      "approach": "闪击战属于中段火力密度最高的正面街战之一，警方会派出狙击手、特警车队与警用直升机多波压进；把逃亡车提前藏在离交火点不远且隐蔽的巷子里，战斗中交替用崔佛高台反器材狙和麦克地面子弹时间效率最高。",
+      "walkthrough": "1. 前置藏逃亡车时选一辆四门快车停在柏树公寓附近隐蔽小巷，方便富兰克林秒换车脱身。\n2. 炸开运钞车后立刻切高台上的崔佛，优先用狙击枪点掉对面屋顶的警方狙击手与直升机飞行员。\n3. 地面警车冲进来时切麦克或崔佛开特殊能力连清特警，最后切富兰克林把垃圾车开去销毁点换车撤离。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Blitz Play）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_security_van_farm",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "全图运钞车拦截高效破门与快速脱身",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "运钞车",
+      "黏弹破门",
+      "随机事件",
+      "街头赚钱",
+      "蓝点"
+    ],
+    "hints": {
+      "direction": "碰到刚停稳的运钞车不用浪费黏弹，直接打倒提钱箱的保安就能捡走现金。",
+      "approach": "全图共有 10 处武装运钞车随机事件，每车约含 3000 至 8000 美元；若运钞车已在路上行驶，在车尾贴一颗黏弹炸开后门即可掉出钱箱，但注意爆炸别太猛把车炸毁，得手后立刻钻小巷消掉二星通缉。",
+      "walkthrough": "1. 遇到停在便利店或加油站旁装卸货的运钞车，趁保安提着钱箱走路时直接击倒抢走最省事。\n2. 拦截行驶中的运钞车时，先逼停或贴尾随行，把 1 颗黏弹精准丢在后车门缝隙引爆。\n3. 下车迅速吸走散落的现金箱，立刻上车拐进小巷或地铁口甩掉二星警车。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Security Vans）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_garage_storage_rules",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "四车位独立车库与网购载具提车规则",
+    "zone_ids": [
+      "VINE",
+      "CHAMH",
+      "PBOX"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "独立车库",
+      "买车",
+      "提车",
+      "特种载具",
+      "车位管理"
+    ],
+    "hints": {
+      "direction": "网购跑车前必须先买下对应主角的独立车库，且单机买来的车毁了不会自动赔付。",
+      "approach": "三位主角各自拥有一处可花 3 万美元购买的四车位独立车库，是存放网购豪车与稀有收集车的安全屋；此外车库内互动菜单还能直接免费提取单机自带的特殊奖励载具，而买船和买飞机则需分别拥有码头与机库。",
+      "walkthrough": "1. 先花 3 万美元给常用主角购入地图上带彩色车库图标的四车位独立车库。\n2. 手机上网买车后等短信提示送达，进入独立车库即可开走，切记高价车开完要亲手开回车库。\n3. 想免费开强力跑车时，走进独立车库按提示打开“特殊载具”列表即可直接刷出使用。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Garages & Websites）"
+  },
+  {
+    "card_id": "gta5_ext_ch3_strangers_freaks_rules",
+    "card_type": "planning",
+    "chapter": 3,
+    "title": "陌生人与怪咖问号支线触发颜色与 100% 筛选",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "陌生人与怪咖",
+      "问号任务",
+      "支线颜色",
+      "100%条件",
+      "富兰克林支线"
+    ],
+    "hints": {
+      "direction": "地图上的问号颜色对应不同主角，而冲 100% 完成度其实只强制要求富兰克林的支线。",
+      "approach": "绿色问号归富兰克林、蓝色归麦克、橙色归崔佛；许多支线不仅剧情爆笑还能解锁实用奖励（如牵引车、收集品线索），且按单机 100% 统计规则，只有富兰克林的 20 个陌客任务计入百分比，麦克和崔佛支线可随缘体验。",
+      "walkthrough": "1. 每次推进主线后顺手扫一眼地图，按绿/蓝/橙颜色切换对应主角清理当阶段问号。\n2. 若目标是 100% 完成度，重点确保完成富兰克林的童雅拖车、贝弗莉狗仔、飙车、跳伞与收集线。\n3. 遇到支线发短信或发邮件要求等回复时，回家睡一觉即可刷新下一环问号。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Strangers and Freaks）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_zancudo_lazer_steal",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "桑库多军事基地无伤偷天煞战斗机路线",
+    "zone_ids": [
+      "ARMYB",
+      "ZANCUDO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "天煞战斗机",
+      "军事基地",
+      "桑库多堡垒",
+      "偷战斗机",
+      "飞坡进基地"
+    ],
+    "hints": {
+      "direction": "别从军事基地正门硬闯，西侧高速隧道口旁的土坡能让你直接飞越围栏直奔机库。",
+      "approach": "闯入桑库多堡垒会立刻触发四星通缉并遭坦克与防空导弹锁定；最稳的偷机套路是选崔佛开狂暴或富兰克林开快车飞坡进场，直冲大机库抢天煞，起飞后贴地低空飞行躲过防空导弹，再迅速拉升回沙漠机库存档。",
+      "walkthrough": "1. 在西侧高速隧道南端右侧坡道加速飞跃围栏（或跳伞直落停机坪），建议入场前先手机快速存档。\n2. 优先抢开放式大机库内机头朝外的天煞（P-996 Lazer），上机瞬间崔佛开狂暴防乱枪打爆。\n3. 离地后先贴着地面低空飞出基地外围躲避导弹锁定，飞往海上或高空甩掉四星后停进沙漠机库。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Fort Zancudo & P-996 Lazer）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_nuclear_waste_route",
+    "card_type": "collectible",
+    "chapter": 4,
+    "title": "30 桶核废料声呐码头购置与顺时针潜艇路线",
+    "zone_ids": [
+      "PALCOV",
+      "OCEANA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "核废料",
+      "30桶",
+      "声呐码头",
+      "潜艇收集",
+      "Trackify"
+    ],
+    "hints": {
+      "direction": "买下西北角的声呐收集码头才能开启手机追踪雷达，单靠肉眼几乎找不到核废料。",
+      "approach": "花 25 万美元购入佩立托湾南侧的声呐收集码头后，坐上码头潜艇会自动开启手机 Trackify 雷达定位全部 30 桶核废料；每收 1 桶即刻给 23000 美元、全收额外奖 25 万，总收入 94 万净赚近 70 万。",
+      "walkthrough": "1. 购入声呐收集码头，坐上停靠的潜水艇并确认手机自动弹出绿点雷达。\n2. 沿圣安地列斯海岸线顺时针绕岛一周依次打捞，避免来回折返浪费慢速航行时间。\n3. 遇到极深海沟边缘的废料桶时紧盯水深警示，吸到后立刻拉升防压溃，收齐 30 桶自动到账奖金。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Nuclear Waste）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_heavy_armor_tactics",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "佩立托重甲火力推进与防装甲车集火技巧",
+    "zone_ids": [
+      "PALETO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "佩立托劫案",
+      "重甲",
+      "火神机枪",
+      "防集火",
+      "坦克应对"
+    ],
+    "hints": {
+      "direction": "穿上重甲虽然极其耐打，但移动笨重且被坦克主炮或炸药直击依然会掉钱丢血。",
+      "approach": "佩立托劫案主打重甲正面推进，火神机枪扫射车辆引擎极快；推进时应优先打爆警车与直升机防止敌人把你压在街心，遇到军方坦克不要硬拼，直接按提示转入后院巷道借建筑遮挡推进。",
+      "walkthrough": "1. 出银行后立刻用火神机枪横扫路障警车车头引爆连环清敌，压低自身中弹次数以保住现金袋。\n2. 天空刷出军用直升机时第一时间抬头集火尾桨或机身击落，避免被高空持续点射。\n3. 军方坦克进场后别在主街恋战，紧跟队友钻进院落小巷穿行至鸡肉工厂迎接接应。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Paleto Score）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_paleto_crew_loot",
+    "card_type": "planning",
+    "chapter": 4,
+    "title": "佩立托劫案枪手选型与保住现金袋策略",
+    "zone_ids": [
+      "PALETO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "佩立托分红",
+      "枪手选择",
+      "掉钱机制",
+      "帕奇",
+      "大厨"
+    ],
+    "hints": {
+      "direction": "这场劫案只需雇一名枪手，但若选了能力太差的菜鸟，他会中途倒下害你少拿一大笔。",
+      "approach": "佩立托劫案虽然分红会被拿走大部分填补筹备账，但带一名靠谱枪手（如帕奇、大厨或前期已练级的新人）不仅能保住全部现金袋不丢失，还能在推进中帮你分担大量侧翼火力，性价比远高于省抽成用菜鸟。",
+      "walkthrough": "1. 计划板优先选择已解锁的帕奇或大厨，若此前已带过低抽成枪手成长起来也可选用。\n2. 撤离途中尽量让重甲主角顶在前面吸引火力，减少自己频繁挨打导致袋中现金飞散。\n3. 进工厂坚守等待火车时及时切富兰克林推土机开路，确保全员零减员登车。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Paleto Score Crew）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_high_star_evasion",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "四星至五星重装特警与直升机进阶脱战法",
+    "zone_ids": [
+      "MTCHIL",
+      "DOWNT",
+      "DESRT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "五星通缉",
+      "四星消星",
+      "特警围堵",
+      "山区消星",
+      "脱战进阶"
+    ],
+    "hints": {
+      "direction": "四五星时公路上全是特警拦截车和狙击直升机，离开铺装公路才是活路。",
+      "approach": "四星起 FIB 越野车与特警路障会精准封锁主干道，单靠直线飙车极易被撞翻集火；市区走地下铁路与下水道，郊外则果断冲进无路山地背坡或乘飞行器拉升至高空切出直升机刷新圈，脱战成功率最高。",
+      "walkthrough": "1. 市区被四五星围堵时立刻钻入下水道涵洞或穿城地铁隧道，停在无路面出口的深段等消星。\n2. 在佩立托或沙漠触发高星时，弃公路改开越野车冲上背光山脊或穿山火车隧道躲避直升机。\n3. 若驾驶飞机或直升机，直接拉高海拔并横向绕开小地图警用直升机视野锥即可轻松清星。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Wanted Level 4-5 Stars）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_minigun_explosives",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "中后期重火力（火神/RPG/追踪弹）场景分工",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "重武器",
+      "RPG",
+      "火神机枪",
+      "榴弹发射器",
+      "载具克星"
+    ],
+    "hints": {
+      "direction": "解锁重武器后别全靠步枪硬刮武装直升机和装甲车，针对性换重火能省一半时间。",
+      "approach": "火箭筒与追踪导弹专治低空盘旋的武装直升机，榴弹发射器能越过掩体清掉扎堆特警车队，火神机枪则适合在中距离瞬间撕碎追兵车队；但发射爆炸物前务必确认身前无低矮掩体遮挡，防止贴脸自爆。",
+      "walkthrough": "1. 遭遇武装直升机压制时，切追踪导弹或火箭筒预判悬停瞬间一发带走，切忌在开阔地站桩。\n2. 敌人躲在警车后成群架枪时，用榴弹发射器朝车底抛射反弹引爆，瞬间清场。\n3. 装备火神机枪时注意无法进入常规掩体且移速变慢，务必在安全距离或配崔佛狂暴时使用。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Heavy Weapons）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_submarine_parts_bonus",
+    "card_type": "collectible",
+    "chapter": 4,
+    "title": "30 个潜水艇碎片收集前置与高效打捞",
+    "zone_ids": [
+      "PALCOV",
+      "OCEANA"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "潜艇碎片",
+      "阿比盖尔",
+      "声呐码头",
+      "水肺潜水",
+      "水下收集"
+    ],
+    "hints": {
+      "direction": "买下声呐码头后别急着走，码头边站着的寡妇阿比盖尔会解锁另一套水下收集。",
+      "approach": "用麦克购买声呐收集码头并触发陌客任务“亡夫之谜”后，全图海底会刷新 30 个潜水艇碎片；强烈建议搭小艇（丁卡小艇自动送水肺装备）按片区下潜收集，可顺路与核废料一并摸清海底地形。",
+      "walkthrough": "1. 购入声呐收集码头后切麦克与码头旁的阿比盖尔对话，正式激活 30 个潜艇碎片刷新。\n2. 优先驾驶丁卡小艇前往各片沉船点，跳下水会自动换上无限氧气的水肺装备，比开慢速潜艇灵巧得多。\n3. 集齐全部 30 个碎片后回到声呐码头找阿比盖尔交付，即可完结这条隐藏支线。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Submarine Parts）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_military_convoy_raid",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "劫持军方车队与重甲护送截击技巧",
+    "zone_ids": [
+      "ZANCUDO",
+      "DESRT",
+      "PALETO"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "劫军车",
+      "军方车队",
+      "截击技巧",
+      "黏弹",
+      "无伤劫车"
+    ],
+    "hints": {
+      "direction": "追着军方车队屁股硬撞极易吃满车顶机枪，提前在前方弯道设伏最轻松。",
+      "approach": "单机中后期涉及劫持军方运载车或装甲目标的筹备差事，正面硬碰很容易触发高星或把目标车炸毁；提前用大车横堵窄桥、远距离狙杀司机或贴黏弹只炸护卫车，就能完整夺下目标载具。",
+      "walkthrough": "1. 打开地图看清军方车队行进路线，提前开到前方窄桥或弯道处下车找好石墩掩体。\n2. 车队减速转弯时用精准狙击或穿甲手枪点杀护卫与目标车司机，切忌朝目标车丢爆炸物。\n3. 清掉随行护卫兵后迅速开走目标军车，借地形甩掉追兵直奔藏匿点交付。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Military Hardware Prep）"
+  },
+  {
+    "card_id": "gta5_ext_ch4_parachute_jumps_plan",
+    "card_type": "collectible",
+    "chapter": 4,
+    "title": "13 处跳伞挑战稳落靶心与多姆支线解锁",
+    "zone_ids": [
+      "MTCHIL",
+      "DOWNT",
+      "LDAM"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "跳伞挑战",
+      "多姆",
+      "13次跳伞",
+      "精准降落",
+      "100%必做"
+    ],
+    "hints": {
+      "direction": "完成富兰克林的多姆首次跳伞后全图才会亮起 13 个降落伞图标，且计入 100%。",
+      "approach": "13 处跳伞挑战包含高楼定点、山崖定点与移动卡车降落，完成后可解锁多姆最终支线；操控降落伞时同时按住左右微调键进入“精准降落”减速模式，能大幅提高稳稳踩中靶心甚至落在移动平板车上的成功率。",
+      "walkthrough": "1. 用富兰克林完成多姆的初始陌客任务，解锁全图 13 个白色降落伞挑战点。\n2. 开伞后不要急着猛推前倾，提前对准光圈中心并按住精准降落组合键（PC 为 Shift）慢速垂直落点。\n3. 遇到降落移动火车或卡车的关卡时，提前飞到载具前方顺向滑翔，配合减速平稳落上车厢。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Parachute Jumps）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_fib_route_compare",
+    "card_type": "planning",
+    "chapter": 5,
+    "title": "FIB 突袭屋顶与消防员双方案深度对比",
+    "zone_ids": [
+      "DOWNT",
+      "PBOX"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "FIB突袭",
+      "屋顶入口",
+      "消防员方案",
+      "路线对比",
+      "队员选型"
+    ],
+    "hints": {
+      "direction": "消防员方案只需少雇一名黑客且流程直观，屋顶方案则多一段高空跳伞与激烈突围。",
+      "approach": "FIB 突袭分“消防员（伪装混入）”和“屋顶入口（空降破窗）”两条线：消防员线只需带 2 名枪手和 1 名车手，前半段伪装埋雷、后半段护送撤离，整体容错更高；屋顶线多雇 1 名黑客且需跳伞精准落点，但节奏紧凑刺激。",
+      "walkthrough": "1. 想流程稳妥且多给低抽成车手/枪手练级，优先选“消防员”路线，提前偷好消防车与藏好逃亡车。\n2. 偏爱特种空降风格选“屋顶入口”，跳伞时务必按精准减速键稳落楼顶光圈，屋内枪战多用麦克子弹时间。\n3. 两条路线最终都会在楼内遭遇特警强攻，提前备满超重型防弹衣与步枪扩容弹匣即可稳过。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Bureau Raid）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_fib_gold_tips",
+    "card_type": "tactic",
+    "chapter": 5,
+    "title": "FIB 突袭火场撤离与高楼枪战金牌要点",
+    "zone_ids": [
+      "DOWNT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "FIB金牌",
+      "火场撤离",
+      "精准跳伞",
+      "爆头率",
+      "突袭技巧"
+    ],
+    "hints": {
+      "direction": "大楼起火浓烟弥漫时别盲目乱跑，贴着左侧指引并随时注意炸裂的玻璃与暗火。",
+      "approach": "消防员路线撤离阶段时间紧且视线差，容易被火焰烫伤或被楼道特警伏击；屋顶路线则考验黑客期间的守点速度与电梯井索降效率。无论哪条线，冲金牌时都可分两趟分别刷限时与爆头命中率。",
+      "walkthrough": "1. 消防员线进入火场后紧跟队友提示走外侧通道，看到喷火管道先等火势收弱再冲刺通过。\n2. 屋顶线等黑客破解期间，守住门口死角用麦克子弹时间连续点射爆头，大幅压低受伤与耗时。\n3. 撤离到街面后迅速换乘提前藏在隐蔽处的快车，直奔莱斯特工厂即可稳拿高评价。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Bureau Raid Gold Medal）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_epsilon_quest_pitfalls",
+    "card_type": "quest",
+    "chapter": 5,
+    "title": "麦克埃普西隆邪教支线避坑与 210 万结局",
+    "zone_ids": [
+      "DESRT",
+      "ROCKF",
+      "CHIL"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "埃普西隆",
+      "邪教任务",
+      "麦克支线",
+      "210万",
+      "穿长袍10天"
+    ],
+    "hints": {
+      "direction": "这套支线前面要你不断捐钱、穿长袍睡 10 天、沙漠跑 8 公里，但最后暗藏巨额翻盘。",
+      "approach": "麦克上网做完埃普西隆测试即可开启系列邪教支线，全程累计需垫付约 9 万美元并收集 5 辆指定车；最终任务“探求真理”护送巨款时，如果乖乖交车只得一辆生锈拖拉机，直接干掉保镖抢走装满钱的车逃跑可净赚 210 万美元。",
+      "walkthrough": "1. 穿教服满 10 天直接回家在床上连续睡觉刷天数最省事，沙漠跑 5 英里用橡皮筋或重物压键绕圈。\n2. 找齐 5 辆指定车时，部分车型可直接在手机买车网站购入省去满街刷车。\n3. 最终任务抵达交接点前先存好档，到场后直接开火清掉保镖并开走装钱的蓝车甩掉三星，独吞 210 万。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Epsilon Program）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_epsilon_tracts_guide",
+    "card_type": "collectible",
+    "chapter": 5,
+    "title": "10 份埃普西隆文献触发条件与隐蔽点位思路",
+    "zone_ids": [
+      "MTCHIL",
+      "CHU",
+      "DOWNT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "埃普西隆文献",
+      "10份文献",
+      "基甫隆",
+      "麦克收集",
+      "隐藏文献"
+    ],
+    "hints": {
+      "direction": "必须先彻底做完麦克的埃普西隆最终任务并收到玛妮短信，文献才会逐份按顺序刷出。",
+      "approach": "10 份埃普西隆文献不像信件那样全图同时刷新，而是严格按顺序逐份解锁：每捡起一份，玛妮才会发短信提示下一份的谜语位置（涵盖奇力耶德山顶、海底沉船、灯塔与教堂等），且只能由麦克拾取。",
+      "walkthrough": "1. 完成“探求真理”（无论抢钱还是交车均可）后等待玛妮发来第一条文献线索短信。\n2. 驾驶秃鹰直升机控制麦克按短信谜语顺序依次拾取，注意第 2 份位于海底沉船需准备潜水装备。\n3. 每拿一份后稍等数秒收到新短信再飞往下一处，集齐 10 份即可解锁埃普西隆完整经文彩蛋。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Epsilon Tracts）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_missable_cleanup_timing",
+    "card_type": "planning",
+    "chapter": 5,
+    "title": "主线收官前清理主角专属支线的最佳时机",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "支线清理",
+      "易错过支线",
+      "终局前准备",
+      "全支线",
+      "防遗漏"
+    ],
+    "hints": {
+      "direction": "推进到主线最后几幕前，建议把麦克与崔佛各自的专属问号支线先做一轮收尾。",
+      "approach": "随着主线逼近高潮，后续终局选择可能影响部分主角的自由探索体验；趁第五阶段三位主角全部齐聚洛圣都且剧情尚未锁死，顺手清掉麦克与崔佛的陌生人任务、产业差事和随机事件是最稳妥的节点。",
+      "walkthrough": "1. 暂停推进主线大型图标，依次切换麦克与崔佛检查地图上残余的蓝色和橙色问号。\n2. 优先把麦克的埃普西隆系列、崔佛的赏金与民兵巡逻支线做完，体验完整角色弧光。\n3. 富兰克林的莱斯特后四次暗杀任务依然严禁提前触碰，务必继续留到终局分红到账之后。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA V Missable Content Guide）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_michael_studio_defense",
+    "card_type": "tactic",
+    "chapter": 5,
+    "title": "主线中后期豪宅与片场突围战高效清兵技巧",
+    "zone_ids": [
+      "ROCKF",
+      "MOVIE"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "豪宅保卫战",
+      "片场枪战",
+      "麦克保命",
+      "雇佣兵",
+      "高难枪战"
+    ],
+    "hints": {
+      "direction": "面对装备精良的雇佣兵小队冲楼时，利用楼梯拐角与子弹时间逐个点名最安全。",
+      "approach": "第五阶段多场重头枪战的敌人均穿护甲且带步枪，正面站桩对射极易瞬间破甲；在室内充分利用墙角与楼梯转角卡视野，每次只暴露给一名敌人并开启麦克子弹时间爆头，能把雇佣兵突袭打得零失误。",
+      "walkthrough": "1. 触发住宅或片场交火前确保麦克防弹衣满格，主力步枪换满扩容弹匣。\n2. 遇到雇佣兵从楼道或庭院包抄时，退回门口硬掩体听脚步声，露头瞬间开子弹时间点杀头部。\n3. 户外遇到装甲增援车辆时直接切榴弹或黏弹清车，切忌在草坪无掩体处与多名雇佣兵对枪。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Meltdown & Legal Trouble）"
+  },
+  {
+    "card_id": "gta5_ext_ch5_crew_leveling_check",
+    "card_type": "planning",
+    "chapter": 5,
+    "title": "大劫案前核查抢劫队员等级与低抽成阵容",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "队员成长",
+      "抽成比例",
+      "低抽成满级",
+      "劫案准备",
+      "塔莉安娜"
+    ],
+    "hints": {
+      "direction": "经历过前几次劫案存活下来的低抽成队员，此时属性往往已经涨到接近顶级。",
+      "approach": "GTA V 的抢劫队员每活过一场劫案都会永久提升技能等级，而抽成比例终身不变；在迎接最后一场巨额劫案前，盘点好已经满级或高性价比的枪手、车手与黑客名单，能帮你多留下上千万美元分红。",
+      "walkthrough": "1. 确认随机事件隐藏队友帕奇（枪手）与塔莉安娜（车手）是否均已解锁，未解锁立刻去补救。\n2. 回顾前期培养过的低抽成黑客（如里奇）与车手（如卡里姆），满级后抽成低却极稳。\n3. 若前期没培养新人，下一场终局大劫案的黄金车手/枪手位宁可雇熟手也别用 0 经验菜鸟翻车。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Heist Crew Members）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_big_score_routes",
+    "card_type": "planning",
+    "chapter": 6,
+    "title": "大干一票智取与强攻双路线收益及队员配置",
+    "zone_ids": [
+      "DOWNT",
+      "PBOX"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "大干一票",
+      "智取路线",
+      "强攻路线",
+      "最高分红",
+      "终局劫案"
+    ],
+    "hints": {
+      "direction": "想拿到全游戏最高单次分红，选对路线和两名低抽成满级车手是核心关键。",
+      "approach": "“大干一票”强攻路线如果配 2 名顶级或已练级车手（如塔莉安娜+卡里姆），单人分红往往能突破 3000 万至 4000 万美元；但强攻线若用了菜鸟直升机车手会直接坠机丢掉一半黄金，智取线则前置多一点但整体更稳妥。",
+      "walkthrough": "1. 追求最高分红选“强攻”路线：车手 1 务必派塔莉安娜或顶级驾驶员负责火车/直升机，绝不用 0 经验新人。\n2. 追求稳健流程选“智取”路线：配低抽成满级黑客控红绿灯、帕奇与老练枪手守车队，开铁腕甩警。\n3. 无论哪条线，确保三主角最终每人手握两千万以上巨款，直接作为后续炒股暴富的超级本金。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Big Score）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_ending_save_warning",
+    "card_type": "planning",
+    "chapter": 6,
+    "title": "终局三选一抉择前的无剧透存档提醒",
+    "zone_ids": [
+      "VINE"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "结局选择",
+      "三结局",
+      "终局存档",
+      "防剧透",
+      "宁死不屈"
+    ],
+    "hints": {
+      "direction": "富兰克林在家门口接到决定命运的来电前，务必先单独建一个永久手动存档。",
+      "approach": "终局提供 A、B、C 三个选项，其中前两个选项会永久改变可操控角色数量、影响部分未完成支线与后续炒股收益，而第三个选项能让全部三位主角在通关后继续自由探索并解锁完整内容；先存档就能安心体验所有结局。",
+      "walkthrough": "1. 大干一票分红到账后，先用手机新建一个独立手动存档妥善保留。\n2. 面对手机弹出的 A/B/C 三个选项时，若打算通关后全员自由探索、炒股暴富与冲 100%，优先选 C。\n3. 通关后仍可通过暂停菜单“重玩任务”把另外两个结局也体验一遍，不会破坏主存档状态。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki Endings A/B/C）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_stock_multi_target",
+    "card_type": "economy",
+    "chapter": 6,
+    "title": "莱斯特暗杀炒股（二）：多重目标暗杀买卖点",
+    "zone_ids": [
+      "DOWNT",
+      "DELPE"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "多重目标暗杀",
+      "帝邦尼尔",
+      "红木烟业",
+      "股票攻略",
+      "翻倍暴富"
+    ],
+    "hints": {
+      "direction": "这单暗杀能吃两波红利：先买赢家烟草股涨一波，抛完立刻抄底跌惨的对手股。",
+      "approach": "多重目标暗杀打击的是红木烟业（RWC），其竞争对手帝邦尼尔（DEB）会在任务后大幅暴涨；更绝的是，在 DEB 最高点抛售后，把全部资金抄底暴跌的 RWC，过几个游戏日反弹能再翻数倍，是全游戏涨幅最夸张的一单。",
+      "walkthrough": "1. 接任务前先存档，三位主角全仓买入 LCN 板块的帝邦尼尔（DEB），再做完限时击杀 4 名目标。\n2. 回家睡觉推进时间，等 DEB 涨幅达到约 60% 至 80% 峰值时全部抛售套现。\n3. 紧接着全仓抄底跌至谷底的红木烟业（RWC），继续睡觉约 3 至 5 天，等它强势反弹约 250% 至 300% 后果断全抛。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Multi Target Assassination）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_stock_vice_assassination",
+    "card_type": "economy",
+    "chapter": 6,
+    "title": "莱斯特暗杀炒股（三）：邪恶暗杀买卖点",
+    "zone_ids": [
+      "DELPE",
+      "VESP"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "邪恶暗杀",
+      "水果股票",
+      "多硬股票",
+      "BAWSAQ",
+      "炒股暴富"
+    ],
+    "hints": {
+      "direction": "这次暗杀瞄准手机巨头高管，同样是先赚对手股一波上涨，再抄底反弹股。",
+      "approach": "邪恶暗杀涉及线上联网的 BAWSAQ 板块：任务前全仓买入水果（FRT）股票，任务后涨至约 50% 左右抛售；随后可顺手抄底下跌的多硬（FAC）股票，等其温和反弹约 30% 时卖出，稳定滚大雪球。",
+      "walkthrough": "1. 先确认游戏已联网可打开 BAWSAQ 板块，存档后三主角全仓买入水果（FRT）再接取暗杀。\n2. 远距离狙杀佩罗街边红车里的目标后脱战，回家睡觉观察 FRT 涨至约 45% 至 55% 峰值时全抛。\n3. 若想进一步放大收益，接着全仓买入跌谷底的多硬（FAC），睡几天反弹约 25% 至 33% 时抛售。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Vice Assassination）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_stock_bus_assassination",
+    "card_type": "economy",
+    "chapter": 6,
+    "title": "莱斯特暗杀炒股（四）：巴士暗杀抄底反弹法",
+    "zone_ids": [
+      "DOWNT",
+      "TEXTI"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "巴士暗杀",
+      "威皮股票",
+      "VAP",
+      "任务后抄底",
+      "炒股攻略"
+    ],
+    "hints": {
+      "direction": "千万别在接任务前买股！巴士暗杀是先等目标股票暴跌到底，任务后再抄底吃翻倍。",
+      "approach": "与其他暗杀不同，巴士暗杀会让威皮汽车（VAP，位于 BAWSAQ 板块）在任务完成后直接腰斩暴跌；此时再让三位主角全仓抄底，随后睡觉等它触底反弹，可稳稳吃下接近 100% 的翻倍收益。",
+      "walkthrough": "1. 任务开始前不要买任何股票，直接接任务按提示干掉骑自行车的威皮收购目标并脱战。\n2. 任务结束后稍等片刻或睡一觉，确认 BAWSAQ 的威皮（VAP）跌到最低谷时三主角全仓抄底。\n3. 持续回家睡觉刷新时间，观察 VAP 一路反弹至约 95% 至 100% 涨幅时全部卖出锁定利润。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Bus Assassination）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_stock_construction",
+    "card_type": "economy",
+    "chapter": 6,
+    "title": "莱斯特暗杀炒股（五）：工地暗杀收官买点",
+    "zone_ids": [
+      "PBOX",
+      "DOWNT"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "工地暗杀",
+      "黄金海岸",
+      "GCD",
+      "收官炒股",
+      "21亿上限"
+    ],
+    "hints": {
+      "direction": "最后一单暗杀操作最直接，但千万留意单机角色现金有 21.47 亿的溢出上限。",
+      "approach": "工地暗杀直接拉升 LCN 板块的黄金海岸（GCD）股票，涨幅约 80%；如果前几单滚雪球已经把资产推高到十几亿，抛售前务必留意 32 位整数上限（约 21.47 亿美元），避免溢出清零或卡死。",
+      "walkthrough": "1. 接任务前先存档，三位主角全仓买入 LCN 板块的黄金海岸（GCD），再进工地乘电梯上楼干掉坐直升机逃跑的目标。\n2. 回家睡觉等待 GCD 涨至约 75% 至 81% 峰值，抛售前估算总额别超过单个角色 21 亿美元上限。\n3. 资金达标后即可买光全图高尔夫球场、影院、所有载具与武器，实现单机彻底财务自由。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki The Construction Assassination）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_100_percent_checklist",
+    "card_type": "planning",
+    "chapter": 6,
+    "title": "单机 100% 完成度核心条目与省时筛选清单",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "100%完成度",
+      "全收集",
+      "成就清单",
+      "UFO彩蛋",
+      "通关后目标"
+    ],
+    "hints": {
+      "direction": "拿 100% 其实不需要把所有小游戏和全图随机事件做完，只需对照五大模块补缺。",
+      "approach": "100% 完成度分主线 69 项、富兰克林陌客 20 项、爱好 42 项、任意 14 随机事件及 16 杂项（含 50 零件、50 信件、25 特技跳与 25 桥下飞）；达标后山顶将解锁 UFO 彩蛋。",
+      "walkthrough": "1. 打开暂停菜单“统计→100% 列表”逐项核对五大类缺口，不必浪费时间刷麦克和崔佛的非必做支线。\n2. 杂项中特技跳跃和桥下飞行各做满 25 个、侧飞 8 个、买 5 处赚钱产业并和朋友出去玩齐 4 项活动即可。\n3. 达成 100% 后，在凌晨 3 点雷雨天操控主角登上奇力耶德山顶观景台即可目睹经典 UFO 彩蛋。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki 100% Completion in GTA V）"
+  },
+  {
+    "card_id": "gta5_ext_ch6_postgame_ufo_easter_eggs",
+    "card_type": "collectible",
+    "chapter": 6,
+    "title": "通关后奇力耶德山与全图隐藏 UFO 彩蛋巡礼",
+    "zone_ids": [
+      "MTCHIL",
+      "ARMYB",
+      "SANDY",
+      "PALCOV"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "requires_active_quest": false,
+    "requires_partner": false,
+    "tags": [
+      "UFO彩蛋",
+      "奇力耶德山",
+      "外星人",
+      "隐藏彩蛋",
+      "通关后探索"
+    ],
+    "hints": {
+      "direction": "除了 100% 才现身的山顶全息飞碟，其实海底和高空还藏着另外三架神秘飞碟。",
+      "approach": "通关并达成 100% 后全图共有 4 处 UFO 彩蛋：佩立托湾以北海底的沉没飞碟任意时期都能潜水看到；桑库多军事基地高空、嬉皮士营地高空与凌晨 3 点雨夜奇力耶德山顶的三架高空飞碟则在 100% 后现身。",
+      "walkthrough": "1. 前往佩立托湾正北海域驾驶潜艇或穿水肺下潜，无需 100% 即可打卡海底沉没飞碟。\n2. 达成 100% 后驾驶直升机直飞桑库多军事基地和沙漠嬉皮士营地正上方极高空，近距离观察实体飞碟。\n3. 在凌晨 3 点下雨天登上奇力耶德山缆车站观景台，即可解锁壁画指向的终极山顶 UFO。"
+    },
+    "source_ref": "多源攻略交叉核验（GTA Wiki UFOs in GTA V）"
   }
 ]

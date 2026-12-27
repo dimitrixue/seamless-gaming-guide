@@ -7,7 +7,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["跑商", "贸易", "差价", "物价"],
+    "tags": [
+      "跑商",
+      "贸易",
+      "差价",
+      "物价"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -25,7 +30,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["工坊", "工厂", "开厂", "赚钱"],
+    "tags": [
+      "工坊",
+      "工厂",
+      "开厂",
+      "赚钱"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -43,7 +53,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["打铁", "锻造", "熔炼", "订单"],
+    "tags": [
+      "打铁",
+      "锻造",
+      "熔炼",
+      "订单"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -61,7 +76,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["忠诚度", "叛乱", "领地", "治理"],
+    "tags": [
+      "忠诚度",
+      "叛乱",
+      "领地",
+      "治理"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -79,7 +99,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["总督", "文化", "忠诚", "管理"],
+    "tags": [
+      "总督",
+      "文化",
+      "忠诚",
+      "管理"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -97,7 +122,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["贵族兵", "征募", "巴弓", "具装"],
+    "tags": [
+      "贵族兵",
+      "征募",
+      "巴弓",
+      "具装"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -115,7 +145,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["政策", "王国", "影响力", "投票"],
+    "tags": [
+      "政策",
+      "王国",
+      "影响力",
+      "投票"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -133,7 +168,11 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["自立", "建国", "准备"],
+    "tags": [
+      "自立",
+      "建国",
+      "准备"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -151,7 +190,13 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["结婚", "婚姻", "同伴", "军需官", "医生"],
+    "tags": [
+      "结婚",
+      "婚姻",
+      "同伴",
+      "军需官",
+      "医生"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -169,7 +214,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["阴谋", "龙旗", "宣战", "主线"],
+    "tags": [
+      "阴谋",
+      "龙旗",
+      "宣战",
+      "主线"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -187,7 +237,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["龙旗", "主线", "递交", "时机"],
+    "tags": [
+      "龙旗",
+      "主线",
+      "递交",
+      "时机"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -205,7 +260,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["攻城", "投石机", "器械", "微操"],
+    "tags": [
+      "攻城",
+      "投石机",
+      "器械",
+      "微操"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -223,7 +283,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["攻城", "破口", "城墙", "总攻"],
+    "tags": [
+      "攻城",
+      "破口",
+      "城墙",
+      "总攻"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -239,9 +304,18 @@
     "chapter": 2,
     "title": "反弓骑阵型：圆阵与背靠边缘",
     "zone_ids": [],
-    "enemy_kinds": ["库赛特可汗卫士", "库赛特重装骑射手", "响马头领"],
+    "enemy_kinds": [
+      "库赛特可汗卫士",
+      "库赛特重装骑射手",
+      "响马头领"
+    ],
     "quest_ids": [],
-    "tags": ["阵型", "弓骑", "圆阵", "F2+F4"],
+    "tags": [
+      "阵型",
+      "弓骑",
+      "圆阵",
+      "F2+F4"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -257,9 +331,19 @@
     "chapter": 2,
     "title": "反重骑阵型：长枪方阵",
     "zone_ids": [],
-    "enemy_kinds": ["帝国精英具装骑兵", "瓦兰迪亚方旗骑士", "阿塞莱马穆鲁克重骑兵", "斯特吉亚精锐亲卫骑兵"],
+    "enemy_kinds": [
+      "帝国精英具装骑兵",
+      "瓦兰迪亚方旗骑士",
+      "阿塞莱马穆鲁克重骑兵",
+      "斯特吉亚精锐亲卫骑兵"
+    ],
     "quest_ids": [],
-    "tags": ["阵型", "重骑", "方阵", "长枪"],
+    "tags": [
+      "阵型",
+      "重骑",
+      "方阵",
+      "长枪"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -277,7 +361,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["粮草", "士气", "食物", "军饷"],
+    "tags": [
+      "粮草",
+      "士气",
+      "食物",
+      "军饷"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -295,7 +384,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["任务", "时限", "超时", "好感"],
+    "tags": [
+      "任务",
+      "时限",
+      "超时",
+      "好感"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -313,7 +407,13 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["同伴", "军需官", "医生", "斥候", "工程师"],
+    "tags": [
+      "同伴",
+      "军需官",
+      "医生",
+      "斥候",
+      "工程师"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -331,7 +431,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["跑商", "差价", "利润", "商路"],
+    "tags": [
+      "跑商",
+      "差价",
+      "利润",
+      "商路"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -349,7 +454,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["商队", "护卫", "路线", "回本"],
+    "tags": [
+      "商队",
+      "护卫",
+      "路线",
+      "回本"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -367,7 +477,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["工坊", "原料", "利润", "特产"],
+    "tags": [
+      "工坊",
+      "原料",
+      "利润",
+      "特产"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -385,7 +500,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["战争", "围城", "物价", "避险"],
+    "tags": [
+      "战争",
+      "围城",
+      "物价",
+      "避险"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -403,7 +523,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["忠诚度", "叛乱", "异文化", "每日变化"],
+    "tags": [
+      "忠诚度",
+      "叛乱",
+      "异文化",
+      "每日变化"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -421,7 +546,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["节庆", "游戏", "忠诚", "建设队列"],
+    "tags": [
+      "节庆",
+      "游戏",
+      "忠诚",
+      "建设队列"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -439,7 +569,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["政策", "王国", "影响力", "忠诚"],
+    "tags": [
+      "政策",
+      "王国",
+      "影响力",
+      "忠诚"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -457,7 +592,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["粮食", "忠诚", "断粮", "村庄"],
+    "tags": [
+      "粮食",
+      "忠诚",
+      "断粮",
+      "村庄"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -475,7 +615,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["驻军", "治安", "忠诚", "城防"],
+    "tags": [
+      "驻军",
+      "治安",
+      "忠诚",
+      "城防"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -493,7 +638,13 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["阵型", "指令", "F1", "F2", "键位"],
+    "tags": [
+      "阵型",
+      "指令",
+      "F1",
+      "F2",
+      "键位"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -511,7 +662,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["弓兵", "停射", "齐射", "弹药"],
+    "tags": [
+      "弓兵",
+      "停射",
+      "齐射",
+      "弹药"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -533,7 +689,12 @@
       "库赛特达尔罕"
     ],
     "quest_ids": [],
-    "tags": ["库赛特", "弓骑", "圆阵", "地形"],
+    "tags": [
+      "库赛特",
+      "弓骑",
+      "圆阵",
+      "地形"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -555,7 +716,12 @@
       "瓦兰迪亚狙击弩手"
     ],
     "quest_ids": [],
-    "tags": ["瓦兰迪亚", "重骑", "长枪", "方阵"],
+    "tags": [
+      "瓦兰迪亚",
+      "重骑",
+      "长枪",
+      "方阵"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -573,7 +739,12 @@
     "zone_ids": [],
     "enemy_kinds": [],
     "quest_ids": [],
-    "tags": ["攻城", "投石机", "集火", "节奏"],
+    "tags": [
+      "攻城",
+      "投石机",
+      "集火",
+      "节奏"
+    ],
     "requires_partner": false,
     "difficulty_variants": null,
     "hints": {
@@ -582,5 +753,1658 @@
       "walkthrough": "1. 每台投石机造好立即移入预备队。2. 攒齐 4 台后同时部署。3. 齐射拆光守城弩炮与投石机。4. 集中轰同一段城墙直到出现破口。5. 破口前派步兵堵住城门防敌出城反扑，破口后总攻。"
     },
     "source_ref": "多源攻略归纳（骑砍中文站）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_culture_origin_pick",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "开局六大文化被动与出身加点推荐",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "开局文化",
+      "出身选择",
+      "巴旦尼亚",
+      "瓦兰迪亚",
+      "帝国文化"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "选文化优先看常驻战略被动，林地移速、部队升级经验与城镇建造加成最保值。",
+      "approach": "原版六大文化各有专属被动：巴旦尼亚林地减免移速惩罚适合追敌跑商，瓦兰迪亚战斗经验与雇佣兵收入加成极强，帝国减免驻军费用适合后期守城，阿塞莱商队便宜且沙漠不减速；出身点优先拉高社会（魅力）与智力（管理/医疗）。",
+      "walkthrough": "1. 新手首推巴旦尼亚（树林跑图快）或瓦兰迪亚（雇佣兵与升兵快），立志大后期守大城可选帝国。\n2. 出身选项尽量往魅力、管理、医疗、侦察或骑术/弓术倾斜，少在锻造上浪费初始属性点。\n3. 进大地图前先确定主角定位：主打统帅带兵就主智力与社会，喜欢手操杀敌再补适量耐力。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_renown_fast_tier1",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "家族 0 级速升 1 级声望高效刷法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "家族等级",
+      "刷声望",
+      "0升1",
+      "竞技场",
+      "以少胜多"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "开局别带着四五十个新兵去打 5 个劫匪，兵力优势太大反而几乎拿不到声望。",
+      "approach": "家族从 0 级升到 1 级只需 50 点声望；声望结算看双方战力差，以少打多赢强盗比碾压赚得多，此外打赢城镇竞技大会稳定给 3 点声望与高价装备，顺手接清剿劫匪任务能让你两小时内迈入 1 级解锁雇佣兵资格。",
+      "walkthrough": "1. 开局只招 15 至 20 名新兵，专挑 10 人以上的劫匪群或山贼打，单场即可稳定拿 3 至 6 点声望。\n2. 沿途每进一座大城先点开竞技场查看是否举办大会，夺冠稳拿 3 点声望与数千第纳尔奖品。\n3. 同步在城镇酒馆和村庄接“清剿强盗”“护送商队”等短平快任务，攒满 50 声望立刻升 1 级。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_hideout_low_loss",
+    "card_type": "tactic",
+    "chapter": 1,
+    "title": "强盗藏身处低损清剿与单挑首领技巧",
+    "zone_ids": [
+      "battle_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "藏身处",
+      "强盗窝",
+      "夜间突袭",
+      "单挑首领",
+      "低损清剿"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "进藏身处只能带最多 10 名精锐，打森林强盗窝千万别让步兵傻傻往前冲。",
+      "approach": "藏身处只在夜间可进攻且按部队列表靠前顺序或手动勾选带人；把全副武装的同伴和顶级盾兵/弓兵排进小队，进图后按 F1+F2 跟随或按 F1+F3 配合盾墙推进，见到首领时接受单挑可无伤收编剩余强盗。",
+      "walkthrough": "1. 等天黑点选进攻藏身处，在出战列表手动勾选高护甲同伴、顶级持盾步兵与强力弓手。\n2. 进图后先按 F4 解除停射让远程点杀巡逻贼，打森林强盗窝务必用 F2+F2 盾墙步步推进防冷箭。\n3. 推进到首领营地触发对话时，若自身近战有把握选“单挑”秒杀首领，其余杂兵会直接投降保零伤。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_prisoner_recruit_ransom",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "俘虏招降转化精锐与酒馆卖奴资金流",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "俘虏",
+      "招降",
+      "卖奴",
+      "酒馆赎金",
+      "白嫖高级兵"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "别把抓到的高阶兵和强盗首领全在酒馆一键卖掉，留几天能直接白嫖入队。",
+      "approach": "被俘单位每天都会积累顺从度，出现可招募图标后即可免费加入你的部队，是前期越级拿高阶骑兵与强盗精锐的捷径；低阶劫匪则直接去酒馆找赎金经纪人批量卖掉，换取稳定日薪与粮草钱。",
+      "walkthrough": "1. 战后优先抓高阶兵、强盗升级线（如响马/海寇）和贵族俘虏，别让低级劫匪占满俘虏上限。\n2. 留住想要的高阶俘虏随军行军数日，待部队界面出现黄色招募按钮时立刻招降入队。\n3. 多余低阶俘虏进大城点“前往酒馆区→赎回所有俘虏”一键变现，顺手接村庄“需要劳力”任务还能多赚十倍。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_horse_speed_herding",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "步兵配马提速与牧群惩罚避坑规则",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "行军速度",
+      "牧群惩罚",
+      "买马",
+      "驮马",
+      "步兵骑马"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "背包里马匹和牲口买太多反而会让移速暴跌，看清右下角速度分解里的牧群项。",
+      "approach": "原版机制中，普通骑乘马可为步兵提供“步兵骑马”移速加成（上限等于步兵人数），驮马/骡子只加负重不加速；但每人最多牵引 2 匹多余马或牲口（骑兵多 1 匹，步兵 2 匹），一旦超标就会触发沉重的牧群速度惩罚。",
+      "walkthrough": "1. 悬停大地图右下角行军速度数字，确认“步兵骑马”吃满且没有红色“牧群”负值。\n2. 按步兵数量 1:1 购买廉价骑乘马（图标非驮马）拉满行军速度，再配少量骡子/驮马补负重。\n3. 战利品缴获大量多余马匹、牛羊导致触发牧群减速时，进城立刻卖掉或宰杀成肉和皮革。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_skill_focus_plan",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "主角属性点与专精点长线规划（六大核心技）",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "技能加点",
+      "属性点",
+      "专精点",
+      "魅力管理",
+      "智力流"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "属性点极其稀缺，只靠加专精点很快会撞到学习上限，必须提前定好两条主属性。",
+      "approach": "原版每升 4 级才给 1 点属性点：智力系（管理/医疗/工程）决定带兵上限、战损存活率与攻城速度，社会系（魅力/统御/交易）决定外交劝降、军团与高阶买城；若让同伴分担侦察与工程，主角主点智力+社会收益最稳。",
+      "walkthrough": "1. 开局立刻决定是否自己当军需官与外科医生：推荐主角主点智力至 7 以上并拉满管理与医疗专精。\n2. 同步把社会属性堆到 5 至 7 点，点满魅力与统御专精，大幅提升中期影响力与劝降成功率。\n3. 战斗类技能只挑 1 到 2 项常用武器（如弓术+长杆）点 3 至 5 专精即可，切忌雨露均沾。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_clan_roles_setup",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "部队四大岗位（侦察/医疗/军需/工程）分配逻辑",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "部队岗位",
+      "军需官",
+      "外科医生",
+      "侦察兵",
+      "工程师"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "招到高医疗或高侦察同伴后不会自动生效，必须在家族界面手动委任对应岗位。",
+      "approach": "部队四大岗位中，军需官加带兵上限、外科医生把士兵阵亡转为重伤、侦察兵加移速与视野、工程师加快攻城器械建造；未委任时默认由主角兼任，前期把不主修的侦察和工程交给专业同伴能立刻盘活全局体验。",
+      "walkthrough": "1. 打开家族（L 键）→部队分页，查看右侧四大岗位当前任职人员。\n2. 在酒馆通过百科（N 键）筛选高侦察（寻路者/流浪者）与高工程同伴，招募后立刻委任上岗。\n3. 主角若走智力流，亲自担任军需官与外科医生以吃满自身终极医疗与管理天赋。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_arena_tournament_win",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "竞技大会稳赢技巧与高价奖品下注套利",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "竞技场",
+      "竞技大会",
+      "下注赚钱",
+      "前期装备",
+      "格挡技巧"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "进竞技场先看奖品价值和参赛贵族数量，贵族超过 4 人往往刷出价值上万的顶级战马或盔甲。",
+      "approach": "竞技大会零战损且能涨战斗熟练度、声望与装备；奖品池与当前城内参赛领主数量直接挂钩，多人混战时尽量边缘游走等电脑互耗，单挑则贴身绕对方持盾反手侧或用盾击接劈砍，每轮拉满下注前期稳赚数千第纳尔。",
+      "walkthrough": "1. 进城点开竞技场先查看右侧奖品，遇到高价战马（如纯血马/阿塞莱马）或头盔立刻报名并拉满下注。\n2. 团体混战阶段切忌孤身冲进人堆，跟紧己方队友集火落单敌人，优先捡地上盾牌和趁手长杆。\n3. 决赛 1v1 时善用盾牌格挡后顺势绕敌人右侧出刀，夺冠后高价奖品自用或直接卖店换启动资金。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_early_gear_buying",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "开局性价比装备选购与防乱花钱原则",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "前期装备",
+      "买装备",
+      "长偃月刀",
+      "贵族弓",
+      "省钱"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "前期绝不要花几万第纳尔去买商店里的顶级全身板甲，性价比远不如赢竞技场和买趁手武器。",
+      "approach": "原版装备价格随护甲值呈指数暴涨，前期把全部积蓄砸在一件甲上会导致发不出军饷；头盔与身甲靠竞技场奖品和战利品白嫖过渡，花小钱优先买一把能挥砍的长杆武器、高弹速战弓与一匹机动性好的马，战斗力提升最立竿见影。",
+      "walkthrough": "1. 前期防具全部靠打竞技大会奖品和海寇战利品免费换装，把身甲凑到 30 左右防线即可。\n2. 攒出几千第纳尔后优先到库赛特买长偃月刀或到阿塞莱/巴旦尼亚挑趁手弯刀与高伤战弓。\n3. 坐骑优先选速度和操控高的战马，确保马背骑射或侧翼挥砍能轻松追上劫匪与敌军弓手。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_village_quests_pick",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "开局高回报低风险村庄与城镇任务筛选",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "前期任务",
+      "护送商队",
+      "赶牲口",
+      "要人关系",
+      "开局赚钱"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "接任务前看清耗时和声誉代价，“护送商队”与“清剿劫匪”是前期最赚的练兵提款机。",
+      "approach": "开局蓝感叹号任务良莠不齐：“护送商队”一路必定刷高价值骑马强盗，既给高额任务金又送战利品与声望；“需要劳力”可十倍价卖强盗俘虏；而“家族世仇”容易出意外死人，“黑帮争斗”则会得罪大量守法要人，前期建议避开。",
+      "walkthrough": "1. 优先在城镇接“护送商队”与“商队伏击”，稳定刷出骑马劫匪，顺手白拿马匹、装备与声望。\n2. 抓到一批强盗俘虏后逛矿村接“需要劳力”，单趟可净赚数千至上万第纳尔。\n3. 遇到“要人需要动物”或“运送货物”顺路就接，既赚差价又能白涨目标村要人好感方便以后招高级兵。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_encyclopedia_search",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "善用百科全书（N 键）秒查同伴、领主与兵种树",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "百科全书",
+      "N键",
+      "找同伴",
+      "查兵种树",
+      "找领主"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "找特定技能的流浪者或某位领主时别满世界盲逛，按 N 键打开内置百科能直接定位。",
+      "approach": "内置百科全书记录了全卡拉迪亚的英雄位置、文化兵种升级树与家族关系；筛选“英雄→流浪者”可一眼看清全图所有可招募同伴的技能与最近出现城镇，右键点击任意兵种图标还能随时查看完整升级路线与装备面板。",
+      "walkthrough": "1. 大地图按 N 键打开百科，点“英雄”后在左侧勾选“流浪者”与“存活”，逐个看技能找外科医生或侦察兵。\n2. 看中目标后点开右上角“最近出现于某城”，直接追踪过去酒馆招募。\n3. 部队界面右键任意士兵即可跳转兵种树，提前规划哪些兵种升骑兵需要准备战马。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_mounted_combat_basics",
+    "card_type": "tactic",
+    "chapter": 1,
+    "title": "骑砍 2 速度加成与马上长杆挥砍实战手感",
+    "zone_ids": [
+      "battle_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "马上战斗",
+      "速度加成",
+      "挥砍长杆",
+      "骑射",
+      "战斗技巧"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "骑马砍人别冲到敌人脸上撞停再出刀，保持高速擦身而过才能打出翻倍秒杀伤害。",
+      "approach": "骑砍 2 的物理引擎对相对速度加成极敏感：策马全速擦过步兵右侧顺势挥出长杆（如偃月刀、长柄斧），伤害可轻松翻倍一刀秒杀；若正面撞停在步兵堆里会瞬间失去机动被长枪戳死，必须始终保持切线绕行。",
+      "walkthrough": "1. 接敌前先提速至全速，提前按住出刀蓄力并从敌人右侧保持半个马身距离掠过。\n2. 擦身瞬间松手挥砍，命中后绝不停马回头，继续跑出 20 米再绕大圈二次切入。\n3. 马上骑射时尽量顺时针绕敌左侧（左舷射界最广），瞄准敌阵行进前方留出轻微提前量。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_bandit_upgrade_line",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "强盗兵种转化正规贵族兵与老兵敬意天赋",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "强盗转正规",
+      "老兵敬意",
+      "统御150",
+      "海寇",
+      "响马"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "招降来的森林强盗、海寇和沙漠强盗别急着当炮灰，后期能直接洗白变成顶级贵族兵。",
+      "approach": "统御技能达到 150 点出“老兵的敬意”天赋后，所有强盗系满级兵都能直接升级为对应文化的顶级贵族兵种：森林强盗变巴旦尼亚费奥纳、海寇首领变斯特吉亚德鲁日尼克、响马变瓦兰迪亚方旗骑士，是极佳的战损补充源。",
+      "walkthrough": "1. 前期剿匪时有意识招降森林强盗、海寇与响马等优质强盗，平时拿来守藏身处或塞城里。\n2. 尽早将主角统御练至 150 并点选“老兵的敬意”天赋。\n3. 解锁后直接在部队升级界面把满级强盗一键转正为对应文化贵族兵，省去满地图跑村招兵。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch1_party_wage_control",
+    "card_type": "economy",
+    "chapter": 1,
+    "title": "开局部队规模与每日军饷防破产节奏",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "军饷",
+      "防破产",
+      "升兵节奏",
+      "每日开支",
+      "第纳尔"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "前期看到绿色升级箭头别见一个升一个，满编高阶兵的日薪会瞬间把你吃破产。",
+      "approach": "士兵从 1 级升到 5、6 级时日薪会从 1 第纳尔暴涨至 12 至 17 第纳尔；在尚未成为雇佣兵或建起稳定工坊/商队前，把部队控制在 25 至 40 名 2 到 3 级兵最划算，等拿到稳定收入来源再集中升满顶级精锐。",
+      "walkthrough": "1. 悬停右下角金币图标每天检查“每日预期收支”，前期尽量把部队总日薪压在 150 至 250 第纳尔以内。\n2. 士兵攒够经验可升级时，先只升前排主力盾兵与少量远程，其余暂留低级控成本。\n3. 升到家族 1 级签下雇佣兵合同或开出第一间盈利工坊后，再逐步将主力拉到 5、6 级。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_battania_fian_guide",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "巴旦尼亚费奥纳冠军（巴弓）招募与用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "巴弓",
+      "费奥纳",
+      "巴旦尼亚",
+      "贵族兵",
+      "弓手",
+      "远程"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "顶级长弓手只在巴旦尼亚城堡绑定的村庄刷新，战场上优先替他们找高坡与前排盾墙。",
+      "approach": "巴旦尼亚贵族青年进阶至费奥纳冠军后拥有全游戏顶尖射速、伤害与双手剑近战反杀能力，但缺少盾牌怕敌方密集箭雨与重骑冲阵；必须配高地视野与盾墙前排，切忌放平地硬吃骑兵冲锋。",
+      "walkthrough": "1. 前往巴旦尼亚区域点开各城堡面板，记下其绑定的村庄逐一拜访招募贵族青年。\n2. 优先完成这些村庄的剿匪或运货任务刷高要人关系，解锁更多贵族青年招募槽。\n3. 实战部署时按 F1+F1 把巴弓放在高坡并按 F2+F3 切散阵降箭损，前方 20 米放持盾步兵盾墙截停骑兵。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_empire_cataphract_guide",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "帝国精锐具装骑兵（具装）肉盾冲阵用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "具装",
+      "帝国具装",
+      "精锐具装骑兵",
+      "重骑兵",
+      "贵族兵"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "帝国具装穿着全卡拉迪亚最厚的重甲，但双手长枪无法架枪冲刺，更擅长缠斗碾压。",
+      "approach": "帝国精锐具装骑兵人马重甲极厚、存活率冠绝全游，极其耐箭雨与混战；但因为使用双手长枪不能举盾也不能架枪，单次爆发冲锋略逊瓦兰方旗，最适合用来硬撕敌方远程阵线、吸收火力与反复拉扯碾压。",
+      "walkthrough": "1. 在三大帝国城堡绑定村招募帝国贵族青年，备足普通坐骑与战马一路升至精锐具装。\n2. 野战时先让具装按 F1+F2 跟随主角绕到敌军侧后方，等步兵接战后再按 F1+F3 冲烂敌方弓手。\n3. 若对面是密集长枪方阵，切忌正面硬冲，改用反复侧冲撤离或配合己方巴弓先打乱阵型。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_khuzait_khan_guard",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "库赛特可汗卫士（可汗）全能野战与攻城用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "可汗",
+      "可汗卫士",
+      "库赛特",
+      "弓骑兵",
+      "长偃月刀"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "可汗卫士不只是最强弓骑，切出长偃月刀后连近战冲锋和攻城上墙都极其凶猛。",
+      "approach": "库赛特贵族青年升满可汗卫士后配双袋箭、高伤战弓与长偃月刀，野外可风筝消耗任何步兵阵，弹药打空或遇上敌方骑兵缠斗时下令近战也能靠长偃月刀砍出惊人战损比；唯一弱点是无盾怕成群巴弓对射。",
+      "walkthrough": "1. 到库赛特城堡绑定村集中招募库赛特贵族青年，准备充足草原马与战马升至可汗卫士。\n2. 野战遇步兵主力时直接按 F1+F3 或 F6 委任游射消耗，遇强力弓手阵则先手动带队绕后贴脸切近战。\n3. 攻城或守城时把可汗当精锐远程用，弹药耗尽后直接下令冲上城头拿长偃月刀收割。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_vlandia_knight_xbow",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "瓦兰迪亚方旗骑士与神射手配合打法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "瓦兰方旗",
+      "方旗骑士",
+      "瓦兰神射",
+      "瓦兰迪亚",
+      "弩手"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "瓦兰迪亚靠重弩超远射程逼敌前压，再用带盾架枪的方旗骑士侧翼一波凿穿。",
+      "approach": "瓦兰迪亚方旗骑士兼备盾牌与架枪冲刺能力，正面第一波冲锋爆发极强；瓦兰神射手拥有最远单发射程与大盾，打完弩箭还能直接举盾顶上前排当重步兵，两者配合非常适合新手打稳健阵地反击。",
+      "walkthrough": "1. 在瓦兰迪亚城堡村招扈从升方旗骑士，城镇与常规村招步兵线升瓦兰迪亚神射手。\n2. 开局把神射手按 F2+F3 散阵架在高坡，等敌军步兵顶着远距重弩推进到中线。\n3. 敌军阵型拉长瞬间，带方旗骑士从侧翼按 F1+F3 冲锋凿穿，打完一轮立刻 F1+F2 拉出重整。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_sturgia_axeman_druzhinnik",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "斯特吉亚重斧手盾墙与德鲁日尼克骑兵用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "斯特吉亚",
+      "重斧手",
+      "德鲁日尼克",
+      "盾墙",
+      "破盾"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "斯特吉亚的大圆盾步兵是全游戏最硬防线，连贵族重骑下马后都是顶级重步兵。",
+      "approach": "斯特吉亚重斧手配巨型圆盾与飞斧，结 F2+F2 盾墙极难被箭雨射穿且破盾极快；贵族兵德鲁日尼克冠军虽然马上速度偏慢，但护甲极厚且下马后近战能力冠绝群雄，非常适合攻城登墙与林地步战。",
+      "walkthrough": "1. 招募斯特吉亚平民兵主升重斧手（少量配重矛兵防重骑），城堡村招贵族兵升德鲁日尼克。\n2. 野战把重斧手按 F2+F2 摆盾墙顶在最前排，配合己方强力弓手（如巴弓）形成完美攻防互补。\n3. 遇到森林、崎岖山地或攻城战时，直接让德鲁日尼克下马（F5）混入步兵阵冲杀，战损极低。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_aserai_faris_mameluke",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "阿塞莱先锋法里斯与马穆鲁克重骑用法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "阿塞莱",
+      "法里斯",
+      "马穆鲁克",
+      "标枪骑兵",
+      "骑射"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "阿塞莱法里斯的马上重标枪破盾秒人极狠，是最擅长贴脸爆发的机动贵族骑。",
+      "approach": "阿塞莱先锋法里斯自带高伤害标枪、轻快战马与不错护甲，中近距离一轮齐射就能秒杀敌方重骑或破开盾墙；平民线的马穆鲁克重骑兵则是性价比极高的盾牌弓骑，兼顾骚扰与护卫，适合快节奏穿插作战。",
+      "walkthrough": "1. 在阿塞莱城堡绑定村招募部落青年升先锋法里斯，常规村招募升马穆鲁克重骑与精锐弓手。\n2. 实战中先按 F4 停射，带法里斯冲到敌方阵线侧翼中近距离再按 F4 自由射击，打出一轮高命中标枪齐射。\n3. 标枪掷完后立刻切近战配合马穆鲁克重骑绕后收割，切忌让法里斯长时间陷入重步兵死缠。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_troop_counter_matrix",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "六大文化核心兵种克制与混编万能阵容",
+    "zone_ids": [
+      "battle_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "兵种克制",
+      "混编阵容",
+      "全能配兵",
+      "野战配比",
+      "克制关系"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "纯单一兵种总有天敌，把各文化顶尖强项混搭起来才是原版最稳的横推阵容。",
+      "approach": "原版兵种克制遵循清晰三角：厚盾步兵抗箭防正面、长弓/重弩在高坡收割轻甲与步兵、重骑侧冲撕裂弓手、弓骑风筝慢速步兵；中期按“30% 顶级盾步 + 40% 顶级弓手 + 30% 顶级骑兵/弓骑”混编能通吃所有地形。",
+      "walkthrough": "1. 前排盾步首选斯特吉亚重斧手或帝国军团步兵，负责举盾抗箭与卡住敌方重骑。\n2. 远程输出首选巴旦尼亚费奥纳冠军，辅以少量瓦兰神射手拉远交火线。\n3. 机动侧翼配帝国具装、瓦兰方旗或库赛特可汗卫士，开战先保高地再视敌阵决定拉扯还是冲锋。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版兵种与实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_mercenary_influence_pay",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "雇佣兵影响力换钱机制与高价合同谈判",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "雇佣兵",
+      "影响力换钱",
+      "佣兵合同",
+      "中期赚钱",
+      "白嫖战功"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "当雇佣兵赚的不是死工资，而是每天把你打仗挣来的影响力按合同单价折算成现金。",
+      "approach": "家族 1 级即可找交战中的王国领主签雇佣兵合同：每日结算会消耗约 20% 当前影响力并乘以合同单价发薪，处于劣势或多线开战的王国给出的单价最高（常达 200 至 300+ 第纳尔/点），且随时可无惩罚解约跳槽。",
+      "walkthrough": "1. 先观察各王国局势，专门找正在两线作战或落于下风的国家领主洽谈，拿最高影响力单价合同。\n2. 签约后多打敌国领主小队、劫掠敌村或加入己方军团作战，把影响力维持在 100 点以上吃满日薪。\n3. 若雇主突然全面停战没仗打，直接进王国界面点击“离开王国”，雇佣兵退盟不会掉任何好感。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_caravan_companion_guards",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "商队带队同伴选型与高配护卫性价比取舍",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "商队选人",
+      "高配护卫",
+      "商队赚钱",
+      "侦察同伴",
+      "交易同伴"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "派去跑商队的同伴，高侦察与高移速往往比单纯高交易技能更能帮你保住本金。",
+      "approach": "商队最大亏损不是赚得慢，而是被强盗或敌国领主抓灭；选侦察高、骑术高的同伴（或阿塞莱文化减免建造成本）能大幅提高跑路逃生率，在战乱频繁时期花 22500 第纳尔选“高级护卫”比 15000 普通护卫稳健得多。",
+      "walkthrough": "1. 在酒馆挑高侦察与高交易（如香料贩子、迅捷者）同伴担任商队首领，并给他们穿点基础防具。\n2. 若自己处于中立或和平期可选 15000 普通商队快回本；若频繁当雇佣兵打仗，直接花 22500 上高级护卫。\n3. 尽量把商队起点设在远离前线的腹地大城（如阿塞莱或巴旦尼亚后方），降低出门撞敌军的几率。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_smithing_profit_stamina",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "打铁高收益配方逻辑与全队体力轮换管理",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "打铁",
+      "双手剑",
+      "标枪配方",
+      "打铁体力",
+      "刷钱"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "打铁赚大钱的关键不在多复杂的单手剑，而在解锁高伤双手剑、挥砍长杆或顶配标枪。",
+      "approach": "原版武器售价高度挂钩挥砍/穿刺伤害与稀有度：标枪配件极少最快全解锁且消耗极低，四级以上挥砍长杆与双手剑单把可卖数万第纳尔；锻造体力全队每人独立计算，让所有同伴与配偶轮流烧炭熔炼，主角专职打造效率翻倍。",
+      "walkthrough": "1. 买空帝国与巴旦尼亚城镇的廉价硬木烧炭，优先让主角和同伴全点出 25 级“高效烧炭工”。\n2. 优先熔炼战利品飞刀（如普吉奥匕首、部落飞刀）获取海量高级钢，专注冲解锁双手剑或标枪部件。\n3. 主角体力见底时点左下角头像切换同伴继续烧炭熔炼，全员空体后再进城等待半天回满。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版锻造机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_postbattle_loot_renown",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "战后战利品变现、以战养战与声望效率",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "战利品",
+      "以战养战",
+      "流氓习气",
+      "刷钱",
+      "打领主"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "中期单挑敌国领主小队给的战利品价值远超跑商，流氓习气技能还能放大掉落。",
+      "approach": "击败 60 至 120 人的敌国领主部队往往能缴获价值数万第纳尔的高阶武器护甲；若想靠以战养战滚雪球，前期适当点几级流氓习气提升战利品倍率，并把多余低价铁甲直接留给带“捐装备涨经验”天赋的士兵瞬间升满级。",
+      "walkthrough": "1. 成为雇佣兵后优先猎杀落单的敌国领主部队，单场战利品与俘虏赎金足以抵消数周军饷。\n2. 战后高价装备进高繁荣度大城出售（大城商人现金池更厚，不容易买不起）。\n3. 管理 100/125 点出“有偿服务/给予力量”天赋后，低价烂装备直接弃置转化为全军巨额经验快速升精锐。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_notable_relations_noble",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "刷高村庄要人关系批量招高阶贵族兵",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "要人关系",
+      "贵族兵槽位",
+      "村庄好感",
+      "征兵效率",
+      "城堡村"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "村庄右侧锁着的几格高级兵招募槽，只要把对应要人的好感刷到 10 和 20 就能解开。",
+      "approach": "每个村庄要人的关系达到 10、20 会依次解锁更多招募栏位，且强权要人（影响力≥200）刷出高阶兵的概率更高；锁定你主力贵族兵产区的两三个城堡绑定村重点做任务，战损后绕一圈就能瞬间拉起几十名高阶兵。",
+      "walkthrough": "1. 在心仪文化区（如巴旦尼亚、库赛特）挑 3 到 4 个彼此邻近的城堡绑定村设为“兵源基地”。\n2. 每次路过优先清光这些村的感叹号任务，并清剿周边的强盗藏身处白涨全村要人好感。\n3. 关系突破 20 后，一次进村就能直接招走满栏高阶贵族兵，大幅缩短后期补兵时间。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_release_lords_charm",
+    "card_type": "diplomacy",
+    "chapter": 2,
+    "title": "战后释放敌国领主速刷魅力与为建国铺路",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "释放领主",
+      "刷魅力",
+      "领主关系",
+      "放人",
+      "外交铺垫"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "当雇佣兵打赢敌国领主后别急着把他们全抓去换赎金，放人给的魅力和好感无价。",
+      "approach": "中期几千第纳尔赎金远不如人脉值钱：战后选择放走敌国领主会立刻大幅增加该领主及整个家族的好感度，并飞速提升主角魅力经验；这些刷满正关系的家族，正是你以后自立建国时最容易低价劝降的核心班底。",
+      "walkthrough": "1. 处于雇佣兵或非决战阶段击败敌国领主时，对话界面果断选“你自由了，走吧”释放对方。\n2. 优先释放性格正直、家族人丁兴旺的大氏族领主，顺便快速把主角魅力练过 150 甚至 225。\n3. 只有在国战生死存亡、急需削减敌国出兵数量时，才把敌方领主关进城牢或带在身上。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版外交机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_horse_upgrade_stock",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "骑兵升阶所需普通坐骑与战马囤货技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "战马",
+      "升骑兵",
+      "坐骑囤货",
+      "阿塞莱马",
+      "买马产区"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "骑兵卡着升不了级多半是背包缺“战马”，普通坐骑和骡子无法替代战马升阶。",
+      "approach": "骑兵升低阶消耗普通坐骑，升 4 级以上重骑必须消耗标注为“战马（War Mount）”的马匹；阿塞莱与库赛特的马村和城镇战马产量最大、价格最便宜，平时路过遇到低价战马就顺手囤几匹（注意别超牧群上限）。",
+      "walkthrough": "1. 部队界面看到骑兵升级图标变灰且提示缺马时，看清缺的是“坐骑”还是“战马”。\n2. 前往库赛特草原马村或阿塞莱沙漠马村低价扫货，普通坐骑挑 200 以下、战马挑 500 至 800 第纳尔左右。\n3. 囤马数量严格控制在主角部队不触发牧群惩罚的范围内，多余的先存进已购城镇储藏箱或战前再买。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_prisoner_escape_perks",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "随军关押敌国领主防逃跑双 225 终极组合",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "防逃跑",
+      "骑术225",
+      "侦察225",
+      "关押领主",
+      "战俘管理"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "抓到的敌国领主老是走两步就溜掉，点齐骑术与侦察两个天赋就能实现 100% 不越狱。",
+      "approach": "原版机制中敌国领主每天都有概率逃跑；但只要主角同时点出骑术 225 级“骑警巡逻”（-50% 逃跑率）与侦察 225 级“锐利目光”（-50% 逃跑率），两者叠加直接让随军俘虏逃跑率降为 0%，彻底锁死敌国兵力。",
+      "walkthrough": "1. 中后期打算长期打灭国大战时，提前把主角骑术与侦察都规划到 225 级上限。\n2. 达标后分别点选骑术 225“骑警巡逻”与侦察 225“锐利目光”。\n3. 战时直接把抓到的敌国领主全带在主角身上（不要乱塞给防逃率不足的普通城牢），轻松抽干敌国战力。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版天赋机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_workshop_warehouse_v12",
+    "card_type": "economy",
+    "chapter": 2,
+    "title": "v1.2 工坊仓库存料与防亏本调优实操",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "工坊仓库",
+      "v1.2工坊",
+      "原料供给",
+      "工坊亏本",
+      "经济调优"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "工坊利润掉到几十块别急着卖店，先看看周边原料是不是被战火烧光或仓库没开存料。",
+      "approach": "v1.2 版本起工坊新增独立仓库机制，支持从市场自动进料或由玩家亲自往仓库塞廉价原料、甚至囤成品等高价再亲自拉去卖；若工坊长期日赚低于 150，优先排查原料村是否被劫掠或同城是否撞行，及时转行即可翻盘。",
+      "walkthrough": "1. 打开家族（L 键）→其他→工坊面板，查看目标工坊最近一周日均利润与原料状态。\n2. 若周边原料偏贵，开启“从仓库获取原料”，自己跑商或打仗顺路往仓库塞廉价谷物、亚麻或铁矿。\n3. 遇到所在城镇爆发长期战争或原料村被烧，直接花 2000 第纳尔改行换产或卖掉迁去高繁荣后方大城。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版工坊机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_battle_deployment_f2",
+    "card_type": "tactic",
+    "chapter": 2,
+    "title": "战前编组、划拨精锐与 F2 阵型开局部署",
+    "zone_ids": [
+      "battle_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "战前部署",
+      "编组",
+      "F2阵型",
+      "步弓骑分工",
+      "指挥技巧"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "兵力超过 20 人即可开启战前部署界面，别一开战直接全军 F1+F3 无脑冲锋。",
+      "approach": "战前部署不仅能直接把步兵、弓手、骑兵拖到高坡与侧翼最佳起手位，还能通过筛选标签把“持盾步兵”与“双手破盾兵”拆成两个独立编组；进战场后用 F2 菜单切换盾墙（F2+F2）或散阵（F2+F3），战损比立降一半。",
+      "walkthrough": "1. 战前部署界面点击编组下方图标，把持盾步兵与无盾双手兵拆开，远程与骑兵分列独立编号。\n2. 趁开战前直接拖拽鼠标把弓手拉到制高点斜坡（F2+F3 散阵），持盾步兵摆在坡下（F2+F2 盾墙）。\n3. 开战后按数字键单独微调各组，先让远程白嫖两轮再放骑兵侧翼包抄，切忌全军无脑 F1+F3。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版指挥机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch2_companion_gear_level",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "同伴装备更新与快速练级实战技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "同伴培养",
+      "同伴装备",
+      "同伴练级",
+      "防阵亡",
+      "家族成员"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "刚从酒馆招来的同伴穿着破布衣，不换甲就拉上战场很容易第一波箭雨就倒地。",
+      "approach": "同伴在战场上倒地不会立刻死（除非开启阵亡且运气极差），但长期倒地就吃不到战斗经验与岗位成长；给文职同伴配满高防头盔身甲与好马，或把他们划到独立后排编组跟紧主角补刀，既保命又升得快。",
+      "walkthrough": "1. 招到同伴后第一时间把战利品淘汰下来的中高级头盔、肩甲、身甲与马匹给他们换上。\n2. 在战前部署界面把脆皮文职同伴编入远程组或独立护卫组，避免他们傻傻冲进步兵绞肉机。\n3. 平时进城镇竞技场顺手让同伴也参赛，夺冠或晋级都能白涨可观武器熟练度与统御潜力。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_fief_vote_tricks",
+    "card_type": "diplomacy",
+    "chapter": 3,
+    "title": "封臣阶段封地投票稳拿大城机制与技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "封地投票",
+      "拿城技巧",
+      "封臣",
+      "无封地优先",
+      "影响力投票"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "投票名单不是看谁先攻下城，而是极度偏爱“当前零封地”或“离新打下的城最近”的家族。",
+      "approach": "王国分封算法中，“名下暂无封地”权重最高，因此刚入伙往往会白送你第一座城或堡；如果想拿后面打下来的富庶大城，在攻下目标城前把手里不要的穷城堡主动交还王国，就能大幅提高自己再次进入候选名单并高票当选的几率。",
+      "walkthrough": "1. 刚当封臣时攒好 300 以上影响力，等王国打下第一座封地时高概率直接上榜拿城。\n2. 若只分到偏僻穷城堡，等到己方即将攻下心仪大城前，进王国→封地界面把穷城堡“放弃”交还王国。\n3. 自己保持零封地或拥有紧邻该大城的封地，投票弹出后砸影响力投给自己即可稳拿富城。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版分封机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_rebel_town_capture",
+    "card_type": "tactic",
+    "chapter": 3,
+    "title": "独立家族白嫖叛乱独立城无痛起步法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "叛乱城",
+      "独立城",
+      "白嫖城镇",
+      "叛军",
+      "不惹大国"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "盯紧异文化刚易手、忠诚度跌破 25 的大城，独立家族直接围攻叛军不会招惹任何大国。",
+      "approach": "城镇忠诚度长期低于 25 会爆发叛乱脱离原王国，由仅有 3 到 4 名弱小领主的叛军家族接管；只要你当前保持独立家族身份（未效忠、未建国），主动宣战叛军并拿下这座城，周边所有大国都不会向你宣战，安稳种田无后顾之忧。",
+      "walkthrough": "1. 保持独立家族身份（不加入王国也不点自立建国），随时关注边境频繁易手的异文化大城。\n2. 看到该城旗帜变黑红叛军且城外刷出叛军领主时，立刻追上其小队或村农宣战，随后直接围城。\n3. 带 120 至 150 精锐用投石机砸墙或围到断粮拿下，立刻任命同文化总督并停建开“节庆与游戏”稳忠诚。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版叛乱机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_town_building_order",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "城镇建筑建造优先级与繁荣度增长逻辑",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "城镇建设",
+      "建筑顺序",
+      "集市",
+      "果园",
+      "繁荣度"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "新占城镇千万别一上来就修城墙或征兵营，先保忠诚和粮食才能让繁荣度滚起来。",
+      "approach": "城镇产出高度依赖忠诚度（影响建造速度）与粮食盈余（决定繁荣度上限）；拿到城后优先修“集市”拉常驻忠诚，接着补“果园”与“粮仓”托高粮食储备，再修“工坊”加速建造，最后才升级城墙、市场与民兵营。",
+      "walkthrough": "1. 异文化城镇先清空建造队列跑几天“节庆与游戏”，把忠诚稳在 40 以上再开工。\n2. 建筑队列按“集市→果园/粮仓→工坊→市场/城墙”顺序排满，手头宽裕时在储备金栏塞入资金加速。\n3. 随时保持城内有足够粮食与周边村庄安稳，繁荣度就会持续攀升并带来丰厚税收。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版城镇经营交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_raided_village_recovery",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "绑定村庄被劫掠恢复与城镇补给链保护",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "村庄被烧",
+      "劫掠恢复",
+      "户数",
+      "补给链",
+      "城镇缺粮"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "城里突然开始闹饥荒掉繁荣，十有八九是城外绑定村庄被敌军烧了或强盗堵了农夫。",
+      "approach": "每个城镇依赖绑定村庄定期派农夫运粮进城；一旦村庄被劫掠烧毁，不但立刻断供粮食与税收，村庄户数也会暴跌，恢复需数周。日常多清城周强盗、战时优先驱赶烧村敌军，并用“灌溉”日常项目拉高户数收益极大。",
+      "walkthrough": "1. 发现绑定村庄冒黑烟遭劫掠时，第一时间带主力赶去驱离或全歼烧村敌军。\n2. 村庄被烧毁进入恢复期后，城镇若缺粮立刻从外地买几百份便宜谷物鱼肉卖进自家城镇市场应急。\n3. 和平期城镇所有建筑修完后，把日常项目切为“灌溉”，持续推高绑定村庄户数与长期粮税产出。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版村庄机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_security_famine_fix",
+    "card_type": "hazard",
+    "chapter": 3,
+    "title": "城镇治安崩盘与突发饥荒的快速止血法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "城镇治安",
+      "饥荒急救",
+      "驻军",
+      "黑帮问题",
+      "城镇管理"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "治安跌破 50 会连带拖垮忠诚度，除了塞驻军，顺手清掉周边藏身处和城内任务见效更快。",
+      "approach": "低治安主要源于驻军空虚、附近强盗藏身处肆虐以及城镇要人挂着未解的治安类问题（如黑帮勒索、强盗横行）；饥荒则常因驻军塞得太满吃空余粮导致，必须在“够用的驻军数量”与“市场粮仓余量”之间找平衡。",
+      "walkthrough": "1. 点开城镇面板把鼠标悬停在治安与粮食数字上，直接看清哪项红色扣分最大。\n2. 治安低时优先清光城周强盗窝、做掉城内感叹号治安任务，再塞入适量低级廉价兵补齐治安分。\n3. 遇到突发饥荒先裁掉冗余高耗粮驻军，并手动从周边大城拉一车谷物卖进本城市场救急。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版城镇机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_clan_party_wage_cap",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "家族自建部队组建、限薪控费与零影响力拉军团",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "家族部队",
+      "部队限薪",
+      "零影响力军团",
+      "自动招兵",
+      "控费"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "刚建好的家族部队别忘在面板里关掉无限招募并拉低薪资上限，否则每天能烧光你几千块。",
+      "approach": "家族部队由你的配偶、兄弟或高管理同伴率领，既能帮你自动练级、巡逻护村，更关键的是战时拉入主角军团完全不消耗任何影响力！只要合理设定每日薪资上限并切为“防御”指令，就能以极低成本常备一支随叫随到的亲卫军。",
+      "walkthrough": "1. 在家族→部队界面选高管理+高医疗的家族成员组建新部队，初期先从主角队里分 30 名兵防出门被劫匪抓。\n2. 立刻取消勾选“无限制薪资”，把预算上限拉到 400 至 800 第纳尔，防止 AI 乱升一堆昂贵兵。\n3. 平时把行为模式设为“防御”防乱送头，开战时按右下角军团图标 0 影响力免费召来合兵打仗。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版家族部队机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_garrison_wage_limit",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "城镇与城堡驻军薪资上限设置防财政黑洞",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "驻军限薪",
+      "财政黑洞",
+      "自动征兵",
+      "守城成本",
+      "城防管理"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "刚到手的大城默认开启“无限制自动征兵”，不手动设上限很快就会每天倒贴几千军饷。",
+      "approach": "城堡与城镇驻军会消耗大量日薪与城内余粮：后方安全城只需留 300 至 500 第纳尔预算维持基础治安，前线要塞才放宽到 1200 至 1800 并手塞高性价比弓手与盾兵；善用“自动征兵开关+薪资滑块”能瞬间让财政扭亏为盈。",
+      "walkthrough": "1. 每次拿到新封地，第一时间打开家族（L 键）→部队→驻军分页找到对应城镇或城堡。\n2. 关闭“无限制薪资”勾选，把后方安稳封地的薪资上限拉低至 400 左右，前线大城按税收量力设定。\n3. 城堡有专属减薪建筑（堡垒/驻军营）与总督减薪天赋，可以把精锐替补兵集中囤在减薪城堡里吃低保。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版驻军机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_terrain_tactics",
+    "card_type": "tactic",
+    "chapter": 3,
+    "title": "野战山地、密林与河流渡口地形博弈技巧",
+    "zone_ids": [
+      "battle_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "地形战法",
+      "高坡",
+      "密林反骑",
+      "半渡而击",
+      "以少胜多"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "打骑兵多的大国别在开阔草原硬碰硬，把战场故意拖进密林、陡坡或河滩能废掉对面一半战力。",
+      "approach": "原版会按大地图所处位置生成真实对应战场：树林密布的地形会让敌方重骑与弓骑频繁撞树卡死，河流浅滩大幅拖慢渡河敌军移速方便弓手白嫖，陡峭高坡则让步兵冲锋失去势能且最大化己方远程射界。",
+      "walkthrough": "1. 大地图遭遇强敌骑兵军团时，故意拉扯到附近树林、山地或河岸桥头再接战，切忌在平原迎敌。\n2. 进战场遇到河流时，把弓手架在己方高岸、盾墙卡在渡口上岸点，趁敌军半渡减速集中倾泻箭雨。\n3. 遇到陡坡地形立刻占领制高点，把弓手置顶、步兵略靠下坡 15 米，骑兵藏坡后等接战瞬间俯冲反打。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版战场地形机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_army_cohesion_manage",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "军团组建、凝聚力维护与影响力白嫖攻略",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "军团凝聚力",
+      "组建军团",
+      "白嫖凝聚力",
+      "统御刷级",
+      "集团作战"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "军团凝聚力掉到 0 会当场散伙，但只要军团里全是自家家族部队，续满凝聚力完全免费。",
+      "approach": "组建军团不仅能集中兵力攻城略地，还会持续飞速提升主角的统御技能经验；每支外部封臣部队都会加快凝聚力衰减且续杯要花影响力，但只拉自家 2 至 3 支家族部队组成“纯家族军团”时，随时点 +10 凝聚力消耗为 0 影响力。",
+      "walkthrough": "1. 点击右下角三面旗帜图标创建军团，优先把自家免费家族部队全拉进来，再按需补充邻近封臣。\n2. 行军途中随时留意右下角凝聚力条，低于 30 时点开军团界面花少量影响力（纯家族队免费）补回。\n3. 军团行军务必带足全军口粮，把其他领主的缺粮队养着还能白赚影响力与关系。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版军团机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_influence_farming",
+    "card_type": "diplomacy",
+    "chapter": 3,
+    "title": "封臣中期快速积攒影响力的五大稳定渠道",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "影响力",
+      "刷影响力",
+      "捐兵",
+      "捐俘虏",
+      "封臣必备"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "影响力不够投票或拉军团时，把俘虏和多余士兵捐进友军城镇地牢与驻军来得最快。",
+      "approach": "除了打赢大仗和建筑每日产出，将战利品抓来的敌国领主俘虏直接塞进盟友封地的地牢、或把招降来的杂兵捐进盟友城镇驻军，能瞬间换取海量影响力与领主好感，此外通过魅力天赋与城镇“广场”建筑也能提供稳定日产。",
+      "walkthrough": "1. 打赢团战后把不需要的敌国领主或高阶俘虏送进友方城镇地牢，单名领主即可换取可观影响力。\n2. 招降的多余杂兵直接捐进国王或大氏族的城镇驻军，既省军饷又白拿影响力与好感。\n3. 军团作战时主动多带粮草给缺粮友军分享，每天都能持续跳出绿色影响力加成。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版影响力机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_vassal_king_choice",
+    "card_type": "diplomacy",
+    "chapter": 3,
+    "title": "选择效忠哪国当封臣的战略优劣对比",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "效忠王国",
+      "选国家",
+      "封臣起步",
+      "地缘优势",
+      "战略格局"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "选效忠对象别只看顺眼，地图边缘只需单线作战的王国远比四面受敌的中部帝国好发育。",
+      "approach": "瓦兰迪亚、库赛特与阿塞莱地处地图边缘，天然背靠边界不易被多国夹击，封地安稳且扩张迅猛；巴旦尼亚与三大帝国地处腹地四战之地，战事极密虽适合刷战功和拿叛乱城，但封地更容易反复拉锯。",
+      "walkthrough": "1. 喜欢稳健发育、封地少挨烧的新手，优先效忠瓦兰迪亚、库赛特或阿塞莱。\n2. 想高频打仗刷声望、体验大兵团混战且准备顺势拿富庶帝国大城，可选南/西/北帝国。\n3. 无论效忠哪国，尽量确保自己拿到的封地集中在同一文化大片区，方便日后集中防御或带城独立。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版战略地缘交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_leave_kingdom_keep_fiefs",
+    "card_type": "hazard",
+    "chapter": 3,
+    "title": "脱离原王国带城独立与放弃封地的后果权衡",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "脱离王国",
+      "带城独立",
+      "退盟",
+      "关系惩罚",
+      "独立前准备"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "当封臣后点“离开王国”有两个选项：放弃封地能和平分手，带城独立会立刻与老东家开战。",
+      "approach": "放弃全部封地脱离只会掉少量国王关系，适合想另投明主或重新白嫖叛乱城；若选择保留封地脱离，原王国所有家族关系会暴跌并立刻宣战，但只要你还没正式建国，找任意一名老东家领主付一笔一次性赔款即可瞬间永久停战。",
+      "walkthrough": "1. 打算带城脱离前，先把手里所有封地驻军塞满、粮仓补足，并攒够至少 30 至 50 万第纳尔现金。\n2. 最好趁老东家正与另外两个大国打得焦头烂额时点击“离开王国→保留所有封地”。\n3. 若顶不住老东家大军反扑，趁尚未正式点建国前立刻找敌方任意领主花一笔一次性赔款买和平，买完即可安心种田。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版外交机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch3_castle_vs_town_value",
+    "card_type": "economy",
+    "chapter": 3,
+    "title": "城堡与城镇的核心定位差异及养兵分工",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "城堡作用",
+      "城镇税收",
+      "屯兵减薪",
+      "封地取舍",
+      "经济分工"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "城堡税收远不如大城，但它的真正价值在于绑定贵族兵村庄与专属驻军减薪建筑。",
+      "approach": "城镇靠高繁荣度、市场关税与工坊撑起全家族财政，是核心印钞机；城堡虽难靠自身盈利，却拥有最高可减免 30% 驻军薪资的“堡垒”建筑，最适合改造成精锐兵储备库，用来存放随时可提取的满级贵族兵替补。",
+      "walkthrough": "1. 手里同时拥有城镇和城堡时，优先把大城建筑拉满并维护繁荣度作为财政主力。\n2. 挑选 1 座位置靠后的城堡专修“堡垒”与粮仓，再委任带减薪天赋的总督，专门囤积满级精锐备用。\n3. 偏远无战略价值又爱挨打的穷城堡不必死守，必要时直接放弃交还王国减轻防守与财政压力。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版封地机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_independence_site_timing",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "自立建国最佳时机、资金门槛与边角选址原则",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "自立建国",
+      "建国选址",
+      "资金门槛",
+      "家族4级",
+      "破局"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "家族刚到 4 级、兜里只有十来万就匆忙点建国，很快会被周围三个大国轮流宣战吞掉。",
+      "approach": "自立建国瞬间会失去独立家族的免战保护，周边邻国见你总兵力弱会立刻宣战；最稳的建国条件是：手里已有 2 至 3 座紧邻的富庶大城（优先边角易守位）、现金储备 150 至 200 万以上、家族满编 3 至 4 支精锐部队，且开国首日就把神级政策一口气全签完。",
+      "walkthrough": "1. 先以独立家族身份拿下 2 到 3 座相邻大城（如叛乱城或带城和平停战），修满城墙并存满精锐。\n2. 攒够 150 万以上现金（用于招揽第一批无封地领主与应急议和），提前记好想拉拢的穷领主位置。\n3. 与城镇总督对话正式建国后，趁还没招封臣、提案 100% 全票通过的窗口期，一次性签齐全部高忠诚与加兵上限政策。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版建国机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_recruit_landless_lords",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "低成本劝降无封地领主话术与关系门槛",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "劝降领主",
+      "招领主",
+      "无封地家族",
+      "说服话术",
+      "魅力"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "千万别去劝降手里握着好几座大城的富豪族长，专挑丢光封地的穷家族价格能便宜十倍。",
+      "approach": "劝降敌国族长需先通过 4 格说服判定（看魅力、性格匹配与好感度），再支付转会费：有封地的家族要价动辄百万甚至直接拒谈，而丢光封地、且此前被你多次战后释放刷高关系的家族，往往只需 10 至 30 万就能直接带全家投奔。",
+      "walkthrough": "1. 按 N 键打开百科→家族，筛选敌国中“封地为 0”且成员数 4 人以上的大家族，查看族长当前位置。\n2. 找到族长前先手动存档，对话选“谈谈你的领主”，根据对方性格标签挑高成功率选项过 4 格说服。\n3. 报价阶段支付合理第纳尔或顺手送一件高价打铁武器成交，随后第一时间分给他们一座城防反叛。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版外交说服机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_tribute_calculation_logic",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "外交宣战与议和贡金计算核心权重拆解",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "议和贡金",
+      "外交机制",
+      "赔款逻辑",
+      "俘虏权重",
+      "停战"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "别看你杀了几千个敌兵，决定对面愿不愿意倒贴贡金求和的，是俘虏数、劫掠数和攻城数。",
+      "approach": "原版议和贡金核心看四大指标：抓获敌方领主数量、双方伤亡比、被劫掠村庄数以及已占封地数；其中“关押敌方领主”与“反烧敌村”权重极高，若敌国被你抓了十几名领主且无力反攻，哪怕它总国力比你强也会乖乖每天倒贴数千贡金求和。",
+      "walkthrough": "1. 遭遇多线开战时，选定一条次要战线花少量贡金立刻买和，集中全部兵力狠揍主战线敌人。\n2. 主战线战斗中不要再放人，用骑术/侦察 225 防逃跑把敌方领主成批关在身上，迅速扭转议和天平。\n3. 若敌方死咬着不降贡金，派一支轻骑快速劫掠其 2 至 3 个边境村，通常当天就能逼出对我方有利的和平协议。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版外交公式交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_execution_penalty_warning",
+    "card_type": "hazard",
+    "chapter": 4,
+    "title": "砍头处决领主的致命好感惩罚与替代方案",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "砍头",
+      "处决领主",
+      "好感暴跌",
+      "荣誉惩罚",
+      "防越狱替代"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "一时解气把抓到的敌国领主全砍头，会导致全卡拉迪亚几乎所有家族瞬间跟你反目成仇。",
+      "approach": "原版处决一名领主会给主角打上“残忍/失信”负性格，同时让该领主所有亲友及大量正直领主（包括你自家盟友）好感狂掉，导致后期根本劝降不到领主甚至自己被抓后立刻被 AI 砍头；用“防逃跑双 225 终生监禁”即可零副作用废掉敌国。",
+      "walkthrough": "1. 除非打算走“全图杀光不招降”的极端玩法，否则千万不要轻易点击处决敌国领主。\n2. 替代方案：靠主角骑术 225 + 侦察 225 天赋把抓到的领主全部带在身上，0 逃跑率等效于永久离场。\n3. 等该国封地全丢、领主们流离失所后，这些活着且与你无血仇的领主反而能批量招降为己所用。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版处决机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_promote_companion_vassal",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "提拔同伴封爵成为新封臣家族的利弊与条件",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "同伴封爵",
+      "提拔封臣",
+      "新建家族",
+      "2万第纳尔",
+      "500影响力"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "建国初期实在招不到外姓领主时，花钱把忠诚同伴分封一座城就能立刻造出铁杆新家族。",
+      "approach": "作为国王与队内同伴对话，消耗 2 万第纳尔、500 影响力并赐予 1 座封地，即可将其提拔为 2 级新封臣家族（自动凭空刷出 2 名同文化族人凑齐 3 人）；优点是起步关系极高且与封地文化匹配，缺点是前期家族等级低、带兵少且需扶植。",
+      "walkthrough": "1. 优先挑选与你手里多余城堡/城镇“同文化”且带点管理/统御技能的普通同伴（保留你的核心文职大管家）。\n2. 确保兜里有 2 万第纳尔和 500 影响力，点击同伴对话选择“想奖励你的忠诚服务”并指定封地。\n3. 新家族成立后适当在王国界面赠送一些影响力或额外封地，帮他们尽快升到 3 级拉出多支满编部队。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版同伴封爵机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_marriage_heir_training",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "家族联姻挑配偶、生子节奏与下一代继承人培养",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "结婚",
+      "挑配偶",
+      "生孩子",
+      "继承人",
+      "家族壮大"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "好配偶不仅自带全套顶级神装和高技能，还是你白嫖家族部队将领与培养完美继承人的起点。",
+      "approach": "趁年轻尽早为主角及兄弟完婚：优先挑属性均衡或高管理/战斗力的年轻贵族（如帝国伊拉、瓦兰莲娜、巴旦科琳、阿塞莱阿瓦等）；夫妻同处一队或同待一城每天都会判定怀孕，孩子成长事件全按预期路线点满属性，成年后战力远超初代主角。",
+      "walkthrough": "1. 按 N 键筛选适龄未婚贵族，直接找其族长谈联姻（关系好花几万彩礼即可，省去繁琐求爱）。\n2. 婚后把配偶拉进主角部队一起行军或在城镇同驻数日，收到怀孕通知后继续推进直到生满 3 至 4 胎。\n3. 每次弹出子女成长教育事件时，集中往智力、社会或战斗主属性倾斜，18 岁成年即可出任总督或大将。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版联姻与继承机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_kingdom_first_day_policies",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "建国首日独裁窗口期必签核心政策顺序",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "建国首日",
+      "政策窗口期",
+      "皇室卫队",
+      "贵族随从",
+      "忠诚政策"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "刚建国还没有其他封臣时，所有对你有利的皇权与忠诚政策都无需扯皮可直接 100% 通过。",
+      "approach": "一旦招进三四个外姓大氏族，他们会拼命反对提高国王兵力上限或增加城镇忠诚的政策；因此必须在建国当天、招入任何外姓领主前，一次性把忠诚向（宽恕债务/保民官）与皇权扩兵向（皇室卫队/贵族随从）政策全部拍板通过。",
+      "walkthrough": "1. 正式宣布建国前，确保自身攒够至少 400 至 600 点影响力备用。\n2. 建国第一秒立刻点开王国→政策界面，优先一口气签下“宽恕债务”“保民官”“皇室卫队”与“贵族随从”。\n3. 再顺手补上“神圣威严”（稳赚国王每日影响力），全部锁死后再出门招募外姓领主。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版王国政策机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_border_war_defense",
+    "card_type": "tactic",
+    "chapter": 4,
+    "title": "新国刚立遭遇多国夹击的破局止损思路",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "多线开战",
+      "建国被围殴",
+      "花钱买和",
+      "防守反击",
+      "破局"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "刚建国就被两三个强国同时宣战非常正常，核心解法是“买弱打强”而非四处救火。",
+      "approach": "新国总兵力低会被邻国判定为软柿子；此时绝对不要疲于奔命两头跑，立刻给距离较远或攻势较弱的国家付一笔每日贡金买停战（花小钱买时间），腾出全军专心抓光主战线强敌的领主，打赢一条线再逐个算账。",
+      "walkthrough": "1. 遭多国宣战时先点开外交面板，选贡金能接受的次要敌国立刻提议停战，先压缩成单线作战。\n2. 在主战线依托己方高墙大城打防守反击，全歼并关押敌方来袭军团的全部领主。\n3. 趁主敌国兵力真空反推拿下其 1 至 2 座边境城逼它倒贴贡金求和，再回头收拾刚才买和的邻国。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版建国实战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_kingdom_army_ai_orders",
+    "card_type": "diplomacy",
+    "chapter": 4,
+    "title": "王国战争策略（进攻/平衡/防御）对 AI 领主的调配",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "战争策略",
+      "进攻防御",
+      "AI封臣",
+      "王国指挥",
+      "外交面板"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "嫌自家封臣老是乱跑去攻远城不回家守家，就在外交界面把对应战线改成“防御”。",
+      "approach": "国王可在王国→外交页面针对每一个交战国单独设定“进攻”“平衡”或“防御”指令：设为防御时，AI 封臣会优先留守解围、巡逻保护村庄不乱送；设为进攻时才会积极集结军团去围敌城，善用此开关能大幅减少后院失火。",
+      "walkthrough": "1. 多线交战时，把由 AI 封臣协防的次要战线一律设为“防御”，防止他们盲目出击全军覆没。\n2. 把主角亲自带队推进的主攻战线设为“平衡”或“进攻”，吸引友军军团同步施压敌国另一翼。\n3. 发现敌方大军团逼近己方腹地时，临时切回“防御”并顺手组建军团集结拦截。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版外交策略交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch4_retire_alley_heir_switch",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "隐士山退隐传位给完美继承人实操指南",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "隐士山",
+      "退隐传位",
+      "换继承人",
+      "退休",
+      "后期换人"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "不想等初代主角老死才玩精心养大的继承人，去拉格塔西边的隐士山就能主动退隐交班。",
+      "approach": "v1.2 原版在西帝国拉格塔西南侧山地新增了“隐士山（The Retreat）”场景；操控主角徒步爬到山顶洞窟与隐士对话选择退隐，就能立刻把家族族长与国王大位无损传给任意一名已成年的家族成员或子女。",
+      "walkthrough": "1. 确保选定的继任者（配偶、弟弟或成年子女）已满 18 岁且装备齐全，提前手动存档。\n2. 前往拉格塔西南方山脉进入“隐士山”，沿山道一路走到顶部山洞与隐士对话选择结束冒险。\n3. 在弹出的继承人列表中选中目标族人完成无缝交接，继续以高潜力二代主角征战全图。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版隐士山机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_dragon_banner_choice",
+    "card_type": "quest",
+    "chapter": 5,
+    "title": "龙旗支持帝国 vs 摧毁帝国双路线战略取舍",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "龙旗路线",
+      "支持帝国",
+      "摧毁帝国",
+      "主线选择",
+      "终局大战"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "递交龙旗的本质是决定终局你要同时迎战三大帝国，还是迎战三个最强的非帝国王国。",
+      "approach": "选择“支持帝国”最终会触发三大最强非帝国强国（常见瓦兰、库赛特、阿塞莱）联手永久宣战；选择“摧毁帝国”则会触发三大帝国残部联手反扑。一般而言三大帝国彼此内耗更虚弱，反帝国线后期压力略小于直面满血瓦兰+库赛特。",
+      "walkthrough": "1. 递交龙旗前先观察地图当前局势：若瓦兰与库赛特已做大成巨无霸，走“摧毁帝国”避开两强联手更轻松。\n2. 若你本就效忠或自立为帝国文化、且帝国腹地稳固，选“支持帝国”更能顺势整合帝国文化城池。\n3. 无论哪条线，都在彻底站稳脚跟、手握 5 座以上大城再交龙旗，千万别刚到 4 级就仓促开锁。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版主线机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_conspiracy_hideout_raiders",
+    "card_type": "quest",
+    "chapter": 5,
+    "title": "阴谋子任务（藏身处/袭击者/商队）高效速解法",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "阴谋任务",
+      "阴谋藏身处",
+      "阴谋商队",
+      "阴谋袭击者",
+      "压阴谋值"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "阴谋子任务大多刷新在老远，但只要放任不管一次就会暴涨上百点阴谋值提前引爆大战。",
+      "approach": "阴谋阶段会轮流刷出三类子任务：清剿阴谋藏身处、截杀阴谋袭击者（3 队高机动骑兵）与拦截阴谋商队；派主角带轻快全骑兵小队亲自跑图拦截最稳，如果正在前线打关键仗也可以只挑顺路的做，拖延到自身准备完毕即可。",
+      "walkthrough": "1. 刷出“阴谋商队”或“袭击者”时，把慢速步兵暂存自家城里，只带 60 至 80 全骑兵高速追截。\n2. 刷出“阴谋藏身处”且位置过远时，可权衡收益决定放弃一两次，优先确保核心战线不崩盘。\n3. 每次成功完成子任务不仅阻止暴涨还能倒扣阴谋值，为你争取更多发育、攒钱与招领主的缓冲期。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版阴谋任务交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_multi_front_core_hold",
+    "card_type": "tactic",
+    "chapter": 5,
+    "title": "阴谋爆发三线永久开战的弃边保核策略",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "三线开战",
+      "永久战争",
+      "弃边保核",
+      "逐个击破",
+      "终局大战"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "龙旗终局三线大战无法花钱议和，想活下来绝不能分散兵力，必须果断弃边逐个打穿。",
+      "approach": "阴谋值满 2000 触发的终局联军战是强制永久战争，唯有把某个敌国的战争进度条打到 100% 迫使其彻底投降/覆灭才能少一条战线；因此直接把最弱的一家设为全力进攻目标速推清零，另外两条线仅靠守城拖延。",
+      "walkthrough": "1. 终局大战爆发瞬间，先在外交界面把其中两路强敌设为“防御”，集中全国主力死磕最弱一路。\n2. 边远零星孤城被围不必万里回救，把精锐集中到核心腹地与主攻方向，打赢一国立刻永久减压。\n3. 主角随军配齐防逃跑双 225 天赋，把主攻敌国领主全数关押直至其战争进度条满 100% 彻底出局。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版终局大战交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_prewar_reserve_checklist",
+    "card_type": "mechanic",
+    "chapter": 5,
+    "title": "终局大战爆发前经济、精锐与军团储备清单",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "大战前准备",
+      "储备清单",
+      "精锐屯兵",
+      "经济底盘",
+      "龙旗筹备"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "在阴谋值逼近 1800 前做完一次全国体检，能让终局三线大战从坐牢变成顺风推图。",
+      "approach": "终局大战期间商队极易被抓、村庄频遭劫掠，和平期收入会大幅缩水；开战前必须备足现金、把后方减薪城堡塞满 500 名以上满级贵族兵备胎、家族部队拉满 4 支并凑齐至少 8 至 10 个封臣家族协防。",
+      "walkthrough": "1. 现金储备拉到 200 万以上，停掉容易在前线被抓的脆弱商队，改为以战利品和后方大城税收供血。\n2. 在后方减薪城堡囤齐 300 至 500 名满级巴弓、具装或可汗卫士，战损后一趟就能瞬间满血补员。\n3. 趁开战前多招降无封地大家族凑够 8 至 12 个封臣氏族，保证后方有足够 AI 军团帮你顶住另外两线。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版终局筹备交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_banner_expiration_rule",
+    "card_type": "hazard",
+    "chapter": 5,
+    "title": "龙旗主线倒计时超时与转纯沙盒游玩提醒",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "龙旗超时",
+      "主线倒计时",
+      "放弃主线",
+      "沙盒模式",
+      "不交龙旗"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "其实并不强制一定要走完龙旗主线，故意拖到期限超时就能无缝变成无压力纯沙盒。",
+      "approach": "拼齐龙旗后递交任务拥有长达 10 年（数千天）的宽裕时限；如果你压根不想打强制三线永久大战，只需一直不交龙旗等倒计时自然失败，存档完全不会结束，反而能保留战役自带的兄弟姐妹继续自由统一全图。",
+      "walkthrough": "1. 想正常体验终局史诗大战的玩家，在任务界面盯紧剩余天数，稳妥发育 4 至 6 年再交龙旗最舒适。\n2. 讨厌反复跑图压阴谋值的玩家，可干脆把龙旗留着不交，等期限自然过期后转入纯自由沙盒征服。\n3. 注意一旦正式递交龙旗，阴谋链条便无法中途取消，递交前务必建立永久独立存档留底。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版战役机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch5_empire_war_progress_bar",
+    "card_type": "quest",
+    "chapter": 5,
+    "title": "终局战争进度条推进机制与速胜加分项",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "战争进度条",
+      "终局速胜",
+      "帝国投降",
+      "推条机制",
+      "龙旗结局"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "龙旗终局不用把敌国所有村镇打成白地，只要把对应势力的战争进度条推满 100 就能赢。",
+      "approach": "终局大战界面中每个敌对王国都有一条 -100 到 +100 的战争进度条：攻下其城镇与城堡、全歼其大军团以及劫掠其村庄都会迅速推高进度条，一旦任一敌国达到 100% 就会强制退出终局联军并永久停战或并入我方。",
+      "walkthrough": "1. 随时按 J 键打开任务日志查看三个敌对王国的当前战争进度条，优先猛攻进度已领先的那一家。\n2. 集中军团连续攻克该国 2 至 3 座大城并全歼其来援军团，单场大胜往往能直接推高 15 至 25 点进度。\n3. 进度条卡在 85 以上时顺手派快骑烧两座敌村或再拿一座小堡，即可瞬间冲顶迫使该国彻底出局。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版终局任务机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_siege_defense_ambush",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "守城以少胜多神技：主动突袭砸毁敌方攻城器械",
+    "zone_ids": [
+      "siege_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "守城突袭",
+      "以少胜多",
+      "砸冲车",
+      "毁攻城塔",
+      "守城神技"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "敌军造好冲车和攻城塔但还没发起总攻时，点“突袭”带骑兵冲出去砸到残血最赚。",
+      "approach": "v1.2+ 守城新增的“突袭（Ambush）”按钮是千人围城反杀神技：只带精锐骑兵出城把敌方冲车和攻城塔全部砍到剩最后一点血（或直接砸毁）再撤回，既能逼敌军只能爬梯送死，又能迫使对面提前仓促总攻撞上你满编投石机。",
+      "walkthrough": "1. 敌军围城造出冲车或攻城塔且画面亮起“突袭”按钮时立刻点击出击，切忌等到对面直接开攻。\n2. 开场直接带精锐骑兵忽略杂兵，全速冲向敌方冲车与攻城塔，把它们砍到残血或彻底摧毁后立刻按撤退。\n3. 撤回城内等待敌军仓促强攻，失去冲车与攻城塔后敌方只能挤云梯，守城战损比轻松打出 1:5 以上。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版守城突袭机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_defense_catapult_firepot",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "守城烈火投石机砸冲车与手抱火罐炸梯口",
+    "zone_ids": [
+      "siege_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "烈火投石机",
+      "抱火罐",
+      "守城器械",
+      "砸冲车",
+      "刷工程"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "工程达到 150 造出烈火投石机后，亲手抱起旁边的火罐朝云梯底下一砸就是几十杀。",
+      "approach": "守城时城墙上优先造满 4 座投石机（高工程出烈火投石机）：开战先集中砸毁正在推进的敌军冲车，一旦冲车报废或敌军涌到城墙脚下，主角直接从投石机旁抱起火焰弹药向下抛投，一罐能清掉整片扎堆爬梯的敌军且飞速涨工程经验。",
+      "walkthrough": "1. 守城准备阶段点满城墙四个器械槽造投石机（有烈火版必造），把弓手密集排满城垛。\n2. 敌军推冲车前进时亲手操炮或让 AI 集火砸烂冲车，保住外城大门就能把敌军锁死在云梯点。\n3. 敌兵挤满城墙下云梯口时，主角直接在城垛旁捡起红色火罐朝人堆垂直砸下，轻松单场收割上百人。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版守城实操交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_defense_chokepoint_hold",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "守城梯口、破口与城门洞绞肉站位布置",
+    "zone_ids": [
+      "siege_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "守城站位",
+      "梯口绞肉",
+      "破口防守",
+      "双手斧守城",
+      "以少打多"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "别让 AI 委任把精锐步兵全散在没人的城墙段，把重步集中卡死梯口与内门才能以一当十。",
+      "approach": "守城时如果外门被砸开或城墙有破口，分散防守会被敌军逐个击破；取消 AI 委任，把所有顶级盾步与双手斧手死死堆在云梯登墙口或内城门洞内侧，侧面高台留给巴弓居高临下自由射击，主角拿双手斧在梯口侧身竖劈几乎无敌。",
+      "walkthrough": "1. 战前或开战发现城墙破口/云梯集中点时，按 F6 取消步兵自动委任，手动用 F1+F1 把步兵堆成密集盾墙堵口。\n2. 把巴弓或强力远程拉到能俯射门洞与梯口两侧的箭塔或内城高台，形成交叉火力。\n3. 主角手握高伤双手斧或长偃月刀站在梯口侧面死角，敌人每爬上来一个直接爆头竖劈收割。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版守城战术交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_assault_ladder_vs_breach",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "攻城云梯强攻、攻城塔与破墙总攻选型指南",
+    "zone_ids": [
+      "siege_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "攻城选型",
+      "云梯强攻",
+      "攻城塔",
+      "破墙总攻",
+      "低损攻城"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "攻城不是每次都非要花一周把城墙全砸塌，看清城内守军规模与敌方援军距离再选方案。",
+      "approach": "守军不足 200 且周边无大敌援军时，建完营地立刻云梯强攻最快最省粮；守军 300 至 500 建议造冲车+双攻城塔分散城头火力；面对 600 以上重兵大城或满级 3 级高墙，必须用 4 架重型投石机（造一藏一）彻底清光敌器械并砸出双破口再总攻。",
+      "walkthrough": "1. 面对百人空城或残城：建完营地直接发起云梯突击，主角带巴弓先在城下把城垛守军射空再登墙。\n2. 面对中大型重兵城镇：用重型投石机“造好即点收起储备”，攒满 4 架同时放出清光敌方城防并砸塌两面城墙。\n3. 破墙后开战先让巴弓停在破口外远射消耗，再带重步和下马重骑从双破口平推入城，战损比最低。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版攻城战术交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_late_army_food_morale",
+    "card_type": "mechanic",
+    "chapter": 6,
+    "title": "后期千人军团连续推图补粮与士气维持技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "千人军团",
+      "军团补粮",
+      "士气维持",
+      "连续攻城",
+      "后勤"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "拉起千人军团连续打两座城最容易因为断粮导致伤兵暴涨和全军士气崩盘。",
+      "approach": "千人军团每天消耗数百份口粮，且 AI 领主经常只带几天干粮就来报到；主角自己必须在背包囤积 6 种以上多样化食物共数千份兜底，每打下一座城立刻进城市场扫光粮食，并把打残的 AI 小队解散换满血新领主进团。",
+      "walkthrough": "1. 集结千人军团出发前，在大城扫货带满 2000 至 3000 份多品类食物（谷物、鱼、肉、奶酪等兼顾士气）。\n2. 每攻克一座敌城立刻进市场买空城内粮食，同时把兵力跌破 40% 的残血领主踢出军团回家补兵。\n3. 顺手就近拉满血的满编盟友补位，并定期补满凝聚力，即可实现一波连下三四城不回城。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版军团后勤交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_eliminate_landless_kingdom",
+    "card_type": "diplomacy",
+    "chapter": 6,
+    "title": "v1.2+ 彻底消灭无封地残余王国与收编残部技巧",
+    "zone_ids": [],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "灭国机制",
+      "v1.2灭国",
+      "无封地王国",
+      "收编领主",
+      "统一收尾"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "v1.2+ 已经修复了无封地王国永不灭亡的痛点，打光最后一座城后很快会自动覆灭。",
+      "approach": "在 v1.2 及以上原版中，当一个王国失去全部城镇和城堡后，该王国会正式宣告毁灭，旗下所有家族变为无主独立氏族并在约四周后若未找到新东家则彻底离场；这正是你以极低价格批量收编顶尖大家族的黄金窗口期。",
+      "walkthrough": "1. 攻下敌国最后一座城堡或城镇触发“王国毁灭”弹窗后，不必再满地图追杀零星游击队。\n2. 立刻打开百科→家族，锁定刚覆灭王国里人数多、关系尚可的流亡大家族，趁四周内飞奔去低价招降。\n3. 对不打算招降的残余流亡敌对家族，不必浪费时间追缴，数周后他们会自动退出卡拉迪亚舞台。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版王国覆灭机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
+  },
+  {
+    "card_id": "bl2_ext_ch6_break_in_siege_math",
+    "card_type": "tactic",
+    "chapter": 6,
+    "title": "强行突围进城协助守城的损兵权衡与时机",
+    "zone_ids": [
+      "siege_zone"
+    ],
+    "enemy_kinds": [],
+    "quest_ids": [],
+    "tags": [
+      "突围进城",
+      "协防",
+      "守城救援",
+      "坐镇指挥",
+      "战术150"
+    ],
+    "requires_partner": false,
+    "difficulty_variants": null,
+    "hints": {
+      "direction": "自家核心大城被千人围攻时，与其野外硬撞惨败，不如付少量代价突围进城打守城反杀。",
+      "approach": "面对兵力 2 到 3 倍于己的围城敌军，野外正面开战极易翻车；选择“突围进入城镇协助守军”虽会按战术等级损失一部分断后兵力（高战术大幅减损），但一旦进城依托城墙、突袭砸器械与火罐守城，反歼千人敌军轻而易举。",
+      "walkthrough": "1. 发现敌方千人军团围攻我方重镇且己方援军人数不足对手一半时，果断选择强行突围进城。\n2. 突围进城前优先保证主角战术技能较高以减少断后损失，进城后立刻先看能否发动“突袭”毁掉敌器械。\n3. 守城开战后依托城墙火罐与梯口堵防全歼敌军，一战即可抓光敌国大半领主彻底逆转战局。"
+    },
+    "source_ref": "Bannerlord v1.2+ 原版守城救援机制交叉核验（骑砍中文站 / Bannerlord Wiki）"
   }
 ]

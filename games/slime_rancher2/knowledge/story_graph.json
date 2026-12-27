@@ -91,5 +91,245 @@
       "棱镜机关",
       "迷宫光束"
     ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch1-conservatory-upgrades",
+    "chapter": 1,
+    "preferred_zone_ids": [
+      "conservatory"
+    ],
+    "title": "温室 · 初期围栏与地下制造机起步",
+    "hints": {
+      "direction": "先下到温室地下实验室激活制造机，再规划地面最初的两座围栏与农田。",
+      "approach": "开局最容易走弯路的是把新币全花在无序建栏上；先去温室下方的实验室确认水罐、资源采集器与喷气背包所需材料，地面用蔬果农田养活安全双基因杂交围栏，就能最快滚起新币雪球。",
+      "walkthrough": "1. 沿温室斜坡进入地下实验室，查看制造机解锁水罐与资源采集器所需的结晶与素材。\n2. 地面建 2 座带高墙的围栏和 2 块农田，种水生菜与立方莓稳定供应前期杂交史莱姆。\n3. 每天按市场行情卖结晶攒钱，优先做出资源采集器、水罐与喷气背包。"
+    },
+    "source_ref": "Slime Rancher 2 Progression Guide 交叉核验",
+    "keywords": [
+      "温室起步",
+      "地下实验室",
+      "制造机升级"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch1-rainbow-phosphor-cave",
+    "chapter": 1,
+    "preferred_zone_ids": [
+      "rainbow-fields"
+    ],
+    "title": "彩虹原野 · 荧光戈多与海岸洞穴捷径",
+    "hints": {
+      "direction": "往温室南侧海岸走，岩壁夹缝后的洞穴里藏着第一条区域捷径。",
+      "approach": "彩虹原野南部海岸洞窟内盘踞着吃水果的荧光戈多，洞内外还刷新果冻石与深海盐水；喂爆荧光戈多并用虎斑结晶打开后方石像门，不仅能收获早期资源，还能打通彩虹原野南北环线。",
+      "walkthrough": "1. 带上约 15 颗立方莓（或 30 份水果）与 1 颗虎斑结晶，从温室向南走到海边岩缝洞窟。\n2. 喂爆洞内荧光戈多，穿过新通道并搜刮沿途矿石与藏宝球。\n3. 向通道内的虎斑石像射入虎斑结晶，打开捷径门连通彩虹原野主干道。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Rainbow Fields) 交叉核验",
+    "keywords": [
+      "荧光戈多",
+      "海岸洞穴",
+      "虎斑结晶门"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch1-rainbow-dual-gates",
+    "chapter": 1,
+    "preferred_zone_ids": [
+      "rainbow-fields"
+    ],
+    "title": "彩虹原野 · 粉红与棉花戈多双传送门",
+    "hints": {
+      "direction": "彩虹原野西北与南方的两只巨大戈多，分别把守着两片全新岛屿的开启开关。",
+      "approach": "喂爆西北方杂食的粉红戈多会解锁通往高崖的间歇泉，喂爆南方吃蔬菜的棉花戈多会露出地下暗洞；分别按下两处隐藏的古代激活柱按钮，就能依次点亮通往下一阶段两大区域的传送门。",
+      "walkthrough": "1. 准备 30 份任意食物喂爆西北角粉红戈多，踩间歇泉飞上悬崖按下第 1 座传送门开关。\n2. 准备 15 颗水生菜（或 30 份蔬菜）喂爆南坡棉花戈多，跳进洞穴按下第 2 座传送门开关。\n3. 返回地图上已激活的两座传送门底座，确认光柱开启即可自由进军新区域。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Rainbow Fields Teleporters) 交叉核验",
+    "keywords": [
+      "双传送门",
+      "粉红戈多",
+      "棉花戈多",
+      "激活柱"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch2-ember-lava-ruins",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "ember-valley"
+    ],
+    "title": "灰烬山谷 · 熔岩遗迹与蝙蝠爆炸洞窟",
+    "hints": {
+      "direction": "深入灰烬山谷西侧火山区前，留意危险警告牌旁的洞口与最西端的遗迹墙。",
+      "approach": "灰烬山谷西部熔岩带盛产岩浆尘并栖息着火焰、爆炸与蝙蝠史莱姆；先进入洞窟喂爆蝙蝠戈多打通穿山捷径，再推进至最西端遗迹喂爆爆炸戈多开启密室，既能收获双藏宝球，也为后期探索埋下关键路标。",
+      "walkthrough": "1. 备齐水罐、喷气背包能量与石榴，从狂暴警告牌旁进入炽热洞窟喂爆蝙蝠戈多开隧道。\n2. 沿熔岩区收集岩浆尘并捉取火焰史莱姆，继续向西穿过棕榈石拱找到爆炸戈多。\n3. 用肉类（最爱荆棘鸡）喂爆爆炸戈多，搜刮后方遗迹密室的藏宝球与研究无人机。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Ember Valley) 交叉核验",
+    "keywords": [
+      "熔岩遗迹",
+      "蝙蝠戈多",
+      "爆炸戈多",
+      "岩浆尘"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch2-ember-waterfall-statues",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "ember-valley"
+    ],
+    "title": "灰烬山谷 · 瀑布高地与石像密道",
+    "hints": {
+      "direction": "灰烬山谷北部的瀑布水潭附近藏着水晶戈多、孤岛回程门与瀑布后的秘密石像。",
+      "approach": "北部瀑布区是灰烬山谷的交通枢纽：喂爆水晶戈多开启高空喷泉后，既能向北飞抵孤岛喂爆虎斑戈多解锁回温室传送门，也能仔细探查大瀑布后方的古代石像群，为迈向冰雪区域做好前置准备。",
+      "walkthrough": "1. 带足蔬菜喂爆瀑布水潭旁的水晶戈多，解锁强力上升间歇泉。\n2. 借间歇泉向最北孤岛滑翔，用肉类喂爆虎斑戈多并激活直通彩虹原野的返程传送门。\n3. 巡查大瀑布后方岩洞里的古代石像群，记下所需结晶种类以便随时激活新通道。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Ember Valley North) 交叉核验",
+    "keywords": [
+      "瀑布高地",
+      "水晶戈多",
+      "虎斑戈多",
+      "石像密道"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch2-starlight-honey-woods",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "starlight-strand"
+    ],
+    "title": "星光滨岸 · 蜜林采蜜与高地捷径",
+    "hints": {
+      "direction": "留意蜜林大树干侧面与山崖高处的发光蜂巢，顺手带好基础结晶开石像门。",
+      "approach": "星光滨岸前半段盛产野生蜂蜜、蜂蜡与丝滑沙，且岩石拱桥与地下洞穴里分布着蜂蜜戈多和猎手戈多；白天顺时针扫图采蜜并喂爆这两只戈多，能一次性打开大片隐藏矿道与藏宝洞。",
+      "walkthrough": "1. 白天沿星光滨岸巨树干与树根吸取野生蜂蜜和蜂蜡，顺便在东侧海滩收集丝滑沙。\n2. 用薄荷芒果喂爆粉色林地岩拱上的蜂蜜戈多，顺手用荧光结晶打开洞内石像门。\n3. 携带公鸡与猎手/岩石结晶喂爆西南崖洞的猎手戈多，彻底打通地下穿山捷径。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Interactive Map 交叉核验",
+    "keywords": [
+      "蜜林",
+      "野生蜂蜜",
+      "蜂蜜戈多",
+      "星光滨岸捷径"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch2-starlight-moondew-night",
+    "chapter": 2,
+    "preferred_zone_ids": [
+      "starlight-strand"
+    ],
+    "title": "星光滨岸 · 月夜花蜜与蝴蝶遗迹",
+    "hints": {
+      "direction": "星光滨岸南部遗迹高台只在入夜后显露真正价值，白天先踩点晚上再抢收。",
+      "approach": "南部蝴蝶林入夜后会刷新月露花蜜，同时西侧石拱下石化的环尾戈多也会在天黑后解除石化；合理安排一个夜晚，既能现采花蜜喂爆高台上的蝴蝶戈多探索下方遗迹洞，也能一口气喂爆环尾戈多解锁回温室传送门。",
+      "walkthrough": "1. 傍晚携带 50 份廉价食物抵达南部蝴蝶林，入夜后优先抢收树冠与高台上的月露花蜜。\n2. 飞上大型遗迹圆形平台用约 15 份花蜜喂爆蝴蝶戈多，跳进下方洞窟搜刮并记下深处巨门。\n3. 趁夜赶往西侧石拱下，趁环尾戈多解除石化时喂爆它，立刻激活星光滨岸回温室传送门。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Starlight Strand South) 交叉核验",
+    "keywords": [
+      "月露花蜜",
+      "蝴蝶戈多",
+      "环尾戈多",
+      "星光回程门"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch3-powderfall-aurora-path",
+    "chapter": 3,
+    "preferred_zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "title": "粉雪崖 · 极光夜桥与高空平台探索",
+    "hints": {
+      "direction": "粉雪崖的许多孤立冰台白天根本飞不上去，需要等待入夜后的极光长桥。",
+      "approach": "初到粉雪崖时白天适合探索冰洞采化石、雪花与寻找红松树干上的太阳树液；入夜后则应立刻转向极光桥路线，抢在黎明极光消散前登上孤立高台拿走限定藏宝球与夜间异象区域资源。",
+      "walkthrough": "1. 白天沿粉雪崖雪原与地下冰洞收集完美雪花、史莱姆化石，并逐棵检查红松树干寻找太阳树液。\n2. 记下发光极光拱门起点，天黑桥面实体化后立刻冲刺跨桥登上外围孤立冰台开藏宝球。\n3. 黎明前看到极光闪烁立即返回主岛安全区，避免桥面消失掉入史莱姆海。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Powderfall Bluffs) 交叉核验",
+    "keywords": [
+      "极光通道",
+      "极光桥",
+      "太阳树液",
+      "冰川探索"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch3-powderfall-saber-portal",
+    "chapter": 3,
+    "preferred_zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "title": "粉雪崖 · 剑齿戈多与冰川返程传送门",
+    "hints": {
+      "direction": "不想每次都绕道灰烬山谷瀑布进出冰川，就先喂爆高地上的剑齿戈多。",
+      "approach": "粉雪崖首次进入为单向传送，长期刷取太阳树液和雷鸣母鸡非常依赖常驻返程通道；喂爆开阔高地上的剑齿戈多不仅会立刻开启直通温室的双向传送门，掉落罐中还附带保底太阳树液。",
+      "walkthrough": "1. 先在粉雪崖捉几只雷鸣母鸡回温室鸡舍扩繁，攒够约 25 只雷鸣母鸡（或 50 只肉类）。\n2. 重返粉雪崖高台一口气喂爆剑齿戈多，打破爆出的奖励罐收下里面的太阳树液。\n3. 激活脚下露出的粉雪崖传送门并试传回温室，从此可随时一键往返冰川采集。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Saber Gordo) 交叉核验",
+    "keywords": [
+      "剑齿戈多",
+      "粉雪崖传送门",
+      "雷鸣母鸡",
+      "返程"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch4-labyrinth-entry-beams",
+    "chapter": 4,
+    "preferred_zone_ids": [
+      "grey-labyrinth",
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "title": "灰色迷宫 · 双入口光束投影解谜",
+    "hints": {
+      "direction": "拿齐维克托给的辐光投影仪后，就能用折光连线打开灰烬或星光尽头的巨门。",
+      "approach": "灰色迷宫拥有灰烬山谷熔岩遗迹与星光滨岸蝴蝶洞窟两处入口，二者都采用光束折射开门机制；只需做出数个辐光投影仪将石像光束引导至门旁三角接收器即可开门，且开门后可收回投影仪重复利用。",
+      "walkthrough": "1. 回温室接听维克托通讯拿到辐光投影仪蓝图，在地下制造机打造 2 到 4 个随身携带。\n2. 前往爆炸戈多后方或蝴蝶戈多下方的遗迹门，放置并微调投影仪角度把光束接力导进接收器。\n3. 大门开启后收回所有投影仪步入灰色迷宫，沿主路与新角色通讯并开启第一道迷宫门。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (The Grey Labyrinth) 交叉核验",
+    "keywords": [
+      "灰色迷宫入口",
+      "光束解谜",
+      "辐光投影仪",
+      "双入口"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch4-labyrinth-shadow-prisma",
+    "chapter": 4,
+    "preferred_zone_ids": [
+      "grey-labyrinth"
+    ],
+    "title": "灰色迷宫 · 暗影日晷门与棱镜扰动区",
+    "hints": {
+      "direction": "迷宫里发光的日晷门需要暗影结晶开启，而金色漩涡装置能把不稳定结晶定型。",
+      "approach": "深入灰色迷宫后有两条核心机制线：一是用廉价物品投掷暗影史莱姆刷暗影结晶，解锁各类日晷密室；二是在棱镜扰动爆发时让史莱姆吃下不稳定食物，并趁消散前把不稳定结晶送入棱镜稳态器转化为棱镜结晶。",
+      "walkthrough": "1. 随身带满廉价杂物在迷宫通道连射暗影史莱姆，收集暗影结晶逐步填满沿途日晷装置。\n2. 在棱镜稳态器旁放好扰动探测器，等扰动触发时放出粉色史莱姆与食物大批量产出不稳定结晶。\n3. 立刻将不稳定结晶射入或携带着穿过金色棱镜稳态器，稳定收获棱镜结晶并及时回传。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Shadow Plorts & Prisma Disruption) 交叉核验",
+    "keywords": [
+      "暗影结晶",
+      "日晷门",
+      "棱镜扰动",
+      "不稳定结晶"
+    ]
+  },
+  {
+    "node_id": "sr2-node-ext-ch4-labyrinth-deep-branch",
+    "chapter": 4,
+    "preferred_zone_ids": [
+      "grey-labyrinth"
+    ],
+    "title": "灰色迷宫 · 深层生态与自动化回传网络",
+    "hints": {
+      "direction": "迷宫深处分出熔岩、水工、梦境与生态温室多条分支，尽早建好传送点省去迷路。",
+      "approach": "灰色迷宫立体结构复杂，不同生态区分别产出双子、甜梦等新史莱姆以及黑靛矿、梦境泡泡、水玻璃等专属素材；优先喂爆迷宫内戈多并在关键节点架设双向传送门与传送仓库，才能高效完成全图收集与牧场升级。",
+      "walkthrough": "1. 依次探索水工、梦境、熔岩深处与生态温室分支，带回双子、甜梦史莱姆及极光樱桃、糖果鸡。\n2. 喂爆迷宫内的甜梦、双子等戈多解锁固定返程门，并在高频稳态器据点放置自制双向传送门。\n3. 配合精炼厂链接器、传送仓库与天气事件巡检，完善温室后期的自动化高产阵容。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Grey Labyrinth Deep Areas) 交叉核验",
+    "keywords": [
+      "迷宫分支",
+      "双子史莱姆",
+      "甜梦史莱姆",
+      "自动化回传"
+    ]
   }
 ]
