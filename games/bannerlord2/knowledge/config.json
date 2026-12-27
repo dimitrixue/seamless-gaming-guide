@@ -1,5 +1,6 @@
 {
   "game_id": "bannerlord2",
+  "public_poi_categories": ["town", "castle", "village", "recruit_village"],
   "zone_group_divisor": null,
   "collectible_kinds": [
     "hideout",

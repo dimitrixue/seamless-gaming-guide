@@ -5,14 +5,21 @@ root = Path(SPECPATH).parent
 a = Analysis(
     [str(root / "packaging/desktop_entry.py")],
     pathex=[str(root)],
-    binaries=collect_dynamic_libs("sherpa_onnx") + collect_dynamic_libs("webview"),
-    datas=collect_data_files("webview"),
+    binaries=(
+        collect_dynamic_libs("sherpa_onnx")
+        + collect_dynamic_libs("webview")
+        + collect_dynamic_libs("miniaudio")
+    ),
+    datas=collect_data_files("webview") + collect_data_files("certifi"),
     hiddenimports=(
         collect_submodules("sherpa_onnx")
         + collect_submodules("webview")
+        + collect_submodules("edge_tts")
+        + collect_submodules("miniaudio")
         + [
             "comtypes.client",
             "bs4",
+            "certifi",
             "core.advisory",
             "core.guide_search",
             "core.desktop_api",
@@ -20,6 +27,8 @@ a = Analysis(
             "core.process_watch",
             "core.waypoint_picker",
             "core.wiki",
+            "core.voice_tts",
+            "core.plugin_packs",
             "pythonnet",
             "clr_loader",
         ]

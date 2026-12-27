@@ -114,6 +114,7 @@
     }
   },
   "desktop": {
+    "cover_focus": 92,
     "integration": "C# · ScriptHookVDotNet",
     "accent_labels": {
       "franklin": "富兰克林",
@@ -121,6 +122,10 @@
       "trevor": "崔佛",
       "wanted": "通缉",
       "mission_gold": "金牌"
+    },
+    "question_stages": {
+      "莱斯特暗杀任务股票怎么买最赚？": 2,
+      "三位主角的特殊能力怎么用最顺手？": 2
     },
     "questions": [
       "三星通缉警车围堵怎么最快甩掉？",
@@ -162,7 +167,7 @@
       },
       {
         "label": "股票时机",
-        "question": "当前阶段怎样判断暗杀任务的股票操作时机？"
+        "question": "当前阶段怎样判断游戏内的股票操作时机？"
       },
       {
         "label": "消星技巧",

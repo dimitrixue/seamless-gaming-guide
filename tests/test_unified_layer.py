@@ -408,6 +408,16 @@ class TestAutoPollAdapters(unittest.IsolatedAsyncioTestCase):
             self.assertIsNotNone(second)
             self.assertEqual(second["health"], 900)
 
+    async def test_poll_ownership_health(self):
+        from core.http_client import client_session
+        for external, expected in [((), True), (("re4_remake",), False)]:
+            app = create_app(enable_poll_adapters=True, external_poll_games=external)
+            async with TestServer(app) as server, client_session() as session:
+                async with session.get(server.make_url("/health")) as resp:
+                    health = await resp.json()
+                    self.assertEqual("re4_remake" in health["poll_games"], expected)
+                    self.assertEqual(health["external_poll_games"], list(external))
+
     async def test_server_auto_polls_re4_file_bridge_on_startup(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             src = Path(tmpdir) / "telemetry_state.json"

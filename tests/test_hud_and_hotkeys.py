@@ -102,13 +102,31 @@ class TestHotkeysAndHud(unittest.IsolatedAsyncioTestCase):
             custom = HotkeyBindings(
                 progressive_guide="Alt+Q",
                 toggle_collectibles="Alt+J",
-                screen_analyze="F7",
-                quick_ask="F9",
-                toggle_hud="F10",
+                voice_assistant="F1",
+                fade_hint="F2",
+                toggle_always_on="F3",
             )
             save_hotkey_bindings(custom, cfg_path)
             loaded = load_hotkey_bindings(cfg_path)
             self.assertEqual(loaded, custom)
+            # Legacy hotkeys.json containing retired F8/F9/F10 fields migrates cleanly
+            import json
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "progressive_guide": "Alt+G",
+                        "toggle_collectibles": "Alt+H",
+                        "voice_assistant": "F1",
+                        "fade_hint": "F2",
+                        "screen_analyze": "F8",
+                        "quick_ask": "F9",
+                        "toggle_hud": "F10",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            migrated = load_hotkey_bindings(cfg_path)
+            self.assertEqual(migrated.toggle_always_on, "F3")
 
     def test_progressive_trigger_state_cycle_and_reset(self) -> None:
         state = ProgressiveTriggerState(reset_timeout_sec=45.0)
@@ -2138,7 +2156,7 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
                     "toggle_collectibles": "raw_input",
                     "voice_assistant": "disabled",
                     "fade_hint": "fallback_polling (RegisterHotKey winerr=1409)",
-                    "screen_analyze": "non_windows_platform",
+                    "toggle_always_on": "non_windows_platform",
                 },
             )
             labels_text = " | ".join(w.text() for w in dlg.findChildren(QLabel))
@@ -2148,6 +2166,10 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
             self.assertIn("(轮询兜底)", labels_text)
             self.assertIn("(未验证)", labels_text)
             self.assertIn("取消当前播报", labels_text)
+            self.assertIn("开关常显", labels_text)
+            self.assertNotIn("单帧看图", labels_text)
+            self.assertNotIn("文字提问 / 纠偏", labels_text)
+            self.assertNotIn("显示 / 隐藏 HUD", labels_text)
             dlg.close()
         finally:
             ctrl.shutdown()

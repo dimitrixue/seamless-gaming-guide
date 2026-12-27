@@ -288,6 +288,11 @@ def _classify_re4_item_kind(item_id: Any) -> str:
     return "drop_item"
 
 
+def _inventory_unavailable(raw):
+    return bool(_section(raw, "game_state").get("pause_menu_lock")
+                and not raw.get("inventory") and not raw.get("weapons"))
+
+
 def _analyze_re4_supply_priorities(raw: dict[str, Any]) -> tuple[list[str], list[str], list[str]]:
     """Compute (low_supply_kinds, urgent_supply_item_ids, deprioritized_supply_item_ids)."""
     low_kinds: list[str] = []
@@ -297,6 +302,10 @@ def _analyze_re4_supply_priorities(raw: dict[str, Any]) -> tuple[list[str], list
         hp_ratio = hp / max_hp if _is_number(hp) and _is_number(max_hp) and max_hp > 0 else None
     if hp_ratio is not None and hp_ratio < 0.55:
         low_kinds.append("healing")
+
+    if _inventory_unavailable(raw):
+        # Equipped slots may survive a menu transition while reserves disappear.
+        return low_kinds, [], []
 
     has_items = False
     healing_total = 0
@@ -670,6 +679,7 @@ class Re4RemakeAdapter(BaseGameAdapter):
             economy=EconomyState(currencies=currencies),
             entities=entities,
             extensions={
+                "inventory_unavailable": _inventory_unavailable(raw),
                 "owned_item_ids": owned_ids,
                 "owned_item_names": owned_names,
                 "inventory": raw.get("inventory"),

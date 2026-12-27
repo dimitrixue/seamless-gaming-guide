@@ -126,14 +126,12 @@ class HotkeyBindings(BaseModel):
     toggle_collectibles: str = "Alt+H"
     voice_assistant: str = "F1"
     fade_hint: str = "F2"
-    screen_analyze: str = "F8"
-    quick_ask: str = "F9"
-    toggle_hud: str = "F10"
+    toggle_always_on: str = "F3"
 
     @model_validator(mode="before")
     @classmethod
     def migrate_legacy_bindings(cls, raw):
-        # Older configs used the capture/correction keys as voice/fade aliases.
+        # Older configs used capture/correction keys as voice/fade aliases and stored retired F8/F9/F10 bindings.
         if not isinstance(raw, dict):
             return raw
         values = raw.copy()
@@ -141,6 +139,16 @@ class HotkeyBindings(BaseModel):
                                   ("quick_ask", "fade_hint", "F9")):
             if new not in values and old in values and values[old] != default:
                 values[new] = values.pop(old)
+        for retired in ("screen_analyze", "quick_ask", "toggle_hud"):
+            values.pop(retired, None)
+        if "toggle_always_on" not in values:
+            used = {parse_hotkey(values.get(name, field.default))
+                    for name, field in cls.model_fields.items() if name != "toggle_always_on"
+                    and isinstance(values.get(name, field.default), str)}
+            values["toggle_always_on"] = next(
+                key for key in ("F3", "Ctrl+F3", "Shift+F3", "Alt+F3", "Ctrl+Shift+F3")
+                if parse_hotkey(key) not in used
+            )
         return values
 
 
@@ -294,10 +302,8 @@ class Win32HotkeyManager(_QtNativeFilterBase):
         "progressive_guide": 0x4101,
         "voice_assistant": 0x4102,
         "fade_hint": 0x4103,
-        "toggle_hud": 0x4104,
+        "toggle_always_on": 0x4104,
         "toggle_collectibles": 0x4105,
-        "screen_analyze": 0x4106,
-        "quick_ask": 0x4107,
     }
 
     def __init__(self, on_action: Callable[[str], None], hwnd: int | None = None, *, native_enabled: bool = True) -> None:

@@ -97,6 +97,10 @@
   "notes": "Plugin 0.5.1 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable.",
   "desktop": {
     "integration": "C# · MelonLoader",
+    "question_stages": {
+      "灰烬山谷高处的藏宝球怎么飞上去？": 2,
+      "辐光矿和丝滑沙去哪片区采最快？": 2
+    },
     "questions": [
       "灰烬山谷高处的藏宝球怎么飞上去？",
       "出门前怎么整理温室和背包？",

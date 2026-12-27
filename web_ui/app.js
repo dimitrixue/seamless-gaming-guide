@@ -28,10 +28,8 @@
     ["progressive_guide", "逐层展开防剧透提示（L1→L2→L3）"],
     ["toggle_collectibles", "开关 3D 收集罗盘"],
     ["voice_assistant", "按住开口说话（全双工语音副驾）"],
-    ["fade_hint", "渐隐主提示（取消当前播报）"],
-    ["screen_analyze", "按需单帧看图分析（VLM）"],
-    ["quick_ask", "文字快速提问与纠偏"],
-    ["toggle_hud", "强制隐藏或显示悬浮窗"],
+    ["fade_hint", "收起主提示（取消当前播报）"],
+    ["toggle_always_on", "开关常显（常亮显示不自动渐隐）"],
   ];
 
   const state = {
@@ -131,7 +129,7 @@
       toggle_collectibles: "罗盘键",
       voice_assistant: "语音键",
       fade_hint: "收起键",
-      toggle_hud: "显隐键",
+      toggle_always_on: "常显键",
     };
     document.querySelectorAll("[data-hotkey]").forEach((el) => {
       const key = el.dataset.hotkey;
@@ -233,6 +231,68 @@
       .replace(/[&<>"']/g, ch => entities[ch]) : "") + part, "");
   }
 
+  function appendInlineBold(parent, text) {
+    const parts = String(text || "").split(/(\*\*[^*\n]+?\*\*)/g);
+    parts.forEach((seg) => {
+      if (seg.startsWith("**") && seg.endsWith("**") && seg.length > 4) {
+        const strong = document.createElement("strong");
+        strong.textContent = seg.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (seg) {
+        parent.appendChild(document.createTextNode(seg));
+      }
+    });
+  }
+
+  function renderStructuredBubble(container, rawText) {
+    container.innerHTML = "";
+    const lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n");
+    let listEl = null;
+    let listKind = null;
+    const flushList = () => { listEl = null; listKind = null; };
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        flushList();
+        return;
+      }
+      const ulMatch = trimmed.match(/^(?:[-•*])\s+(.+)$/);
+      const olMatch = trimmed.match(/^\d+[\.、\)]\s+(.+)$/);
+      if (ulMatch) {
+        if (listKind !== "ul") {
+          listEl = document.createElement("ul");
+          listEl.className = "wiki-list";
+          container.appendChild(listEl);
+          listKind = "ul";
+        }
+        const li = document.createElement("li");
+        appendInlineBold(li, ulMatch[1]);
+        listEl.appendChild(li);
+        return;
+      }
+      if (olMatch) {
+        if (listKind !== "ol") {
+          listEl = document.createElement("ol");
+          listEl.className = "wiki-list ordered";
+          container.appendChild(listEl);
+          listKind = "ol";
+        }
+        const li = document.createElement("li");
+        appendInlineBold(li, olMatch[1]);
+        listEl.appendChild(li);
+        return;
+      }
+      flushList();
+      const p = document.createElement("p");
+      p.className = "wiki-para";
+      appendInlineBold(p, trimmed);
+      container.appendChild(p);
+    });
+    if (!container.childNodes.length) {
+      container.textContent = String(rawText || "");
+    }
+  }
+
   function normQuestion(text) {
     return String(text || "")
       .replace(/[\s？?。！!，,、:：;；"'“”‘’《》【】\[\]()（）·…—\-]+/g, "")
@@ -265,6 +325,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         };
+    opts.signal = AbortSignal.timeout(/\/(status|bootstrap)$/.test(path) ? 6000 : 90000);
     const res = await fetch(path, opts);
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -298,6 +359,7 @@
 
   /* ==================== NAVIGATION ==================== */
   function goPage(page) {
+    if (page !== "wiki") finishMic(true);
     state.page = page;
     $("topbar-title").textContent = PAGE_TITLES[page] || "引路人";
     document.querySelectorAll(".nav-item").forEach((b) => {
@@ -313,29 +375,39 @@
   }
 
   /* ==================== AUDIO SPEAK / AUDITION ==================== */
-  async function speakText(text, voiceId = null, buttonEl = null) {
+  async function speakText(text, voiceId = null, buttonEl = null, personaId = null) {
     const audio = $("tts-audio");
+    if (micTurn || state.data.hud.voice_stage) return showToast("请先结束当前语音");
     if (audio.busy) return showToast("正在朗读，请稍候");
     audio.busy = true;
     let url;
+    const controller = new AbortController();
     const finish = () => {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      audio.pause();
+      audio.stopPreview = null;
       audio.busy = false;
       audio.onended = audio.onerror = null;
       if (url) URL.revokeObjectURL(url);
       if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = orig; }
     };
+    audio.stopPreview = finish;
     const orig = buttonEl ? buttonEl.textContent : "";
     if (buttonEl) {
       buttonEl.disabled = true;
       buttonEl.textContent = "合成中…";
     }
     try {
+      const effectivePersona = personaId || (state.data && state.data.companion.persona_id) || undefined;
       const res = await fetch("/api/v1/desktop/speak", {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          voice_id: voiceId || (state.data && state.data.voice_settings.voice_id) || "local",
+          voice_id: voiceId || (state.data && state.data.voice_settings.voice_id) || "auto",
+          persona_id: effectivePersona,
         }),
       });
       if (!res.ok) {
@@ -343,12 +415,14 @@
         throw new Error(err.error || "语音服务暂不可用");
       }
       const blob = await res.blob();
+      if (controller.signal.aborted) return;
       url = URL.createObjectURL(blob);
       audio.src = url;
       if (buttonEl) buttonEl.textContent = "正在播放…";
       audio.onended = audio.onerror = finish;
       await audio.play();
     } catch (err) {
+      if (controller.signal.aborted) return;
       finish();
       showToast(err.message || "语音试听失败");
       if (buttonEl) {
@@ -368,6 +442,12 @@
     const activeLive = !!(game && game.connected);
     const guideKey = b.progressive_guide || "Alt+G";
     const voiceKey = b.voice_assistant || "F1";
+    const brandImg = document.querySelector(".brand-mascot");
+    const activePersona = currentPersona();
+    if (brandImg && activePersona && activePersona.avatar_url) {
+      brandImg.src = activePersona.avatar_url;
+      brandImg.alt = state.data.companion.partner_name || activePersona.default_nick;
+    }
 
     $("sidebar-status-text").textContent = anyLive ? "实机陪伴中" : "随时待命";
     $("sidebar-active-kicker").textContent = activeLive ? "正在陪伴" : "当前选中";
@@ -490,8 +570,9 @@
       foot.innerHTML = "";
       [
         [b.progressive_guide || "Alt+G", "下一层"],
-        [b.toggle_collectibles || "Alt+H", "辅助面板"],
-        [b.fade_hint || "F2", "渐隐"],
+        [b.toggle_collectibles || "Alt+H", "收集"],
+        [b.fade_hint || "F2", "收起"],
+        [b.toggle_always_on || "F3", "常显"],
       ].forEach(([k, lbl]) => {
         const wrap = document.createElement("span");
         wrap.textContent = `${k} ${lbl}`;
@@ -512,6 +593,10 @@
       (state.data.spoiler_modes.find((m) => m.id === comp.spoiler_mode) || {}).label || "严格防剧透";
 
     $("home-greeting").textContent = `嗨，我是${comp.partner_name}。${persona ? persona.greeting : ""}`;
+    const hero = document.querySelector(".hero-mascot");
+    const portrait = persona?.avatar_url || "/app/assets/mascot.png";
+    if (hero.getAttribute("src") !== portrait) hero.src = portrait;
+    hero.hidden = false;
     $("home-persona-meta").textContent = `${persona ? persona.name : "暖心老友"} · ${modeLabel}`;
 
     const homeSection = document.querySelector('section.page[data-page="home"]');
@@ -555,9 +640,16 @@
       }
 
       const badge = $("home-game-badge");
+      const th = game.telemetry_health || {};
       if (game.connected) {
         badge.textContent = `实机已连 · ${game.hz.toFixed(1)} Hz`;
         badge.className = "status-badge live";
+      } else if (th.state === "mod_fallback") {
+        badge.textContent = "运行中 · 纯画面降级陪伴";
+        badge.className = "status-badge running";
+      } else if (th.state === "screen_only") {
+        badge.textContent = game.running ? "运行中 · 纯画面陪伴" : "纯画面零 Mod 包";
+        badge.className = "status-badge" + (game.running ? " live" : "");
       } else if (game.running) {
         badge.textContent = "游戏运行中 · 待接插件";
         badge.className = "status-badge running";
@@ -566,11 +658,21 @@
         badge.className = "status-badge";
       }
 
+      const fbBanner = $("home-fallback-banner");
+      if (fbBanner) {
+        if (th.state === "mod_fallback") {
+          $("home-fallback-desc").textContent = th.fallback_hint || "检测到游戏运行中但遥测未联通，已自动保持纯画面与百科陪伴。";
+          fbBanner.hidden = false;
+        } else {
+          fbBanner.hidden = true;
+        }
+      }
+
       $("lbl-btn-guide").textContent = `试试看指引 ${b.progressive_guide || "Alt+G"}`;
       $("lbl-btn-compass").textContent = `${hud.collectibles_visible ? "收起" : "打开"}收集罗盘 ${b.toggle_collectibles || "Alt+H"}`;
       const hintKbd = $("home-hint-kbd");
       if (hintKbd) {
-        hintKbd.textContent = `${b.fade_hint || "F2"} 收起提示 · ${b.toggle_hud || "F10"} 显隐悬浮窗`;
+        hintKbd.textContent = `${b.fade_hint || "F2"} 收起提示 · ${b.toggle_always_on || "F3"} 开关常显`;
       }
 
       // Diary Card (honest chapter progress: 0% shown as 0%, null hidden as 暂无章节进度)
@@ -600,12 +702,18 @@
       const detailsEl = $("diary-collection-details");
       const summaryEl = $("diary-collection-summary");
       const groupsEl = $("diary-collection-groups");
-      const coll = p.collection;
+      const counters = Array.isArray(p.counters);
+      $("diary-collection-label").textContent = counters ? "全程击破" : "已确认收集";
+      const coll = p.collection || (counters ? {
+        state: game.is_replay ? "replay" : !game.connected ? "offline" :
+          p.eligible ? "complete" : p.counters.length ? "partial" : "unknown",
+        done: p.collected, total: p.eligible, groups: p.counters,
+      } : null);
       if (coll && typeof coll === "object") {
         const groups = Array.isArray(coll.groups) ? coll.groups : [];
         if (coll.state === "complete" && coll.done != null && coll.total != null) {
           $("diary-collected").textContent = `${coll.done}/${coll.total}`;
-          summaryEl.textContent = `当前阶段已确认 ${coll.done}/${coll.total}（分类明细）`;
+          summaryEl.textContent = `${counters ? "全程击破" : "当前阶段已确认"} ${coll.done}/${coll.total}（分类明细）`;
         } else if (coll.state === "partial") {
           $("diary-collected").textContent = "部分可核验";
           summaryEl.textContent = "部分可核验 · 缺失项不算零";
@@ -646,7 +754,8 @@
         detailsEl.hidden = true;
         groupsEl.innerHTML = "";
         $("diary-collected").textContent =
-          p.collected != null && p.eligible ? `${p.collected}/${p.eligible}` : "待同步";
+          p.collected != null && p.eligible ? `${p.collected}/${p.eligible}` :
+          game.is_replay ? "回放样例" : !game.connected ? "未连接" : "暂无统计";
       }
       $("diary-advice").textContent = game.daily_advice || "进入游戏后会自动同步你的实时目标与建议。";
       renderHudPreview(game);
@@ -691,6 +800,7 @@
           </div>
         </div>
       `;
+      card.querySelector(".game-cover").style.objectPosition = (g.cover_focus ?? 50) + "% center";
       card.addEventListener("click", () => selectGame(g.game_id));
       grid.appendChild(card);
     });
@@ -700,8 +810,7 @@
     state.activeGameId = gid;
     state.wikiGameId = gid;
     if (state.data && state.data.hud) {
-      state.data.hud.active_game_id = gid;
-      state.data.hud.tour_active = false;
+      state.data.hud = { ...state.data.hud, active_game_id: gid, tour_active: false };
     }
     renderChrome();
     renderHome();
@@ -736,7 +845,7 @@
   /* ==================== RENDER: PAGE 2 WIKI ==================== */
   function saveChapterFor(game) {
     const stages = game && game.chapters && game.chapters.length ? game.chapters : [1];
-    const current = game && game.progress ? game.progress.chapter : null;
+    const current = game?.wiki_stage ?? game?.progress?.chapter;
     return typeof current === "number" ? current : stages[0];
   }
 
@@ -760,6 +869,7 @@
       btn.className = "chip-btn" + (g.game_id === game.game_id ? " active" : "");
       btn.textContent = g.title;
       btn.addEventListener("click", () => {
+        finishMic(true);
         state.wikiGameId = g.game_id;
         renderWiki();
       });
@@ -775,10 +885,17 @@
 
     const isPending = !!state.wikiPending[game.game_id];
     $("wiki-send-btn").disabled = isPending;
+    const wikiInput = $("wiki-input");
+    if (wikiInput && state.data.companion) {
+      const nick = state.data.companion.partner_name || "引路人";
+      wikiInput.placeholder = `向「${nick}」提问：输入玩法、任务或收集问题…`;
+    }
 
     // Messages
     const box = $("wiki-messages");
-    const list = state.wikiHistory[game.game_id] || [];
+    const list = (state.wikiHistory[game.game_id] || []).filter(m =>
+      m.protected === state.wikiSpoilerFree && (!m.protected || m.chapter <= saveChapterFor(game))
+    );
     if (!list.length) {
       const p = currentPersona();
       const modeDesc = state.wikiSpoilerFree
@@ -786,7 +903,7 @@
         : "当前已关闭防剧透，可直接查阅全流程与任意后期内容。";
       box.innerHTML = html`
         <div class="wiki-empty">
-          <img src="/app/assets/mascot.png" alt="小引" />
+          <img src="${p?.avatar_url || "/app/assets/mascot.png"}" alt="伙伴" />
           <h3>${state.data.companion.partner_name} · ${game.title}随行百科</h3>
           <p>${modeDesc}</p>
           <span class="meta-chip accent">${p ? p.name : "暖心老友"} · 知识卡 ${game.cards_count} 张</span>
@@ -801,21 +918,43 @@
       row.className = `msg-row ${m.role}`;
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
-      bubble.textContent = m.text;
+      if (m.role === "assistant") {
+        renderStructuredBubble(bubble, m.text);
+      } else {
+        bubble.textContent = m.text;
+      }
       row.appendChild(bubble);
 
       if (m.role === "assistant") {
+        const persona = currentPersona(m.personaId);
+        const avatar = document.createElement("span");
+        avatar.className = "reply-avatar";
+        avatar.dataset.persona = persona.id;
+        avatar.title = m.partnerName || persona.default_nick;
+        const fallbackChar = persona.default_nick.slice(-1);
+        if (persona.avatar_url) {
+          const img = document.createElement("img");
+          img.src = persona.avatar_url;
+          img.alt = avatar.title;
+          img.addEventListener("error", () => {
+            avatar.textContent = fallbackChar;
+          });
+          avatar.appendChild(img);
+        } else {
+          avatar.textContent = fallbackChar;
+        }
+        row.prepend(avatar);
         const meta = document.createElement("div");
         meta.className = "msg-meta";
         const tag = document.createElement("span");
-        tag.textContent = m.meta || "";
+        tag.textContent = avatar.title + " · " + (m.meta || "");
         meta.appendChild(tag);
 
         const readBtn = document.createElement("button");
         readBtn.type = "button";
         readBtn.className = "link-btn subtle";
         readBtn.textContent = "朗读这句";
-        readBtn.addEventListener("click", () => speakText(m.text, null, readBtn));
+        readBtn.addEventListener("click", () => speakText(m.text, null, readBtn, m.personaId));
         meta.appendChild(readBtn);
         row.appendChild(meta);
       }
@@ -885,7 +1024,7 @@
 
   async function askWikiQuestion(questionText, opts = {}) {
     const q = String(questionText || "").trim();
-    if (!q || !state.data) return;
+    if (micTurn || !q || !state.data) return;
     const gid = state.wikiGameId || state.activeGameId;
     if (state.wikiPending[gid]) return;
     const game = currentGame(gid);
@@ -941,7 +1080,8 @@
     }
 
     const hist = (state.wikiHistory[gid] = state.wikiHistory[gid] || []);
-    hist.push({ role: "user", text: q });
+    const scope = { protected: spoilerFree, chapter: saveChapter };
+    hist.push({ ...scope, role: "user", text: q });
     if (state.wikiGameId === gid) $("wiki-input").value = "";
     state.wikiFreshChip[gid] = null;
     renderWiki();
@@ -961,7 +1101,8 @@
       const src = (res.llm_metrics && res.llm_metrics.source) === "ai" ? "AI 伴侣实时回答" : "本地知识库";
       const ms = (res.llm_metrics && res.llm_metrics.latency_ms) || 0;
       const modeTag = spoilerFree ? "防剧透已开" : "全百科模式";
-      hist.push({ role: "assistant", text: body, meta: `${src} · ${modeTag} · ${ms}ms` });
+      hist.push({ ...scope, role: "assistant", text: body, personaId: res.context_summary?.persona_id,
+        partnerName: res.context_summary?.partner_name, meta: `${src} · ${modeTag} · ${ms}ms` });
 
       const pending = state.wikiPending[gid];
       const followUp = String(
@@ -987,7 +1128,7 @@
       }
     } catch (err) {
       if (state.wikiQueues[gid] !== queue) return;
-      hist.push({ role: "assistant", text: `请求失败：${err.message}`, meta: "错误提示" });
+      hist.push({ ...scope, role: "assistant", text: `请求失败：${err.message}`, meta: "错误提示" });
       const pending = state.wikiPending[gid];
       if (pending && pending.mode === "chip" && pending.removedText && queue.length < 3) {
         queue.splice(Math.min(pending.removedIdx, queue.length), 0, pending.removedText);
@@ -1007,6 +1148,9 @@
     const voice = state.data.voice_settings;
     const persona = currentPersona();
 
+    const previewMascot = document.querySelector('.page[data-page="persona"] .preview-mascot');
+    previewMascot.src = persona?.avatar_url || "/app/assets/mascot.png";
+    previewMascot.hidden = false;
     $("pv-partner-name").textContent = comp.partner_name;
     $("pv-persona-name").textContent = persona ? persona.name : "";
     $("pv-spoiler-label").textContent =
@@ -1019,9 +1163,34 @@
     document.querySelectorAll("#spoiler-mode-seg .seg-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === comp.spoiler_mode);
     });
+    const activeVoiceBtn = ["auto", "warm_friend", "tactical_coach", "banter_buddy", "concise_wiki", "local"].includes(voice.voice_id)
+      ? voice.voice_id
+      : "auto";
     document.querySelectorAll("#voice-id-seg .seg-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.voice === voice.voice_id);
+      b.classList.toggle("active", b.dataset.voice === activeVoiceBtn);
     });
+    const tts = state.data.tts || {};
+    const voiceChip = $("voice-engine-chip");
+    if (voiceChip) {
+      const engineBadge = {
+        doubao: "豆包 2.0 · 4 音色",
+        openai_compat: "自定义 TTS · 4 音色",
+        deepseek: "DeepSeek 高速 (~0.9s)",
+        edge: "Edge 神经语音保底",
+        local: "本地离线",
+      }[tts.active_engine] || tts.label || "DeepSeek 高速";
+      voiceChip.textContent = engineBadge;
+      voiceChip.className = "meta-chip " + (["doubao", "openai_compat", "deepseek"].includes(tts.active_engine) ? "green" : "accent");
+    }
+    const voiceNote = $("voice-engine-note");
+    if (voiceNote) {
+      const opts = tts.voice_options || [];
+      const curKey = activeVoiceBtn === "auto" ? comp.persona_id : activeVoiceBtn;
+      const curOpt = opts.find((o) => o.id === curKey);
+      voiceNote.textContent = curOpt
+        ? `当前生效：${curOpt.label}（${tts.label || curOpt.desc}）· 可在「设置」自由切换或接入付费 TTS`
+        : "默认优先 DeepSeek 高速流式语音；可在「设置」自由接入豆包 2.0 或 OpenAI 兼容 TTS 自定义 4 音色。";
+    }
     $("range-duck").value = String(voice.duck_percent);
     $("lbl-duck-val").textContent = `${voice.duck_percent}%`;
     $("chk-auto-screen").checked = !!voice.auto_screen;
@@ -1035,26 +1204,48 @@
       card.className = "persona-card" + (p.id === comp.persona_id ? " selected" : "");
       card.innerHTML = html`
         <div class="persona-card-top">
-          <span class="persona-card-name">${p.name}</span>
+          <div class="persona-card-title">
+            <span class="persona-card-avatar" data-persona="${p.id}">
+              <img src="${p.avatar_url || "/app/assets/mascot.png"}" alt="${p.default_nick}" />
+            </span>
+            <span class="persona-card-name">${p.name}</span>
+          </div>
           <span class="meta-chip ${p.id === comp.persona_id ? "accent" : ""}">${p.tag}</span>
         </div>
         <div class="persona-card-desc">${p.style_desc}</div>
         <div class="persona-card-quote">“${p.greeting}”</div>
       `;
-      card.addEventListener("click", () => {
-        comp.persona_id = p.id;
-        if (!comp.partner_name || state.data.personas.some((x) => x.default_nick === comp.partner_name)) {
-          comp.partner_name = p.default_nick;
+      card.addEventListener("click", async () => {
+        if (state.personaSaving || comp.persona_id === p.id) return;
+        state.personaSaving = true;
+        const nick = !comp.partner_name || state.data.personas.some(x => x.default_nick === comp.partner_name)
+          ? p.default_nick : comp.partner_name;
+        try {
+          const saved = await api("/api/v1/desktop/companion", {
+            partner_name: nick,
+            persona_id: p.id,
+          });
+          state.data.companion = saved.companion;
+          renderChrome();
+          renderHome();
+          renderPersona();
+          renderWiki();
+          showToast(`已切换为「${saved.companion.partner_name} · ${p.name}」，随行百科与语音已实时生效`);
+        } catch (err) {
+          showToast("切换保存失败：" + err.message);
+        } finally {
+          state.personaSaving = false;
         }
-        renderPersona();
       });
       grid.appendChild(card);
     });
   }
 
   async function savePersonaAndVoice() {
-    const comp = state.data.companion;
-    const voice = state.data.voice_settings;
+    if (state.personaSaving) return showToast("正在保存，请稍候");
+    state.personaSaving = true;
+    const comp = { ...state.data.companion };
+    const voice = { ...state.data.voice_settings };
     comp.partner_name = $("input-partner-name").value.trim() || "小引";
     comp.custom_persona_prompt = $("input-custom-prompt").value.trim();
     voice.duck_percent = Number($("range-duck").value);
@@ -1063,13 +1254,17 @@
 
     try {
       const {partner_name, persona_id, custom_persona_prompt, spoiler_mode} = comp;
-      await api("/api/v1/desktop/companion", {partner_name, persona_id, custom_persona_prompt, spoiler_mode});
-      await api("/api/v1/desktop/voice", voice);
+      const saved = await api("/api/v1/desktop/companion", {partner_name, persona_id, custom_persona_prompt, spoiler_mode});
+      state.data.companion = saved.companion;
+      const updated = await api("/api/v1/desktop/voice", voice);
+      state.data.voice_settings = updated.voice_settings;
       renderHome();
       renderPersona();
       showToast(`已保存！${comp.partner_name}的新性格与语音设置已实时生效`);
     } catch (err) {
       showToast("保存失败：" + err.message);
+    } finally {
+      state.personaSaving = false;
     }
   }
 
@@ -1083,6 +1278,7 @@
 
     if (state.workshopTab === "installed") {
       state.data.games.forEach((g) => {
+        const isCommunity = g.source_kind === "community";
         const card = document.createElement("div");
         card.className = "ws-card";
         card.innerHTML = html`
@@ -1090,16 +1286,21 @@
             <span class="ws-badge-icon" style="background:${g.accent}">${g.title.slice(0, 1)}</span>
             <div class="ws-title-wrap">
               <div class="ws-title">${g.title}</div>
-              <div class="ws-author">${g.engine} · ${g.adapter_type || "只读插件"}</div>
+              <div class="ws-author">${g.engine} · ${isCommunity ? "社区 Tier-1 纯数据包" : (g.adapter_type || "官方只读插件")}</div>
             </div>
-            <span class="meta-chip green">已安装</span>
+            <span class="meta-chip ${isCommunity ? "accent" : "green"}">${isCommunity ? "社区导入" : "内置已装"}</span>
           </div>
           <div class="ws-summary">${g.description || "已完整接入统一网关与防剧透知识引擎"}</div>
           <div class="ws-foot">
             <span class="ws-author">${g.cards_count} 攻略卡 · ${g.pois_count} 点位</span>
-            <button class="btn small" data-open="${g.game_id}">打开目录</button>
+            <div class="btn-row">
+              <button class="btn small" data-agent-setup="${g.game_id}">AI 帮装</button>
+              <button class="btn small" data-open="${g.game_id}">目录</button>
+              ${isCommunity ? html`<button class="btn small danger-ghost" data-remove="${g.game_id}">卸载</button>` : ""}
+            </div>
           </div>
         `;
+        card.querySelector("[data-agent-setup]").addEventListener("click", () => openAgentSetup(g.game_id));
         card.querySelector("[data-open]").addEventListener("click", async () => {
           try {
             await api("/api/v1/desktop/command", { action: "open_plugin_folder", game_id: g.game_id });
@@ -1107,6 +1308,19 @@
             showToast("打开目录失败：" + err.message);
           }
         });
+        const removeBtn = card.querySelector("[data-remove]");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", async () => {
+            if (!window.confirm(`确定卸载社区插件「${g.title}」吗？（不会影响任何游戏本体文件）`)) return;
+            try {
+              await api("/api/v1/desktop/plugins/remove", { game_id: g.game_id });
+              showToast(`已卸载社区插件「${g.title}」`);
+              await loadBootstrap(g.game_id);
+            } catch (err) {
+              showToast("卸载失败：" + err.message);
+            }
+          });
+        }
         grid.appendChild(card);
       });
       return;
@@ -1175,6 +1389,17 @@
   }
 
   /* ==================== RENDER: PAGE 5 SETTINGS ==================== */
+  function updateTtsFormVisibility() {
+    const provider = ($("tts-provider") && $("tts-provider").value) || "auto";
+    const tts = (state.data && state.data.tts) || {};
+    const showDoubao = provider === "doubao" || (provider === "auto" && !!tts.doubao_configured);
+    const showOpenai = provider === "openai_compat" || (provider === "auto" && !tts.doubao_configured && !!tts.openai_configured);
+    const showCustomVoices = showDoubao || showOpenai;
+    if ($("tts-doubao-fields")) $("tts-doubao-fields").hidden = !showDoubao;
+    if ($("tts-openai-fields")) $("tts-openai-fields").hidden = !showOpenai;
+    if ($("tts-custom-voices")) $("tts-custom-voices").hidden = !showCustomVoices;
+  }
+
   function renderSettings() {
     if (!state.data) return;
     const llm = state.data.llm;
@@ -1207,6 +1432,69 @@
       });
       pgrid.appendChild(btn);
     });
+
+    const tts = state.data.tts || {};
+    const ttsChip = $("tts-status-chip");
+    if (ttsChip) {
+      ttsChip.textContent = tts.label || "DeepSeek 默认高速";
+      ttsChip.className = "meta-chip " + (["doubao", "openai_compat", "deepseek"].includes(tts.active_engine) ? "green" : "accent");
+    }
+    const tgrid = $("tts-preset-grid");
+    if (tgrid) {
+      tgrid.innerHTML = "";
+      (tts.presets || []).forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive =
+          (p.provider === "auto" && (tts.provider || "auto") === "auto" && !tts.doubao_configured && !tts.openai_configured) ||
+          (p.provider === "doubao" && (tts.provider === "doubao" || tts.doubao_configured)) ||
+          (p.provider === "openai_compat" && tts.provider === "openai_compat" && (tts.openai_endpoint || "") === (p.openai_endpoint || "")) ||
+          (p.provider === "edge" && tts.provider === "edge");
+        btn.className = "preset-btn" + (isActive ? " active" : "");
+        btn.innerHTML = html`<span class="preset-name">${p.name}</span><span class="preset-note">${p.note}</span>`;
+        btn.addEventListener("click", () => {
+          if ($("tts-provider")) $("tts-provider").value = p.provider;
+          if (p.doubao_endpoint && $("tts-endpoint")) $("tts-endpoint").value = p.doubao_endpoint;
+          if (p.doubao_resource_id && $("tts-resource-id")) $("tts-resource-id").value = p.doubao_resource_id;
+          if (p.openai_endpoint && $("tts-openai-endpoint")) $("tts-openai-endpoint").value = p.openai_endpoint;
+          if (p.openai_model && $("tts-openai-model")) $("tts-openai-model").value = p.openai_model;
+          tgrid.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+          btn.classList.add("active");
+          updateTtsFormVisibility();
+          showToast(`已选中 ${p.name}，填写凭证后点「保存语音配置」生效`);
+        });
+        tgrid.appendChild(btn);
+      });
+    }
+    if ($("tts-provider")) $("tts-provider").value = tts.provider || "auto";
+    if ($("tts-resource-id")) $("tts-resource-id").value = tts.doubao_resource_id || "seed-tts-2.0";
+    if ($("tts-app-id")) $("tts-app-id").value = tts.doubao_app_id || "";
+    if ($("tts-endpoint")) $("tts-endpoint").value = tts.doubao_endpoint || "https://openspeech.bytedance.com/api/v3/tts/unidirectional";
+    if ($("tts-access-token")) {
+      $("tts-access-token").value = "";
+      $("tts-access-token").placeholder = tts.has_doubao_token
+        ? `已保存 Token（${tts.doubao_token_preview}），留空即保持不变`
+        : "填入火山引擎 Access Token";
+    }
+    if ($("tts-api-key")) {
+      $("tts-api-key").value = "";
+      $("tts-api-key").placeholder = tts.has_doubao_api_key
+        ? `已保存单 Key（${tts.doubao_api_key_preview}），留空即保持不变`
+        : "使用单 Key 鉴权可填此项，否则留空";
+    }
+    if ($("tts-openai-endpoint")) $("tts-openai-endpoint").value = tts.openai_endpoint || "https://api.openai.com/v1/audio/speech";
+    if ($("tts-openai-model")) $("tts-openai-model").value = tts.openai_model || "tts-1";
+    if ($("tts-openai-key")) {
+      $("tts-openai-key").value = "";
+      $("tts-openai-key").placeholder = tts.has_openai_api_key
+        ? `已保存 API Key（${tts.openai_api_key_preview}），留空即保持不变`
+        : "粘贴对应平台的 API Key（本地 127.0.0.1 可留空）";
+    }
+    if ($("tts-voice-warm")) $("tts-voice-warm").value = tts.voice_warm_friend || "";
+    if ($("tts-voice-tactical")) $("tts-voice-tactical").value = tts.voice_tactical_coach || "";
+    if ($("tts-voice-banter")) $("tts-voice-banter").value = tts.voice_banter_buddy || "";
+    if ($("tts-voice-wiki")) $("tts-voice-wiki").value = tts.voice_concise_wiki || "";
+    updateTtsFormVisibility();
 
     renderMonitor();
     renderHotkeysAndFeedback();
@@ -1396,9 +1684,10 @@
     const comp = state.data.companion;
 
     if (s === 0) {
+      const obPersona = currentPersona();
       body.innerHTML = html`
         <div class="ob-hero">
-          <img src="/app/assets/mascot.png" alt="引路人" />
+          <img src="${obPersona?.avatar_url || "/app/assets/mascot.png"}" alt="引路人" />
           <div>
             <h2>你好呀，我是你的游戏引路人</h2>
             <p>先挑一个你喜欢的陪伴性格，之后随时都能在「定制引路人」里修改。</p>
@@ -1417,7 +1706,12 @@
         btn.className = "persona-card" + (p.id === comp.persona_id ? " selected" : "");
         btn.innerHTML = html`
           <div class="persona-card-top">
-            <span class="persona-card-name">${p.name}</span>
+            <div class="persona-card-title">
+              <span class="persona-card-avatar" data-persona="${p.id}">
+                <img src="${p.avatar_url || "/app/assets/mascot.png"}" alt="${p.default_nick}" />
+              </span>
+              <span class="persona-card-name">${p.name}</span>
+            </div>
             <span class="meta-chip">${p.tag}</span>
           </div>
           <div class="persona-card-quote">“${p.greeting}”</div>
@@ -1434,7 +1728,7 @@
       });
       $("ob-hear").addEventListener("click", (e) => {
         const p = currentPersona();
-        speakText(`你好，我是${comp.partner_name}。${p ? p.greeting : ""}`, null, e.currentTarget);
+        speakText(`你好，我是${comp.partner_name}。${p ? p.greeting : ""}`, "auto", e.currentTarget, comp.persona_id);
       });
     } else if (s === 1) {
       const llm = state.data.llm;
@@ -1513,13 +1807,113 @@
           <div class="ob-key-card"><kbd>${b.progressive_guide || "Alt+G"}</kbd><strong>三层防剧透指引</strong><span class="muted-note">连按 3 次从方向逐步展开到详步</span></div>
           <div class="ob-key-card"><kbd>${b.toggle_collectibles || "Alt+H"}</kbd><strong>3D 实时收集罗盘</strong><span class="muted-note">随视角实时旋转方向与距离</span></div>
           <div class="ob-key-card"><kbd>${b.voice_assistant || "F1"}</kbd><strong>按住语音提问</strong><span class="muted-note">结合手上武器与位置语音秒回</span></div>
-          <div class="ob-key-card"><kbd>${b.fade_hint || "F2"}</kbd><strong>渐隐并取消播报</strong><span class="muted-note">收起提示并取消当前语音播报</span></div>
+          <div class="ob-key-card"><kbd>${b.fade_hint || "F2"}</kbd><strong>收起并取消播报</strong><span class="muted-note">随时彻底收起悬浮窗并打断语音</span></div>
+          <div class="ob-key-card"><kbd>${b.toggle_always_on || "F3"}</kbd><strong>开关常显模式</strong><span class="muted-note">切换悬浮窗常亮或读完自动渐隐</span></div>
         </div>
       `;
     }
   }
 
-  /* ==================== INFO MODAL ==================== */
+  /* ==================== INFO MODAL & AGENT SETUP ==================== */
+  async function copyPlainText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function openAgentSetup(gameId = "") {
+    try {
+      const q = gameId ? `?game_id=${encodeURIComponent(gameId)}` : "";
+      const res = await api(`/api/v1/desktop/agent-setup${q}`);
+      const copied = await copyPlainText(res.prompt_text || "");
+      openInfoModal(
+        `让我的 AI Agent 帮我配置：${res.game_title || "引路人"}`,
+        html`
+          <p class="muted-note">
+            ${copied ? "✓ 已自动复制到剪贴板！" : "请点击下方按钮复制："}直接粘贴发给你的 <strong>Antigravity / Codex / Claude Code / Cursor</strong>，Agent 会自动探测本机路径并在写入前向你确认（已脱敏，不含任何密钥）。
+          </p>
+          <textarea id="agent-setup-textarea" class="agent-prompt-box" readonly rows="10">${res.prompt_text || ""}</textarea>
+          <div class="api-actions" style="margin-top:10px;">
+            <button type="button" class="btn primary" id="btn-copy-agent-prompt">复制配置提示词</button>
+            <span class="muted-note">Skill：<code>${res.skill_id || "setup-yinluren"}</code></span>
+          </div>
+        `
+      );
+      if (res.untrusted_readme) {
+        const details = document.createElement("details");
+        const label = document.createElement("summary");
+        label.textContent = "社区 README · 非可信参考，未复制到配置指令";
+        const body = document.createElement("pre");
+        body.textContent = res.untrusted_readme;
+        body.style.whiteSpace = "pre-wrap";
+        details.append(label, body);
+        $("agent-setup-textarea").after(details);
+      }
+      const copyBtn = $("btn-copy-agent-prompt");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const ok = await copyPlainText($("agent-setup-textarea").value);
+          showToast(ok ? "已复制！直接发给你的 AI Agent 即可" : "请手动全选文本框内容复制");
+        });
+      }
+      if (copied) showToast(`已复制「${res.game_title}」AI 配置 Skill，直接发给你的 Agent 即可`);
+    } catch (err) {
+      showToast("读取配置 Skill 失败：" + err.message);
+    }
+  }
+
+  async function importTier1PluginFile(file) {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      showToast("插件包超过 25 MB 限制，请检查是否为标准 Tier-1 纯数据包 (.ylr.zip)");
+      return;
+    }
+    showToast(`正在安全校验并导入「${file.name}」…`);
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      const b64 = btoa(binary);
+      const res = await api("/api/v1/desktop/plugins/import", {
+        filename: file.name,
+        data_base64: b64,
+      });
+      const p = res.plugin || {};
+      state.workshopTab = "installed";
+      document.querySelectorAll("#workshop-tab-seg .seg-btn").forEach((x) => {
+        x.classList.toggle("active", x.dataset.wtab === "installed");
+      });
+      if (!await loadBootstrap(p.game_id)) return;
+      showToast(`导入成功！「${p.display_name || p.game_id}」（${p.cards || 0} 张卡）已热生效`);
+    } catch (err) {
+      openInfoModal(
+        "插件包导入被安全拦截",
+        html`<p>${err.message || "压缩包校验未通过"}</p>
+             <p class="muted-note">提示：创意工坊一键导入仅接受由 <code>python tools/validate_plugin.py games/&lt;game_id&gt; --pack-tier1</code> 生成的 <strong>Tier-1 纯数据 .ylr.zip 包</strong>（零可执行代码 + SHA-256 校验）。含 Mod 代码的 Tier-2 插件请通过 GitHub 开源仓库审核发布。</p>`
+      );
+    }
+  }
+
   function openInfoModal(title, html) {
     $("info-modal-title").textContent = title;
     $("info-modal-body").innerHTML = html;
@@ -1536,7 +1930,10 @@
         const msg = JSON.parse(ev.data);
         if (msg.type === "desktop_hud_state" && state.data) {
           state.data.hud = { ...state.data.hud, ...msg.payload };
-          if (msg.payload.active_game_id) state.activeGameId = msg.payload.active_game_id;
+          if (msg.payload.voice_stage) $("tts-audio").stopPreview?.();
+          if (state.data.games.some(g => g.game_id === msg.payload.active_game_id)) {
+            state.activeGameId = msg.payload.active_game_id;
+          }
           renderChrome();
           if (state.page === "home") renderHome();
           if (state.page === "settings") renderMonitor();
@@ -1549,14 +1946,28 @@
   async function pollStatus() {
     if (!state.data || state.polling) return;
     state.polling = true;
+    const version = catalogVersion;
+    const hudAtStart = state.data.hud;
     let st;
     try {
       st = await api("/api/v1/desktop/status");
+      if (version !== catalogVersion) { state.polling = false; return; }
     } catch (_) {
+      if (version !== catalogVersion || (state.data.hud !== hudAtStart && state.ws?.readyState === WebSocket.OPEN)) {
+        state.polling = false;
+        return;
+      }
       state.pollOffline = true;
       state.data.health.status = "offline";
+      state.data.games = state.data.games.map(game => ({
+        ...game, connected: false, hz: 0, live_status: null,
+        progress: { ...game.progress, collected: null, eligible: null,
+          counters: game.progress.counters ? [] : undefined,
+          collection: game.progress.collection ? {state: "offline", groups: []} : undefined }
+      }));
       state.data.hud.hud_connected = false;
       state.data.hud.voice_stage = null;
+      state.data.hud.voice_state = "offline";
       state.data.hud.hotkey_status = {};
       try {
         renderChrome();
@@ -1572,11 +1983,29 @@
     try {
       state.pollOffline = false;
       if (st.games?.length) {
+        const reset = [];
+        for (const g of st.games) {
+          const id = g.game_id;
+          if (state.wikiSpoilerFree && currentGame(id)?.wiki_stage > g.wiki_stage) {
+            delete state.wikiQueues[id];
+            delete state.wikiAskedRaw[id];
+            delete state.wikiFreshChip[id];
+            delete state.wikiPending[id];
+            reset.push(id);
+          }
+        }
         state.data.games = st.games;
+        if (reset.includes(state.wikiGameId)) {
+          $("tts-audio").stopPreview?.();
+          if (state.page === "wiki") renderWiki();
+        }
       }
       state.data.health = st.health;
-      state.data.hud = { ...state.data.hud, ...st.hud };
-      if (st.hud && st.hud.active_game_id) state.activeGameId = st.hud.active_game_id;
+      if (state.data.hud === hudAtStart) {
+        state.data.hud = { ...state.data.hud, ...st.hud };
+        if (state.data.games.some(g => g.game_id === st.hud?.active_game_id)) state.activeGameId = st.hud.active_game_id;
+        if (st.hud?.voice_stage) $("tts-audio").stopPreview?.();
+      }
       renderChrome();
       if (state.page === "home") renderHome();
       if (state.page === "settings") renderMonitor();
@@ -1588,7 +2017,105 @@
   }
 
   /* ==================== EVENT BINDINGS ==================== */
+  let micTurn = null;
+
+  function finishMic(cancel = false) {
+    const turn = micTurn;
+    if (!turn) return;
+    clearInterval(turn.pulse);
+    if (!cancel && !turn.released && turn.ws.readyState === WebSocket.OPEN) {
+      turn.released = true;
+      turn.ws.send("release");
+      $("wiki-mic").setAttribute("aria-pressed", "false");
+      $("wiki-mic").querySelector("span").textContent = "识别中…";
+      return;
+    }
+    if (turn.released && !cancel) return;
+    micTurn = null;
+    clearTimeout(turn.deadline);
+    turn.ws.close();
+    $("wiki-mic").setAttribute("aria-pressed", "false");
+    $("wiki-mic").querySelector("span").textContent = "按住说话";
+  }
+
+  function startMic(key) {
+    if (micTurn || !state.data || state.wikiPending[state.wikiGameId]) return;
+    if (!state.data.hud.voice_enabled) return showToast("请先打开顶部的语音开关");
+    if (state.data.hud.voice_stage) return showToast("游戏语音正在使用，请稍后再试");
+    $("tts-audio").stopPreview?.();
+    const url = new URL("/api/v1/desktop/dictation", location.href);
+    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    url.search = new URLSearchParams({ game: state.wikiGameId, key });
+    const ws = new WebSocket(url);
+    const turn = { ws, key, gid: state.wikiGameId };
+    micTurn = turn;
+    const button = $("wiki-mic");
+    button.setAttribute("aria-pressed", "true");
+    button.querySelector("span").textContent = "准备中…";
+    turn.deadline = setTimeout(() => {
+      if (turn !== micTurn) return;
+      finishMic(true);
+      showToast("听写超时，请重新按住说话");
+    }, 35000);
+    ws.onopen = () => {
+      if (turn !== micTurn) return ws.close();
+      ws.send("hold");
+      turn.pulse = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send("hold");
+      }, 120);
+    };
+    ws.onmessage = (event) => {
+      if (turn !== micTurn) return;
+      const msg = JSON.parse(event.data);
+      if (msg.listening) {
+        if (!turn.released) button.querySelector("span").textContent = "正在听…";
+        return;
+      }
+      finishMic(true);
+      if (msg.error) return showToast(msg.error);
+      if (msg.text && state.page === "wiki" && state.wikiGameId === turn.gid) {
+        const input = $("wiki-input");
+        input.value += (input.value ? " " : "") + msg.text;
+        input.focus();
+        showToast("已转成文字，核对后发送");
+      }
+    };
+    ws.onclose = () => {
+      if (turn !== micTurn) return;
+      finishMic(true);
+      showToast("听写连接中断，请检查本地服务");
+    };
+  }
+
+  function bindMic() {
+    const mic = $("wiki-mic");
+    mic.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || !e.isPrimary || micTurn) return;
+      mic.setPointerCapture(e.pointerId);
+      startMic("mouse");
+    });
+    mic.addEventListener("pointerup", () => {
+      if (micTurn?.key === "mouse") finishMic();
+    });
+    mic.addEventListener("lostpointercapture", () => {
+      if (micTurn?.key === "mouse" && !micTurn.released) finishMic(true);
+    });
+    mic.addEventListener("pointercancel", () => finishMic(true));
+    mic.addEventListener("keydown", e => {
+      if (e.code !== "Space") return;
+      e.preventDefault();
+      if (!e.repeat) startMic("space");
+    });
+    window.addEventListener("keyup", e => {
+      if (e.code === "Space" && micTurn?.key === "space") finishMic();
+    });
+    window.addEventListener("blur", () => finishMic(true));
+    window.addEventListener("pagehide", () => finishMic(true));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) finishMic(true); });
+  }
+
   function bindEvents() {
+    bindMic();
     document.addEventListener("error", e => {
       if (e.target instanceof HTMLImageElement) e.target.hidden = true;
     }, true);
@@ -1657,6 +2184,12 @@
     // Wiki
     $("toggle-wiki-spoiler").addEventListener("change", (e) => {
       state.wikiSpoilerFree = e.target.checked;
+      // An old, unrestricted reply or follow-up must never land in the protected view.
+      state.wikiQueues = {};
+      state.wikiPending = {};
+      state.wikiAskedRaw = {};
+      state.wikiFreshChip = {};
+      $("tts-audio").stopPreview?.();
       renderWiki();
       showToast(state.wikiSpoilerFree ? "已开启防剧透保护（按可用阶段）" : "已关闭防剧透，可自由查询全百科");
     });
@@ -1689,9 +2222,14 @@
       });
     });
     document.querySelectorAll("#voice-id-seg .seg-btn").forEach((b) => {
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         state.data.voice_settings.voice_id = b.dataset.voice;
         renderPersona();
+        try {
+          await api("/api/v1/desktop/voice", state.data.voice_settings);
+        } catch (err) {
+          showToast("音色保存失败：" + err.message);
+        }
       });
     });
     $("input-custom-prompt").addEventListener("input", e => {
@@ -1710,7 +2248,12 @@
     $("btn-audition-voice").addEventListener("click", () => {
       const p = currentPersona();
       const nick = ($("input-partner-name").value || state.data.companion.partner_name || "小引").trim();
-      speakText(`嗨，我是${nick}。${p ? p.greeting : ""}`, state.data.voice_settings.voice_id, $("btn-audition-voice"));
+      speakText(
+        `嗨，我是${nick}。${p ? p.greeting : ""}`,
+        state.data.voice_settings.voice_id,
+        $("btn-audition-voice"),
+        state.data.companion.persona_id
+      );
     });
     $("btn-save-persona").addEventListener("click", savePersonaAndVoice);
 
@@ -1735,20 +2278,40 @@
       state.workshopQuery = e.target.value;
       renderWorkshop();
     });
-    $("btn-import-plugin").addEventListener("click", () =>
-      openInfoModal(
-        "导入本地游戏助手插件包（.zip）",
-        `<p>「引路人」采用零硬编码插件目录规范，任何符合协议的压缩包解压至 <code>games/&lt;game_id&gt;/</code> 即可被软件自动发现：</p>
-         <p><code>manifest.json</code>（游戏元数据、坐标系与进程名）<br/><code>ui_theme.json</code>（悬浮窗配色与排版 Token）<br/><code>knowledge/</code>（防剧透剧情图、攻略卡与 3D 点位）</p>
-         <p class="muted-note">提示：当前版本已内置 4 款实机适配游戏，社区自动分发与签名校验计划在后续版本开放。</p>`
-      )
-    );
+    if ($("btn-home-agent-setup")) {
+      $("btn-home-agent-setup").addEventListener("click", () => openAgentSetup(state.activeGameId || ""));
+    }
+    if ($("btn-fallback-wiki")) {
+      $("btn-fallback-wiki").addEventListener("click", () => {
+        state.wikiGameId = state.activeGameId;
+        switchPage("wiki");
+      });
+    }
+    if ($("btn-fallback-agent")) {
+      $("btn-fallback-agent").addEventListener("click", () => openAgentSetup(state.activeGameId || ""));
+    }
+    if ($("btn-core-agent-setup")) {
+      $("btn-core-agent-setup").addEventListener("click", () => openAgentSetup(""));
+    }
+    $("btn-import-plugin").addEventListener("click", () => {
+      const inp = $("plugin-file-input");
+      if (inp) {
+        inp.value = "";
+        inp.click();
+      }
+    });
+    if ($("plugin-file-input")) {
+      $("plugin-file-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) importTier1PluginFile(file);
+      });
+    }
     $("btn-submit-plugin").addEventListener("click", () =>
       openInfoModal(
-        "投稿你的 AI 游戏助手到创意工坊",
-        `<p>欢迎把你为喜爱的单机游戏制作的只读插件与防剧透攻略包分享给更多玩家！</p>
-         <p><strong>投稿只需准备 3 份标准文件：</strong><br/>1. <code>games/&lt;game_id&gt;/manifest.json</code> 与 <code>ui_theme.json</code><br/>2. 通过防剧透审查的 <code>knowledge/*.json</code><br/>3. 至少 2 份通过 Schema 校验的脱敏样例帧</p>
-         <p class="muted-note">在 GitHub 仓库提交 Pull Request 或 Issue 即可进入社区精选目录。</p>`
+        "用 Agent 制作、打包并投稿新游戏插件",
+        `<p>仓库已内置通用创作者 Skill <code>skills/create-game-plugin/SKILL.md</code>（含 4 类游戏模板），交给任意 AI Agent 即可 1 小时出成品：</p>
+         <p><strong>1. Tier-1 纯数据攻略包 (.ylr.zip)：</strong>零代码，跑 <code>python tools/validate_plugin.py games/&lt;id&gt; --pack-tier1</code> 生成 SHA-256 安全包，点「导入插件包」即可一键热加载。<br/>
+         <strong>2. Tier-2 完整遥测插件：</strong>含开源采集代码 + 构建脚本 + 玩家安装 Skill，在 GitHub 提交 Pull Request 经自动化校验合并。</p>`
       )
     );
 
@@ -1804,6 +2367,74 @@
         showToast("保存失败：" + err.message);
       }
     });
+
+    if ($("tts-provider")) {
+      $("tts-provider").addEventListener("change", updateTtsFormVisibility);
+    }
+    if ($("btn-toggle-tts-token")) {
+      $("btn-toggle-tts-token").addEventListener("click", () => {
+        const inp = $("tts-access-token");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+    }
+    if ($("btn-toggle-tts-apikey")) {
+      $("btn-toggle-tts-apikey").addEventListener("click", () => {
+        const inp = $("tts-api-key");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+    }
+    if ($("btn-toggle-tts-openaikey")) {
+      $("btn-toggle-tts-openaikey").addEventListener("click", () => {
+        const inp = $("tts-openai-key");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+    }
+    const collectTtsPayload = () => ({
+      provider: $("tts-provider").value,
+      doubao_endpoint: $("tts-endpoint").value.trim(),
+      doubao_resource_id: $("tts-resource-id").value.trim(),
+      doubao_app_id: $("tts-app-id").value.trim(),
+      doubao_access_token: $("tts-access-token").value.trim() || "__KEEP__",
+      doubao_api_key: $("tts-api-key").value.trim() || "__KEEP__",
+      openai_endpoint: $("tts-openai-endpoint").value.trim(),
+      openai_model: $("tts-openai-model").value.trim(),
+      openai_api_key: $("tts-openai-key").value.trim() || "__KEEP__",
+      voice_warm_friend: $("tts-voice-warm").value.trim(),
+      voice_tactical_coach: $("tts-voice-tactical").value.trim(),
+      voice_banter_buddy: $("tts-voice-banter").value.trim(),
+      voice_concise_wiki: $("tts-voice-wiki").value.trim(),
+    });
+    if ($("btn-test-tts")) {
+      $("btn-test-tts").addEventListener("click", async () => {
+        const resEl = $("tts-test-result");
+        resEl.textContent = "正在合成测试…";
+        resEl.className = "test-result";
+        try {
+          const t = await api("/api/v1/desktop/tts/test", {
+            ...collectTtsPayload(),
+            persona_id: state.data?.companion?.persona_id || "warm_friend",
+          });
+          resEl.textContent = t.ok ? `✓ ${t.message} · ${t.latency_ms} ms` : `✕ ${t.message}`;
+          resEl.className = "test-result " + (t.ok ? "ok" : "err");
+        } catch (err) {
+          resEl.textContent = `✕ ${err.message}`;
+          resEl.className = "test-result err";
+        }
+      });
+    }
+    if ($("btn-save-tts")) {
+      $("btn-save-tts").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/v1/desktop/tts", collectTtsPayload());
+          state.data.tts = { ...(state.data.tts || {}), ...res.tts };
+          renderSettings();
+          renderPersona();
+          showToast("语音引擎配置已保存至本机 .env 并热生效");
+        } catch (err) {
+          showToast("保存语音配置失败：" + err.message);
+        }
+      });
+    }
 
     $("btn-run-selfcheck").addEventListener("click", async () => {
       const btn = $("btn-run-selfcheck");
@@ -1900,11 +2531,50 @@
   }
 
   /* ==================== INIT ==================== */
+  let catalogVersion = 0;
+  async function loadBootstrap(changedId) {
+    const version = ++catalogVersion;
+    if (micTurn?.gid === changedId) finishMic(true);
+    if (state.wikiGameId === changedId) {
+      $("tts-audio").stopPreview?.();
+      $("wiki-input").value = "";
+      state.wikiPendingDraft = null;
+    }
+    for (const map of [state.wikiQueues, state.wikiPending, state.wikiHistory,
+                       state.wikiPoolCursor, state.wikiAskedRaw, state.wikiFreshChip]) {
+      delete map[changedId];
+    }
+    try {
+      const data = await api("/api/v1/desktop/bootstrap");
+      if (version !== catalogVersion) return false;
+      state.data = data;
+      const valid = id => data.games.some(g => g.game_id === id);
+      state.activeGameId = valid(data.hud?.active_game_id) ? data.hud.active_game_id : data.games[0]?.game_id;
+      if (!valid(state.wikiGameId)) state.wikiGameId = state.activeGameId;
+      renderChrome();
+      renderHome();
+      renderWorkshop();
+      if (state.page === "wiki") renderWiki();
+      if (state.page === "settings") renderSettings();
+      return true;
+    } catch (err) {
+      showToast("插件已变更，刷新失败，请重新打开应用。" + err.message);
+      return false;
+    }
+  }
+
   async function boot() {
     applyTheme(localStorage.getItem("yinluren-theme") || "light");
     bindEvents();
+    while (!state.data) {
+      try {
+        state.data = await api("/api/v1/desktop/bootstrap");
+      } catch (_) {
+        showToast("正在重连本地服务…");
+        await new Promise(resolve => setTimeout(resolve, 2500));
+      }
+    }
     try {
-      state.data = await api("/api/v1/desktop/bootstrap");
       state.activeGameId =
         (state.data.hud && state.data.hud.active_game_id) ||
         (state.data.games[0] && state.data.games[0].game_id);
@@ -1923,7 +2593,7 @@
         openOnboarding(0);
       }
     } catch (err) {
-      showToast("连接本地服务失败：" + err.message);
+      showToast("桌面界面初始化失败：" + err.message);
     }
   }
 

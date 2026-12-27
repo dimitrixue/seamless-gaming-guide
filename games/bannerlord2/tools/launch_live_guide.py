@@ -255,7 +255,7 @@ def main() -> int:
         print(f"- 风格化 HUD: {hud_status}", flush=True)
         print(
             f"- 全局热键: {bindings.progressive_guide}=L1→L2→L3+VLM | {bindings.toggle_collectibles}=POI 导航 | "
-            f"{bindings.screen_analyze}=单独看图 | {bindings.quick_ask}=提问/纠偏 | {bindings.toggle_hud}=显隐HUD",
+            f"{bindings.voice_assistant}=按住语音 | {bindings.fade_hint}=收起主提示 | {bindings.toggle_always_on}=开关常显",
             flush=True,
         )
         print(f"- 后台日志: {SERVER_LOG_PATH} | {BRIDGE_LOG_PATH} | {HUD_LOG_PATH}", flush=True)

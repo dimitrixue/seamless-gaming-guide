@@ -125,7 +125,7 @@ def launch(args) -> int:
                 bridge_options.extend(["--snapshot", str(args.snapshot)])
             bridge = spawn("games.slime_rancher2.bridge", bridge_options, "adapter")
             hud = None if args.no_hud else spawn("core.hud_overlay", ["--server", SERVER, "--game", "slime_rancher2"], "hud")
-            print(f"{load_hotkey_bindings().progressive_guide} 分层指引 | F1 按住说话 | F2 收起文字 | Alt+H 收集导航 | F10 显隐", flush=True)
+            print(f"{load_hotkey_bindings().progressive_guide} 分层指引 | F1 按住说话 | F2 收起提示 | F3 开关常显 | Alt+H 收集导航", flush=True)
             if args.cli:
                 return subprocess.call([sys.executable, "-m", "core.guide_cli", "--server", SERVER,
                                         "--game", "slime_rancher2", "--push-to-hud"], cwd=ROOT)

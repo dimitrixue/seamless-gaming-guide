@@ -55,7 +55,15 @@
   },
   "notes": "C# SubModule (games/bannerlord2/submodule/) pushes TelemetryFrame v1.0 directly to POST /api/v1/telemetry. games/bannerlord2/adapter.py provides the file-bridge (--source telemetry_state.json) and raw-snapshot -> standard envelope mapping.",
   "desktop": {
+    "cover_focus": 96,
     "integration": "C# · SubModule",
+    "question_stages": {
+      "占领异文化城镇忠诚度狂掉怎么防叛乱？": 3,
+      "对面库赛特弓骑太多怎么摆阵？": 2,
+      "前期商队和工坊哪个回本更稳？": 2,
+      "攻城前要不要先拆对面防御器械？": 6,
+      "同伴该优先招哪类技能型角色？": 2
+    },
     "questions": [
       "占领异文化城镇忠诚度狂掉怎么防叛乱？",
       "对面库赛特弓骑太多怎么摆阵？",

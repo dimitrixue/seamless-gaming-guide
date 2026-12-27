@@ -44,7 +44,10 @@ class VoiceServerTests(HttpTestCase):
         self.hub = StateHub()
         self.capture = Mock()
         self.capture.capture.return_value = CapturedFrame(ok=True, source="game_window", image_base64="YQ==")
-        llm = OpenAICompatibleLlmClient(LlmConfig(api_key="test", base_url="http://127.0.0.1:0"))
+        from core.voice_tts import TtsConfig
+        llm = OpenAICompatibleLlmClient(
+            LlmConfig(api_key="test", base_url="http://127.0.0.1:0"), TtsConfig(provider="legacy")
+        )
         self.agent = LlmGuideAgent(FileKnowledgeEngine(), llm, self.capture)
         app = create_app(hub=self.hub, screen_capture=self.capture, guide_agent=self.agent)
 
@@ -372,6 +375,61 @@ class VoiceServerTests(HttpTestCase):
         self.assertIn("RECENT HUD GUIDE SHOWN TO PLAYER", user_msg)
         self.assertIn("村庄广场围攻", user_msg)
         self.assertNotIn("C:\\secret\\diag.log", user_msg)
+
+    async def test_voice_medicine_query_forwards_live_healing_items_to_llm(self):
+        from core.models import EntitiesState, ObjectiveState, Pose, SessionState, VitalsState
+
+        self.frame.region.zone_id = "40200"
+        self.frame.objective = ObjectiveState(current_id=1104, current_text="抵御围攻")
+        self.frame.session = SessionState(in_combat=True)
+        self.frame.vitals = VitalsState(health=880, max_health=1260, health_ratio=0.70)
+        self.frame.pose = Pose(
+            position=dict(x=4.5, y=0.0, z=-0.9),
+            heading_yaw_deg=81.9,
+            coord_system=dict(up_axis="y", handedness="right"),
+        )
+        closer_drops = [
+            dict(
+                id=112800000 + i,
+                name=f"手枪弹药{i}",
+                kind="ammo",
+                stage_id=40200,
+                distance=3.0 + i * 0.5,
+                position=dict(x=5.0 + i * 0.2, y=0.0, z=2.0),
+            )
+            for i in range(13)
+        ]
+        self.frame.entities = EntitiesState(
+            nearby_interactables=[
+                *closer_drops,
+                dict(id=114401600, name="红色草药", kind="healing", count=1, stage_id=40200, distance=16.6, position=dict(x=3.8, y=2.0, z=15.6)),
+                dict(id=114416000, name="急救喷雾", kind="healing", count=1, stage_id=40210, distance=19.9, position=dict(x=5.6, y=0.6, z=-20.7)),
+                dict(id=114400000, name="绿色草药", kind="healing", count=1, stage_id=40200, distance=20.1, position=dict(x=22.4, y=5.5, z=-8.0)),
+            ]
+        )
+        await self.hub.ingest(self.frame)
+
+        self.calls.clear()
+        ws = await self.client.ws_connect("/ws/voice")
+        await ws.send_json(dict(game_id=self.frame.game_id, question="哪里有药品", auto_screen=False))
+        await self.collect(ws)
+        llm_call = next(c for c in self.calls if "messages" in c)
+        user_msg = llm_call["messages"][-1]["content"]
+        self.assertIn("红色草药", user_msg)
+        self.assertIn("急救喷雾", user_msg)
+        self.assertIn("绿色草药", user_msg)
+        self.assertIn("位于村庄双层屋", user_msg)
+
+        # Non-supply questions still keep ordinary herbs out of the prompt
+        self.calls.clear()
+        await self.hub.ingest(self.frame)
+        ws2 = await self.client.ws_connect("/ws/voice")
+        await ws2.send_json(dict(game_id=self.frame.game_id, question="我现在该干嘛", auto_screen=False))
+        await self.collect(ws2)
+        llm_call2 = next(c for c in self.calls if "messages" in c)
+        user_msg2 = llm_call2["messages"][-1]["content"]
+        self.assertNotIn("红色草药", user_msg2)
+        self.assertNotIn("急救喷雾", user_msg2)
 
     @patch("core.voice_tts._render", side_effect=RuntimeError("SAPI unavailable"))
     async def test_failed_tts_skips_later_sentences(self, _offline_renderer):
@@ -716,3 +774,163 @@ class VoiceHudTests(unittest.TestCase):
                 c._check_release()
             self.assertTrue(c._voice.release.is_set())
             c._loop = None
+
+
+class DoubaoAndEdgeTtsTests(HttpTestCase):
+    async def get_application(self):
+        self.doubao_requests = []
+        self.fail_mode = None
+        app = web.Application()
+
+        async def doubao_tts(request):
+            body = await request.json()
+            self.doubao_requests.append((dict(request.headers), body))
+            if self.fail_mode == "http_500":
+                return web.Response(status=500, text="upstream failed")
+            if self.fail_mode == "api_error":
+                return web.Response(
+                    text=json.dumps({"code": 45000001, "message": "quota exceeded"}) + "\n",
+                    content_type="application/json",
+                )
+            import base64
+            resp = web.StreamResponse(status=200, headers={"Content-Type": "application/json"})
+            await resp.prepare(request)
+            frame1 = base64.b64encode(b"\x01\x02" * 1000).decode("ascii")
+            await resp.write((json.dumps({"code": 0, "data": frame1}) + "\n").encode("utf-8"))
+            if self.fail_mode == "mid_stream_error":
+                await resp.write((json.dumps({"code": 50000000, "message": "mid failure"}) + "\n").encode("utf-8"))
+                return resp
+            frame2 = base64.b64encode(b"\x03\x04" * 200).decode("ascii")
+            await resp.write((json.dumps({"code": 0, "data": frame2}) + "\n").encode("utf-8"))
+            await resp.write((json.dumps({"code": 20000000, "message": "ok", "data": None}) + "\n").encode("utf-8"))
+            return resp
+
+        app.router.add_post("/api/v3/tts/unidirectional", doubao_tts)
+
+        async def openai_tts(request):
+            body = await request.json()
+            self.doubao_requests.append((dict(request.headers), body))
+            if self.fail_mode == "openai_wav":
+                import io
+                buf = io.BytesIO()
+                with wave.open(buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(b"\x05\x06" * 600)
+                return web.Response(body=buf.getvalue(), content_type="audio/wav")
+            return web.Response(body=b"\x07\x08" * 800, content_type="audio/pcm")
+
+        async def deepseek_tts(request):
+            body = await request.json()
+            self.doubao_requests.append((dict(request.headers), body))
+            return web.Response(body=b"\x09\x0a" * 500, content_type="audio/pcm")
+
+        app.router.add_post("/v1/audio/speech", openai_tts)
+        app.router.add_post("/v1/tools/tts", deepseek_tts)
+        return app
+
+    async def test_doubao_four_persona_voices_stream_pcm(self):
+        from core.voice_tts import PERSONA_VOICE_PROFILES, TtsConfig
+
+        endpoint = str(self.client.make_url("/api/v3/tts/unidirectional"))
+        cfg = TtsConfig(
+            provider="auto",
+            doubao_endpoint=endpoint,
+            doubao_resource_id="seed-tts-2.0",
+            doubao_app_id="app-123",
+            doubao_access_token="tok-456",
+        )
+        client = OpenAICompatibleLlmClient(LlmConfig(), tts_config=cfg)
+        self.addAsyncCleanup(client.aclose)
+
+        for pid, expected_profile in PERSONA_VOICE_PROFILES.items():
+            chunks = [c async for c in client.synthesize("你好", "auto", persona_id=pid)]
+            pcm = b"".join(chunks)
+            self.assertEqual(len(pcm), 2400)
+            headers, body = self.doubao_requests[-1]
+            self.assertEqual(headers["X-Api-App-Id"], "app-123")
+            self.assertEqual(headers["X-Api-Access-Key"], "tok-456")
+            self.assertEqual(headers["X-Api-Resource-Id"], "seed-tts-2.0")
+            self.assertEqual(body["req_params"]["speaker"], expected_profile.doubao_speaker)
+            self.assertEqual(body["req_params"]["audio_params"]["format"], "pcm")
+            self.assertEqual(body["req_params"]["audio_params"]["sample_rate"], 24000)
+            self.assertEqual(body["req_params"]["context_texts"], [expected_profile.doubao_context])
+
+    async def test_doubao_fallback_before_first_byte_and_no_fallback_mid_stream(self):
+        from core.voice_tts import TtsConfig, TtsProviderError
+
+        endpoint = str(self.client.make_url("/api/v3/tts/unidirectional"))
+        cfg = TtsConfig(
+            provider="auto",
+            doubao_endpoint=endpoint,
+            doubao_api_key="single-key-789",
+        )
+        client = OpenAICompatibleLlmClient(LlmConfig(), tts_config=cfg)
+        self.addAsyncCleanup(client.aclose)
+
+        edge_seen = []
+
+        async def fake_edge(text, profile):
+            edge_seen.append((text, profile.edge_voice))
+            yield b"\x11\x22" * 400
+
+        # Failure before first byte falls back seamlessly to Edge-TTS with matching persona voice
+        self.fail_mode = "api_error"
+        with patch("core.voice_tts.synthesize_edge", side_effect=fake_edge):
+            pcm = b"".join([c async for c in client.synthesize("测试", "auto", persona_id="banter_buddy")])
+        self.assertEqual(len(pcm), 800)
+        self.assertEqual(edge_seen, [("测试", "zh-CN-YunxiNeural")])
+        self.assertEqual(self.doubao_requests[-1][0]["X-Api-Key"], "single-key-789")
+
+        # Failure AFTER first audio chunk MUST NOT fall back or replay partial speech
+        edge_seen.clear()
+        self.fail_mode = "mid_stream_error"
+        with patch("core.voice_tts.synthesize_edge", side_effect=fake_edge):
+            got = []
+            with self.assertRaises(TtsProviderError):
+                async for c in client.synthesize("测试中断", "auto", persona_id="tactical_coach"):
+                    got.append(c)
+        self.assertGreater(len(b"".join(got)), 0)
+        self.assertEqual(edge_seen, [])
+
+    async def test_speed_first_deepseek_priority_and_openai_compat_custom_voices(self):
+        from core.voice_tts import TtsConfig
+
+        base = str(self.client.make_url("/")).rstrip("/")
+        # Local mock endpoints require an explicit DeepSeek selection.
+        client = OpenAICompatibleLlmClient(
+            LlmConfig(api_key="ds-key", base_url=base),
+            tts_config=TtsConfig(provider="deepseek"),
+        )
+        self.addAsyncCleanup(client.aclose)
+        with patch("core.voice_tts.synthesize_edge", side_effect=AssertionError("should not call edge")):
+            pcm_ace = b"".join([c async for c in client.synthesize("快撤", "auto", persona_id="tactical_coach")])
+            pcm_yin = b"".join([c async for c in client.synthesize("慢慢来", "auto", persona_id="warm_friend")])
+        self.assertEqual(len(pcm_ace), 1000)
+        self.assertEqual(len(pcm_yin), 1000)
+        self.assertEqual(self.doubao_requests[-2][1]["voice_id"], "tide")
+        self.assertEqual(self.doubao_requests[-1][1]["voice_id"], "stella")
+
+        # 2) Pluggable OpenAI-compat TTS with custom 4-persona voice ID (raw PCM + WAV decode)
+        oai_cfg = TtsConfig(
+            provider="openai_compat",
+            openai_endpoint=f"{base}/v1/audio/speech",
+            openai_model="FunAudioLLM/CosyVoice2-0.5B",
+            openai_api_key="oai-tts-key",
+            voice_banter_buddy="custom-lele-voice",
+        )
+        client.tts_config = oai_cfg
+        pcm_raw = b"".join([c async for c in client.synthesize("冲呀", "auto", persona_id="banter_buddy")])
+        self.assertEqual(len(pcm_raw), 1600)
+        headers, body = self.doubao_requests[-1]
+        self.assertEqual(headers["Authorization"], "Bearer oai-tts-key")
+        self.assertEqual(body["model"], "FunAudioLLM/CosyVoice2-0.5B")
+        self.assertEqual(body["voice"], "custom-lele-voice")
+        self.assertEqual(body["response_format"], "pcm")
+
+        # Encoded WAV response from an OpenAI-compat server decodes cleanly to 24 kHz PCM
+        self.fail_mode = "openai_wav"
+        pcm_wav = b"".join([c async for c in client.synthesize("稳住", "auto", persona_id="concise_wiki")])
+        self.assertEqual(len(pcm_wav), 1200)
+        self.assertEqual(self.doubao_requests[-1][1]["voice"], "alloy")

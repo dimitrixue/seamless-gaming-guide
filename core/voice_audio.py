@@ -88,7 +88,11 @@ class _SoundDeviceShim:
             raw = sd.RawInputStream(samplerate=rate, channels=channels, dtype="int16", blocksize=frames_per_buffer)
         else:
             raw = sd.RawOutputStream(samplerate=rate, channels=channels, dtype="int16", blocksize=frames_per_buffer)
-        raw.start()
+        try:
+            raw.start()
+        except Exception:
+            raw.close()
+            raise
         return _SoundDeviceStream(raw)
 
     def terminate(self):
@@ -120,8 +124,19 @@ def audio_stream(record, owner, release=None):
         stream.close()
 
 
+class RecognitionModelError(RuntimeError):
+    pass
+
+
 def record(release, partial, owner):
-    recognizer()
+    if release.is_set():
+        return ""
+    try:
+        recognizer()
+    except (ImportError, FileNotFoundError):
+        raise
+    except Exception as exc:
+        raise RecognitionModelError from exc
     if release.is_set():
         return ""
 
@@ -297,6 +312,8 @@ class VoiceAudio:
                     return notify("error", "语音组件或中文模型未安装，请使用托盘文字提问")
                 except TimeoutError:
                     return notify("error", "单次说话限时 30 秒，请松开再试")
+                except RecognitionModelError:
+                    return notify("error", "离线识别模型加载失败，请检查模型文件")
                 except Exception:
                     return notify("error", "无法使用麦克风，请检查默认输入设备和权限")
                 if not question:

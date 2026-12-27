@@ -43,6 +43,7 @@ class MatchedPoi(BaseModel):
     category: str
     source: str
     distance_m: float
+    entity_id: str | int | None = None
     relative_bearing_deg: float | None = None
     direction_label: str | None = None
     vertical_label: str | None = None
@@ -272,7 +273,7 @@ def completed_item_ids(frame: TelemetryFrame, pois: list[PoiEntry], divisor: int
             continue
         linked = {str(i) for i in poi.item_ids}
         if (linked & owned or any(name.strip().casefold() in names for name in poi.item_names)
-                or (live and poi.category in {"weapon", "key_item"}
+                or (live and not (frame.extensions or {}).get("inventory_unavailable") and poi.category in {"weapon", "key_item"}
                     and zones_match(zone, poi.zone_id, divisor) and not linked & live)):
             completed.update(linked)
     return frozenset(completed)
@@ -285,7 +286,9 @@ def match_pois(
     zone_group_divisor: int | None = None,
     max_distance: float = 120.0,
     limit: int = 12,
-    *, completed: frozenset[str] | None = None,
+    *,
+    completed: frozenset[str] | None = None,
+    priority_live_kinds: set[str] | None = None,
 ) -> PoiMatchResult:
     """Match static POIs and live interactables with anti-spoiler chapter and zone filtering."""
     zone_id = str(frame.region.zone_id) if frame.region and frame.region.zone_id is not None else None
@@ -390,9 +393,16 @@ def match_pois(
                     1,
                 )
                 dir_label = bearing_to_direction_label(rel_bearing)
+            ent_zone_str = str(ent_zone) if ent_zone is not None else None
+            summary_parts: list[str] = []
+            if ent_zone_str and zone_names and ent_zone_str in zone_names:
+                summary_parts.append(f"位于{zone_names[ent_zone_str]}")
+            if getattr(entity, "count", None):
+                summary_parts.append(f"数量 {getattr(entity, 'count', 1)}")
             live_matches.append(
                 MatchedPoi(
-                    poi_id=f"live:{entity.id or idx}",
+                    poi_id=f"live:{entity.id if entity.id is not None else f'anon:{idx}'}",
+                    entity_id=entity.id,
                     name=entity.name or str(entity.id or "未知物品"),
                     category=entity.kind or "interactable",
                     source="live_entity",
@@ -401,19 +411,35 @@ def match_pois(
                     direction_label=dir_label,
                     vertical_label=vert_label,
                     in_trigger_zone=dist <= 5.0,
-                    zone_id=str(ent_zone) if ent_zone is not None else None,
+                    zone_id=ent_zone_str,
                     position=entity.position,
-                    summary=f"数量 {getattr(entity, 'count', 1)}" if getattr(entity, "count", None) else None,
+                    summary=" · ".join(summary_parts) or None,
                 )
             )
+    # Item type IDs can repeat. Allocate tokens in spatial order before distance sorting.
+    occurrences: dict[str, int] = {}
+    for item in sorted(live_matches, key=lambda p: (p.zone_id or "", p.position.x, p.position.y, p.position.z)):
+        pid = item.poi_id
+        occurrences[pid] = occurrences.get(pid, 0) + 1
+        if occurrences[pid] > 1:
+            item.poi_id = f"{pid}:{occurrences[pid]}"
     live_matches.sort(key=lambda item: item.distance_m)
+    if priority_live_kinds:
+        prio_set = {str(k).strip().lower() for k in priority_live_kinds if str(k).strip()}
+        prioritized = [item for item in live_matches if (item.category or "").strip().lower() in prio_set]
+        others = [item for item in live_matches if (item.category or "").strip().lower() not in prio_set]
+        reserve_for_others = min(len(others), max(0, limit - max(6, limit // 2)))
+        prio_take = min(len(prioritized), max(0, limit - reserve_for_others))
+        selected_live = [*prioritized[:prio_take], *others][:limit]
+    else:
+        selected_live = live_matches[:limit]
 
     return PoiMatchResult(
         zone_id=zone_id,
         zone_display_name=zone_display,
         triggered_pois=triggered,
         nearby_pois=nearby[:limit],
-        nearby_live_interactables=live_matches[:limit],
+        nearby_live_interactables=selected_live,
     )
 
 
@@ -704,13 +730,17 @@ def resolve_anchor_state(
                 name_match = bool(anchor.missing_is_collected and ent.name and ent.name == anchor.name)
                 if not (id_match or name_match):
                     continue
+                stage = getattr(ent, "stage_id", None)
+                if stage is not None and anchor.zone_id is not None and not zones_match(anchor.zone_id, stage, zone_group_divisor):
+                    continue
+                if ent.position is not None and _distance_3d(ent.position, anchor.position) > 1.5:
+                    continue
                 if ent.status in {"collected", "opened"}:
                     return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
-                if ent.position is None or _distance_3d(ent.position, anchor.position) <= 1.5:
-                    still_present = True
-                    break
+                still_present = True
+                break
             if not still_present:
-                if not anchor.missing_is_collected:
+                if not anchor.missing_is_collected or (frame.extensions or {}).get("inventory_unavailable"):
                     return {"status": "unknown", "text": "", "bearing_deg": None, "distance_m": None, "vertical_label": None}
                 return {"status": "collected", "text": "✓ 已拾取", "bearing_deg": None, "distance_m": 0.0}
 

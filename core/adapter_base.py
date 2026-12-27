@@ -10,11 +10,12 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.interfaces import LocalAdvisory
-from core.runtime_paths import ROOT
+from core.runtime_paths import ROOT, RUNTIME
 from core.models import Capabilities, CoordSystem, HudHint, TelemetryFrame
 
 
 GAMES_DIR = ROOT / "games"
+USER_PLUGINS_DIR = RUNTIME / "plugins"
 
 
 class GameManifest(BaseModel):
@@ -33,35 +34,75 @@ class GameManifest(BaseModel):
     notes: str | None = None
 
 
-def discover_manifests(games_dir: Path | None = None) -> dict[str, dict[str, Any]]:
-    """Dynamically scan games/*/manifest.json without hardcoding any game list."""
-    root = games_dir or GAMES_DIR
-    discovered: dict[str, dict[str, Any]] = {}
+def _scan_manifest_root(root: Path, *, source_kind: str, discovered: dict[str, dict[str, Any]]) -> None:
     if not root.exists():
-        return discovered
-
+        return
     for entry in sorted(root.iterdir(), key=lambda p: p.name):
-        if not entry.is_dir():
+        if not entry.is_dir() or entry.name.startswith("."):
             continue
         manifest_path = entry / "manifest.json"
         if not manifest_path.is_file():
             continue
-        with manifest_path.open("r", encoding="utf-8") as handle:
-            manifest_raw = json.load(handle)
-        manifest = GameManifest.model_validate(manifest_raw)
+        try:
+            with manifest_path.open("r", encoding="utf-8") as handle:
+                manifest_raw = json.load(handle)
+            manifest = GameManifest.model_validate(manifest_raw)
+        except Exception:
+            if source_kind == "community":
+                continue
+            raise
+        if manifest.game_id in discovered:
+            continue
 
         theme_path = entry / "ui_theme.json"
         ui_theme: dict[str, Any] | None = None
         if theme_path.is_file():
-            with theme_path.open("r", encoding="utf-8") as handle:
-                ui_theme = json.load(handle)
+            try:
+                with theme_path.open("r", encoding="utf-8") as handle:
+                    ui_theme = json.load(handle)
+                if not isinstance(ui_theme, dict) or not isinstance(ui_theme.get("palette", {}), dict):
+                    raise ValueError("Invalid theme")
+            except (OSError, ValueError):
+                if source_kind == "community":
+                    continue
+                raise
 
         discovered[manifest.game_id] = {
             "manifest": manifest.model_dump(mode="json"),
             "ui_theme": ui_theme,
             "directory": entry.name,
+            "path": str(entry.resolve()),
+            "source_kind": source_kind,
         }
+
+
+def default_game_id(catalog):
+    def priority(gid):
+        entry = catalog[gid]
+        desktop = entry["manifest"].get("desktop") or {}
+        return (entry.get("source_kind") == "community", desktop.get("order", 99), gid)
+    return min(catalog, key=priority, default=None)
+
+
+def discover_manifests(games_dir: Path | None = None) -> dict[str, dict[str, Any]]:
+    """Dynamically scan games/*/manifest.json and user Tier-1 community plugins."""
+    root = games_dir or GAMES_DIR
+    discovered: dict[str, dict[str, Any]] = {}
+    _scan_manifest_root(root, source_kind="builtin", discovered=discovered)
+    include_community = games_dir is None or Path(games_dir).resolve() == GAMES_DIR.resolve()
+    if include_community:
+        _scan_manifest_root(USER_PLUGINS_DIR, source_kind="community", discovered=discovered)
     return discovered
+
+
+def resolve_game_dir(game_id: str, games_dir: Path | None = None) -> Path | None:
+    catalog = discover_manifests(games_dir)
+    entry = catalog.get(game_id)
+    if entry and entry.get("path"):
+        return Path(entry["path"])
+    root = games_dir or GAMES_DIR
+    candidate = root / game_id
+    return candidate if candidate.is_dir() else None
 
 
 class BaseGameAdapter(ABC):
@@ -106,6 +147,9 @@ def _ensure_root_on_sys_path() -> None:
 
 
 def _load_declared_adapter(game_id: str, entry: dict[str, Any], field_name: str) -> BaseGameAdapter | None:
+    # Tier-1 community plugins are strictly data-only and never execute Python adapters.
+    if entry.get("source_kind") == "community":
+        return None
     name = entry["manifest"].get(field_name)
     if not name:
         return None

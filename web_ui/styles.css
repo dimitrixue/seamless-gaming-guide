@@ -549,6 +549,23 @@ code {
 .segmented.full { width: 100%; }
 .segmented.full .seg-btn { flex: 1; }
 
+.voice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 5px;
+}
+.voice-grid .seg-btn {
+  width: 100%;
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  text-align: center;
+}
+
 .seg-btn {
   height: 30px;
   padding: 0 13px;
@@ -651,7 +668,8 @@ code {
   width: 52px;
   height: 52px;
   border-radius: 15px;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 2px;
   background: #FFFFFF;
   border: 1px solid var(--border);
   flex-shrink: 0;
@@ -897,7 +915,7 @@ code {
 
 .game-cover-pill {
   position: absolute;
-  top: 9px;
+  bottom: 9px;
   right: 9px;
   font-size: 11px;
   font-weight: 700;
@@ -1030,13 +1048,109 @@ code {
 .msg-row.user { align-items: flex-end; }
 .msg-row.assistant { align-items: flex-start; }
 
+.msg-row.assistant { position: relative; padding-left: 50px; }
+.msg-bubble { overflow-wrap: anywhere; }
+.reply-avatar {
+  position: absolute; left: 0; top: 1px; width: 40px; height: 40px;
+  display: grid; place-items: center; border-radius: 50%; overflow: hidden;
+  border: 1px solid var(--border);
+  font-size: 15px; font-weight: 750; color: #883d19; background: #fff3e8;
+}
+.reply-avatar[data-persona="tactical_coach"] { background: #e6eef9; color: #254e8b; }
+.reply-avatar[data-persona="banter_buddy"] { background: #efe8ff; color: #5b3b96; }
+.reply-avatar[data-persona="concise_wiki"] { background: #e4f5f2; color: #135a51; }
+.reply-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+.composer-box input { min-width: 0; }
+#wiki-mic {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 18px; height: 36px; padding: 0 13px; font-size: 13px;
+  font-weight: 600; user-select: none; touch-action: none; cursor: pointer;
+}
+#wiki-mic:hover { border-color: var(--accent); }
+#wiki-mic[aria-pressed="true"] { background: #bd4811; color: white; border-color: transparent; }
+
+
 .msg-bubble {
-  max-width: 85%;
-  padding: 11px 16px;
+  max-width: min(88%, 680px);
+  padding: 12px 17px;
   border-radius: 16px;
   font-size: 14.5px;
-  line-height: 1.6;
+  line-height: 1.68;
   white-space: pre-wrap;
+}
+
+.msg-row.assistant .msg-bubble {
+  white-space: normal;
+}
+
+.msg-bubble .wiki-para {
+  margin: 0 0 8px 0;
+}
+.msg-bubble .wiki-para:last-child,
+.msg-bubble .wiki-list:last-child {
+  margin-bottom: 0;
+}
+.msg-bubble .wiki-list {
+  margin: 4px 0 8px 0;
+  padding-left: 20px;
+}
+.msg-bubble .wiki-list li {
+  margin-bottom: 4px;
+}
+.msg-bubble strong {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fallback-banner {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.11);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fallback-banner-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.fallback-banner-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+.fallback-banner-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.agent-prompt-box {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--subtle);
+  color: var(--text);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.btn.danger-ghost {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.25);
+}
+.btn.danger-ghost:hover {
+  background: rgba(185, 28, 28, 0.08);
 }
 
 .msg-row.user .msg-bubble {
@@ -1214,7 +1328,8 @@ code {
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  object-fit: cover;
+  object-fit: contain;
+  padding: 3px;
   background: #FFFFFF;
   border: 1px solid var(--border);
   flex-shrink: 0;
@@ -1261,6 +1376,29 @@ code {
   justify-content: space-between;
   gap: 6px;
 }
+
+.persona-card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.persona-card-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: #fff3e8;
+}
+.persona-card-avatar[data-persona="tactical_coach"] { background: #e6eef9; }
+.persona-card-avatar[data-persona="banter_buddy"] { background: #efe8ff; }
+.persona-card-avatar[data-persona="concise_wiki"] { background: #e4f5f2; }
+.persona-card-avatar img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
 
 .persona-card-name { font-size: 15.5px; font-weight: 700; }
 .persona-card-desc { font-size: 13px; color: var(--secondary); line-height: 1.5; }

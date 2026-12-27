@@ -7,7 +7,7 @@ from pathlib import Path
 
 from core.guide_agent import LlmGuideAgent
 from core.interfaces import DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION
-from core.knowledge import FileKnowledgeEngine
+from core.knowledge import FileKnowledgeEngine, infer_queried_item_kinds
 from core.models import TelemetryFrame
 from core.poi_matcher import (
     PoiEntry,
@@ -98,6 +98,41 @@ def _village_square_raw() -> dict:
 
 
 class TestPoiMatcherAndKnowledge(unittest.TestCase):
+    def test_repeated_live_drops_have_independent_anchors(self):
+        from core.guide_agent import _collect_spatial_anchors
+        from core.poi_matcher import resolve_anchor_state
+        raw = _village_square_raw()
+        raw["world_items"]["nearby_items"] = [
+            {"item_id": 114400000, "name": "绿色草药", "stage_id": 40200, "distance": x,
+             "position": {"x": x, "y": 0, "z": 1}} for x in (12, 4, 8)
+        ]
+        frame = Re4RemakeAdapter().transform(raw)
+        ctx = FileKnowledgeEngine().build_context(frame, query="哪里有药品")
+        drops = [p for p in ctx["query_matched_pois"] if p["name"] == "绿色草药"]
+        self.assertEqual([p["distance_m"] for p in drops], [4, 8, 12])
+        anchors = _collect_spatial_anchors(ctx, frame, progression_kinds={"healing"})
+        self.assertEqual(len({d["poi_id"] for d in drops}), 3)
+        for drop in drops:
+            anchor = anchors[drop["poi_id"]]
+            self.assertEqual(anchor.entity_id, 114400000)
+            self.assertEqual(anchor.position.x, drop["position"]["x"])
+        frame.entities.nearby_interactables[0].status = "collected"
+        states = [resolve_anchor_state(anchors[d["poi_id"]], frame)["status"] for d in drops]
+        self.assertEqual([s == "collected" for s in states], [False, False, True])
+
+    def test_pause_menu_empty_inventory_does_not_prove_completion(self):
+        from core.poi_matcher import completed_item_ids
+        raw = _village_square_raw()
+        raw.update(game_state={"pause_menu_lock": True}, inventory=[], weapons=[],
+                   equipped_weapons=[{"ammo_id": 112800000}], health_ratio=0.9)
+        raw["world_items"]["nearby_items"] = raw["world_items"]["nearby_items"][:1]
+        frame = Re4RemakeAdapter().transform(raw)
+        pack = FileKnowledgeEngine().load_pack(frame.game_id)
+        self.assertTrue(frame.extensions["inventory_unavailable"])
+        self.assertEqual(frame.extensions["urgent_supply_item_ids"], [])
+        self.assertEqual(frame.extensions["low_supply_kinds"], [])
+        self.assertNotIn("274995456", completed_item_ids(frame, pack.pickups, pack.config.zone_group_divisor))
+
     def test_completed_pickup_filters_all_tiers_without_mutating_pack(self):
         raw = _village_square_raw()
         raw["objective"]["purpose_id"] = 1105
@@ -292,6 +327,64 @@ class TestPoiMatcherAndKnowledge(unittest.TestCase):
         self.assertEqual(ordered_names[:3], ["W-870", "菜刀", "红宝石"])
         self.assertEqual(nav.items[1].kind, "melee_weapon")
         self.assertEqual(nav.items[1].kind_label, "近战")
+
+    def test_infer_queried_item_kinds_and_healing_live_priority(self) -> None:
+        cfg = self.engine.load_pack("re4_remake").config
+        self.assertEqual(infer_queried_item_kinds("哪里有药品", cfg), {"healing"})
+        self.assertEqual(infer_queried_item_kinds("附近哪里有药", cfg), {"healing"})
+        self.assertEqual(infer_queried_item_kinds("快没血了怎么回血", cfg), {"healing"})
+        self.assertEqual(infer_queried_item_kinds("哪里有弹药", cfg), {"ammo"})
+        self.assertEqual(infer_queried_item_kinds("哪里有火药", cfg), {"resource"})
+        self.assertEqual(infer_queried_item_kinds("接下来怎么走？", cfg), set())
+        self.assertEqual(infer_queried_item_kinds(DEFAULT_GUIDE_QUESTION, cfg), set())
+
+        # Even with 14 closer non-healing drops, asking "哪里有药品" must keep healing items ahead of limit=12
+        raw = _village_square_raw()
+        filler_ammo = [
+            {
+                "item_id": 112800000 + i,
+                "name": f"手枪弹药{i}",
+                "count": 5,
+                "stage_id": 40200,
+                "distance": 2.0 + i * 0.5,
+                "position": {"x": -28.0 + i * 0.2, "y": 0.0, "z": 8.0},
+            }
+            for i in range(14)
+        ]
+        raw["world_items"] = {
+            "stage_uncollected_count": 16,
+            "nearby_items": [
+                *filler_ammo,
+                {
+                    "item_id": 114401600,
+                    "name": "红色草药",
+                    "count": 1,
+                    "stage_id": 40200,
+                    "distance": 16.5,
+                    "position": {"x": -20.0, "y": 1.0, "z": 16.0},
+                },
+                {
+                    "item_id": 114416000,
+                    "name": "急救喷雾",
+                    "count": 1,
+                    "stage_id": 40210,
+                    "distance": 19.9,
+                    "position": {"x": 5.5, "y": 0.6, "z": -20.7},
+                },
+            ],
+        }
+        frame = Re4RemakeAdapter().transform(raw)
+        ctx = self.engine.build_context(frame, query="哪里有药品", hint_level="approach")
+        self.assertEqual(ctx["queried_item_kinds"], ["healing"])
+        matched_names = [p["name"] for p in ctx["query_matched_pois"]]
+        self.assertIn("红色草药", matched_names)
+        self.assertIn("急救喷雾", matched_names)
+        spray = next(p for p in ctx["query_matched_pois"] if p["name"] == "急救喷雾")
+        self.assertIn("位于村庄双层屋", spray.get("summary") or "")
+
+        ctx_generic = self.engine.build_context(frame, query="接下来怎么走？", hint_level="approach")
+        self.assertEqual(ctx_generic["queried_item_kinds"], [])
+        self.assertEqual(ctx_generic["query_matched_pois"], [])
 
 
 class TestKnowledgeServerEndpoints(HttpTestCase):
