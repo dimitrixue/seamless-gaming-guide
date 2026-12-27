@@ -174,6 +174,11 @@ def _store_pcm(path, pcm):
 class SpeechPipeline:
     """Two ordered slots, each holding at most ~320 ms of queued audio."""
     def __init__(self, ws, client, voice, metrics, *, cache_all: bool = False):
+        # Snapshot auto once for both slots. A desktop persona change during
+        # cache I/O must not write the new voice under the old persona's key.
+        if voice == "auto":
+            from core.voice_tts import resolve_voice_profile
+            voice, _ = resolve_voice_profile(voice)
         self.ws, self.client, self.voice, self.metrics = ws, client, voice, metrics
         self.cache_all = cache_all
         # At most 160 spoken characters plus a bridge and a terminator.
@@ -236,7 +241,8 @@ class SpeechPipeline:
                         await chunks.put(chunk)
                 if not size or size % 2:
                     raise ValueError("invalid PCM length")
-                if cacheable and size <= MAX_PCM and not tts_used_fallback.get():
+                if (cacheable and size <= MAX_PCM and not tts_used_fallback.get()
+                        and (not callable(ns_fn) or ns_fn(self.voice) == cache_ns)):
                     await asyncio.to_thread(_store_pcm, path, pcm)
         except Exception as exc:
             self.metrics["tts_error"] = type(exc).__name__

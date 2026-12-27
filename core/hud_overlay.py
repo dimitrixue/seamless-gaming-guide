@@ -2745,6 +2745,7 @@ class HudAppController(QObject):
         self._pending_proactive: dict[str, Any] | None = None
         self._playing_proactive: dict[str, Any] | None = None
         self._proactive_confirmed: set[str] = set()
+        self._proactive_dismissed: set[str] = set()
         self._proactive_attempts: dict[str, int] = {}
         self._released_at = None
         self._voice_text = ""
@@ -3501,6 +3502,7 @@ class HudAppController(QObject):
         if not valid or context != self._proactive_context:
             self._pending_proactive = None
             self._proactive_confirmed.clear()
+            self._proactive_dismissed.clear()
             self._proactive_attempts.clear()
             if self._playing_proactive is not None:
                 self._cancel_turn()
@@ -3512,6 +3514,7 @@ class HudAppController(QObject):
                 and isinstance(cue.get("text"), str) and cue["text"].strip()
                 and cue.get("context") == context
                 and cue["id"] not in self._proactive_confirmed
+                and cue["id"] not in self._proactive_dismissed
                 and self._proactive_attempts.get(cue["id"], 0) < 2
                 and (self._playing_proactive or {}).get("id") != cue["id"]):
             self._pending_proactive = dict(cue)
@@ -3595,6 +3598,7 @@ class HudAppController(QObject):
             if context and context != self._proactive_context:
                 self._pending_proactive = None
                 self._proactive_confirmed.clear()
+                self._proactive_dismissed.clear()
                 self._proactive_attempts.clear()
                 self._proactive_context = context
             self._interactive_prompt_id = summary.get("spoken_prompt_id")
@@ -3968,6 +3972,11 @@ class HudAppController(QObject):
             self._start_voice()
             return
         if action == "fade_hint":
+            # F2 is an explicit dismissal, not a failed first audio write.
+            for cue in (self._playing_proactive, self._pending_proactive):
+                if cue is not None:
+                    self._proactive_dismissed.add(cue["id"])
+            self._pending_proactive = None
             if self._voice_active:
                 self._cancel_turn()
             self._dismissed = True

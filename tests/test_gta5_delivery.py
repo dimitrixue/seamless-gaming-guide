@@ -225,6 +225,19 @@ class TestRerouteBoundaries(unittest.TestCase):
         args={**self.args, "stars_flashing":False,"in_police_sight":True,**kwargs}
         return self.router.evaluate(self.st.x,self.st.y,self.st.z,0.,now_mono=t,**args)
 
+    def test_arrival_sight_and_stars_disagree_without_inventing_a_respotted_edge(self):
+        for t in (0., 4.):
+            self.assertIsNone(self.evaluate(t, in_police_sight=False).rerouted_reason)
+        self.assertEqual(self.evaluate(5., stars_flashing=True).rerouted_reason, "respotted")
+
+    def test_flashing_while_seen_needs_continuous_exposure(self):
+        for t in (0., 3.99):
+            self.assertIsNone(self.evaluate(t, stars_flashing=True).rerouted_reason)
+        self.evaluate(4., wanted_level=None)
+        for t in (5., 8.99):
+            self.assertIsNone(self.evaluate(t, stars_flashing=True).rerouted_reason)
+        self.assertEqual(self.evaluate(9., stars_flashing=True).rerouted_reason, "respotted")
+
     def test_four_second_boundary_and_blacklist_all_entrypoints_exact_expiry(self):
         self.evaluate(0.)
         self.assertIsNone(self.evaluate(3.99).rerouted_reason)

@@ -51,6 +51,7 @@ def plugin_sources(root):
 
 def sources(root, *, stage=None, voice_model_dir=None):
     stage = stage or root / "build" / "stage" / NAME
+    kit = plugin_sources(root)
     files = {}
     for rel in inventory(stage):
         if rel != Path(NAME + ".exe") and rel.parts[0] != "_internal":
@@ -64,7 +65,15 @@ def sources(root, *, stage=None, voice_model_dir=None):
         if rel.is_absolute() or ".." in rel.parts or rel in files or not (root / rel).resolve().is_relative_to(root):
             raise ValueError(f"Invalid release asset: {rel}")
         files[rel] = root / rel
-    files.update(plugin_sources(root))
+    files.update(kit)
+    # The spec bundles copies in _internal too. A stale freezer directory
+    # must not smuggle a different DLL or additional files into either copy.
+    for rel, source in files.items():
+        if (rel.is_relative_to("_internal/plugins/gta5")
+                or rel.is_relative_to("_internal/games/gta5/mod")):
+            public = files.get(rel.relative_to("_internal"))
+            if public is None or digest(source) != digest(public):
+                raise ValueError(f"Unverified frozen plugin file: {rel}")
     model_dir = voice_model_dir or root / "data/runtime/voice"
     for name in MODELS:
         rel = Path("data/runtime/voice") / name

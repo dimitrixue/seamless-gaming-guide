@@ -84,6 +84,21 @@ class MergedReleaseTests(unittest.TestCase):
                 self.sources()
             target.write_bytes(original)
 
+    def test_frozen_plugin_copies_must_match_the_public_kit(self):
+        frozen = self.stage / "_internal/plugins/gta5"
+        frozen.mkdir(parents=True)
+        source = frozen / "GTAVTelemetryServer.cs"
+        source.write_bytes((self.plugin / source.name).read_bytes())
+        self.assertIn(source.relative_to(self.stage), self.sources())
+        for target in (frozen / "bin/unknown.dll", frozen / "bin/GTAVTelemetryServer.dll",
+                       self.stage / "_internal/games/gta5/mod/old.dll", source):
+            with self.subTest(path=target):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"stale")
+                with self.assertRaisesRegex(ValueError, "Unverified frozen plugin"):
+                    self.sources()
+                target.unlink()
+
     def test_failed_validation_preserves_previous_release(self):
         output = self.root / "dist" / (release.NAME + "-release")
         output.mkdir(parents=True)
@@ -132,6 +147,40 @@ class MergedReleaseTests(unittest.TestCase):
 
 
 class ProactivePersonaCacheTests(unittest.IsolatedAsyncioTestCase):
+    async def test_auto_persona_change_during_cache_read_cannot_poison_previous_voice(self):
+        from core import voice_tts
+        from core.companion_config import CompanionConfig
+        from core.llm_client import LlmConfig, OpenAICompatibleLlmClient
+
+        client = OpenAICompatibleLlmClient(LlmConfig(base_url="https://chat.invalid"))
+        self.addAsyncCleanup(client.aclose)
+        active = CompanionConfig(persona_id="warm_friend")
+        self.enterContext(patch.object(CompanionConfig, "load", return_value=active))
+        tmp = self.enterContext(tempfile.TemporaryDirectory(dir=TMP))
+        self.enterContext(patch.object(voice, "CACHE_DIR", Path(tmp)))
+
+        async def edge(text, profile):
+            yield profile.id.encode().ljust(32)
+
+        self.enterContext(patch.object(voice_tts, "synthesize_edge", edge))
+
+        async def play(persona, hit):
+            active.persona_id = persona
+            pipe = voice.SpeechPipeline(None, client, "auto", {"tts_cache_hit": False}, cache_all=True)
+            chunks = asyncio.Queue()
+            await pipe._produce("语音导航。", chunks, True)
+            self.assertEqual(chunks.get_nowait(), persona.encode().ljust(32))
+            self.assertEqual(pipe.metrics["tts_cache_hit"], hit)
+
+        def switch_during_read(path):
+            active.persona_id = "tactical_coach"
+
+        with patch.object(voice, "_read_pcm", switch_during_read):
+            await play("warm_friend", False)
+        for persona in voice_tts.PERSONA_VOICE_PROFILES:
+            await play(persona, persona == "warm_friend")
+            await play(persona, True)
+
     async def test_proactive_cache_is_persona_scoped_and_fallback_is_not_cached(self):
         class Client:
             calls = []

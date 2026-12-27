@@ -860,21 +860,26 @@ class CuratedEvasionRouter:
         if valid_wanted and wanted_level > 0:
             now = float(now_mono) if now_mono is not None else time.monotonic()
             # 1. Track whether the player had escaped sight / entered flashing search mode on this route leg.
-            if stars_flashing is True:
+            # At the destination use the same direct sight evidence as the HUD.
+            # Star state can lag the LOS scan. One sample cannot be both a
+            # confirmed escape and a new sighting.
+            direct_sight = self.arrived_final and in_police_sight is not None
+            if direct_sight:
+                self._flashing_since_mono = None
+                if in_police_sight is False:
+                    self._had_broken_los = True
+            elif stars_flashing is True:
                 if self._flashing_since_mono is None:
                     self._flashing_since_mono = now
                 if self.arrived_final or (now - self._flashing_since_mono) >= self.flashing_confirm_sec:
                     self._had_broken_los = True
             else:
                 self._flashing_since_mono = None
-                if self.arrived_final and in_police_sight is False:
-                    self._had_broken_los = True
 
             # 2. Check re-exposure triggers.
-            spotted_now = (
+            spotted_now = in_police_sight is True if direct_sight else (
                 stars_flashing is False
                 or (stars_flashing is None and in_police_sight is True)
-                or (self.arrived_final and in_police_sight is True)
             )
             respotted = False
             if re_exposed_edge:
@@ -906,6 +911,9 @@ class CuratedEvasionRouter:
                     return rerouted
                 if self.degraded_reason:
                     return None
+        else:
+            self._arrived_exposed_since_mono = None
+            self._flashing_since_mono = None
 
         stage_changed = self.stage_index != prev_idx
         self.last_stage_changed = stage_changed

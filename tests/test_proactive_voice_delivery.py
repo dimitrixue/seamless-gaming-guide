@@ -64,6 +64,23 @@ class TestProactiveVoiceQueue(unittest.TestCase):
         self.send("B")
         self.assertEqual(self.c._voice.start.call_count,3)
 
+    def test_fade_before_first_pcm_dismisses_current_and_pending_only(self):
+        self.send("A")
+        self.send("B")
+        old_turn = self.c._turn
+        self.c._handle_hotkey_action("fade_hint")
+        self.c._on_turn_event(old_turn, "done", "")
+        self.app.processEvents()
+        self.send("A")
+        self.send("B")
+        self.assertFalse(self.c._voice_active)
+        self.assertEqual(self.c._voice.start.call_count, 1)
+        self.assertFalse(self.c._proactive_confirmed)
+        self.send("C", "urgent")
+        self.assertEqual(self.c._voice.start.call_count, 2)
+        self.send("A", context="session-b")
+        self.assertEqual(self.c._voice.start.call_count, 3)
+
     def test_urgent_preempts_normal_but_never_user_push_to_talk(self):
         self.send("A")
         old_turn=self.c._turn
