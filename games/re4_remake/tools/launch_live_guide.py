@@ -9,7 +9,7 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
 from core.hotkeys import load_hotkey_bindings
 from games.re4_remake.adapter import DEFAULT_TELEMETRY_SOURCE, STALE_AFTER_SEC
@@ -21,12 +21,24 @@ ADAPTER_LOG_PATH = RUNTIME_DIR / "re4_adapter.log"
 HUD_LOG_PATH = RUNTIME_DIR / "hud.log"
 
 
-def _health_ok(server_url: str, timeout: float = 1.0) -> bool:
+def _gateway_health(server_url: str, timeout: float = 1.0) -> dict | None:
+    opener = build_opener(ProxyHandler({}))
+    def get(path):
+        url = server_url + path
+        with opener.open(url, timeout=timeout) as resp:
+            if resp.status != 200 or resp.geturl() != url:
+                return None
+            return json.load(resp)
     try:
-        with urlopen(f"{server_url}/health", timeout=timeout) as resp:
-            return resp.status == 200
-    except (URLError, OSError, TimeoutError):
-        return False
+        health = get("/health")
+        if not isinstance(health, dict) or health.get("status") != "ok" or "active_game_id" not in health:
+            return None
+        catalog = get("/api/v1/games")
+        if isinstance(catalog, dict) and isinstance(catalog.get("games"), dict):
+            return health
+    except (URLError, OSError, TimeoutError, ValueError):
+        pass
+    return None
 
 
 def _tail_lines(path: Path, max_lines: int = 20) -> str:
@@ -82,7 +94,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="One-click launcher for RE4 live guide stack")
     parser.add_argument("--host", default="127.0.0.1", help="Unified server bind host")
     parser.add_argument("--port", type=int, default=17890, help="Unified server port")
-    parser.add_argument("--source", type=Path, default=DEFAULT_TELEMETRY_SOURCE, help="RE4 telemetry_state.json path")
+    parser.add_argument("--source", type=Path, default=None, help="RE4 telemetry_state.json path")
     parser.add_argument("--interval", type=float, default=0.25, help="Adapter polling interval (sec)")
     parser.add_argument(
         "--hint-level",
@@ -102,6 +114,8 @@ def main() -> int:
     if not 0 < args.interval < float("inf"):
         parser.error("--interval must be positive and finite")
 
+    custom_bridge = args.source is not None or args.interval != 0.25
+    args.source = args.source or DEFAULT_TELEMETRY_SOURCE
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
     connect_host = "127.0.0.1" if args.host in ("0.0.0.0", "::") else args.host
     server_url = f"http://{connect_host}:{args.port}"
@@ -127,18 +141,21 @@ def main() -> int:
     prev_sigterm = signal.signal(signal.SIGTERM, _handle_signal)
 
     try:
-        if _health_ok(server_url):
+        health = _gateway_health(server_url)
+        if health is not None:
             reused_server = True
             print(f"[launcher] 检测到运行中的统一服务，直接复用: {server_url}")
         else:
-            server_proc = launch("core.server", SERVER_LOG_PATH, "--host", args.host, "--port", str(args.port))
+            extra = ["--external-poll-game", "re4_remake"] if custom_bridge else []
+            server_proc = launch("core.server", SERVER_LOG_PATH, "--host", args.host, "--port", str(args.port), *extra)
             deadline = time.monotonic() + 10.0
             while time.monotonic() < deadline:
                 if server_proc.poll() is not None:
                     print(f"[launcher] 统一服务提前退出 (code={server_proc.returncode})。", file=sys.stderr)
                     print(_tail_lines(SERVER_LOG_PATH), file=sys.stderr)
                     return 1
-                if _health_ok(server_url, timeout=0.5):
+                health = _gateway_health(server_url, timeout=0.5)
+                if health is not None:
                     break
                 time.sleep(0.15)
             else:
@@ -146,14 +163,24 @@ def main() -> int:
                 print(_tail_lines(SERVER_LOG_PATH), file=sys.stderr)
                 return 1
 
-        adapter_proc = launch(
-            "games.re4_remake.adapter", ADAPTER_LOG_PATH,
-            "--source", str(args.source), "--server", server_url, "--interval", str(args.interval),
-        )
-
-        # Allow bridge a brief moment to push initial frame if telemetry is already active
+        polling = health.get("poll_games")
+        if not isinstance(polling, list):
+            print("现有网关未声明轮询状态，请更新网关或指定独立 --port。", file=sys.stderr)
+            return 1
+        internal = "re4_remake" in polling
+        if reused_server and "re4_remake" in health.get("external_poll_games", []):
+            print("现有网关已分配独立桥接器，请复用原启动窗口或指定独立 --port。", file=sys.stderr)
+            return 1
+        if internal and custom_bridge:
+            print("网关已在轮询，自定义来源或间隔请指定独立 --port。", file=sys.stderr)
+            return 1
+        if not internal:
+            adapter_proc = launch(
+                "games.re4_remake.adapter", ADAPTER_LOG_PATH,
+                "--source", str(args.source), "--server", server_url, "--interval", str(args.interval),
+            )
         time.sleep(0.4)
-        if adapter_proc.poll() is not None:
+        if not internal and adapter_proc.poll() is not None:
             print(f"[launcher] RE4 遥测桥接器异常退出 (code={adapter_proc.returncode})。", file=sys.stderr)
             print(_tail_lines(ADAPTER_LOG_PATH), file=sys.stderr)
             return 1
@@ -190,11 +217,12 @@ def main() -> int:
         print("\n" + "=" * 68, flush=True)
         print("引路人 · 生化危机 4 重制版实时引导已启动", flush=True)
         print(f"- 统一服务: {server_url} ({'复用现有' if reused_server else '已启动'})", flush=True)
-        print(f"- RE4 遥测源: {_describe_telemetry_source(args.source)}", flush=True)
+        source_status = "网关自动探测" if internal else _describe_telemetry_source(args.source)
+        print(f"- RE4 遥测源: {source_status}", flush=True)
         print(f"- 风格化 HUD: {hud_status}", flush=True)
         print(
             f"- 全局热键: {bindings.progressive_guide}=L1→L2→L3+VLM | {bindings.toggle_collectibles}=全收集导航 | "
-            f"{bindings.voice_assistant}=按住语音 | {bindings.fade_hint}=渐隐主提示 | {bindings.toggle_hud}=显隐HUD",
+            f"{bindings.voice_assistant}=按住语音 | {bindings.fade_hint}=收起主提示 | {bindings.toggle_always_on}=开关常显",
             flush=True,
         )
         print(f"- 后台日志: {SERVER_LOG_PATH} | {ADAPTER_LOG_PATH} | {HUD_LOG_PATH}", flush=True)

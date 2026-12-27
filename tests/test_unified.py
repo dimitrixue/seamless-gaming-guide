@@ -19,7 +19,7 @@ class UnifiedTests(unittest.TestCase):
         from core.hotkeys import HotkeyBindings, Win32HotkeyManager
         bindings = HotkeyBindings()
         self.assertEqual({getattr(bindings, key) for key in Win32HotkeyManager.ACTION_IDS},
-                         {"Alt+G", "Alt+H", "F1", "F2", "F8", "F9", "F10"})
+                         {"Alt+G", "Alt+H", "F1", "F2", "F3"})
 
     def test_four_game_switch(self):
         app = QApplication.instance() or QApplication([])
@@ -117,7 +117,10 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_local_only_before_first_chunk(self):
-        client = OpenAICompatibleLlmClient(LlmConfig(api_key=None))
+        from core.voice_tts import TtsConfig
+
+        # Exercise the two-stage legacy transport without reaching Edge over the network.
+        client = OpenAICompatibleLlmClient(LlmConfig(api_key=None), TtsConfig(provider="legacy"))
 
         async def local(text):
             yield b"local"

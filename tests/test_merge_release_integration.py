@@ -1,0 +1,163 @@
+"""Exercise the merged public release and proactive persona-cache boundaries."""
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from core import voice
+from core.llm_client import tts_used_fallback
+from tools import desktop_release as release
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TMP = ROOT / "build/test-tmp"
+TMP.mkdir(parents=True, exist_ok=True)
+
+
+class MergedReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(dir=TMP)
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.stage = self.root / "build/unique-stage/application"
+        self.stage.mkdir(parents=True)
+        (self.stage / (release.NAME + ".exe")).write_bytes(b"freezer fixture")
+        (self.root / "packaging").mkdir()
+        (self.root / "packaging/desktop-assets.txt").write_text(".env.example\n", "utf8")
+        (self.root / ".env.example").write_text("API_KEY=\n", "utf8")
+        self.plugin = self.root / "games/gta5/mod"
+        self.plugin.mkdir(parents=True)
+        for name in ("GTAVTelemetryServer.cs", "build_gtav_mod.ps1", "DEPLOYMENT.md"):
+            (self.plugin / name).write_text("reviewed source fixture", "utf8")
+        self.models = self.root / "verified-models"
+        self.models.mkdir()
+        locks = {}
+        for name in release.MODELS:
+            data = ("fixture model " + name).encode()
+            (self.models / name).write_bytes(data)
+            locks[name] = hashlib.sha256(data).hexdigest()
+        self.real_model_locks = release.MODELS.copy()
+        self.enterContext(patch.object(release, "MODELS", locks))
+
+    def sources(self):
+        return release.sources(self.root, stage=self.stage, voice_model_dir=self.models)
+
+    def build(self):
+        release.build(self.root, stage=self.stage, voice_model_dir=self.models)
+
+    def test_unique_stage_source_kit_and_model_directory_publish_without_orphans(self):
+        (self.plugin / "unknown.dll").write_bytes(b"unreviewed")
+        (self.plugin / "build-manifest.json").write_text("{}", "utf8")
+        output = self.root / "dist" / (release.NAME + "-release")
+        (output / "plugins/gta5/bin").mkdir(parents=True)
+        (output / "plugins/gta5/bin/GTAVTelemetryServer.dll").write_bytes(b"old")
+        private = self.root / "dist" / release.NAME / ".env"
+        private.parent.mkdir()
+        private.write_text("API_KEY=fixture-private-credential\n", "utf8")
+        self.build()
+        mapping = self.sources()
+        release.verify(output, mapping)
+        self.assertFalse(list(output.rglob("*.dll")))
+        self.assertFalse(list(output.rglob("build-manifest.json")))
+        self.assertEqual((output / "plugins/gta5/GTAVTelemetryServer.cs").read_bytes(),
+                         (self.plugin / "GTAVTelemetryServer.cs").read_bytes())
+        self.assertEqual((output / "data/runtime/voice/tokens.txt").read_bytes(),
+                         (self.models / "tokens.txt").read_bytes())
+        self.assertIn("fixture-private-credential", private.read_text("utf8"))
+
+    def test_dll_requires_matching_source_and_artifact_before_publication(self):
+        binary = self.plugin / "bin"
+        binary.mkdir()
+        dll = binary / "GTAVTelemetryServer.dll"
+        dll.write_bytes(b"reviewed fixture binary")
+        manifest = {"source_sha256": release.digest(self.plugin / "GTAVTelemetryServer.cs").hex(),
+                    "artifact_sha256": release.digest(dll).hex()}
+        (binary / "build-manifest.json").write_text(json.dumps(manifest), "utf8")
+        self.assertIn(Path("plugins/gta5/bin/GTAVTelemetryServer.dll"), self.sources())
+        for target in (dll, self.plugin / "GTAVTelemetryServer.cs"):
+            original = target.read_bytes()
+            target.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                self.sources()
+            target.write_bytes(original)
+
+    def test_failed_validation_preserves_previous_release(self):
+        output = self.root / "dist" / (release.NAME + "-release")
+        output.mkdir(parents=True)
+        sentinel = output / "previous.txt"
+        sentinel.write_bytes(b"last known good")
+        (self.root / ".env.example").write_text("API_KEY=forbidden\n", "utf8")
+        with self.assertRaisesRegex(ValueError, "Credential"):
+            self.build()
+        self.assertEqual(list(output.iterdir()), [sentinel])
+        self.assertEqual(sentinel.read_bytes(), b"last known good")
+
+    def test_failed_publish_restores_previous_release(self):
+        output = self.root / "dist" / (release.NAME + "-release")
+        output.mkdir(parents=True)
+        sentinel = output / "previous.txt"
+        sentinel.write_bytes(b"last known good")
+        rename = Path.rename
+
+        def failing_rename(path, target):
+            if path.name == "fresh":
+                raise OSError("injected publish failure")
+            return rename(path, target)
+
+        with patch.object(Path, "rename", failing_rename), self.assertRaisesRegex(OSError, "injected"):
+            self.build()
+        self.assertEqual(sentinel.read_bytes(), b"last known good")
+
+    def test_invalid_model_and_unreviewed_stage_file_are_rejected(self):
+        (self.stage / "private.json").write_bytes(b"private")
+        with self.assertRaisesRegex(ValueError, "Unexpected freezer output"):
+            self.sources()
+        (self.stage / "private.json").unlink()
+        (self.models / "tokens.txt").write_bytes(b"corrupt")
+        with self.assertRaisesRegex(ValueError, "Missing or changed ASR"):
+            self.sources()
+
+    def test_model_locks_and_all_formal_routes_are_in_public_asset_manifest(self):
+        locks = json.loads((ROOT / "packaging/voice-model.sha256.json").read_text("utf8"))
+        self.assertEqual(locks["sha256"], self.real_model_locks)
+        assets = (ROOT / "packaging/desktop-assets.txt").read_text("utf8").splitlines()
+        self.assertEqual(len(assets), len(set(assets)))
+        for name in ("curated_evasion_routes", "highest_hideout_alta_tunnel",
+                     "highest_hideout_carson_metro", "verified_gaode_evasion_routes"):
+            self.assertIn(f"games/gta5/knowledge/{name}.json", assets)
+        self.assertTrue(all((ROOT / name).is_file() for name in assets))
+
+
+class ProactivePersonaCacheTests(unittest.IsolatedAsyncioTestCase):
+    async def test_proactive_cache_is_persona_scoped_and_fallback_is_not_cached(self):
+        class Client:
+            calls = []
+            fallback = False
+
+            def tts_cache_namespace(self, persona):
+                return "edge-" + persona
+
+            async def synthesize(self, text, persona):
+                self.calls.append(persona)
+                tts_used_fallback.set(self.fallback)
+                yield b"abcd"
+
+        client = Client()
+        with tempfile.TemporaryDirectory(dir=TMP) as tmp, patch.object(voice, "CACHE_DIR", Path(tmp)):
+            for persona in ("warm_friend", "tactical_coach", "warm_friend"):
+                pipe = voice.SpeechPipeline(None, client, persona, {"tts_cache_hit": False}, cache_all=True)
+                await pipe._produce("正式路线主动播报。", asyncio.Queue(), True)
+                self.assertFalse(pipe.failed)
+            self.assertEqual(client.calls, ["warm_friend", "tactical_coach"])
+            self.assertTrue(pipe.metrics["tts_cache_hit"])
+            client.fallback = True
+            for _ in range(2):
+                pipe = voice.SpeechPipeline(None, client, "concise_wiki", {"tts_cache_hit": False}, cache_all=True)
+                await pipe._produce("正式路线主动播报。", asyncio.Queue(), True)
+                self.assertFalse(pipe.failed)
+                self.assertFalse(pipe.metrics["tts_cache_hit"])
+            self.assertEqual(client.calls[-2:], ["concise_wiki", "concise_wiki"])
+            self.assertEqual(len(list(Path(tmp).glob("*.pcm"))), 2)

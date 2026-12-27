@@ -25,7 +25,7 @@
       <nav class="nav-list" id="nav-list" aria-label="主导航">
         <button class="nav-item active" data-page="home">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
-          <span>首页与今日建议</span>
+          <span>首页</span>
         </button>
         <button class="nav-item" data-page="wiki">
           <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6M9 11h4"/></svg>
@@ -49,13 +49,11 @@
         <div class="active-card" id="sidebar-active-card">
           <div class="active-card-top">
             <span class="active-kicker" id="sidebar-active-kicker">当前选中</span>
-            <span class="active-hz" id="sidebar-hz">0.0 Hz</span>
           </div>
           <div class="active-game-name" id="sidebar-game-name">加载中…</div>
           <div class="active-shortcuts" id="sidebar-shortcuts">加载热键中…</div>
         </div>
         <div class="sidebar-foot-row">
-          <span class="port-hint" id="sidebar-port">127.0.0.1:17890</span>
           <button class="icon-btn" id="btn-theme-toggle" title="切换浅色/深色外观" aria-label="切换浅色/深色外观">
             <svg id="icon-theme" class="nav-icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           </button>
@@ -68,7 +66,7 @@
       <!-- Slim Top Header Bar -->
       <header class="topbar">
         <div class="topbar-left">
-          <h1 class="topbar-title" id="topbar-title">首页与今日建议</h1>
+          <h1 class="topbar-title" id="topbar-title">首页</h1>
           <span class="topbar-pill" id="topbar-hud-pill">HUD 同步中</span>
         </div>
 
@@ -116,21 +114,32 @@
                 <div class="hero-game-block" id="hero-game-block">
                   <div class="hero-game-title-row">
                     <h2 class="hero-game-title" id="home-game-title">—</h2>
-                    <span class="status-badge" id="home-game-badge">样例预览</span>
+                    <span class="status-badge" id="home-game-badge">离线模式</span>
                   </div>
                   <p class="hero-game-desc" id="home-game-desc">—</p>
                   <div class="live-status-strip" id="home-live-status" aria-label="实时游戏状态" hidden></div>
+                  <div class="fallback-banner" id="home-fallback-banner" hidden>
+                    <div class="fallback-banner-title">Mod 已断开，仍可看图或查询百科</div>
+                    <p class="fallback-banner-desc" id="home-fallback-desc"></p>
+                    <div class="fallback-banner-actions">
+                      <button type="button" class="btn small" id="btn-fallback-wiki">去随行百科</button>
+                      <button type="button" class="btn small primary" id="btn-fallback-agent">AI 排查</button>
+                    </div>
+                  </div>
                   <div class="hero-wiki-shortcuts" id="home-wiki-shortcuts" aria-label="快捷攻略入口" hidden></div>
                 </div>
 
                 <div class="hero-actions">
                   <button class="btn primary" id="btn-home-guide">
                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 3l1.8 4.8L18.5 9.6l-4.7 1.8L12 16.2l-1.8-4.8-4.7-1.8 4.7-1.8z"/></svg>
-                    <span id="lbl-btn-guide">试试看指引</span>
+                    <span id="lbl-btn-guide">获取指引</span>
                   </button>
                   <button class="btn" id="btn-home-compass">
                     <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
-                    <span id="lbl-btn-compass">打开收集罗盘</span>
+                    <span id="lbl-btn-compass">收集罗盘</span>
+                  </button>
+                  <button class="btn" id="btn-home-agent-setup" title="复制专属配置 Skill 与本机环境摘要给你的 AI Agent 自动安装配置">
+                    <span id="lbl-btn-agent">AI 帮装</span>
                   </button>
                 </div>
               </div>
@@ -153,15 +162,15 @@
                 <div class="diary-stats-row">
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-cards">0</span>
-                    <span class="mini-stat-lbl">攻略知识卡</span>
+                    <span class="mini-stat-lbl">攻略卡</span>
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-pois">0</span>
-                    <span class="mini-stat-lbl">静态点位库</span>
+                    <span class="mini-stat-lbl">收集点位</span>
                   </div>
                   <div class="mini-stat">
                     <span class="mini-stat-val" id="diary-collected">—</span>
-                    <span class="mini-stat-lbl">已确认收集</span>
+                    <span class="mini-stat-lbl" id="diary-collection-label">已确认收集</span>
                   </div>
                 </div>
 
@@ -185,9 +194,9 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">我的游戏库</h2>
-                <p class="section-sub">点击卡片立刻切换当前陪伴游戏与真实悬浮 HUD 主题；实机启动游戏后自动接管</p>
+                <p class="section-sub">选择游戏，同步切换悬浮窗主题</p>
               </div>
-              <span class="hint-kbd" id="home-hint-kbd">收起提示 · 显隐悬浮窗</span>
+              <span class="hint-kbd" id="home-hint-kbd">收起提示 · 开关常显</span>
             </div>
 
             <div class="games-grid" id="games-grid"></div>
@@ -197,10 +206,9 @@
               <div class="hud-preview-left">
                 <div class="card-head compact">
                   <div>
-                    <h3 id="hpv-heading">HUD 皮肤与三层交互预览</h3>
-                    <p class="section-sub" id="hpv-sub">基于当前游戏 ui_theme.json 实时渲染 · 离线点击体验语义色与渐进防剧透</p>
+                    <h3 id="hpv-heading">悬浮窗与分层指引</h3>
                   </div>
-                  <span class="meta-chip" id="hpv-source-chip">离线样例预览</span>
+                  <span class="meta-chip" id="hpv-source-chip">离线模式</span>
                 </div>
 
                 <div class="hpv-controls">
@@ -269,6 +277,10 @@
                 </div>
                 <form class="composer-box" id="wiki-form">
                   <input type="text" id="wiki-input" placeholder="不用进游戏也能直接问：输入玩法、任务或收集问题…" autocomplete="off" />
+                  <button type="button" id="wiki-mic" aria-pressed="false" title="按住鼠标或聚焦后按住空格，本地识别，松开后核对文字再发送">
+                    <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>
+                    <span aria-live="polite">按住说话</span>
+                  </button>
                   <button type="submit" class="send-btn" id="wiki-send-btn" aria-label="发送问题">
                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                   </button>
@@ -282,7 +294,7 @@
             <div class="page-intro-bar">
               <div>
                 <h2 class="section-title">定制你的专属引路人</h2>
-                <p class="section-sub">这里的性格、称呼与音色会真实注入桌面百科和游戏内实时语音对话</p>
+                <p class="section-sub">性格与音色同步应用于百科和语音对话</p>
               </div>
               <button class="btn primary" id="btn-save-persona">保存并立即生效</button>
             </div>
@@ -332,12 +344,19 @@
               <div class="card form-card">
                 <h3>语音播报与陪伴习惯</h3>
                 <div class="field">
-                  <label>选择音色</label>
-                  <div class="segmented full" id="voice-id-seg">
-                    <button type="button" class="seg-btn active" data-voice="stella">Stella 温暖女声</button>
-                    <button type="button" class="seg-btn" data-voice="tide">Tide 沉稳男声</button>
-                    <button type="button" class="seg-btn" data-voice="local">本地离线语音</button>
+                  <div class="field-label-row">
+                    <label>选择音色（支持 4 性格自动绑定）</label>
+                    <span class="meta-chip" id="voice-engine-chip">Edge 神经语音保底</span>
                   </div>
+                  <div class="voice-grid" id="voice-id-seg">
+                    <button type="button" class="seg-btn active" data-voice="auto">随性格自动</button>
+                    <button type="button" class="seg-btn" data-voice="warm_friend">小引 · 暖心</button>
+                    <button type="button" class="seg-btn" data-voice="tactical_coach">阿策 · 战术</button>
+                    <button type="button" class="seg-btn" data-voice="banter_buddy">乐乐 · 开黑</button>
+                    <button type="button" class="seg-btn" data-voice="concise_wiki">简简 · 百科</button>
+                    <button type="button" class="seg-btn" data-voice="local">本地离线</button>
+                  </div>
+                  <span class="field-help" id="voice-engine-note">4 类引路人分别对应豆包 2.0（灿灿 / 云舟 / Vivi / 小何）；未配豆包 Key 时自动用 Edge 神经语音保底。</span>
                 </div>
                 <div class="field">
                   <div class="field-label-row">
@@ -376,10 +395,11 @@
             <div class="page-intro-bar">
               <div>
                 <h2 class="section-title">创意工坊与游戏插件</h2>
-                <p class="section-sub">一套底座扩展多款单机游戏：管理本地已安装插件，浏览社区共创助手蓝图</p>
+                <p class="section-sub">管理本地插件，浏览社区创意</p>
               </div>
               <div class="btn-row">
-                <button class="btn" id="btn-import-plugin">导入插件包 (.zip)</button>
+                <input type="file" id="plugin-file-input" accept=".zip" hidden />
+                <button class="btn" id="btn-import-plugin">导入插件包 (.ylr.zip)</button>
                 <button class="btn primary" id="btn-submit-plugin">投稿我的助手</button>
               </div>
             </div>
@@ -423,7 +443,7 @@
                 <div class="card-head">
                   <div>
                     <h3>AI 模型服务商快捷预设</h3>
-                    <p class="section-sub">参考 Pudding 本地优先理念：配置仅保存在本机 <code>.env</code>，不配置也可正常使用本地 0ms 知识库</p>
+                    <p class="section-sub">配置仅保存在本机 <code>.env</code>，无需密钥即可使用本地知识库</p>
                   </div>
                   <span class="meta-chip" id="api-status-chip">检测中</span>
                 </div>
@@ -465,6 +485,121 @@
                   <button class="btn" id="btn-test-api">测试连接</button>
                   <button class="btn primary" id="btn-save-api">保存配置并热生效</button>
                   <span class="test-result" id="api-test-result"></span>
+                </div>
+              </div>
+
+              <div class="card form-card">
+                <div class="card-head">
+                  <div>
+                    <h3>语音合成（TTS）自由接入与音色定制</h3>
+                    <p class="section-sub">反应速度优先：默认直接复用上方 DeepSeek 高速流式语音（~0.9 秒）；也可自由接入豆包 2.0、硅基流动、OpenAI 或自建本地 TTS 并自定义 4 性格专属音色</p>
+                  </div>
+                  <span class="meta-chip" id="tts-status-chip">检测中</span>
+                </div>
+
+                <div class="preset-grid" id="tts-preset-grid"></div>
+
+                <div class="field">
+                  <label for="tts-provider">语音引擎模式</label>
+                  <select id="tts-provider">
+                    <option value="auto">自动（速度优先：已配付费接口 → DeepSeek ~0.9s → Edge 保底）</option>
+                    <option value="deepseek">DeepSeek 默认高速（复用上方 LLM 密钥，~0.9s）</option>
+                    <option value="doubao">豆包 Seed-TTS 2.0（火山引擎原生流式 · 4 音色）</option>
+                    <option value="openai_compat">OpenAI 兼容接口（百炼 / 硅基流动 / Fish / 自建本地）</option>
+                    <option value="edge">Edge 免费四音色（免 Key，约 2 秒）</option>
+                    <option value="local">仅 Windows 本地离线语音</option>
+                  </select>
+                </div>
+
+                <div id="tts-doubao-fields" hidden>
+                  <div class="two-col-inputs">
+                    <div class="field">
+                      <label for="tts-app-id">火山引擎 AppID（双凭证模式）</label>
+                      <input type="text" id="tts-app-id" placeholder="填入火山引擎豆包语音控制台 AppID" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                      <label for="tts-access-token">Access Token（留空保持原有密钥）</label>
+                      <div class="password-wrap">
+                        <input type="password" id="tts-access-token" placeholder="填入火山引擎 Access Token" autocomplete="off" />
+                        <button type="button" class="icon-btn" id="btn-toggle-tts-token" title="显示或隐藏 Token">
+                          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="two-col-inputs">
+                    <div class="field">
+                      <label for="tts-api-key">或新版单 Key（X-Api-Key，可选）</label>
+                      <div class="password-wrap">
+                        <input type="password" id="tts-api-key" placeholder="使用单 Key 鉴权可填此项，否则留空" autocomplete="off" />
+                        <button type="button" class="icon-btn" id="btn-toggle-tts-apikey" title="显示或隐藏 API Key">
+                          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="tts-resource-id">资源 ID（Resource ID）</label>
+                      <input type="text" id="tts-resource-id" placeholder="seed-tts-2.0" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="tts-endpoint">豆包接口地址（Endpoint）</label>
+                    <input type="text" id="tts-endpoint" placeholder="https://openspeech.bytedance.com/api/v3/tts/unidirectional" />
+                  </div>
+                </div>
+
+                <div id="tts-openai-fields" hidden>
+                  <div class="two-col-inputs">
+                    <div class="field">
+                      <label for="tts-openai-endpoint">兼容接口地址（/v1/audio/speech）</label>
+                      <input type="text" id="tts-openai-endpoint" placeholder="https://api.siliconflow.cn/v1/audio/speech" />
+                    </div>
+                    <div class="field">
+                      <label for="tts-openai-model">语音模型名（Model）</label>
+                      <input type="text" id="tts-openai-model" placeholder="FunAudioLLM/CosyVoice2-0.5B 或 tts-1" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="tts-openai-key">接口 API Key（本地 127.0.0.1 可留空）</label>
+                    <div class="password-wrap">
+                      <input type="password" id="tts-openai-key" placeholder="粘贴对应平台的 API Key（留空保持原密钥）" autocomplete="off" />
+                      <button type="button" class="icon-btn" id="btn-toggle-tts-openaikey" title="显示或隐藏 API Key">
+                        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="tts-custom-voices" hidden>
+                  <div class="field">
+                    <label>4 性格专属音色 ID 自定义（留空即使用所选平台推荐默认）</label>
+                  </div>
+                  <div class="two-col-inputs">
+                    <div class="field">
+                      <label for="tts-voice-warm">暖心老友 · 小引</label>
+                      <input type="text" id="tts-voice-warm" placeholder="默认：灿灿 2.0 / nova" />
+                    </div>
+                    <div class="field">
+                      <label for="tts-voice-tactical">冷静战术参谋 · 阿策</label>
+                      <input type="text" id="tts-voice-tactical" placeholder="默认：云舟 2.0 / onyx" />
+                    </div>
+                  </div>
+                  <div class="two-col-inputs">
+                    <div class="field">
+                      <label for="tts-voice-banter">幽默开黑搭子 · 乐乐</label>
+                      <input type="text" id="tts-voice-banter" placeholder="默认：Vivi 2.0 / shimmer" />
+                    </div>
+                    <div class="field">
+                      <label for="tts-voice-wiki">极简干货百科 · 简简</label>
+                      <input type="text" id="tts-voice-wiki" placeholder="默认：小何 2.0 / alloy" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="api-actions">
+                  <button class="btn" id="btn-test-tts">测试当前语音</button>
+                  <button class="btn primary" id="btn-save-tts">保存语音配置并热生效</button>
+                  <span class="test-result" id="tts-test-result"></span>
                 </div>
               </div>
             </div>
@@ -515,7 +650,10 @@
                   <h3>30 秒重新认识「引路人」</h3>
                   <p class="section-sub">随时可以重新体验初次启动的 3 步引导向导，挑选伙伴性格、配置模型并温习快捷键。</p>
                 </div>
-                <button class="btn primary" id="btn-replay-onboarding">重新打开 3 步引导向导</button>
+                <div class="btn-row">
+                  <button class="btn" id="btn-core-agent-setup">让我的 Agent 帮我装</button>
+                  <button class="btn primary" id="btn-replay-onboarding">重新打开 3 步引导向导</button>
+                </div>
               </div>
 
               <div class="tutorial-grid">

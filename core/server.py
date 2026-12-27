@@ -5,7 +5,6 @@ import time
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import re
 from typing import Any
 
 from aiohttp import WSMsgType, web
@@ -13,7 +12,13 @@ from jsonschema import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
 from core.runtime_paths import ROOT
-from core.adapter_base import GAMES_DIR, discover_manifests, discover_push_adapters
+from core.adapter_base import (
+    GAMES_DIR,
+    BaseGameAdapter,
+    discover_manifests,
+    discover_poll_adapters,
+    discover_push_adapters,
+)
 from core.discovery import DiscoveryRecorder
 from core.guide_agent import GuideContextChanged, LlmGuideAgent
 from core.interfaces import DEFAULT_PROGRESSIVE_QUESTION, GuideRequest, LocalAdvisory as FrameLocalAdvisory, guide_scope, safe_print
@@ -22,7 +27,7 @@ from core.llm_client import OpenAICompatibleLlmClient
 from core.models import HudHint, TelemetryFrame, load_telemetry_schema, validate_telemetry_dict
 from core.screen_capture import ScreenCaptureService
 from core.state_hub import StateHub
-from core.voice import voice_socket
+from core.voice import fresh_frame, voice_socket
 
 
 HUB_KEY = web.AppKey("hub", StateHub)
@@ -39,12 +44,17 @@ def create_app(
     guide_agent: LlmGuideAgent | None = None,
     screen_capture: ScreenCaptureService | None = None,
     discovery_dir: Path | None = None,
+    enable_poll_adapters: bool = False,
+    external_poll_games: tuple[str, ...] = (),
 ) -> web.Application:
-    app = web.Application()
+    app = web.Application(client_max_size=2 * 1024 * 1024)
     state_hub = hub or StateHub()
     resolved_games_dir = games_dir or GAMES_DIR
     knowledge_engine = FileKnowledgeEngine(games_dir=resolved_games_dir)
     push_adapters = discover_push_adapters(resolved_games_dir)
+    poll_adapters = discover_poll_adapters(resolved_games_dir) if enable_poll_adapters else {}
+    for gid in external_poll_games:
+        poll_adapters.pop(gid, None)
     if screen_capture is None or guide_agent is None:
         llm_client = OpenAICompatibleLlmClient()
         screen_service = screen_capture or ScreenCaptureService(
@@ -96,6 +106,8 @@ def create_app(
         return web.json_response(
             {
                 **state_hub.health_snapshot(),
+                "poll_games": sorted(poll_adapters),
+                "external_poll_games": sorted(external_poll_games),
                 "uptime_sec": int(time.monotonic() - started),
             }
         )
@@ -173,6 +185,8 @@ def create_app(
         try:
             raw_text = await request.text()
             payload = json.loads(raw_text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+        except web.HTTPException:
+            raise
         except (ValueError, UnicodeError):
             payload = None
             for adapter in push_adapters.values():
@@ -240,6 +254,8 @@ def create_app(
     async def handle_post_hud_hint(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         try:
@@ -265,6 +281,8 @@ def create_app(
     async def handle_guide_query(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         if not isinstance(payload, dict):
@@ -290,6 +308,8 @@ def create_app(
     async def handle_guide(request: web.Request, *, progressive: bool = False) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         if not isinstance(payload, dict):
@@ -337,11 +357,16 @@ def create_app(
         if not progressive and payload.get("source") == "desktop_wiki":
             from core.wiki import ask_wiki, library
 
-            if guide_req.game_id not in discover_manifests(resolved_games_dir):
+            catalog = discover_manifests(resolved_games_dir)
+            if guide_req.game_id not in catalog:
                 return web.json_response({"error": "invalid_wiki_context"}, status=400)
+            game_folder = Path(catalog[guide_req.game_id]["path"])
             spoiler_free = payload.get("spoiler_free", True) is not False
             chapter = payload.get("chapter")
-            stages = library(resolved_games_dir / guide_req.game_id)[2]
+            stages = library(game_folder)[2]
+            if spoiler_free and (not fresh_frame(state_hub, guide_req.game_id)
+                                 or (frame.source and frame.source.adapter == "demo_replay")):
+                frame = None
             live_stage = frame.region.chapter if frame and frame.region else None
             if isinstance(live_stage, str) and live_stage.isdecimal():
                 live_stage = int(live_stage)
@@ -349,7 +374,7 @@ def create_app(
                 chapter = live_stage if type(live_stage) is int else stages[0]
             if type(chapter) is not int:
                 return web.json_response({"error": "invalid_wiki_context"}, status=400)
-            if spoiler_free and frame and not (frame.source and frame.source.adapter == "demo_replay"):
+            if spoiler_free:
                 ceiling = live_stage if type(live_stage) is int else stages[0]
                 chapter = min(chapter, ceiling)
             exclude_questions = payload.get("exclude_questions")
@@ -359,7 +384,7 @@ def create_app(
                 result = tier = await ask_wiki(
                     agent,
                     guide_req,
-                    resolved_games_dir / guide_req.game_id,
+                    game_folder,
                     chapter,
                     local_only=payload.get("local_only") is True,
                     spoiler_free=spoiler_free,
@@ -430,6 +455,8 @@ def create_app(
     async def handle_guide_log(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception as exc:
             return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
         if not isinstance(payload, dict):
@@ -462,6 +489,8 @@ def create_app(
     async def handle_guide_reset(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception:
             payload = {}
         if not isinstance(payload, dict):
@@ -473,6 +502,8 @@ def create_app(
     async def handle_screen_capture(request: web.Request) -> web.Response:
         try:
             payload = await request.json()
+        except web.HTTPException:
+            raise
         except Exception:
             payload = {}
         if not isinstance(payload, dict):
@@ -563,6 +594,56 @@ def create_app(
         games_dir=resolved_games_dir,
         started_mono=started,
     )
+
+    if poll_adapters:
+        poll_tasks: list[asyncio.Task[None]] = []
+
+        async def _poll_adapter_loop(game_id: str, adapter: BaseGameAdapter, interval: float) -> None:
+            last_sent: dict[str, Any] | None = None
+            next_error_log = 0.0
+            while True:
+                try:
+                    raw = await asyncio.to_thread(adapter.poll_raw)
+                    if raw is not None and raw != last_sent:
+                        frame = adapter.transform(raw)
+                        if frame.game_id != game_id:
+                            raise ValueError(f"Poll adapter returned telemetry for unexpected game '{frame.game_id}'")
+                        advisory = adapter.build_local_advisory(frame)
+                        if advisory is not None:
+                            frame.extensions = {
+                                **(frame.extensions or {}),
+                                "local_advisory": advisory.model_dump(exclude_none=True),
+                            }
+                        validated = validate_telemetry_dict(frame.model_dump(mode="json"))
+                        await _ingest(validated)
+                        last_sent = raw
+                except asyncio.CancelledError:
+                    raise
+                except (json.JSONDecodeError, FileNotFoundError):
+                    pass
+                except Exception as exc:
+                    now_mono = time.monotonic()
+                    if now_mono >= next_error_log:
+                        safe_print(f"[poll:{game_id}] error: {str(exc)[:300]}", flush=True)
+                        next_error_log = now_mono + 10.0
+                await asyncio.sleep(interval)
+
+        async def _start_poll_adapters(_app: web.Application) -> None:
+            for gid, (adapter, interval) in poll_adapters.items():
+                poll_tasks.append(
+                    asyncio.create_task(_poll_adapter_loop(gid, adapter, interval), name=f"poll:{gid}")
+                )
+
+        async def _stop_poll_adapters(_app: web.Application) -> None:
+            for task in poll_tasks:
+                task.cancel()
+            if poll_tasks:
+                await asyncio.gather(*poll_tasks, return_exceptions=True)
+            poll_tasks.clear()
+
+        app.on_startup.append(_start_poll_adapters)
+        app.on_cleanup.append(_stop_poll_adapters)
+
     return app
 
 
@@ -582,8 +663,14 @@ def main() -> None:
         action="store_true",
         help="Disable telemetry discovery recording",
     )
+    parser.add_argument("--external-poll-game", action="append", default=[],
+                        help="Delegate this game's polling to a dedicated bridge")
     args = parser.parse_args()
-    app = create_app(discovery_dir=None if args.no_discovery else args.discovery_dir)
+    app = create_app(
+        discovery_dir=None if args.no_discovery else args.discovery_dir,
+        enable_poll_adapters=True,
+        external_poll_games=tuple(args.external_poll_game),
+    )
     web.run_app(app, host=args.host, port=args.port)
 
 

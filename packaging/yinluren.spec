@@ -14,21 +14,24 @@ if (plugin_root / "bin/GTAVTelemetryServer.dll").is_file():
     plugin_files += ["bin/GTAVTelemetryServer.dll", "bin/build-manifest.json"]
 plugin_data = [(str(plugin_root / name), str(Path("plugins/gta5") / Path(name).parent))
                for name in plugin_files]
-game_data = [(str(p), str(p.relative_to(root).parent))
-             for tree in (root / "games", root / "schemas")
-             for p in sorted(tree.rglob("*"))
-             if p.is_file() and p.suffix in {".py", ".json", ".lua", ".md"}]
+game_data = [(str(root / line), str(Path(line).parent))
+             for line in (root / "packaging/desktop-assets.txt").read_text(encoding="utf-8").splitlines()
+             if Path(line).parts[0] in {"games", "schemas", "skills"}]
+
 a = Analysis(
     [str(root / "packaging/desktop_entry.py")],
     pathex=[str(root)],
-    binaries=collect_dynamic_libs("sherpa_onnx") + collect_dynamic_libs("webview"),
-    datas=collect_data_files("webview") + game_data + plugin_data,
+    binaries=collect_dynamic_libs("sherpa_onnx") + collect_dynamic_libs("webview") + collect_dynamic_libs("miniaudio"),
+    datas=collect_data_files("webview") + collect_data_files("certifi") + game_data + plugin_data,
     hiddenimports=(
         collect_submodules("sherpa_onnx")
         + collect_submodules("webview")
+        + collect_submodules("edge_tts")
+        + collect_submodules("miniaudio")
         + [
             "comtypes.client",
             "bs4",
+            "certifi",
             "core.advisory",
             "core.guide_search",
             "core.desktop_api",
@@ -36,6 +39,8 @@ a = Analysis(
             "core.process_watch",
             "core.waypoint_picker",
             "core.wiki",
+            "core.voice_tts",
+            "core.plugin_packs",
             "pythonnet",
             "clr_loader",
         ]

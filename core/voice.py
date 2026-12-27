@@ -22,11 +22,20 @@ from core.state_hub import StateHub
 
 RUNTIME = ROOT / "data" / "runtime"
 SETTINGS = RUNTIME / "voice.json"
-VoiceId = Literal["stella", "tide", "local"]
+VoiceId = Literal[
+    "auto",
+    "warm_friend",
+    "tactical_coach",
+    "banter_buddy",
+    "concise_wiki",
+    "stella",
+    "tide",
+    "local",
+]
 
 
 class VoiceSettings(BaseModel):
-    voice_id: VoiceId = "stella"
+    voice_id: VoiceId = "auto"
     duck_percent: int = Field(default=35, ge=0, le=100)
     auto_screen: bool = True
     reminders: bool = False
@@ -47,7 +56,7 @@ class VoiceTurn(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     game_id: str = Field(pattern=r"^[a-z0-9_-]+$", max_length=100)
     question: str = Field(min_length=1, max_length=512)
-    voice_id: VoiceId = "stella"
+    voice_id: VoiceId = "auto"
     auto_screen: bool = False
     reminder: bool = False
     speak_text: str | None = Field(default=None, max_length=160)
@@ -198,9 +207,13 @@ class SpeechPipeline:
 
     async def _produce(self, text, chunks, first):
         start = time.monotonic()
-        path = CACHE_DIR / f"{self.voice}-{sha256(text.encode()).hexdigest()}.pcm"
-        cacheable = self.cache_all or text in STATIC
+        from core.llm_client import tts_used_fallback
         try:
+            tts_used_fallback.set(False)
+            ns_fn = getattr(self.client, "tts_cache_namespace", None)
+            cache_ns = ns_fn(self.voice) if callable(ns_fn) else self.voice
+            path = CACHE_DIR / f"{cache_ns}-{sha256(text.encode()).hexdigest()}.pcm"
+            cacheable = self.cache_all or text in STATIC
             cached = await asyncio.to_thread(_read_pcm, path) if cacheable else None
             self.metrics["tts_cache_hit"] |= bool(cached)
             if cached:
@@ -223,7 +236,7 @@ class SpeechPipeline:
                         await chunks.put(chunk)
                 if not size or size % 2:
                     raise ValueError("invalid PCM length")
-                if cacheable and size <= MAX_PCM:
+                if cacheable and size <= MAX_PCM and not tts_used_fallback.get():
                     await asyncio.to_thread(_store_pcm, path, pcm)
         except Exception as exc:
             self.metrics["tts_error"] = type(exc).__name__

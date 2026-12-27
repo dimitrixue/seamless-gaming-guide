@@ -11,3 +11,5 @@ sherpa-onnx>=1.12,<2
 PyAudio>=0.2.14,<1
 pycaw>=20240210; sys_platform == "win32"
 comtypes>=1.2,<2; sys_platform == "win32"
+edge-tts>=7.0,<8
+miniaudio>=1.60,<2

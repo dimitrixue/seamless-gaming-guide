@@ -9,6 +9,8 @@ from typing import Any, Literal
 
 import aiohttp
 from dotenv import dotenv_values
+from contextvars import ContextVar
+from hashlib import sha256
 from urllib.parse import urlsplit
 from core.companion_config import atomic_text
 from pydantic import BaseModel, ConfigDict
@@ -35,6 +37,10 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     if not isinstance(parsed, dict):
         raise ValueError("Extracted JSON root must be an object")
     return parsed
+
+
+# Each SpeechPipeline producer runs in its own task, even for simultaneous sentences.
+tts_used_fallback = ContextVar("tts_used_fallback", default=False)
 
 
 class LlmClientError(RuntimeError):
@@ -202,10 +208,20 @@ async def test_connection(config):
 class OpenAICompatibleLlmClient:
     """Async OpenAI-compatible chat/vision client backed by aiohttp."""
 
-    def __init__(self, config: LlmConfig | None = None) -> None:
+    def __init__(self, config: LlmConfig | None = None, tts_config: Any | None = None) -> None:
+        from core.voice_tts import TtsConfig, load_tts_config
+
         self._follow_env = config is None
-        self._config = config or load_llm_config()
+        self._follow_tts_env = config is None and tts_config is None
         self._stamp = self._mtime()
+        self._config = config or load_llm_config()
+        if tts_config is not None:
+            self._tts_config = tts_config
+        elif self._follow_tts_env:
+            self._tts_config = load_tts_config()
+        else:
+            # An explicit chat endpoint alone is not an opt-in to its speech API.
+            self._tts_config = TtsConfig(provider="auto")
 
         self._session: aiohttp.ClientSession | None = None
 
@@ -216,19 +232,38 @@ class OpenAICompatibleLlmClient:
         except OSError:
             return None
 
+    def _reload_env_if_needed(self) -> None:
+        if not (self._follow_env or self._follow_tts_env):
+            return
+        stamp = self._mtime()
+        if stamp != self._stamp:
+            if self._follow_env:
+                self._config = load_llm_config()
+            if self._follow_tts_env:
+                from core.voice_tts import load_tts_config
+
+                self._tts_config = load_tts_config()
+            self._stamp = stamp
+
     @property
     def config(self):
-        if self._follow_env:
-            stamp = self._mtime()
-            if stamp != self._stamp:
-                self._config = load_llm_config()
-                self._stamp = stamp
+        self._reload_env_if_needed()
         return self._config
 
     @config.setter
     def config(self, value):
         self._follow_env = False
         self._config = value
+
+    @property
+    def tts_config(self):
+        self._reload_env_if_needed()
+        return self._tts_config
+
+    @tts_config.setter
+    def tts_config(self, value):
+        self._follow_tts_env = False
+        self._tts_config = value
 
     def _http(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
@@ -255,37 +290,126 @@ class OpenAICompatibleLlmClient:
             "::1",
         )
 
-    async def synthesize(self, text: str, voice_id: str):
-        """Fall back only before first audio, never repeat partial speech."""
+    def tts_cache_namespace(self, voice_id: str, persona_id: str | None = None) -> str:
+        from core.voice_tts import active_tts_engine_info, can_auto_deepseek, resolve_voice_profile
+
+        if voice_id == "local":
+            return "local"
+        tcfg = self.tts_config
+        engine = active_tts_engine_info(tcfg, has_llm_key=can_auto_deepseek(self.config))["active_engine"]
+        eff, _ = resolve_voice_profile(voice_id, persona_id=persona_id)
+        identity = (engine, eff, voice_id, tcfg.custom_voice_for(eff), tcfg.openai_endpoint,
+                    tcfg.openai_model, tcfg.doubao_endpoint, tcfg.doubao_resource_id, self.config.base_url)
+        return f"{engine}-{sha256(repr(identity).encode()).hexdigest()[:24]}"
+
+    async def synthesize(self, text: str, voice_id: str, *, persona_id: str | None = None):
+        """Speed-first streaming 24 kHz PCM synthesis.
+
+        Priority in auto mode:
+        1. Configured custom/paid TTS (Doubao 2.0 or OpenAI-compatible)
+        2. DeepSeek fast streaming /v1/tools/tts (~0.9s) on DeepSeek hosts or explicit opt-in
+        3. Edge-TTS 4-persona fallback (zero-key, avoids mechanical SAPI)
+        4. Windows SAPI local offline voice (last resort)
+
+        Fall back only before first audio byte, never repeat partial speech.
+        """
         import sys
         from contextlib import aclosing
-        from core.voice_tts import synthesize_local
+        from core.voice_tts import (
+            TtsProviderError,
+            can_auto_deepseek,
+            resolve_voice_profile,
+            synthesize_doubao,
+            synthesize_edge,
+            synthesize_local,
+            synthesize_openai_compat,
+        )
 
+        tcfg = self.tts_config
+        _, profile = resolve_voice_profile(voice_id, persona_id=persona_id)
+
+        backends: list[str] = []
+        if voice_id == "local" or tcfg.provider == "local":
+            backends = ["local"]
+        elif tcfg.provider == "legacy":
+            backends = ["legacy", "local"]
+        elif tcfg.provider == "deepseek":
+            if self.config.api_key:
+                backends.append("legacy")
+            backends.extend(["edge", "local"])
+        elif tcfg.provider == "edge":
+            backends = ["edge", "local"]
+        elif tcfg.provider == "doubao":
+            if tcfg.doubao_configured:
+                backends.append("doubao")
+            if can_auto_deepseek(self.config):
+                backends.append("legacy")
+            backends.extend(["edge", "local"])
+        elif tcfg.provider == "openai_compat":
+            if tcfg.openai_configured:
+                backends.append("openai_compat")
+            if can_auto_deepseek(self.config):
+                backends.append("legacy")
+            backends.extend(["edge", "local"])
+        else:
+            # provider == "auto": Paid custom TTS -> DeepSeek fast (~0.9s) -> Edge -> SAPI
+            if tcfg.doubao_configured:
+                backends.append("doubao")
+            elif tcfg.openai_configured:
+                backends.append("openai_compat")
+            if can_auto_deepseek(self.config):
+                backends.append("legacy")
+            backends.extend(["edge", "local"])
+
+        tts_used_fallback.set(False)
         started = False
-        try:
-            async with aclosing(self._cloud_pcm(text, voice_id)) as stream:
-                async for chunk in stream:
-                    if chunk:
-                        started = True
-                        yield chunk
-            if started:
-                return
-            raise LlmClientError("empty_audio")
-        except (LlmClientError, aiohttp.ClientError, TimeoutError, OSError):
-            if started or sys.platform != "win32":
-                raise
-        async with aclosing(synthesize_local(text)) as stream:
-            async for chunk in stream:
-                yield chunk
+        last_exc: Exception | None = None
+        for backend in backends:
+            if backend == "local" and sys.platform != "win32":
+                continue
+            try:
+                if backend == "doubao":
+                    gen = synthesize_doubao(self._http(), tcfg, text, profile)
+                elif backend == "openai_compat":
+                    gen = synthesize_openai_compat(self._http(), tcfg, text, profile)
+                elif backend == "edge":
+                    gen = synthesize_edge(text, profile)
+                elif backend == "legacy":
+                    ds_voice = voice_id if voice_id in ("stella", "tide") else profile.deepseek_voice
+                    gen = self._cloud_pcm(text, ds_voice)
+                else:
+                    gen = synthesize_local(text)
+                async with aclosing(gen) as stream:
+                    async for chunk in stream:
+                        if chunk:
+                            tts_used_fallback.set(backend != backends[0])
+                            started = True
+                            yield chunk
+                if started:
+                    return
+                last_exc = LlmClientError("empty_audio")
+            except (LlmClientError, TtsProviderError, aiohttp.ClientError, TimeoutError, OSError) as exc:
+                if started:
+                    raise
+                last_exc = exc
+                continue
+        if last_exc is not None:
+            raise last_exc
+        raise LlmClientError("empty_audio")
 
     async def _cloud_pcm(self, text: str, voice_id: str):
         """Stream mono 24 kHz signed 16-bit PCM. Never play an API error body."""
         cfg = self.config
         if not cfg.api_key or voice_id == "local":
             raise LlmClientError("tts_not_configured")
+        legacy_voice = (
+            voice_id
+            if voice_id in ("stella", "tide")
+            else ("tide" if voice_id == "tactical_coach" else "stella")
+        )
         base = cfg.base_url.rstrip("/").removesuffix("/v1")
         headers = {"Authorization": f"Bearer {cfg.api_key}"}
-        payload = {"text": text, "voice_id": voice_id, "format": "pcm"}
+        payload = {"text": text, "voice_id": legacy_voice, "format": "pcm"}
         timeout = aiohttp.ClientTimeout(total=None, connect=10, sock_read=25)
         async with self._http().post(
             f"{base}/v1/tools/tts",

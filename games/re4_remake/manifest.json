@@ -2,7 +2,12 @@
   "game_id": "re4_remake",
   "display_name": "生化危机 4 重制版 (Resident Evil 4 Remake)",
   "desktop": {
+    "cover_focus": 12,
     "integration": "Lua · REFramework",
+    "collection_counters": [
+      {"label": "蓝色徽章", "extension": "collectibles", "done": "blue_coins_destroyed", "total": "blue_coins_total"},
+      {"label": "发条人偶", "extension": "collectibles", "done": "castellans_destroyed", "total": "castellans_total"}
+    ],
     "questions": [
       "村庄广场电锯人怎么打最稳？",
       "第一章有哪些容易漏掉的珍宝？",
@@ -20,6 +25,8 @@
   },
   "engine": "RE Engine",
   "adapter_type": "reframework_lua_bridge",
+  "poll_adapter": "Re4RemakeAdapter",
+  "poll_interval_sec": 0.25,
   "transport": "file_bridge -> http_push",
   "status": "active_reference",
   "coord_system": {

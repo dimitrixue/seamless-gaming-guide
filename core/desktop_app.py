@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import ctypes
 import json
 import os
@@ -104,16 +105,18 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
         include_in_capture=args.include_in_capture,
     )
 
-    ordered_ids = sorted(
-        controller._games_catalog,
-        key=lambda g: (
-            (controller._games_catalog[g].get("manifest") or {})
-            .get("desktop", {})
-            .get("order", 99),
-            g,
-        ),
-    )
+    def tour_ids():
+        return sorted(
+            controller._games_catalog,
+            key=lambda g: (
+                (controller._games_catalog[g].get("manifest") or {})
+                .get("desktop", {})
+                .get("order", 99),
+                g,
+            ),
+        )
 
+    ordered_ids = tour_ids()
     tour_timer = QTimer()
     tour_timer.setInterval(4000)
 
@@ -172,10 +175,13 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
             "last_voice_metrics": dict(controller.last_voice_metrics),
         }
 
-    pushing = {"in_flight": False}
+    pushing = {"in_flight": False, "pending": False}
 
     def push_state() -> None:
         if pushing["in_flight"]:
+            if not pushing["pending"]:
+                pushing["pending"] = True
+                QTimer.singleShot(100, retry_push)
             return
         payload = snapshot_state()
         pushing["in_flight"] = True
@@ -191,6 +197,10 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
                 pushing["in_flight"] = False
 
         threading.Thread(target=_send, daemon=True).start()
+
+    def retry_push():
+        pushing["pending"] = False
+        push_state()
 
     def on_command(cmd: dict) -> None:
         action = str(cmd.get("action") or "")
@@ -224,6 +234,9 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
             controller._clear_bundle()
             controller._voice_settings = VoiceSettings.load()
             controller._setup_tray()
+        elif action == "reload_catalog":
+            controller.reload_catalog(cmd.get("game_id"))
+            ordered_ids[:] = tour_ids()
         elif action == "shutdown":
             tour_timer.stop()
             controller.shutdown()
@@ -231,6 +244,13 @@ def _run_hud_worker(args: argparse.Namespace) -> int:
         push_state()
 
     controller.desktop_command_received.connect(on_command)
+
+    def on_turn_state(_turn, kind, _value):
+        if kind in ("opening", "playing", "done"):
+            push_state()
+
+    controller.turn_event.connect(on_turn_state)
+    controller.always_on_changed.connect(lambda _v: push_state())
 
     # Stop auto-tour automatically when real live telemetry arrives.
     def on_live_telemetry(payload: dict) -> None:
@@ -404,6 +424,7 @@ def _acquire_single_instance_lock() -> object | None:
 
         fh = open(lock_path, "a+")
         try:
+            fh.seek(0)
             msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
             return fh
         except OSError:
@@ -427,6 +448,18 @@ def _release_lock(fh) -> None:
         fh.close()
     except OSError:
         pass
+
+
+def _stop_hud_worker(proc) -> None:
+    # The gateway must still be serving the command and stream during shutdown.
+    if proc.poll() is not None:
+        return
+    _post_json(f"{URL}/api/v1/desktop/command", {"action": "shutdown"}, timeout=1.0)
+    try:
+        proc.wait(timeout=3.0)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+        proc.wait(timeout=2.0)
 
 
 def main(argv=None) -> int:
@@ -480,8 +513,10 @@ def main(argv=None) -> int:
     hud_proc: subprocess.Popen | None = None
 
     try:
-        with gateway():
+        with gateway(), ExitStack() as cleanup:
             hud_proc = _spawn_hud_worker(args)
+            if hud_proc is not None:
+                cleanup.callback(_stop_hud_worker, hud_proc)
 
             if args.smoke_test:
                 deadline = time.monotonic() + 15.0
@@ -545,14 +580,6 @@ def main(argv=None) -> int:
                 )
                 return _launch_edge_app_fallback(app_url)
     finally:
-        if hud_proc is not None and hud_proc.poll() is None:
-            _post_json(
-                f"{URL}/api/v1/desktop/command", {"action": "shutdown"}, timeout=1.0
-            )
-            try:
-                hud_proc.wait(timeout=3.0)
-            except subprocess.TimeoutExpired:
-                hud_proc.terminate()
         _release_lock(lock)
 
 

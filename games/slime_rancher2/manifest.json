@@ -97,6 +97,16 @@
   "notes": "Plugin 0.5.1 writes read-only snapshots using background atomic file IPC. SlimeRancher2Adapter.transform forwards standard v1.0 frames to the shared 17890 gateway and PyQt6 HUD. Native pod states, shallow summaries and hashed save identity are supported; progression is only the minimum knowledge stage proven by the observed region. Unverified scene IDs and coordinates remain unavailable.",
   "desktop": {
     "integration": "C# · MelonLoader",
+    "question_stages": {
+      "灰烬山谷高处的藏宝球怎么飞上去？": 2,
+      "辐光矿和丝滑沙去哪片区采最快？": 2,
+      "月露花蜜为什么白天找不到，怎么高效刷？": 2,
+      "水坑史莱姆和火焰史莱姆怎么养不用天天喂？": 2,
+      "粉雪崖的极光桥什么时候出现，太阳树液在哪采？": 3,
+      "剑齿史莱姆老是暴走跳出围栏怎么解决？": 3,
+      "灰色迷宫的两个入口怎么用光束打开？": 4,
+      "花粉、龙卷风和雷暴天气会刷哪些稀有史莱姆和素材？": 2
+    },
     "questions": [
       "灰烬山谷高处的藏宝球怎么飞上去？",
       "出门前怎么整理温室和背包？",
@@ -105,7 +115,15 @@
       "喷气背包和能量上限先升级哪个？",
       "晶体市场什么时候卖收益最高？",
       "怎么快速找到并喂饱巨型戈多？",
-      "辐光矿和丝滑沙去哪片区采最快？"
+      "辐光矿和丝滑沙去哪片区采最快？",
+      "牧场里突然刷出焦油怪怎么防和怎么清？",
+      "矿石和果冻石吸不动是不是缺了什么升级？",
+      "月露花蜜为什么白天找不到，怎么高效刷？",
+      "水坑史莱姆和火焰史莱姆怎么养不用天天喂？",
+      "粉雪崖的极光桥什么时候出现，太阳树液在哪采？",
+      "剑齿史莱姆老是暴走跳出围栏怎么解决？",
+      "灰色迷宫的两个入口怎么用光束打开？",
+      "花粉、龙卷风和雷暴天气会刷哪些稀有史莱姆和素材？"
     ],
     "title": "史莱姆农场 2",
     "description": "一起巡查温室，整理采集物资。",

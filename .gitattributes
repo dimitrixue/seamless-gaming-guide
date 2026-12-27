@@ -1,0 +1,6 @@
+*.py text eol=lf
+*.js text eol=lf
+*.ps1 text eol=crlf
+.env.example text eol=lf
+# Existing plugin configs are stored with CRLF in the index.
+games/*/knowledge/config.json whitespace=cr-at-eol

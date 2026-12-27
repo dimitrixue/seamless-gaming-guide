@@ -1,7 +1,11 @@
 [CmdletBinding()]
-param([string]$PythonInterpreter, [string]$VoiceModelDirectory, [string]$Shvdn3Reference, [switch]$ValidateOnly, [string]$PluginOutputDirectory)
+param([string]$PythonInterpreter, [string]$VoiceModelDirectory, [string]$Shvdn3Reference, [switch]$ValidateOnly, [string]$PluginOutputDirectory, [switch]$CleanRelease)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
+$name = [string]([char]0x5f15) + [char]0x8def + [char]0x4eba
+if (Test-Path -LiteralPath "dist\$name\.env") {
+    Write-Warning "DO NOT DISTRIBUTE dist\$name - private .env exists! Use -CleanRelease."
+}
 if (!$VoiceModelDirectory) { $VoiceModelDirectory = Join-Path $PWD 'data/runtime/voice' }
 function Test-VoiceModel([string]$Directory) {
     $lock = Get-Content -Raw -Encoding UTF8 -LiteralPath 'packaging/voice-model.sha256.json' | ConvertFrom-Json
@@ -83,12 +87,12 @@ if (!(Test-Path -LiteralPath $py)) {
     & $PythonInterpreter -m venv --without-pip build/desktop-env
     if ($LASTEXITCODE) { throw 'Build environment creation failed.' }
 }
-if (!(Test-Path '.\build\desktop-env\Lib\site-packages\PyInstaller') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\jsonschema') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\webview')) {
+if (!(Test-Path '.\build\desktop-env\Lib\site-packages\PyInstaller') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\jsonschema') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\webview') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\edge_tts') -or !(Test-Path '.\build\desktop-env\Lib\site-packages\miniaudio.py')) {
     & $PythonInterpreter -m pip --python $py install -r requirements.txt pyinstaller 'PyQt6==6.9.1' 'PyQt6-Qt6==6.9.1'
     if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
 }
 $env:PYINSTALLER_CONFIG_DIR = "$PWD\build\cache"
-& $py -c 'from PyQt6.QtWidgets import QApplication; import webview'
+& $py -c 'from PyQt6.QtWidgets import QApplication; import webview, edge_tts, miniaudio'
 if ($LASTEXITCODE) { throw 'Qt or pywebview runtime unavailable.' }
 if (!(Test-Path 'assets\yinluren.ico')) {
     & $py tools/make_desktop_icon.py
@@ -98,23 +102,27 @@ if (!(Test-Path 'assets\yinluren.ico')) {
 $stage = Join-Path 'build' ('stage-' + (Get-Date -Format 'yyyyMMdd-HHmmss-ffff'))
 & $py -m PyInstaller --noconfirm --distpath $stage packaging/yinluren.spec
 if ($LASTEXITCODE) { throw 'PyInstaller failed.' }
+if ($CleanRelease) {
+    & $py -X utf8 tools/desktop_release.py --stage "$stage\$name" --voice-model-directory $VoiceModelDirectory
+    if ($LASTEXITCODE) { throw 'Clean release failed.' }
+    Get-Item "dist\$name-release\$name.exe"
+    return
+}
 $name = [string]([char]0x5f15) + [char]0x8def + [char]0x4eba
 $out = "dist\$name"
 New-Item -ItemType Directory -Force "$out\data\runtime\voice","$out\assets","$out\web_ui","$out\plugins\gta5" | Out-Null
 Copy-Item "$stage\$name\*" $out -Recurse -Force
-foreach ($tree in 'games','schemas') {
-    Get-ChildItem $tree -File -Recurse | Where-Object { $_.Extension -in '.json','.py','.lua','.md' } | ForEach-Object {
-        $path = Join-Path $out (Resolve-Path $_.FullName -Relative)
-        New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
-        Copy-Item -LiteralPath $_.FullName -Destination $path -Force
-    }
+# Copy only reviewed public assets; keep private settings and logs in the development output.
+foreach ($relative in (Get-Content -Encoding UTF8 -LiteralPath 'packaging/desktop-assets.txt')) {
+    $path = Join-Path $out $relative
+    New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
+    Copy-Item -LiteralPath $relative -Destination $path -Force
 }
 Copy-GtaPluginKit "$out\plugins\gta5"
 if (Test-Path -LiteralPath "$out\_internal\plugins\gta5") {
     # PyInstaller's bundled copy must not retain a DLL from a previous dist merge either.
     Copy-GtaPluginKit "$out\_internal\plugins\gta5"
 }
-Copy-Item 'web_ui\*' "$out\web_ui" -Recurse -Force
 Copy-Item .env.example $out -Force
 Copy-Item assets/community.json,assets/yinluren.ico "$out\assets" -Force
 foreach ($file in 'encoder.int8.onnx','decoder.onnx','joiner.int8.onnx','tokens.txt') {

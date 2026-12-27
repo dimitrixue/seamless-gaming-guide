@@ -266,5 +266,1493 @@
     },
     "source_ref": "https://sr2interactivemap.com/",
     "verification": "互动地图社区攻略核对 · 尚无原生坐标"
+  },
+  {
+    "card_id": "sr2-ext-ch1-tarr-prevention",
+    "card_type": "hazard",
+    "chapter": 1,
+    "title": "防焦油史莱姆与安全杂交铁律",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "焦油",
+      "Tarr",
+      "杂交",
+      "防炸圈",
+      "大型史莱姆"
+    ],
+    "hints": {
+      "direction": "杂交史莱姆只能融合两种基因，绝不能让它再吃到第三种结晶。",
+      "approach": "任意普通史莱姆吃下另一种结晶会变成大型杂交史莱姆（Largo），同时产出两种结晶；但若大型杂交史莱姆再吞下第三种结晶，就会立刻异变为吞噬同类并咬人的焦油怪（Tarr），必须提前分栏隔离并常备水罐。",
+      "walkthrough": "1. 每个围栏只混养固定 2 种史莱姆，优先升满高墙与防逃逸气网。\n2. 相邻围栏之间尽量错开布局或及时清理散落结晶，防止弹飞串栏。\n3. 牧场或野外一旦刷出焦油怪，立刻用水罐持续喷水即可直接消灭，切勿徒手硬吸。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Tarr & Largo) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-conservatory-layout",
+    "card_type": "zone",
+    "chapter": 1,
+    "title": "温室初期地块规划与赚钱循环",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "温室布局",
+      "开局赚钱",
+      "地块规划",
+      "Conservatory",
+      "新手起步"
+    ],
+    "hints": {
+      "direction": "先让农田紧邻围栏形成自循环，别急着把所有空地都建成围栏。",
+      "approach": "前期新币紧缺，最稳的起步方式是采用“1 座农田养活 1 到 2 座杂交围栏”的配比，优先利用肉食或杂食史莱姆与素食史莱姆杂交，将饮食统一转为易量产的水果或蔬菜，大幅减少出门找食物的时间。",
+      "walkthrough": "1. 温室入口附近先建 2 座围栏与 2 座农田，分别种植水生菜与立方莓。\n2. 将粉色或虎斑史莱姆与棉花、荧光杂交，确保每个围栏都能稳定吃到最爱蔬果。\n3. 每天早晚收一次结晶卖给市场，优先攒钱升级装备与围栏功能，再逐步扩建空地。"
+    },
+    "source_ref": "Slime Rancher 2 Conservatory Layout Guide 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-corral-upgrade-order",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "围栏升级优先级与防逃逸配置",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "围栏升级",
+      "高墙",
+      "气网",
+      "自动喂食器",
+      "音乐盒"
+    ],
+    "hints": {
+      "direction": "别先买自动喂食器，优先解决史莱姆跳墙串栏引发焦油怪的风险。",
+      "approach": "高墙与气网是防止高跳、飞行史莱姆越狱的核心防线；结晶收集器能自动吸取地面结晶避免误食，自动喂食器与音乐盒则负责降低饥饿与焦躁度，让你安心外出长时间探索。",
+      "walkthrough": "1. 建好围栏后第一时间补齐高墙，会飞或爱跳的品种立刻追加气网。\n2. 有余钱后安装结晶收集器与自动喂食器，将投喂速度调至中慢档防止浪费。\n3. 容易焦躁的品种最后补装音乐盒并投入喜欢的玩具，观察史莱姆表情恢复笑脸即达标。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Corral Upgrades) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-garden-maintenance",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "农田高效种植与营养土维护",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "农田",
+      "Garden",
+      "营养土",
+      "洒水器",
+      "双倍产出"
+    ],
+    "hints": {
+      "direction": "喂食史莱姆最爱蔬果可产出双倍结晶，农田升级直接决定前期产能。",
+      "approach": "农田只需投入 1 颗作物即可长成整片作物田，升级营养土可大幅提高单次收获量，洒水器能缩短成熟周期；定期清理烂果并用稻草人防野生史莱姆偷吃，就能稳定支撑多座大型杂交围栏。",
+      "walkthrough": "1. 野外采到水生菜、立方莓或心形甜菜后，立刻保留 1 颗投入温室农田定植。\n2. 优先升级营养土与洒水器，让单块农田的产量足以覆盖两座杂交围栏。\n3. 收获时顺手把多余作物存入自动喂食器，若更换作物先在控制台清除旧苗。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Garden) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-coop-breeding",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "鸡舍高产繁殖与老年鸡清理",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "鸡舍",
+      "Coop",
+      "母鸡繁殖",
+      "老年鸡",
+      "肉食史莱姆"
+    ],
+    "hints": {
+      "direction": "鸡舍里母鸡数量过多反而会停止下蛋，留意鸡冠发白的老年鸡。",
+      "approach": "鸡舍繁殖需要母鸡与公鸡共同存在，且受种群密度上限影响；当围栏内成年鸡过多或老年鸡占满空间时，繁殖速度会骤降。升级高墙、春草与维生素灯可加快小鸡成长并保持稳定产肉。",
+      "walkthrough": "1. 每座鸡舍保留 1 到 2 只公鸡与适量目标品种母鸡，其余多余母鸡及时取出喂食。\n2. 优先升级春草与维生素灯加速小鸡孵化，并加装高墙防止鸡群乱跑。\n3. 定期检查并吸走老年母鸡和老年公鸡，直接喂给粉色史莱姆或投入市场/仓库腾出空间。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Coop & Chickens) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-plort-market-timing",
+    "card_type": "mechanic",
+    "chapter": 1,
+    "title": "结晶市场价格波动与囤货策略",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "结晶市场",
+      "Plort Market",
+      "囤货",
+      "筒仓",
+      "新币"
+    ],
+    "hints": {
+      "direction": "同一天连续猛卖同一种结晶会砸低次日收购价，别盲目清空库存。",
+      "approach": "结晶市场每天零点刷新行情，卖得越多的品种次日价格越容易下跌，而长期未出售的品种往往会逐步回升。建造筒仓在低价期囤货、等高价箭头出现时集中出货，能让前期新币收益明显放大。",
+      "walkthrough": "1. 每天出门前先看温室市场看板，优先出售带绿色上升箭头的高价结晶。\n2. 遇到价格处于低谷的稀有结晶时，先存入筒仓暂缓出售。\n3. 需要凑钱买关键升级时再集中抛出高价囤货，同时保留少量各类结晶投入地下精炼厂做装备。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Plort Market) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-pink-cotton-slimes",
+    "card_type": "slime",
+    "chapter": 1,
+    "title": "粉色与棉花史莱姆习性及最爱食物",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "粉色史莱姆",
+      "棉花史莱姆",
+      "水生菜",
+      "Pink",
+      "Cotton"
+    ],
+    "hints": {
+      "direction": "棉花史莱姆弹跳力远超粉色史莱姆，且只吃蔬菜不碰水果和肉。",
+      "approach": "粉色史莱姆是全能杂食者但没有最爱食物，常用来做前期过渡与精炼厂材料；棉花史莱姆偏好蔬菜且最爱水生菜，单价高于粉色，但极爱高跳，和粉色杂交后既便宜又好养，是开局最稳的素食组合之一。",
+      "walkthrough": "1. 在彩虹原野采集水生菜并带回温室种植，作为棉花系史莱姆的主粮。\n2. 用水生菜喂养棉花或棉粉杂交史莱姆，可稳定触发双倍结晶产出。\n3. 围栏务必装好高墙，防止棉花史莱姆借力跳出围栏引发混栏事故。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Pink & Cotton Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-phosphor-sunlight",
+    "card_type": "slime",
+    "chapter": 1,
+    "title": "荧光史莱姆怕晒太阳与遮阳养殖",
+    "zone_ids": [
+      "rainbow-fields",
+      "conservatory"
+    ],
+    "tags": [
+      "荧光史莱姆",
+      "Phosphor",
+      "怕光",
+      "遮阳护盾",
+      "立方莓"
+    ],
+    "hints": {
+      "direction": "白天把荧光史莱姆放在露天围栏里，它们会很快在阳光下消散。",
+      "approach": "荧光史莱姆只在夜间或阴暗洞穴活动，暴露在日光下会持续消失，且具备飞行能力。最爱食物是立方莓；在温室露天饲养必须同时配齐遮阳护盾与气网，或者直接养在温室洞穴扩展区省下遮阳成本。",
+      "walkthrough": "1. 夜间前往彩虹原野收集荧光史莱姆，同时在周边果树采集立方莓带回种植。\n2. 若养在温室露天围栏，放进去之前必须先买好遮阳护盾、高墙与气网。\n3. 解锁温室洞穴区域后，可将荧光系集中迁入洞内，天然避光无需额外遮阳护盾。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Phosphor Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-tabby-rock-slimes",
+    "card_type": "slime",
+    "chapter": 1,
+    "title": "虎斑与岩石史莱姆习性及最爱食物",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "虎斑史莱姆",
+      "岩石史莱姆",
+      "石鸡",
+      "心形甜菜",
+      "Tabby",
+      "Rock"
+    ],
+    "hints": {
+      "direction": "虎斑爱扑抢食物且纯吃肉，岩石翻滚时背上的尖刺会撞伤玩家。",
+      "approach": "虎斑史莱姆最爱石鸡、弹跳力强；岩石史莱姆吃蔬菜且最爱心形甜菜，焦躁时会缩成刺球翻滚撞人。把两者相互杂交或与棉花杂交，就能直接改喂心形甜菜或水生菜，彻底省去前期养鸡的麻烦。",
+      "walkthrough": "1. 在彩虹原野草原收集虎斑史莱姆，在洞口与岩坡附近捕捉岩石史莱姆并顺路挖心形甜菜。\n2. 温室农田种好心形甜菜后，用虎斑与岩石杂交，统一喂食心形甜菜即可双倍产出两种结晶。\n3. 围栏务必配齐高墙与音乐盒，保持饱食度即可大幅减少岩石系翻滚撞人及虎斑越狱。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Tabby & Rock Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-early-vac-upgrades",
+    "card_type": "recipe",
+    "chapter": 1,
+    "title": "前期核心装备升级优先级路线",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "装备升级",
+      "能量槽",
+      "真空罐",
+      "冲刺靴",
+      "水罐"
+    ],
+    "hints": {
+      "direction": "先去温室地下实验室看制造机清单，水罐与采集器能第一时间改变探索体验。",
+      "approach": "地下制造机可打造真空枪关键升级：资源采集器让你能吸取矿石和液体，水罐是清焦油和浇水坑的保命装，喷气背包与能量上限决定能否登上高台，冲刺靴和真空罐扩容则显著提升跑图与带货效率。",
+      "walkthrough": "1. 优先解锁水罐与资源采集器，保证野外既能清焦油又能挖果冻石与深海盐水。\n2. 紧接着做喷气背包与第 1 级能量核心，同步补齐真空罐扩容增加单趟运力。\n3. 冲刺靴与心形模块放在第二梯队，制作前记得把所需结晶先投进地下精炼厂。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Vacpack Upgrades) 交叉核验",
+    "verification": "核心机制已核对，具体配方数量以游戏内制造机面板为准"
+  },
+  {
+    "card_id": "sr2-ext-ch1-refinery-link",
+    "card_type": "recipe",
+    "chapter": 1,
+    "title": "精炼厂链接器与野外随身送货技巧",
+    "zone_ids": [
+      "conservatory",
+      "rainbow-fields"
+    ],
+    "tags": [
+      "精炼厂链接器",
+      "Refinery Link",
+      "背包满了",
+      "野外回传",
+      "科技装置"
+    ],
+    "hints": {
+      "direction": "背包只有 4 格却采到一堆稀有矿石时，其实不必立刻跑回温室。",
+      "approach": "精炼厂链接器是一种可随处摆放并随时收回的传送装置，把野外采到的矿石、液体或结晶射入其中，就能直接传回温室地下精炼厂，省去反复往返跑图的时间，特别适合多资源区域的长途采集。",
+      "walkthrough": "1. 解锁精炼厂链接器蓝图后，在地下制造机做出 1 个带在科技栏里。\n2. 外出采满果冻石、深海盐水或稀有矿石时，就地打开建造模式放下链接器。\n3. 把制作材料全部射进链接器传回精炼厂，清空背包后再把链接器收起继续探图。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Refinery Link) 交叉核验",
+    "verification": "核心机制已核对，具体配方数量以游戏内制造机面板为准"
+  },
+  {
+    "card_id": "sr2-ext-ch1-slime-sea-safety",
+    "card_type": "hazard",
+    "chapter": 1,
+    "title": "跌落史莱姆海防掉物与脱困原则",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "掉海里",
+      "史莱姆海",
+      "掉装备",
+      "脱困",
+      "能量管理"
+    ],
+    "hints": {
+      "direction": "跨海飞行前务必留足半管能量，跌进史莱姆海会清空当前背包物品。",
+      "approach": "史莱姆海无法游泳，一旦失足落水角色会被强制传回温室并昏迷至次日，背包里携带的所有史莱姆、食物与稀有矿石都会全部丢失；长距离悬崖跳跃前提前存好贵重物或架设回传装置最稳妥。",
+      "walkthrough": "1. 飞越海面或悬崖前先停脚等能量回满，起跳后采用点按喷气而非长按以节省续航。\n2. 背包里刚采到奇异钻石等稀有素材时，优先用精炼厂链接器传回温室再挑战高难跳跃。\n3. 若不慎卡死在地形缝隙，可使用菜单紧急返回功能，但同样会损失背包物品，务必慎用。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Slime Sea) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-phosphor-gordo",
+    "card_type": "gordo",
+    "chapter": 1,
+    "title": "荧光戈多位置与虎斑结晶门捷径",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "荧光戈多",
+      "Phosphor Gordo",
+      "虎斑结晶门",
+      "立方莓",
+      "彩虹原野"
+    ],
+    "hints": {
+      "direction": "出温室后别往西走，顺着南侧海岸下坡留意岩缝里的幽暗洞窟。",
+      "approach": "荧光戈多藏在彩虹原野南部靠海的洞穴内，只吃水果且最爱立方莓；喂爆它后会露出一条隐蔽通道，里面不仅有采集点，还连着一扇需要虎斑结晶激活的石像门，打通后能大幅缩短彩虹原野环线跑图时间。",
+      "walkthrough": "1. 从温室正门向南走到海边斜坡，穿过两块倾斜岩壁的夹缝后沿内侧拐进洞窟找到荧光戈多。\n2. 喂食约 30 份水果（立方莓双倍计数，带 15 颗即可）将其喂爆。\n3. 进入后方通道收集资源，并向门旁的虎斑石像射入 1 颗虎斑结晶打开捷径大门。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Phosphor Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch1-rainbow-portals",
+    "card_type": "goal",
+    "chapter": 1,
+    "title": "彩虹原野双区域传送门开启路线",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "传送门开启",
+      "新区域",
+      "按钮柱子",
+      "彩虹原野",
+      "推进主线"
+    ],
+    "hints": {
+      "direction": "挡住去路的巨大戈多背后，通常藏着通往新地图传送门激活装置的暗道。",
+      "approach": "彩虹原野分布着通往两片新区域的古代传送门，但初始都处于关闭状态；喂爆西北方的粉红戈多会解锁上升间歇泉，喂爆南方的棉花戈多会露出地下洞穴，分别按下其后的激活按钮即可点亮对应传送门。",
+      "walkthrough": "1. 喂爆西北角粉红戈多，踩着出现的间歇泉飞上高崖，沿路找到并按下传送门激活装置。\n2. 喂爆南侧山坡上的棉花戈多，跳进它压住的洞口并激活里面的另一座传送门开关。\n3. 回到地图上亮起的传送门底座，确认光柱升起后即可步入探索下一阶段的新区域。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Rainbow Fields Teleporters) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-rainbow-treasure-pods",
+    "card_type": "zone",
+    "chapter": 1,
+    "title": "彩虹原野藏宝球搜寻与高台思路",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "藏宝球",
+      "Treasure Pod",
+      "蓝图",
+      "彩虹原野",
+      "全收集"
+    ],
+    "hints": {
+      "direction": "听到清脆的机械嗡鸣时抬头看岩柱顶或洞窟角落，蓝色球体就是蓝图箱。",
+      "approach": "彩虹原野的藏宝球不需要前置钥匙即可直接交互开启，里面装有早期关键科技蓝图与装饰；它们大多藏在悬崖高台、海边礁石后或戈多洞窟深处，拿到喷气背包后再做一轮扫图最轻松。",
+      "walkthrough": "1. 打开地图查看当前区域已开启的藏宝球计数，对照海岸线、遗迹石柱与洞穴逐片排查。\n2. 遇到肉眼可见但跳不上去的高台球体，先回温室做出喷气背包再借助斜坡分段起飞。\n3. 每开一个藏宝球后记得回地下制造机查看新解锁的蓝图，及时补齐实用装置。"
+    },
+    "source_ref": "Slime Rancher 2 Interactive Map (Rainbow Fields Pods) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-jellystone-deep-brine",
+    "card_type": "resource",
+    "chapter": 1,
+    "title": "果冻石与深海盐水前期高频采集点",
+    "zone_ids": [
+      "rainbow-fields",
+      "conservatory"
+    ],
+    "tags": [
+      "果冻石",
+      "深海盐水",
+      "Jellystone",
+      "Deep Brine",
+      "前期素材"
+    ],
+    "hints": {
+      "direction": "果冻石长在岩壁和洞口，深海盐水则集中在靠近海面的喷孔附近。",
+      "approach": "果冻石和深海盐水是前期升级喷气背包与真空罐的核心耗材，必须先在地下制造机做出资源采集器才能吸取；两者在温室周边海岸和彩虹原野洞穴都会定时刷新，顺路绕一圈就能凑齐初期用量。",
+      "walkthrough": "1. 先在地下实验室合成资源采集器，否则对着矿点按右键吸不动。\n2. 沿着温室南侧与彩虹原野海岸线巡查冒水汽的小喷口，直接吸入深海盐水。\n3. 检查荧光戈多洞窟内外及山崖石壁，吸取紫色晶簇状果冻石，采完回家睡一觉即可等刷新。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Jellystone & Deep Brine) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch1-feral-slime-calm",
+    "card_type": "hazard",
+    "chapter": 1,
+    "title": "狂暴史莱姆安抚与穿行避伤技巧",
+    "zone_ids": [
+      "rainbow-fields"
+    ],
+    "tags": [
+      "狂暴史莱姆",
+      "Feral",
+      "红眼咬人",
+      "安抚",
+      "野外保命"
+    ],
+    "hints": {
+      "direction": "野外遇到红眼皱眉、主动扑咬的大型史莱姆时，手里有食物就能瞬间化解。",
+      "approach": "狂暴状态（Feral）的野生杂交史莱姆会主动追击并撞掉玩家生命值，但它们本质上是极度饥饿；只要朝它们射出任意可食用食物，吃下后就会立刻恢复温顺，或者直接用喷气背包从高空越过。",
+      "walkthrough": "1. 出门探图时在背包常备一格便宜食物（如胡萝卜或波哥果），遇到狂暴群立刻投喂开路。\n2. 若手头没带食物，按住冲刺并间歇开启喷气背包贴着岩壁高处绕行，不要在地面硬扛。\n3. 也可趁机把附近狂暴史莱姆直接吸起扔向远离通道的一侧，快速脱离仇恨范围。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Feral Slimes) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-angler-ringtail-slimes",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "渔夫与环尾史莱姆习性及石化应对",
+    "zone_ids": [
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "tags": [
+      "渔夫史莱姆",
+      "环尾史莱姆",
+      "海鸡",
+      "石化",
+      "Angler",
+      "Ringtail"
+    ],
+    "hints": {
+      "direction": "渔夫会在海岸发强光晃晕同伴，而环尾白天遇光会直接变成石像。",
+      "approach": "渔夫史莱姆出没在灰烬山谷与星光滨岸海滩，吃肉且最爱海鸡，闪光会短暂致盲周围史莱姆；环尾史莱姆为稀有杂食种，白天遇光会石化无法吸入，吃饱后还会继续偷吃却不产结晶，需避光饲养并控粮。",
+      "walkthrough": "1. 在灰烬山谷或星光滨岸海滩收集渔夫史莱姆与海鸡，野外见到石化的环尾史莱姆先记位，等天黑再捕捉。\n2. 渔夫推荐与蔬果系杂交改食，环尾务必养在温室洞穴区或加装遮阳护盾的围栏中防石化。\n3. 观察环尾露出坏笑满饱表情时及时暂停投喂，避免食物被白白吃光而不产结晶。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Angler & Ringtail Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-ember-valley-overview",
+    "card_type": "zone",
+    "chapter": 2,
+    "title": "灰烬山谷地形分区与探索动线",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "灰烬山谷",
+      "Ember Valley",
+      "地形分区",
+      "火山",
+      "探索路线"
+    ],
+    "hints": {
+      "direction": "灰烬山谷分为东侧绿地瀑布、中部遗迹与西侧火山熔岩三块，别一上来硬闯西边。",
+      "approach": "从彩虹原野西北传送门进入灰烬山谷后，东部与北部多为水潭、间歇泉与水晶洞穴，适合前期采集辐光矿和原始油；西部火山区温度高、狂暴杂交多且遍布岩浆，建议升好能量与喷气背包后再深入。",
+      "walkthrough": "1. 抵达灰烬山谷后先沿东侧绿地与河岸推进，顺手收集辐光矿、原始油并解锁地图石碑。\n2. 向北探索瀑布与洞窟区域，利用间歇泉登上高台并打通回程传送门。\n3. 备足食物和水罐后再进军西侧火山熔岩区，采集岩浆尘并探索深处遗迹。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Ember Valley) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-starlight-strand-overview",
+    "card_type": "zone",
+    "chapter": 2,
+    "title": "星光滨岸双色地形与探索动线",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "星光滨岸",
+      "Starlight Strand",
+      "双色岛",
+      "探索路线",
+      "蜜林"
+    ],
+    "hints": {
+      "direction": "星光滨岸由粉蓝两色植被分割，高低落差大且藏有多条地下洞窟捷径。",
+      "approach": "通过彩虹原野南方棉花戈多开启的传送门即可抵达星光滨岸。北半部以粉蓝林地、巨树蜜林与海岸为主，盛产蜂蜜与蜂蜡；南部深处分布着遗迹高台、蝴蝶林与多扇结晶门，昼夜交替还会影响稀有资源刷新。",
+      "walkthrough": "1. 进入星光滨岸后先向南点亮地图石碑，白天沿巨树干与海岸收齐野生蜂蜜、蜂蜡与丝滑沙。\n2. 随身带好蜂蜜、猎手、岩石等基础结晶，遇到结晶石像门随手开启以打通穿山捷径。\n3. 傍晚提前赶往南部高台蝴蝶林，等入夜后采集月露花蜜并顺路解锁回温室传送门。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Starlight Strand) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-batty-slime",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "蝙蝠史莱姆习性、畏光与石榴种植",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "蝙蝠史莱姆",
+      "Batty",
+      "石榴",
+      "洞穴养殖",
+      "畏光"
+    ],
+    "hints": {
+      "direction": "蝙蝠史莱姆白天见光容易暴躁且会倒挂飞起，洞穴才是它们的舒适区。",
+      "approach": "蝙蝠史莱姆主要出没在灰烬山谷的洞窟中，吃水果且最爱石榴（Pomegranite）。它们在阳光下会更快焦躁，在黑暗或夜间则会更频繁进食产晶；因此直接养在温室洞穴区并配气网，比露天装遮阳护盾更省心。",
+      "walkthrough": "1. 在灰烬山谷洞窟内捕捉蝙蝠史莱姆，同时在洞口或岩壁附近采摘石榴带回种植。\n2. 优先将蝙蝠系安放在温室的洞穴扩展区，围栏配齐高墙、气网与音乐盒。\n3. 利用其暗处食量大的特性，配合自动喂食器持续投喂石榴，可获得极稳定的中前期收入。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Batty Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-boom-crystal-slimes",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "爆炸与水晶史莱姆防炸伤养殖方案",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "爆炸史莱姆",
+      "水晶史莱姆",
+      "Boom",
+      "Crystal",
+      "防炸伤"
+    ],
+    "hints": {
+      "direction": "这两种史莱姆一饿就会自爆或铺满地刺，千万别塞太多进同一个围栏。",
+      "approach": "爆炸史莱姆吃肉、最爱荆棘鸡，周期性引爆会炸飞结晶甚至伤人；水晶史莱姆吃菜、最爱奇异洋葱，会生成持续掉血的水晶尖刺（喷水可消除）。两者都极适合与蔬果系杂交并降低单栏数量，配合自动收集器避免下场捡结晶。",
+      "walkthrough": "1. 每座杂交围栏只养 6 到 8 只爆炸或水晶系大型史莱姆，切忌塞满导致连锁爆炸与串栏。\n2. 给围栏配齐高墙、气网、音乐盒与自动结晶收集器，尽量从栏外收取结晶。\n3. 野外或栏内踩到水晶地刺时，直接用水罐喷水就能立刻融化地刺安全通过。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Boom & Crystal Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-honey-hunter-slimes",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "蜂蜜与猎手史莱姆习性及防狂暴要点",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "蜂蜜史莱姆",
+      "猎手史莱姆",
+      "薄荷芒果",
+      "公鸡",
+      "Honey",
+      "Hunter"
+    ],
+    "hints": {
+      "direction": "猎手史莱姆一旦杂交会立刻变狂暴，带回围栏前务必先备好食物。",
+      "approach": "蜂蜜史莱姆温和且最爱易种的薄荷芒果，结晶香味会吸引周围史莱姆；猎手史莱姆会隐身且最爱公鸡，但任何含猎手基因的杂交体刚生成或饥饿时都会直接狂暴。把蜂蜜与猎手杂交，既能改吃薄荷芒果省去养鸡，收益又极高。",
+      "walkthrough": "1. 在星光滨岸粉色林地收集蜂蜜史莱姆与薄荷芒果，在南部林间寻找半透明轮廓的猎手史莱姆。\n2. 温室先种好薄荷芒果并装满自动喂食器与音乐盒，再进行蜂蜜+猎手杂交。\n3. 杂交瞬间它们会红眼狂暴，立刻射入薄荷芒果喂饱即可瞬间温顺，之后保持不断粮就绝不暴走。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Honey & Hunter Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-flutter-slime",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "蝴蝶史莱姆与月露花蜜省心杂交策略",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "蝴蝶史莱姆",
+      "Flutter",
+      "月露花蜜",
+      "杂交改食",
+      "星光滨岸"
+    ],
+    "hints": {
+      "direction": "纯种蝴蝶史莱姆只吃无法种植的月露花蜜，想在牧场量产必须借力杂交。",
+      "approach": "蝴蝶史莱姆栖息在星光滨岸南侧林地，纯种只认夜间野生的月露花蜜，无法通过农田自给；但将它与吃水果或蔬菜的史莱姆杂交后，就能直接改吃易种作物，同时保留蝴蝶结晶的高单价与安抚同伴的星光特性。",
+      "walkthrough": "1. 从星光滨岸南部捉回蝴蝶史莱姆，准备一座带高墙与气网的围栏防止它飞走。\n2. 用蜂蜜、棉花或蝙蝠结晶与蝴蝶杂交，将其食谱扩展为薄荷芒果、水生菜或石榴。\n3. 用温室农田量产对应蔬果持续喂食，即可在不天天夜刷花蜜的情况下稳定产出蝴蝶结晶。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Flutter Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-puddle-fire-slimes",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "水坑与火焰史莱姆零喂食养殖指南",
+    "zone_ids": [
+      "ember-valley",
+      "conservatory"
+    ],
+    "tags": [
+      "水坑史莱姆",
+      "火焰史莱姆",
+      "池塘",
+      "焚化炉",
+      "Puddle",
+      "Fire"
+    ],
+    "hints": {
+      "direction": "这两种史莱姆不能放进普通围栏，且水坑史莱姆太挤会害羞停产。",
+      "approach": "水坑史莱姆需养在温室池塘或天然水洼中，靠吸水自动产晶，同池超过 4 只（带橡皮鸭玩具可多容 1 只）就会害羞停产；火焰史莱姆需养在加装灰槽的焚化炉里，只要往炉里烧任意多余食物产灰即可长期自动产晶。",
+      "walkthrough": "1. 在灰烬山谷水潭捉水坑史莱姆，火山岩浆池旁捉火焰史莱姆带回温室。\n2. 温室建池塘，每池放 4 只水坑史莱姆（放橡皮鸭可放 5 只），无需投喂定期收晶即可。\n3. 建焚化炉并买好灰槽升级，把多余胡萝卜或老年鸡烧成灰后放入 4 到 5 只火焰史莱姆即可稳定产晶。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Puddle & Fire Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-safe-largo-combos",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "中期高收益无忧杂交黄金配对方案",
+    "zone_ids": [
+      "conservatory",
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "tags": [
+      "杂交配对",
+      "Largo",
+      "赚钱阵容",
+      "最省心",
+      "高收益"
+    ],
+    "hints": {
+      "direction": "选杂交搭档的核心标准是：肉食配蔬果、难喂配好种、怕光聚洞穴。",
+      "approach": "中期单价高的猎手、蝴蝶、爆炸、渔夫等史莱姆要么吃肉难量产，要么吃野生花蜜；将它们分别与蜂蜜（薄荷芒果）、蝙蝠（石榴）、棉花（水生菜）或岩石（心形甜菜）杂交，全牧场只种高产蔬果就能实现双倍高价产出。",
+      "walkthrough": "1. 露天主推“蜂蜜+猎手”与“蜂蜜+蝴蝶”，全喂薄荷芒果，单价高且几乎无场地危害。\n2. 洞穴区主推“蝙蝠+渔夫”或“蝙蝠+水晶”，全喂石榴，天然避光且产量极快。\n3. 若想兼顾爆炸或环尾结晶，可配棉花或岩石改喂水生菜/心形甜菜，控制每栏 6 到 8 只即可稳赚。"
+    },
+    "source_ref": "Slime Rancher 2 Ranching Meta Guide 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-rock-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "岩石戈多位置线索与间歇泉解锁",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "岩石戈多",
+      "Rock Gordo",
+      "心形甜菜",
+      "灰烬山谷",
+      "间歇泉"
+    ],
+    "hints": {
+      "direction": "灰烬山谷东部环形悬崖的凹陷洞顶藏着岩石戈多，切忌直接跳到底部。",
+      "approach": "岩石戈多位于灰烬山谷东侧环状岩壁围成的石柱顶或洞窟高台上，只吃蔬菜且最爱心形甜菜；由于周围蔬菜稀缺，建议从温室自带满仓蔬菜前往，喂爆后会解锁上升间歇泉，通往带藏宝球的高崖。",
+      "walkthrough": "1. 在温室准备约 50 份蔬菜（心形甜菜双倍计数，带 25 颗最省空间）。\n2. 前往灰烬山谷东侧环形崖壁，用喷气背包先登上外围高崖再落到岩石戈多所在石台。\n3. 喂爆后借助露出的间歇泉飞上上方悬崖，顺手开启高处藏宝球并打通东区立体通道。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Rock Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-batty-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "蝙蝠戈多洞窟定位与捷径开启",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "蝙蝠戈多",
+      "Batty Gordo",
+      "石榴",
+      "灰烬山谷",
+      "熔岩洞穴"
+    ],
+    "hints": {
+      "direction": "去火山区前在狂暴警告牌附近留意洞口，蝙蝠戈多就在深处熔岩河畔。",
+      "approach": "蝙蝠戈多躲在灰烬山谷东侧偏火山交界的大型地下洞窟尽头，只吃水果且最爱石榴；洞内遍布蝙蝠、爆炸与水晶史莱姆，喂爆蝙蝠戈多会打通一条连接岛屿另一侧的穿山隧道，极大简化后续采矿路线。",
+      "walkthrough": "1. 携带约 50 份水果（石榴双倍计数，25 颗即可）与满格水罐进入灰烬山谷中部偏西的洞窟。\n2. 沿着炽热洞穴向北侧分支深入，在熔岩流旁的壁龛处找到蝙蝠戈多。\n3. 喂爆后穿过新开启的隧道确认两侧出口位置，顺路可捕捉洞内的火焰史莱姆。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Batty Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-boom-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "爆炸戈多遗迹位置与双藏宝球密室",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "爆炸戈多",
+      "Boom Gordo",
+      "荆棘鸡",
+      "火山遗迹",
+      "灰烬山谷"
+    ],
+    "hints": {
+      "direction": "它紧贴在灰烬山谷最西侧火山遗迹的石墙洞口上，只接受肉类投喂。",
+      "approach": "爆炸戈多坐落在灰烬山谷最西端熔岩遗迹的墙洞前，吃肉且最爱荆棘鸡；它后方堵着一间古代遗迹密室，里面藏有研究无人机日志与双藏宝球，也是后期深入探索的重要地标之一。",
+      "walkthrough": "1. 提前在温室攒好约 50 只肉类（荆棘鸡双倍计数，带 25 只即可）并备好喷气背包能量。\n2. 从火山狂暴区继续向西穿过棕榈树石拱，抵达最西侧遗迹墙下找到爆炸戈多。\n3. 喂爆后进入墙后的遗迹密室，开启里面的两颗藏宝球并阅读研究无人机记录。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Boom Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-crystal-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "水晶戈多瀑布高地与气流捷径",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "水晶戈多",
+      "Crystal Gordo",
+      "奇异洋葱",
+      "瀑布高地",
+      "灰烬山谷"
+    ],
+    "hints": {
+      "direction": "灰烬山谷北部瀑布水潭旁的石台上蹲着水晶戈多，飞跃水潭时注意落脚点。",
+      "approach": "水晶戈多位于灰烬山谷北部多瀑布的悬崖水潭附近，只吃蔬菜且最爱奇异洋葱；喂爆它会开启一道强力间歇泉，让你轻松飞上北部高层崖壁，也是前往最北端孤岛的重要跳板。",
+      "walkthrough": "1. 带足约 50 份蔬菜（奇异洋葱双倍计数，25 颗即可，也可用易量产的胡萝卜凑数）。\n2. 前往灰烬山谷北部瀑布水潭，顺着一侧斜坡或喷气背包登上水晶戈多所在的石台。\n3. 喂爆后站上新开启的间歇泉，观察上方悬崖与北方孤岛路线，顺便搜刮高台矿点。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Crystal Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-tabby-gordo-ember",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "灰烬山谷虎斑戈多与回程传送门",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "虎斑戈多",
+      "Tabby Gordo",
+      "回程传送门",
+      "石鸡",
+      "灰烬山谷"
+    ],
+    "hints": {
+      "direction": "灰烬山谷最北端那座悬空孤岛上，蹲着帮你省去漫长返程的关键戈多。",
+      "approach": "虎斑戈多直接压在灰烬山谷回程传送门底座上，位于地图最北端的高台孤岛；只吃肉且最爱石鸡。先喂爆水晶戈多借间歇泉向北滑翔过去最轻松，打通后能直连彩虹原野北侧洞窟快速回温室。",
+      "walkthrough": "1. 带上约 50 只肉类（石鸡双倍计数，25 只即可）并确保喷气背包能量充足。\n2. 借助北部瀑布区的间歇泉升空，向最北方的孤岛高台滑翔降落找到虎斑戈多。\n3. 喂爆后立刻激活脚下露出的传送门，试传一次确认双向连通，此后进出灰烬山谷省时一半。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Tabby Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-honey-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "蜂蜜戈多岩拱位置与藏宝洞穴",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "蜂蜜戈多",
+      "Honey Gordo",
+      "薄荷芒果",
+      "星光滨岸",
+      "藏宝洞"
+    ],
+    "hints": {
+      "direction": "顺着星光滨岸粉色草地沿河走，抬头看岩拱上方石洞里的金色大球。",
+      "approach": "蜂蜜戈多卡在星光滨岸粉色林地一处岩拱高台的洞口里，只吃水果且最爱薄荷芒果；喂爆后会打开后方藏宝洞穴，内含多扇荧光结晶门与藏宝球，是探索星光滨岸前半段最顺手的高回报目标。",
+      "walkthrough": "1. 在星光滨岸沿路采摘或从温室自带约 50 份水果（薄荷芒果双倍计数，25 颗即可）。\n2. 沿粉色草原河谷前进，用喷气背包飞上岩拱高台找到蜂蜜戈多并喂爆。\n3. 进入后方洞穴，提前准备几颗荧光结晶顺手开启洞内石像门并拿走藏宝球。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Honey Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-angler-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "渔夫戈多海岸洞窟与喷泉通道",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "渔夫戈多",
+      "Angler Gordo",
+      "海鸡",
+      "星光滨岸",
+      "海岸洞穴"
+    ],
+    "hints": {
+      "direction": "快到蝴蝶林之前别急着往上走，往下跳进贴近水面的地下洞窟尽头。",
+      "approach": "渔夫戈多藏在星光滨岸东南侧贴近海平面的地下岩洞深处，只吃肉类且最爱海鸡；洞内光线昏暗但有海鸡出没，喂爆后会露出上升间歇泉，能直接把你送上高处平台衔接到南部林地。",
+      "walkthrough": "1. 准备约 50 只肉类（海鸡双倍计数，25 只即可）从星光滨岸穿树洞向东南推进。\n2. 接近蝴蝶林前留意下方通往水面的洞口，沿洞道走到尽头找到渔夫戈多。\n3. 喂爆后踩着露出的间歇泉升空，即可快速衔接上层平台继续探索南部遗迹。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Angler Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-flutter-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "蝴蝶戈多遗迹高台与月露花蜜准备",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "蝴蝶戈多",
+      "Flutter Gordo",
+      "月露花蜜",
+      "星光滨岸",
+      "遗迹高台"
+    ],
+    "hints": {
+      "direction": "它只认月露花蜜，但所需份数远少于普通戈多，趁夜现采现喂最稳。",
+      "approach": "蝴蝶戈多位于星光滨岸南部大型遗迹墙顶的圆形高台上，只吃月露花蜜，食量约为 15 份；喂爆后会打开脚下通往隐蔽遗迹洞窟的入口，内有研究无人机与藏宝球，也是后续剧情探索的关键节点。",
+      "walkthrough": "1. 黄昏时提前赶到星光滨岸南部蝴蝶林，入夜后第一时间沿高台花丛抢收月露花蜜。\n2. 攒够约 15 份花蜜后飞上南部大型遗迹顶端的圆形平台喂爆蝴蝶戈多（若一晚不够可次夜补齐）。\n3. 跳入露出的洞口收集藏宝球并阅读研究无人机，同时记下洞内深处的古代大门位置。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Flutter Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-hunter-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "猎手戈多悬崖洞窟与双结晶门捷径",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "猎手戈多",
+      "Hunter Gordo",
+      "公鸡",
+      "星光滨岸",
+      "捷径"
+    ],
+    "hints": {
+      "direction": "穿过南侧狂暴岩粉杂交区后别直走，往西南面水面之上的岩壁凹洞找。",
+      "approach": "猎手戈多藏在星光滨岸西南侧临水崖壁的凹洞里，只吃肉类且最爱公鸡；喂爆它不仅能拿到洞内藏宝球，还能配合猎手结晶门与岩石结晶门打通横贯半个星光滨岸的地下捷径。",
+      "walkthrough": "1. 准备约 50 只肉类（公鸡双倍计数，25 只即可）并顺手带 1 颗猎手结晶和 1 颗岩石结晶。\n2. 从传送门一路向南穿过狂暴史莱姆区，折向西南小径找到水面悬崖凹洞内的猎手戈多。\n3. 喂爆后进入洞窟拿取藏宝球，并用随身结晶点亮对应石像门彻底打通地下通道。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Hunter Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-ringtail-gordo",
+    "card_type": "gordo",
+    "chapter": 2,
+    "title": "环尾戈多夜间投喂与星光回程传送门",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "环尾戈多",
+      "Ringtail Gordo",
+      "石化戈多",
+      "回程传送门",
+      "星光滨岸"
+    ],
+    "hints": {
+      "direction": "白天走到山崖石拱下只能看到一座石雕，必须等天黑才能喂它。",
+      "approach": "环尾戈多就压在星光滨岸回温室的传送门上，杂食不挑食但没有最爱食物；和普通环尾一样，它白天会石化拒食，只在夜间恢复软体状态。带上 50 份便宜蔬果入夜一口气喂爆即可永久解锁星光回程门。",
+      "walkthrough": "1. 在温室塞满 50 份廉价食物（如胡萝卜或波哥果），傍晚出发前往星光滨岸蝴蝶林上方斜坡。\n2. 沿山崖向西飞跃穿过石拱，在右侧空地找到石化的环尾戈多并静待天黑。\n3. 天黑解除石化后立刻连续投喂直至喂爆，激活脚下传送门即可直通温室。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Ringtail Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch2-primordy-oil-lava-dust",
+    "card_type": "resource",
+    "chapter": 2,
+    "title": "原始油与岩浆尘高效采集路线",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "原始油",
+      "岩浆尘",
+      "Primordy Oil",
+      "Lava Dust",
+      "灰烬山谷"
+    ],
+    "hints": {
+      "direction": "原始油多冒在东侧绿地的黑色油孔，岩浆尘则集中在西侧火山焦土带。",
+      "approach": "两者都是灰烬山谷专属的中期核心合成素材，均需资源采集器吸取。原始油呈黑紫色液柱，在东部草地与河谷刷新密集；岩浆尘呈橙红炽热晶堆，主要刷新在西部火山熔岩周边与地下熔岩洞窟内。",
+      "walkthrough": "1. 从灰烬山谷传送门出发先扫东部绿地与河岸，吸取冒黑泡的原始油喷孔。\n2. 沿中部洞窟进入西侧火山区，贴着熔岩河边与黑曜石岩壁收集发光的岩浆尘。\n3. 背包快满时随地放下精炼厂链接器直接回传温室，一趟可顺便兼顾辐光矿。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Primordy Oil & Lava Dust) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-wild-honey-buzz-wax",
+    "card_type": "resource",
+    "chapter": 2,
+    "title": "野生蜂蜜与蜂蜡高频刷点收集",
+    "zone_ids": [
+      "starlight-strand",
+      "ember-valley"
+    ],
+    "tags": [
+      "野生蜂蜜",
+      "蜂蜡",
+      "Wild Honey",
+      "Buzz Wax",
+      "星光滨岸"
+    ],
+    "hints": {
+      "direction": "找这两种素材别只盯着地面，多抬头看大树干、树根下方和岩檐底部。",
+      "approach": "蜂蜡在星光滨岸与灰烬山谷部分区域均有产出，而野生蜂蜜为星光滨岸专属；两者都像蜂巢一样挂在树干侧面、粗大树根底或悬崖石檐下，顺着星光滨岸蜜林巨树绕一圈效率最高。",
+      "walkthrough": "1. 进入星光滨岸后直奔粉蓝林地的巨型树干区，抬头环视树干与树根下方的六边形蜂巢。\n2. 呈金黄滴蜜状的是野生蜂蜜，偏干黄蜂窝状的是蜂蜡，用资源采集器依次吸光。\n3. 顺路沿林间岩檐向南延伸扫荡，配合精炼厂链接器原地回传，次日刷新再走同路线。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Wild Honey & Buzz Wax) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-moondew-nectar-farming",
+    "card_type": "resource",
+    "chapter": 2,
+    "title": "昼夜速刷月露花蜜路线与保鲜技巧",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "月露花蜜",
+      "Moondew Nectar",
+      "夜花",
+      "星光滨岸",
+      "刷花蜜"
+    ],
+    "hints": {
+      "direction": "月露花蜜只在夜间盛开的花朵中刷新，且天亮后留在野外的会迅速枯萎。",
+      "approach": "星光滨岸的树冠与高台花朵在入夜后才会凝结发光的月露花蜜，野外蝴蝶史莱姆也会抢着飞去吃；想稳定攒够投喂蝴蝶戈多的份量，必须在天黑前就位高台，从高往低抢收并立刻装包带走。",
+      "walkthrough": "1. 在温室睡到傍晚或提前于 18:00 前抵达星光滨岸南部蝴蝶林的树冠高台。\n2. 入夜花朵发光后，趁野生蝴蝶史莱姆聚拢前优先吸取高枝与石台上的月露花蜜。\n3. 吸进背包的花蜜不会随日出消失，攒够一格后可直接去喂蝴蝶戈多或带回温室筒仓保存。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Moondew Nectar) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-ember-geyser-pods",
+    "card_type": "zone",
+    "chapter": 2,
+    "title": "灰烬山谷间歇泉借力与高空藏宝球",
+    "zone_ids": [
+      "ember-valley"
+    ],
+    "tags": [
+      "间歇泉",
+      "高空藏宝球",
+      "灰烬山谷",
+      "喷气背包",
+      "Geyser"
+    ],
+    "hints": {
+      "direction": "单靠喷气背包够不到的崖顶，先环顾下方有没有间歇泉或斜坡石柱借力。",
+      "approach": "灰烬山谷多处藏宝球位于陡峭石柱与瀑布顶端，硬飞极易耗光能量坠崖；正确思路是先解锁岩石、水晶戈多压住的间歇泉，趁水流把你托到最高点再开启喷气背包水平滑翔落点。",
+      "walkthrough": "1. 至少将能量核心升至 2 级并装备喷气背包，优先喂爆岩石与水晶戈多释放全部间歇泉。\n2. 站进间歇泉后不要急着按空格，等水柱推到最高点即将下落时再点按喷气背包横向滑翔。\n3. 若中途高度差一点，利用岩壁凸起的小平台落脚回满能量，再做二段起跳拿取藏宝球。"
+    },
+    "source_ref": "Slime Rancher 2 Interactive Map (Ember Valley Pods) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-starlight-high-pods",
+    "card_type": "zone",
+    "chapter": 2,
+    "title": "星光滨岸树冠高台与隐蔽藏宝球",
+    "zone_ids": [
+      "starlight-strand"
+    ],
+    "tags": [
+      "星光滨岸藏宝球",
+      "树冠高台",
+      "隐蔽洞穴",
+      "Treasure Pod",
+      "蓝图"
+    ],
+    "hints": {
+      "direction": "星光滨岸的藏宝球爱藏在巨树树冠、瀑布后方和结晶门后的夹层里。",
+      "approach": "这片区域植被茂密且地形呈立体多层，不少藏宝球从地面完全看不见；探索时除了抬头巡查巨树枝干，还要留意海边洞口与需要结晶激活的石像门，很多实用科技蓝图就藏在门后密室。",
+      "walkthrough": "1. 沿着星光滨岸巨树外侧的盘旋树根逐级飞上树冠，绕树干一周检查隐藏平台。\n2. 随身备好蜂蜜、荧光、猎手与岩石结晶，遇到石像门全部打开并搜查内部角落。\n3. 对照地图左上角藏宝球总数查漏补缺，重点复查渔夫与蝴蝶戈多下方的海蚀洞窟。"
+    },
+    "source_ref": "Slime Rancher 2 Interactive Map (Starlight Strand Pods) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-conservatory-expansions",
+    "card_type": "mechanic",
+    "chapter": 2,
+    "title": "温室四大扩展区解锁优先级与分工",
+    "zone_ids": [
+      "conservatory"
+    ],
+    "tags": [
+      "温室扩展",
+      "洞穴区",
+      "沟壑区",
+      "拱门区",
+      "牧场规划"
+    ],
+    "hints": {
+      "direction": "手头攒下第一笔闲钱时，先解锁洞穴区能立刻省下大量遮阳护盾开销。",
+      "approach": "温室四周连接着洞穴（The Den）、沟壑（The Gully）、拱门（The Archway）和海滨（The Tidepools）等扩展区；洞穴区天然避光最适合荧光、蝙蝠与环尾，海滨区自带天然水池可白嫖水坑史莱姆产晶。",
+      "walkthrough": "1. 优先购买洞穴扩展区，把荧光、蝙蝠、环尾等怕光史莱姆集中迁入，省去遮阳护盾维护。\n2. 第二顺位推荐海滨扩展区，直接利用天然浅水洼养水坑史莱姆，空地用来建农田或鸡舍。\n3. 沟壑与拱门区留到中后期扩展高价杂交阵容或搭建筒仓与传送门枢纽。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Conservatory Expansions) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-weather-pollen-tangle",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "花粉天气与藤蔓史莱姆、彩绘母鸡获取",
+    "zone_ids": [],
+    "tags": [
+      "花粉天气",
+      "藤蔓史莱姆",
+      "Tangle Slime",
+      "彩绘母鸡",
+      "动态天气"
+    ],
+    "hints": {
+      "direction": "地图上出现花粉图标且等级升至最高时立刻赶过去，地面会钻出藤蔓花丛。",
+      "approach": "全图动态天气中的“花粉”达到 3 级强度时，受影响区域的地面会蔓生发光藤蔓并刷出藤蔓史莱姆（Tangle Slime），其最爱食物为彩绘母鸡；藤蔓史莱姆会隔着围栏伸藤偷吃，必须远离其他围栏隔离饲养。",
+      "walkthrough": "1. 经常打开世界地图查看各区天气图标，看到花粉图标并伴有强等级提示时立刻传送前往。\n2. 在满地蔓生藤蔓的区域搜寻并捕捉头顶大花的藤蔓史莱姆，同时留意拾取同步刷出的彩绘母鸡。\n3. 带回温室后务必把藤蔓系安置在角落独立地块，远离其他围栏与农田，防止它隔空抓食引起混栏。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Pollen Weather & Tangle Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-weather-cyclone-dervish",
+    "card_type": "slime",
+    "chapter": 2,
+    "title": "龙卷风天气与旋风史莱姆、彩绘母鸡获取",
+    "zone_ids": [],
+    "tags": [
+      "龙卷风",
+      "大风天气",
+      "旋风史莱姆",
+      "Dervish Slime",
+      "刺梨",
+      "彩绘母鸡"
+    ],
+    "hints": {
+      "direction": "刮起大风龙卷风时别躲在温室，追踪移动的旋风漏斗往往能截住土星环史莱姆。",
+      "approach": "当区域风力天气升级为 3 级龙卷风（Cyclone）时，空中会生成大型旋风并随机抛落旋风史莱姆（Dervish Slime，最爱刺梨）以及彩绘母鸡；旋风史莱姆饥饿时会刮起小型龙卷风吹飞周边结晶，务必单栏控量并保持饱食。",
+      "walkthrough": "1. 在地图上锁定正在发生强风或龙卷风天气的区域，带上空背包立刻赶往现场。\n2. 贴近移动中的龙卷风边缘观察被卷起或抛落的旋风史莱姆与刺梨、彩绘母鸡，趁落地迅速吸入。\n3. 温室饲养旋风系时建议与温顺蔬果系杂交并装满自动喂食器与音乐盒，防止饥饿刮风把结晶吹串栏。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Wind/Cyclone Weather & Dervish Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch2-weather-thunderstorm-loot",
+    "card_type": "resource",
+    "chapter": 2,
+    "title": "雷暴天气专属素材（闪电微粒与风暴玻璃）",
+    "zone_ids": [],
+    "tags": [
+      "雷暴天气",
+      "闪电微粒",
+      "风暴玻璃",
+      "动态天气",
+      "Lightning Mote",
+      "Storm Glass"
+    ],
+    "hints": {
+      "direction": "3 级雷暴落雷后别急着跑，雷击落点会留下闪着电弧的专属稀有素材。",
+      "approach": "当任意区域进入 3 级雷暴天气，闪电劈中地面后会随机生成闪电微粒（Lightning Mote）与风暴玻璃（Storm Glass），二者均为高级科技与装置的关键耗材；趁雷暴持续期间巡回捡取收益极高。",
+      "walkthrough": "1. 打开地图盯紧 3 级雷暴图标，装备好资源采集器与精炼厂链接器第一时间传送到雷暴区。\n2. 保持移动躲避落雷正面直击，盯着刚劈过的发光落点迅速冲过去吸取漂浮的闪电微粒与风暴玻璃。\n3. 若遇上史莱姆雨（Slimefall）或强降雨天气，也可顺手在野外补齐基础史莱姆与水坑史莱姆储备。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Thunderstorm, Lightning Mote & Storm Glass) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-powderfall-entry-return",
+    "card_type": "zone",
+    "chapter": 3,
+    "title": "粉雪崖进出路线与单向门返程准备",
+    "zone_ids": [
+      "powderfall-bluffs",
+      "ember-valley"
+    ],
+    "tags": [
+      "粉雪崖入口",
+      "Powderfall Bluffs",
+      "单向传送门",
+      "瀑布密道",
+      "返程"
+    ],
+    "hints": {
+      "direction": "首次踏入粉雪崖时入口是单向的，进门前先清出背包格子并留足能量。",
+      "approach": "粉雪崖的入口藏在灰烬山谷北部大瀑布后方的古代石像门内；首次传送抵达冰川岛后，无法直接从原地原路返回，必须在岛上找到并激活固定返程传送门，或喂爆岛上戈多解锁捷径，因此出发前务必整理好背包。",
+      "walkthrough": "1. 在灰烬山谷北部瀑布后开启石像门进入传送室，踏入蓝色光门抵达粉雪崖。\n2. 登岛后先沿主路径探索并点亮地图石碑，优先摸清岛内常驻返程传送门的洞口位置。\n3. 采满冰川专属素材与剑齿史莱姆后，通过返程门或解锁后的戈多传送门安全带回温室。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Powderfall Bluffs) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-aurora-bridges",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "极光夜桥昼夜显现规律与坠落防范",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "极光桥",
+      "Aurora Bridges",
+      "夜间路径",
+      "粉雪崖",
+      "极光消失"
+    ],
+    "hints": {
+      "direction": "冰川空中闪烁的半透明极光长桥只在夜晚实体化，天亮前必须撤离。",
+      "approach": "粉雪崖拥有独特的极光异象：入夜后海面与峡谷上空会出现可供行走的发光极光桥，直通平时喷气背包飞不上去的孤立高台；一旦黎明将至极光桥会开始闪烁并彻底消散，滞留桥上会直接坠落史莱姆海。",
+      "walkthrough": "1. 白天先在粉雪崖踩点记住极光桥起点（发光的冰晶拱门附近），规划好夜间跑图顺序。\n2. 入夜极光凝结成实体桥面后立刻上桥，优先冲刺穿过主跨段登上高台收集目标。\n3. 紧盯左上角时间，黎明前或发现桥面开始高频闪烁时立刻滑翔回实心雪地，切勿贪恋停留。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Auroral Anomalies) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-aurora-flowers-dew",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "夜间极光花与冰川异象刷新机制",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "极光花",
+      "冰川异象",
+      "Auroral Anomaly",
+      "夜间限定",
+      "粉雪崖"
+    ],
+    "hints": {
+      "direction": "入夜后冰川各处会凭空绽放发光的幻影冰花与极光露珠，它们是高价值线索。",
+      "approach": "粉雪崖的夜间异象不仅生成极光桥，还会让幻影极光花朵与发光植物在雪地和冰崖绽放；这些发光点既能指引夜间高台与隐藏冰洞的入口方向，周边也常伴随稀有矿点或夜间限定事件刷新，值得专门安排一整夜巡图。",
+      "walkthrough": "1. 傍晚抵达粉雪崖并提前清空背包，等待天黑后观察远处升起的彩光花丛与极光柱。\n2. 顺着发光极光花指引的路线逐一排查高台、冰缝与隐蔽洞口，顺路收集刷新出的稀有素材。\n3. 若天快亮还没逛完，先用精炼厂链接器回传材料，在安全陆地等待下一次入夜继续。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Powderfall Bluffs & Auroral Anomalies) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-saber-slime-ranching",
+    "card_type": "slime",
+    "chapter": 3,
+    "title": "剑齿史莱姆防暴走养殖与跳墙对策",
+    "zone_ids": [
+      "powderfall-bluffs",
+      "conservatory"
+    ],
+    "tags": [
+      "剑齿史莱姆",
+      "Saber Slime",
+      "防暴走",
+      "雷鸣母鸡",
+      "高跳越狱"
+    ],
+    "hints": {
+      "direction": "剑齿史莱姆不仅弹跳极高，饿了还会怒吼震飞同伴并直接狂暴咬人。",
+      "approach": "剑齿史莱姆是粉雪崖的史前肉食种，最爱雷鸣母鸡；它们擅长二段高跳且饥饿时极易狂暴，发出的咆哮会让周围史莱姆受惊乱撞。最稳的养法是与高产蔬果系史莱姆杂交，减少单栏数量并配齐音乐盒与气网。",
+      "walkthrough": "1. 在粉雪崖捉剑齿史莱姆前，先给温室围栏装满高墙、气网、音乐盒与自动喂食器。\n2. 推荐将剑齿与蜂蜜、蝙蝠或棉花杂交，改吃薄荷芒果、石榴或水生菜以彻底避免断粮。\n3. 每个围栏只放 6 到 8 只大型剑齿杂交体，保证喂食器不断档即可彻底杜绝怒吼越狱。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Saber Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-thundercluck-hen",
+    "card_type": "resource",
+    "chapter": 3,
+    "title": "雷鸣母鸡捕捉与高产扩繁要点",
+    "zone_ids": [
+      "powderfall-bluffs",
+      "conservatory"
+    ],
+    "tags": [
+      "雷鸣母鸡",
+      "Thundercluck Hen",
+      "史前鸡",
+      "剑齿最爱",
+      "粉雪崖"
+    ],
+    "hints": {
+      "direction": "雪地里顶着霸王龙冠羽的蓝色大鸡别只顾着抓，记得把巢里的雏鸡一起带走。",
+      "approach": "雷鸣母鸡是粉雪崖专属的史前鸡种，也是剑齿史莱姆的最爱食物；它们性格凶猛且繁殖效率出众，但因为分布较分散，进温室鸡舍扩繁时必须配公鸡并定期清出多余成年鸡与老年鸡，才能维持源源不断的产肉量。",
+      "walkthrough": "1. 在粉雪崖雪原和草丛巢穴寻找雷鸣母鸡与雷鸣雏鸡，至少带回 4 到 6 只作种鸡。\n2. 放入升满春草与维生素灯的温室鸡舍，并混入 1 到 2 只公鸡启动繁殖。\n3. 每次收获只留少量种鸡，多余雷鸣母鸡直接投喂剑齿系或存进筒仓备用，及时清理老年鸡。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Thundercluck Hen) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-perfect-snowflake",
+    "card_type": "resource",
+    "chapter": 3,
+    "title": "完美雪花采集点分布与岩壁搜寻",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "完美雪花",
+      "Perfect Snowflake",
+      "粉雪崖素材",
+      "岩壁资源",
+      "采集路线"
+    ],
+    "hints": {
+      "direction": "完美雪花不只掉在平地雪堆里，许多都粘在冰川竖直岩壁和高台边缘。",
+      "approach": "完美雪花是粉雪崖专属合成材料，呈发光冰晶雪花形态，需用资源采集器吸取；它全岛均有分布，但高频刷点往往隐藏在崖壁半腰、冰洞顶部边缘以及高处平台，贴着山壁一边飞一边扫视效率最高。",
+      "walkthrough": "1. 携带资源采集器与精炼厂链接器登岛，从入口冰川顺时针绕山壁外沿巡检。\n2. 多抬头检查悬崖侧面和冰拱门上方，发现蓝白色发光雪花后悬停直接吸取。\n3. 顺路配合搜刮冰洞内的史莱姆化石，采完一圈原地回传即可避免占满背包。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Perfect Snowflake) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-slime-fossil",
+    "card_type": "resource",
+    "chapter": 3,
+    "title": "史莱姆化石洞穴刷新与采集路线",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "史莱姆化石",
+      "Slime Fossil",
+      "粉雪崖洞穴",
+      "化石素材",
+      "采集"
+    ],
+    "hints": {
+      "direction": "想要快速凑齐史莱姆化石，重点钻粉雪崖的地下冰洞而不是在露天雪原乱逛。",
+      "approach": "史莱姆化石是粉雪崖特有的矿石类资源，外形是嵌在岩石里的微笑史莱姆化石，主要刷新在各类冰川洞穴与地下温泉通道内，偶尔也会刷在洞口外岩壁；顺路搜洞时还能一并撞见奇异钻石。",
+      "walkthrough": "1. 记下粉雪崖中部与东部几处地下冰洞及温泉洞口的位置，每次登岛优先钻洞。\n2. 沿着洞壁与地面岩堆寻找带微笑轮廓的灰白化石块，用资源采集器直接吸取。\n3. 同洞穴的矿点有几率顺带刷出奇异钻石，建议每趟都仔细扫完洞穴死角再离开。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Slime Fossil) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-sun-sap-tips",
+    "card_type": "resource",
+    "chapter": 3,
+    "title": "太阳树液剑齿戈多保底与资源点刷新技巧",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "太阳树液",
+      "Sun Sap",
+      "红松树",
+      "稀有素材",
+      "保底获取"
+    ],
+    "hints": {
+      "direction": "太阳树液极难偶遇，专门盯着粉雪崖红松与棕榈树干离地半人高的琥珀光点。",
+      "approach": "太阳树液是粉雪崖最稀有的金色树脂素材，只附着在岛上红松树与温泉旁棕榈树的树干表面，刷新率很低且容易被雪反光遮挡；除了靠听清脆微光声巡检树干，喂爆剑齿戈多掉落的罐子与岛上特定藏宝球也提供稳定保底。",
+      "walkthrough": "1. 若急需几份做关键升级，优先喂爆剑齿戈多并打破掉落的罐子，同时搜刮岛上藏宝球拿保底。\n2. 日常刷取时沿着粉雪崖温泉区棕榈树与山坡红松树逐棵绕树干 360 度检查金黄色滴状树脂。\n3. 建议在温室睡一觉刷新资源点后再来走固定巡树环线，避免在同一天原地空等。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Sun Sap) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-saber-gordo",
+    "card_type": "gordo",
+    "chapter": 3,
+    "title": "剑齿戈多投喂与粉雪崖回程传送门",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "剑齿戈多",
+      "Saber Gordo",
+      "粉雪崖传送门",
+      "雷鸣母鸡",
+      "保底太阳树液"
+    ],
+    "hints": {
+      "direction": "粉雪崖高地上那只巨型剑齿戈多屁股底下，压着直通温室的永久双向传送门。",
+      "approach": "剑齿戈多位于粉雪崖开阔高台，只吃肉类且最爱雷鸣母鸡；喂爆它不仅能立刻解放脚下的粉雪崖回程传送门，以后不再需要绕道灰烬山谷瀑布进出，它爆出的奖励罐里还稳定附带稀有的太阳树液。",
+      "walkthrough": "1. 在温室鸡舍攒好约 50 只肉类（雷鸣母鸡双倍计数，带 25 只即可）前往粉雪崖高台。\n2. 一口气喂爆剑齿戈多，立刻打破旁边爆出的陶罐收走里面的稀有太阳树液。\n3. 激活脚下露出的传送门并传回温室一次确认连通，此后刷粉雪崖素材效率翻倍。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Saber Gordo) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch3-aurora-treasure-pods",
+    "card_type": "zone",
+    "chapter": 3,
+    "title": "粉雪崖极光平台藏宝球拿取思路",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "粉雪崖藏宝球",
+      "极光平台",
+      "高空蓝图",
+      "Treasure Pod",
+      "雪地探索"
+    ],
+    "hints": {
+      "direction": "白天看到孤零零悬在海面冰柱上的藏宝球别硬飞，入夜会有极光桥连过去。",
+      "approach": "粉雪崖的藏宝球分为白昼常规点（冰洞、温泉崖壁、松树林）与极光夜桥限定点两类；后者几乎无法靠喷气背包直接跨海抵达，必须等天黑极光桥成型后走桥拿取，开箱后能拿到冰雪系传送门与实用科技蓝图。",
+      "walkthrough": "1. 白天先清空所有陆地冰洞与树林藏宝球，顺便标出几个隔海相望的高台球体位置。\n2. 等夜晚降临极光桥浮现后，迅速沿桥冲刺登上孤立冰台开启蓝图藏宝球。\n3. 开完立刻趁极光尚未闪烁返回主岛，切勿在平台边缘恋战以免天亮桥断掉海。"
+    },
+    "source_ref": "Slime Rancher 2 Interactive Map (Powderfall Bluffs Pods) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch3-snowball-combat-fun",
+    "card_type": "mechanic",
+    "chapter": 3,
+    "title": "雪堆雪球互动与高寒区域探索细节",
+    "zone_ids": [
+      "powderfall-bluffs"
+    ],
+    "tags": [
+      "雪球",
+      "Snowball",
+      "雪堆",
+      "打雪仗",
+      "粉雪崖细节"
+    ],
+    "hints": {
+      "direction": "粉雪崖路边的蓬松雪堆可以吸出雪球，不仅能逗史莱姆玩还能应急解围。",
+      "approach": "在粉雪崖对着积雪堆使用真空枪可吸取雪球，强降雪天气下雪堆更为密集，投掷雪球会让周围史莱姆开心互砸并降低焦躁感；同时雪球属于免费可再生投掷物，野外不想浪费食物时也能用来应急引开史莱姆。",
+      "walkthrough": "1. 在粉雪崖雪地寻找蓬松雪堆，按住吸取键即可装入雪球（不与常规食物冲突）。\n2. 朝史莱姆发射雪球可触发趣味打雪仗互动，适合用来测试投掷落点或引开挡路史莱姆。\n3. 解锁雪球机蓝图后还可在温室自建雪球机，随时给牧场史莱姆提供低成本娱乐。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Snowballs & Powderfall Bluffs) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch4-labyrinth-dual-entrances",
+    "card_type": "goal",
+    "chapter": 4,
+    "title": "灰色迷宫双入口前置线索与开启条件",
+    "zone_ids": [
+      "grey-labyrinth",
+      "ember-valley",
+      "starlight-strand"
+    ],
+    "tags": [
+      "灰色迷宫入口",
+      "Grey Labyrinth",
+      "双入口",
+      "辐光投影仪",
+      "维克托通讯"
+    ],
+    "hints": {
+      "direction": "灰烬山谷最西端与星光滨岸南侧遗迹深处，各藏着一扇需要光束解锁的巨门。",
+      "approach": "进入灰色迷宫有两条独立入口：一条位于灰烬山谷西部熔岩遗迹（爆炸戈多之后），另一条位于星光滨岸南部蝴蝶戈多下方的遗迹洞窟。推进前期戈多并回温室接听维克托通讯后，即可解锁辐光投影仪蓝图来引导光束开门。",
+      "walkthrough": "1. 喂爆爆炸戈多或蝴蝶戈多并查看门后巨型遗迹门，回温室接听维克托通讯拿到辐光投影仪蓝图。\n2. 在地下制造机制作至少 2 到 4 个辐光投影仪带在科技栏里前往任一入口。\n3. 找到遗迹内发射光束的史莱姆石像，摆放并旋转投影仪把光束引到门旁三角接收器即可开门。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (The Grey Labyrinth Entrances) 交叉核验",
+    "verification": "核心机制已核对，具体配方数量以游戏内制造机面板为准"
+  },
+  {
+    "card_id": "sr2-ext-ch4-radiant-projector-puzzle",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "辐光投影仪光束解谜通用技巧与回收复用",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "辐光投影仪",
+      "Radiant Projector",
+      "光束解谜",
+      "棱镜门",
+      "回收复用"
+    ],
+    "hints": {
+      "direction": "门被光束完全打开后就不会再关上，地上的投影仪其实可以全部收走。",
+      "approach": "灰色迷宫与入口遗迹中大量机关依赖辐光投影仪将石像发射的光束折射至目标接收球；布置时注意避开墙柱遮挡并微调旋转角度，一旦大门开启，状态会永久保留，你可以直接收回所有投影仪带去下一个谜题。",
+      "walkthrough": "1. 先沿光源石像与目标接收球走一遍，找出视线无遮挡的折角点位。\n2. 放置第 1 个辐光投影仪接住原始光束，旋转朝向下一个折角点，逐级接力直至命中接收球。\n3. 确认大门完全开启且符号常亮后，把刚才摆放的投影仪逐个收进科技栏循环使用。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Radiant Projector) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch4-shadow-slime-plorts",
+    "card_type": "slime",
+    "chapter": 4,
+    "title": "暗影史莱姆结晶刷取与日晷门开启",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "暗影史莱姆",
+      "Shadow Slime",
+      "暗影结晶",
+      "日晷门",
+      "灰色迷宫"
+    ],
+    "hints": {
+      "direction": "暗影史莱姆既不能吸入背包也不吃食物，想拿结晶得趁它逃跑前用东西砸它。",
+      "approach": "暗影史莱姆在灰色迷宫成群出没，见人就四散逃窜且无法收进真空枪；朝它们连续发射任意杂物（如便宜胡萝卜、波哥果或雪球）就能惊吓掉出暗影结晶，这些结晶是开启迷宫内日晷石像与暗影大门的必备钥匙。",
+      "walkthrough": "1. 进灰色迷宫前塞满一到两格廉价易补给的投掷物（如胡萝卜、波哥果或雪球）。\n2. 遇到聚堆的暗影史莱姆时立刻贴近并快速连射杂物，把它们逼向墙角能刷出更多暗影结晶。\n3. 迅速吸起地上的暗影结晶防止消失，累计投入迷宫内的日晷装置即可逐一解锁隐藏房间。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Shadow Slime & Shadow Plorts) 交叉核验",
+    "verification": "核心机制已核对，具体日晷所需数量以游戏内面板为准"
+  },
+  {
+    "card_id": "sr2-ext-ch4-twin-sloomber-slimes",
+    "card_type": "slime",
+    "chapter": 4,
+    "title": "双子与甜梦史莱姆习性及专属食物",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "双子史莱姆",
+      "甜梦史莱姆",
+      "Twin Slime",
+      "Sloomber Slime",
+      "极光樱桃",
+      "糖果鸡"
+    ],
+    "hints": {
+      "direction": "这两种迷宫新史莱姆分别偏爱迷宫特有的水果与鸡种，甜梦还能催眠周围同伴。",
+      "approach": "双子史莱姆栖息在灰色迷宫，吃水果且最爱高产的极光樱桃（Polaricherry），会引发小型双星旋涡；甜梦史莱姆出没在梦境区，吃肉且最爱糖果鸡（Candied Hen），散发催眠云雾能让周围史莱姆安睡，非常适合混养减躁。",
+      "walkthrough": "1. 在灰色迷宫探索时同步收集双子史莱姆与极光樱桃、甜梦史莱姆与糖果鸡带回温室。\n2. 优先在农田定植极光樱桃，将甜梦与双子杂交，就能用高产水果同时稳定产出两种高价结晶。\n3. 也可把甜梦基因配给爱暴走的剑齿或爆炸系，利用其催眠特性显著降低围栏躁动度。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Twin & Sloomber Slime) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch4-unstable-prisma-plorts",
+    "card_type": "mechanic",
+    "chapter": 4,
+    "title": "棱镜扰动与不稳定结晶稳态转化刷法",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "不稳定结晶",
+      "棱镜结晶",
+      "Prisma Plort",
+      "棱镜扰动",
+      "稳态器"
+    ],
+    "hints": {
+      "direction": "不稳定结晶带在身上过一会儿就会消散，必须立刻穿过棱镜稳态器定型。",
+      "approach": "灰色迷宫会周期性发生棱镜扰动，把范围内的食物转化为不稳定食物；史莱姆吃下后会吐出限时存在的不稳定结晶，只有将其射入或带着穿过附近的金色棱镜稳态器（Prisma Stabilizer），才能永久转化为高价值的棱镜结晶。",
+      "walkthrough": "1. 携带大量杂食粉色史莱姆与足量食物，在棱镜稳态器旁提前放好扰动探测器与传送回传装置。\n2. 探测器变橙预示扰动将至时，把食物铺在地面，等扰动将食物染成不稳定状态后立刻放出史莱姆狂吃。\n3. 迅速吸起所有不稳定结晶，直接射入稳态器或带着走过稳态门即可大批量转化成棱镜结晶。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Community Guide (Prisma Plorts) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch4-labyrinth-resources",
+    "card_type": "resource",
+    "chapter": 4,
+    "title": "灰色迷宫专属素材分区采集清单",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "迷宫素材",
+      "黑靛矿",
+      "熔岩蜂巢",
+      "梦境泡泡",
+      "锡花瓣",
+      "水玻璃"
+    ],
+    "hints": {
+      "direction": "灰色迷宫内部不同生态舱产出完全不同的专属资源，别在同一房间死磕。",
+      "approach": "灰色迷宫被划分为熔岩深处、水工区、梦境区、生态温室与棱镜核心外围等子区域：锡花瓣全区可见，熔岩蜂巢产自熔岩深处，水玻璃产自水工区，梦境泡泡产自梦境区，黑靛矿与蜂王浆则集中在棱镜核心周边。",
+      "walkthrough": "1. 进迷宫前在科技栏备好精炼厂链接器与传送站点，按缺口材料直奔对应子区。\n2. 熔岩深处采熔岩蜂巢，水工区采水玻璃，梦境区采梦境泡泡，外围与核心区采黑靛矿和蜂王浆。\n3. 若还缺太阳树液，迷宫内的生态温室（Terrarium）区域也能稳定刷到，比单刷粉雪崖更省事。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Grey Labyrinth Resources) 交叉核验",
+    "verification": "核心机制已核对"
+  },
+  {
+    "card_id": "sr2-ext-ch4-labyrinth-gordos",
+    "card_type": "gordo",
+    "chapter": 4,
+    "title": "灰色迷宫戈多投喂与捷径传送门开启",
+    "zone_ids": [
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "迷宫戈多",
+      "甜梦戈多",
+      "双子戈多",
+      "高速戈多",
+      "灰色迷宫"
+    ],
+    "hints": {
+      "direction": "灰色迷宫幅员辽阔，优先喂爆藏在各分支的迷宫戈多才能打通直连温室的传送门。",
+      "approach": "灰色迷宫内分布着甜梦戈多（吃肉、最爱糖果鸡）、双子戈多（吃水果、最爱极光樱桃）以及深处的高速系戈多（吃蔬菜、最爱涡轮土豆）；喂爆它们能直接解锁返回温室或彩虹原野的固定传送门与机关开关，大幅减轻后期跑图负担。",
+      "walkthrough": "1. 记下探索中遇到的甜梦与双子戈多位置，先在温室种出极光樱桃或备好肉类与蔬果。\n2. 优先携带最爱食物（双倍计数）分批喂爆甜梦与双子戈多，第一时间激活其脚下的回程传送门。\n3. 遇到高墙上的隐藏戈多时提前备足蔬菜类食物，喂爆后留意解锁的新通道与机关开关。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki & Map Genie (Grey Labyrinth Gordos) 交叉核验",
+    "verification": "核心机制已核对，具体投喂数量以游戏内版本为准"
+  },
+  {
+    "card_id": "sr2-ext-ch4-late-game-automation",
+    "card_type": "recipe",
+    "chapter": 4,
+    "title": "后期双向传送门与自动化牧场布局规划",
+    "zone_ids": [
+      "conservatory",
+      "grey-labyrinth"
+    ],
+    "tags": [
+      "双向传送门",
+      "量子无人机",
+      "自动化牧场",
+      "传送仓库",
+      "后期规划"
+    ],
+    "hints": {
+      "direction": "后期温室与迷宫两头跑时，把传送枢纽、传送仓库与自动采集点连成一张网。",
+      "approach": "进入后期与灰色迷宫阶段后，手动搬运结晶和跑图采集会极度耗时；合理在温室建立传送门中转区、在迷宫稳态器或高产矿区布置双向传送门、精炼厂链接器与传送仓库，并配合无人机自动巡检采集，能彻底解放双手。",
+      "walkthrough": "1. 在温室拱门或沟壑区划出“传送枢纽”，集中摆放通往灰烬、星光、粉雪与迷宫核心的双向传送门。\n2. 在灰色迷宫据点与高频矿区（如巨树蜜林、粉雪洞口）安放传送仓库与精炼厂链接器，实现跨图零跑腿存货。\n3. 若当前版本已解锁量子无人机，优先在多资源重叠点与主力结晶围栏部署自动采集与投喂任务。"
+    },
+    "source_ref": "Slime Rancher 2 Wiki (Warp Tech & Drones 1.0) 交叉核验",
+    "verification": "核心机制已核对，具体配方数量以游戏内制造机面板为准"
   }
 ]

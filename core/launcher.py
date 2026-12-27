@@ -17,7 +17,7 @@ URL = f"http://{HOST}:{PORT}"
 
 
 async def _serve(ready, port):
-    app = create_app(discovery_dir=ROOT / "data/runtime/discovery")
+    app = create_app(discovery_dir=ROOT / "data/runtime/discovery", enable_poll_adapters=True)
     runner = web.AppRunner(app, shutdown_timeout=2)
     await runner.setup()
     try:

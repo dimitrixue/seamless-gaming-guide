@@ -982,7 +982,7 @@ def _print_banner(server: EmbeddedGta5ReplayServer, bindings: Any) -> None:
     print(
         f"HUD 热键: {bindings.progressive_guide}=L1→L2→L3 | "
         f"Num 2=任务简报/全收集 | Num 1/F8=画面分析 | "
-        f"{bindings.quick_ask}=提问(可试「碎片在哪」「多重暗杀怎么买」) | {bindings.toggle_hud}=显隐",
+        f"{bindings.voice_assistant}=按住语音 | {bindings.fade_hint}=收起 | {bindings.toggle_always_on}=开关常显",
         flush=True,
     )
     print("终端切幕: [1]节外生枝  [2]侦察珠宝店  [3]3星消星  [4]碎片08  [n]下一步  [a]自动轮播  [q]退出", flush=True)

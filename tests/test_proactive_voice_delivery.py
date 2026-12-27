@@ -165,6 +165,19 @@ class TestProactiveVoiceQueue(unittest.TestCase):
         LlmGuideAgent._adapter_voice_answer(adapter,"question",None,allow_side_effects=True)
         self.assertEqual(adapter.calls,1)
 
+    def test_zone_change_cancels_other_game_reminder_and_honors_manifest_opt_out(self):
+        from core.models import TelemetryFrame
+        for gid, expected in (("re4_remake", 1), ("gta5", 0)):
+            with self.subTest(game=gid):
+                frame = TelemetryFrame(game_id=gid, timestamp="now", region={"chapter": 1, "zone_id": 40100})
+                self.c._on_telemetry(frame.model_dump(mode="json", exclude_none=True))
+                self.c._voice.cancel.reset_mock()
+                self.c._voice_active = self.c._reminding = True
+                frame.region.zone_id = 50200
+                self.c._on_telemetry(frame.model_dump(mode="json", exclude_none=True))
+                self.assertEqual(self.c._voice.cancel.call_count, expected)
+                self.assertEqual(self.c._voice_active, expected == 0)
+
 class TestReadOnlyAdapterCapabilities(unittest.TestCase):
     def test_other_adapters_readonly_and_typeerror_is_not_replayed(self):
         class Adapter(BaseGameAdapter):

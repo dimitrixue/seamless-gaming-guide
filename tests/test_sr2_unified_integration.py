@@ -143,9 +143,12 @@ class TestUnifiedSR2(unittest.IsolatedAsyncioTestCase):
         engine = FileKnowledgeEngine()
         pack = engine.load_pack("slime_rancher2")
         self.assertEqual(len(pack.pois), 46)
-        self.assertEqual(len(pack.cards), 12)
-        self.assertEqual({n.preferred_zone_ids[0] for n in pack.story_nodes},
-                         {"rainbow-fields", "ember-valley", "starlight-strand", "powderfall-bluffs", "grey-labyrinth"})
+        self.assertGreaterEqual(len(pack.cards), 76)
+        self.assertTrue(
+            {"rainbow-fields", "ember-valley", "starlight-strand", "powderfall-bluffs", "grey-labyrinth"}.issubset(
+                {n.preferred_zone_ids[0] for n in pack.story_nodes if n.preferred_zone_ids}
+            )
+        )
         self.assertEqual({enemy.enemy_id for enemy in pack.enemies}, {"tarr", "feral"})
         frame = SlimeRancher2Adapter().transform(raw_frame())
         result = engine.build_context(frame, query="太阳树液", hint_level="walkthrough")

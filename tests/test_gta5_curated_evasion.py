@@ -484,7 +484,11 @@ class TestCuratedEvasionVoiceWebSocket(AioHTTPTestCase):
             waypoint_dir=self.wp_dir,
         )
         self.hub = StateHub()
-        llm = OpenAICompatibleLlmClient(LlmConfig(api_key="test", base_url="http://127.0.0.1:0"))
+        from core.voice_tts import TtsConfig
+        # This fixture exposes the legacy PCM endpoint; never select a real TTS backend.
+        llm = OpenAICompatibleLlmClient(
+            LlmConfig(api_key="test", base_url="http://127.0.0.1:0"), TtsConfig(provider="legacy")
+        )
         self.agent = LlmGuideAgent(
             FileKnowledgeEngine(),
             llm,

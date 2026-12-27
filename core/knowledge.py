@@ -112,6 +112,7 @@ class KnowledgePackConfig(BaseModel):
         ]
     )
     collectible_kind_labels: dict[str, str] = Field(default_factory=dict)
+    item_query_aliases: dict[str, list[str]] = Field(default_factory=dict)
     elite_max_health_threshold: float | None = None
     poi_location_exclusions: list[str] = Field(default_factory=list)
     poi_location_terms: dict[str, list[str]] = Field(default_factory=dict)
@@ -203,11 +204,68 @@ class _LoadedPack:
         self.pois_by_id = {p.poi_id: p for p in pois}
 
 
+_GENERIC_OBJECTIVE_QUERY_RE = re.compile(
+    r"(?:我|我的)?(?:当前|现在|目前)?(?:的)?(?:主线)?(?:目标|任务)(?:是什么|是啥)?[？?。]?"
+)
+
+_DEFAULT_ITEM_KIND_PATTERNS: dict[str, re.Pattern[str]] = {
+    "healing": re.compile(
+        r"(?<![弹火炸毒麻烟])药|回血|补血|加血|治伤|治疗|急救|喷雾|血包|医疗|绷带|补给|没血|残血"
+        r"|\b(?:heal|healing|herb|herbs|spray|med|meds|medicine|medkit|potion)\b",
+        re.IGNORECASE,
+    ),
+    "ammo": re.compile(
+        r"弹药|子弹|枪弹|弹匣|弹夹|霰弹(?!枪)|步枪弹|手枪弹|冲锋枪弹|马格南弹|弩箭|补给"
+        r"|\b(?:ammo|ammunition|bullet|bullets|shells)\b",
+        re.IGNORECASE,
+    ),
+    "throwable": re.compile(
+        r"手雷|手榴弹|闪光弹|破片|燃烧弹|投掷物|投掷|补给"
+        r"|\b(?:grenade|grenades|flashbang|throwable)\b",
+        re.IGNORECASE,
+    ),
+    "weapon": re.compile(
+        r"武器|霰弹枪|喷子|步枪|狙击枪|冲锋枪|手枪|马格南|火箭筒"
+        r"|\b(?:weapon|weapons|gun|shotgun|rifle|pistol|smg|magnum)\b",
+        re.IGNORECASE,
+    ),
+    "melee_weapon": re.compile(
+        r"小刀|匕首|菜刀|靴刀|格斗刀|战斗刀|刀子|近战武器"
+        r"|\b(?:knife|knives|melee)\b",
+        re.IGNORECASE,
+    ),
+    "treasure": re.compile(
+        r"宝藏|珍宝|宝物|宝箱|宝石|项链|指南针|手镯|古董"
+        r"|\b(?:treasure|treasures)\b",
+        re.IGNORECASE,
+    ),
+    "valuable": re.compile(
+        r"珍宝|宝藏|宝物|宝石|尖晶石|红宝石|紫馨石|黄宝石|祖母绿|蓝宝石|贵重|换钱|卖钱"
+        r"|\b(?:valuable|valuables|gem|gems|spinel)\b",
+        re.IGNORECASE,
+    ),
+    "resource": re.compile(
+        r"火药|合成材料|材料|资源|废料"
+        r"|\b(?:gunpowder|resource|resources|crafting)\b",
+        re.IGNORECASE,
+    ),
+    "small_key": re.compile(r"小钥匙|抽屉钥匙|\bsmall\s+key\b", re.IGNORECASE),
+    "key_item": re.compile(r"关键物品|任务物品|钥匙|\bkey\s+item\b", re.IGNORECASE),
+    "attachment": re.compile(r"配件|瞄准镜|枪托|激光|\b(?:attachment|scope)\b", re.IGNORECASE),
+    "blue_medallion": re.compile(r"蓝牌|蓝色徽章|\bmedallion\b", re.IGNORECASE),
+    "clockwork_castellan": re.compile(r"发条人偶|城主人偶|人偶|\bcastellan\b", re.IGNORECASE),
+}
+
+
+def _is_generic_navigation_query(query: str) -> bool:
+    if not query or query in (DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION):
+        return True
+    return bool(_GENERIC_OBJECTIVE_QUERY_RE.fullmatch(query.strip()))
+
+
 def _tokenize_query(query: str) -> list[str]:
     # Navigation prompts describe intent, not searchable places or item names.
-    if not query or query in (DEFAULT_GUIDE_QUESTION, DEFAULT_PROGRESSIVE_QUESTION):
-        return []
-    if re.fullmatch(r"(?:我|我的)?(?:当前|现在|目前)?(?:的)?(?:主线)?(?:目标|任务)(?:是什么|是啥)?[？?。]?", query.strip()):
+    if _is_generic_navigation_query(query):
         return []
     tokens = [tok.lower() for tok in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]+", query)]
     expanded: list[str] = []
@@ -218,6 +276,32 @@ def _tokenize_query(query: str) -> list[str]:
             for i in range(len(tok) - 1):
                 expanded.append(tok[i : i + 2])
     return list(dict.fromkeys(expanded))
+
+
+def infer_queried_item_kinds(
+    query: str,
+    config: KnowledgePackConfig | None = None,
+) -> set[str]:
+    """Infer live interactable categories requested by natural-language item queries."""
+    if _is_generic_navigation_query(query):
+        return set()
+    text = query.strip()
+    if not text:
+        return set()
+    low = text.casefold()
+    matched = {kind for kind, pattern in _DEFAULT_ITEM_KIND_PATTERNS.items() if pattern.search(text)}
+    if config is not None:
+        for kind, label in (config.collectible_kind_labels or {}).items():
+            clean_label = str(label or "").strip().casefold()
+            if len(clean_label) >= 2 and clean_label in low:
+                matched.add(str(kind).strip().lower())
+        for kind, aliases in (config.item_query_aliases or {}).items():
+            for alias in aliases or ():
+                clean_alias = str(alias or "").strip().casefold()
+                if clean_alias and clean_alias in low:
+                    matched.add(str(kind).strip().lower())
+                    break
+    return {k for k in matched if k}
 
 
 def _slice_hints(hints: ProgressiveHints, hint_level: HintLevel) -> dict[str, str]:
@@ -547,11 +631,23 @@ class FileKnowledgeEngine:
         with path.open("r", encoding="utf-8") as handle:
             return json.load(handle)
 
+    def invalidate_pack(self, game_id: str | None = None) -> None:
+        if game_id is None:
+            self._cache.clear()
+        else:
+            self._cache.pop(game_id, None)
+
     def load_pack(self, game_id: str) -> _LoadedPack:
         if game_id in self._cache:
             return self._cache[game_id]
 
         kb_dir = self.games_dir / game_id / "knowledge"
+        if not kb_dir.is_dir() and self.games_dir.resolve() == GAMES_DIR.resolve():
+            from core.adapter_base import USER_PLUGINS_DIR
+
+            alt = USER_PLUGINS_DIR / game_id / "knowledge"
+            if alt.is_dir():
+                kb_dir = alt
         config_raw = self._load_json(kb_dir / "config.json", {"game_id": game_id})
         config = KnowledgePackConfig.model_validate(config_raw)
 
@@ -661,6 +757,8 @@ class FileKnowledgeEngine:
             available_cards.append(card)
 
         location = _location_target(frame, pack.config, query, unlocked_pois)
+        tokens = _tokenize_query(query)
+        queried_kinds = infer_queried_item_kinds(query, pack.config)
 
         # 3D POI & live interactable matching
         poi_match = match_pois(
@@ -669,12 +767,12 @@ class FileKnowledgeEngine:
             completed=completed,
             zone_names=pack.config.zone_names,
             zone_group_divisor=divisor,
+            priority_live_kinds=queried_kinds or None,
         )
 
         active_node, objective_hit = _select_story_node(
             unlocked_nodes, current_chapter, current_zone, current_obj_id, divisor,
         )
-        tokens = _tokenize_query(query)
         triggered_card_ids = {p.ref_card_id for p in poi_match.triggered_pois if p.ref_card_id}
         top_cards = _rank_cards(
             frame, available_cards, current_chapter, divisor, tokens, poi_match, triggered_card_ids,
@@ -682,10 +780,13 @@ class FileKnowledgeEngine:
 
         # Match live drops / nearby POIs against query if provided
         query_matched_pois: list[MatchedPoi] = []
-        if tokens:
+        if tokens or queried_kinds:
             for item in [*poi_match.nearby_pois, *poi_match.nearby_live_interactables]:
+                item_cat = (item.category or "").strip().lower()
                 haystack = f"{item.name} {item.category} {item.summary or ''}".lower()
-                if any(tok in haystack for tok in tokens):
+                if (queried_kinds and item_cat in queried_kinds) or (
+                    tokens and any(tok in haystack for tok in tokens)
+                ):
                     query_matched_pois.append(item)
         if location:
             query_matched_pois = [location, *(p for p in query_matched_pois if p.poi_id != location.poi_id)]
@@ -790,6 +891,7 @@ class FileKnowledgeEngine:
             "matched_enemies": serialized_enemies,
             "unlocked_enemies_catalog": unlocked_enemies_catalog,
             "poi_match": poi_match.model_dump(mode="json"),
+            "queried_item_kinds": sorted(queried_kinds),
             "query_matched_pois": [p.model_dump(mode="json") for p in query_matched_pois],
             "suggested_target_poi_id": target_poi.poi_id if target_poi else None,
             "location_target_id": location.poi_id if location else None,

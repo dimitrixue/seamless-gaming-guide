@@ -1178,17 +1178,18 @@ class HudOverlayWindow(_OverlayWindow):
 
     def _refresh_footer_text(self) -> None:
         b = self._bindings
+        always_lbl = "常显:开" if self.always_on else "常显:关"
         if self.standby:
             pairs = [(b.progressive_guide, "指引"), (b.toggle_collectibles, "罗盘")]
             if getattr(self, "voice_enabled", True):
                 pairs.append((b.voice_assistant, "语音"))
-            self._key_bar.set_keys(self._theme, pairs + [(b.fade_hint, "收起")])
+            pairs.extend([(b.fade_hint, "收起"), (b.toggle_always_on, always_lbl)])
+            self._key_bar.set_keys(self._theme, pairs)
             return
         pairs = [(b.progressive_guide, "下一层"), (b.toggle_collectibles, "收集")]
         if getattr(self, "voice_enabled", True):
             pairs.append((b.voice_assistant, "按住说话"))
-        pairs.extend([(b.fade_hint, "渐隐"), (b.screen_analyze, "看图"),
-                      (b.quick_ask, "纠偏"), (b.toggle_hud, "显隐")])
+        pairs.extend([(b.fade_hint, "收起"), (b.toggle_always_on, always_lbl)])
         self._key_bar.set_keys(self._theme, pairs)
 
     def showEvent(self, event: Any) -> None:
@@ -2587,10 +2588,8 @@ class HotkeySettingsDialog(QDialog):
             "progressive_guide": "渐进引导 + VLM (L1→L2→L3)",
             "toggle_collectibles": "全收集导航浮窗（常亮左侧）",
             "voice_assistant": "语音助手（按住说话，按下打断）",
-            "fade_hint": "渐隐主提示（取消当前播报）",
-            "screen_analyze": "单帧看图",
-            "quick_ask": "文字提问 / 纠偏",
-            "toggle_hud": "显示 / 隐藏 HUD 悬浮窗",
+            "fade_hint": "收起主提示（取消当前播报）",
+            "toggle_always_on": "开关常显（常亮显示不自动渐隐）",
         }
         for key, label in labels.items():
             edit = QKeySequenceEdit(QKeySequence(getattr(bindings, key).replace("Num ", "Num+")))
@@ -2656,6 +2655,7 @@ class HudAppController(QObject):
     tray_menu_created = pyqtSignal(object)
     turn_event = pyqtSignal(int, str, object)
     hotkey_action_signal = pyqtSignal(str)
+    always_on_changed = pyqtSignal(bool)
 
     def __init__(
         self,
@@ -2831,9 +2831,8 @@ class HudAppController(QObject):
                             f"按 {self._bindings.progressive_guide} 获取指引 · "
                             f"{self._bindings.toggle_collectibles} 任务/收集 · "
                             f"{self._bindings.voice_assistant} 语音 · "
-                            f"{self._bindings.screen_analyze} 识图 · "
-                            f"{self._bindings.quick_ask} 提问 · "
-                            f"{self._bindings.toggle_hud} 显隐"
+                            f"{self._bindings.fade_hint} 收起 · "
+                            f"{self._bindings.toggle_always_on} 开关常显"
                         ),
                     ),
                     used_screen=False,
@@ -2878,18 +2877,33 @@ class HudAppController(QObject):
             self.hud.show_standby(self._last_zone_label, "预览" if self._manual_preview else "待命")
 
     def set_always_on(self, enabled):
+        enabled = bool(enabled)
+        self._force_hidden = self._dismissed = False
         self.hud.always_on = self.always_on = enabled
+        self.hud._refresh_footer_text()
         if enabled:
             self.hud._ttl_timer.stop()
-            self._force_hidden = False
+            self.hud._show_ttl_bar = False
             if not self.hud.isVisible():
-                self._standby()
+                if self._hidden_reply:
+                    reply, self._hidden_reply = self._hidden_reply, None
+                    self._on_turn_event(*reply)
+                else:
+                    self._standby()
+            else:
+                self.hud.setWindowOpacity(0.98)
         elif self.hud.standby:
             self.hud.hide_with_fade()
-        elif self.hud.isVisible() and self.hud._show_ttl_bar:
+        elif self.hud.isVisible() and not self._pinned:
+            self.hud._show_ttl_bar = True
             self.hud._ttl_end_mono = time.monotonic() + self.hud._ttl_total_ms / 1000
             self.hud._ttl_timer.start()
         self.hud.update()
+        if hasattr(self, "_act_always_on") and self._act_always_on is not None:
+            self._act_always_on.blockSignals(True)
+            self._act_always_on.setChecked(enabled)
+            self._act_always_on.blockSignals(False)
+        self.always_on_changed.emit(enabled)
 
     def set_capture(self, enabled):
         for window in (self.hud, self.collectibles_hud):
@@ -2916,6 +2930,11 @@ class HudAppController(QObject):
         self.hud.reposition_to_target()
         self._setup_tray()
 
+    def _reset_game_visibility(self):
+        self._force_hidden = self._dismissed = False
+        self._hidden_reply = None
+        self._last_altg_hint = None
+
     def select_game(self, game_id: str, preview: bool = True):
         if game_id not in self._games_catalog:
             raise ValueError("Unknown game")
@@ -2926,7 +2945,9 @@ class HudAppController(QObject):
             frame = self._fixtures.get(game_id) if preview else None
             if frame is None and preview:
                 import json
-                path = self._knowledge_engine.games_dir / game_id / "fixtures/demo_replay.json"
+                entry_path = self._games_catalog[game_id].get("path")
+                game_root = Path(entry_path) if entry_path else (self._knowledge_engine.games_dir / game_id)
+                path = game_root / "fixtures/demo_replay.json"
                 if path.is_file():
                     data = json.loads(path.read_text(encoding="utf-8"))
                     sample = validate_telemetry_dict(data)
@@ -2935,9 +2956,10 @@ class HudAppController(QObject):
                     self._fixtures[game_id] = frame = data
         self._cancel_turn()
         self._clear_bundle()
-        self._force_hidden = self._dismissed = False
         if self._active_game_id != game_id:
-            self._last_altg_hint = None
+            self._reset_game_visibility()
+        else:
+            self._force_hidden = self._dismissed = False
         if frame:
             self._on_telemetry(frame, selected=True)
         else:
@@ -2959,6 +2981,30 @@ class HudAppController(QObject):
             self.hud.render_hint(HudHint(game_id=game_id, title=self.hud._game_badge.text(),
                                  body="按快捷键或点击主界面查看指引"), zone_label=self._last_zone_label)
 
+    def reload_catalog(self, changed_id=None) -> None:
+        from core.adapter_base import default_game_id
+        self._games_catalog = discover_manifests(self.games_dir)
+        self._fixtures.clear()
+        self._knowledge_engine.invalidate_pack()
+        for gid in list(self._live_frames):
+            if gid == changed_id or gid not in self._games_catalog:
+                self._live_frames.pop(gid, None)
+        if self._active_game_id not in self._games_catalog or self._active_game_id == changed_id:
+            target = (self._active_game_id if self._active_game_id in self._games_catalog
+                      else default_game_id(self._games_catalog))
+            self._reset_game_visibility()
+            self.quick_ask.reset_context()
+            self._latest_frame = None
+            self._active_game_id = None
+            if target:
+                self.select_game(target, preview=True)
+            else:
+                self._cancel_turn()
+                self._clear_bundle()
+                self.hud.hide_with_fade()
+        if self._tray is not None:
+            self._setup_tray()
+
     def _setup_tray(self) -> None:
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
@@ -2974,12 +3020,11 @@ class HudAppController(QObject):
         act_prog.triggered.connect(lambda: self._handle_hotkey_action("progressive_guide"))
         act_col = QAction(f"全收集导航浮窗 ({self._bindings.toggle_collectibles})", menu)
         act_col.triggered.connect(lambda: self._handle_hotkey_action("toggle_collectibles"))
-        act_scr = QAction(f"手动看图 ({self._bindings.screen_analyze})", menu)
-        act_scr.triggered.connect(lambda: self._handle_hotkey_action("screen_analyze"))
-        act_ask = QAction(f"文字提问 / 纠偏 ({self._bindings.quick_ask})", menu)
-        act_ask.triggered.connect(lambda: self._handle_hotkey_action("quick_ask"))
-        act_tog = QAction(f"显示 / 隐藏 HUD ({self._bindings.toggle_hud})", menu)
-        act_tog.triggered.connect(lambda: self._handle_hotkey_action("toggle_hud"))
+        act_always = QAction(f"常显模式 ({self._bindings.toggle_always_on})", menu)
+        act_always.setCheckable(True)
+        act_always.setChecked(self.always_on)
+        act_always.toggled.connect(lambda checked: self.set_always_on(checked))
+        self._act_always_on = act_always
         act_pin = QAction("常驻显示（不自动隐藏）", menu)
         act_pin.setCheckable(True)
         act_pin.setChecked(self._pinned)
@@ -3003,7 +3048,14 @@ class HudAppController(QObject):
         voice = menu.addMenu(f"语音助手（按住 {self._bindings.voice_assistant}）")
         voice.setEnabled(self.voice_enabled)
         group = QActionGroup(voice)
-        for name, label in (("stella", "女声 · 海星"), ("tide", "男声 · 暗潮"), ("local", "Windows 本地离线语音")):
+        for name, label in (
+            ("auto", "跟随性格自动切换（4 音色）"),
+            ("warm_friend", "小引 · 暖心老友"),
+            ("tactical_coach", "阿策 · 冷静战术参谋"),
+            ("banter_buddy", "乐乐 · 幽默开黑搭子"),
+            ("concise_wiki", "简简 · 极简干货百科"),
+            ("local", "Windows 本地离线语音"),
+        ):
             action = voice.addAction(label)
             action.setCheckable(True)
             action.setChecked(self._voice_settings.voice_id == name)
@@ -3016,11 +3068,9 @@ class HudAppController(QObject):
             action.setChecked(getattr(self._voice_settings, key))
             action.toggled.connect(lambda checked, field=key: self._voice_option(field, checked))
         voice.addAction("播报时降低游戏音量…").triggered.connect(self._choose_duck)
-        menu.addAction(f"渐隐主提示 ({self._bindings.fade_hint})").triggered.connect(
+        menu.addAction(f"收起主提示 ({self._bindings.fade_hint})").triggered.connect(
             lambda: self._handle_hotkey_action("fade_hint"))
-        menu.addAction(act_scr)
-        menu.addAction(act_ask)
-        menu.addAction(act_tog)
+        menu.addAction(act_always)
         menu.addAction(act_pin)
         menu.addSeparator()
         menu.addAction(act_hk)
@@ -3230,6 +3280,8 @@ class HudAppController(QObject):
             return
         if not self.always_on:
             self.hud.hide()
+        elif self.hud.isVisible():
+            self.hud.set_live_status("遥测暂不可用 · 已降级为纯画面 / 本地百科陪伴", accent_key=None, chips=None, signal_key=None)
         self.hud._compass.set_bearing(None)
 
     def _discard_guide(self) -> None:
@@ -3248,7 +3300,7 @@ class HudAppController(QObject):
             HudHint(
                 game_id=self._active_game_id or "guide",
                 title="引路人",
-                body=f"按 {self._bindings.progressive_guide} 获取当前指引，按 {self._bindings.quick_ask} 提问。",
+                body=f"按 {self._bindings.progressive_guide} 获取当前指引，按 {self._bindings.voice_assistant} 语音提问。",
             ),
             show=self.hud.isVisible(),
         )
@@ -3919,7 +3971,11 @@ class HudAppController(QObject):
             if self._voice_active:
                 self._cancel_turn()
             self._dismissed = True
+            self._force_hidden = True
             self.hud.fade_hint()
+            return
+        if action == "toggle_always_on":
+            self.set_always_on(not self.always_on)
             return
         if action == "toggle_hud":
             self._dismissed = self.hud.isVisible()
@@ -4333,6 +4389,8 @@ class HudAppController(QObject):
         was_offline = old is None
         was_replay = bool(old and old.source and old.source.adapter == "demo_replay")
         game_switched = gid != self._active_game_id
+        if game_switched:
+            self._reset_game_visibility()
         changed = game_switched or replay != was_replay or old is None
         self._latest_frame = latest
         if self._pending_waypoint and (latest.extensions or {}).get("waypoint_session") != self._pending_waypoint_session:
@@ -4391,7 +4449,7 @@ class HudAppController(QObject):
         if self._voice_active and (
             (prev_gid and not same_game)
             or chapter_changed
-            or (cancel_on_zone and zone_changed and not self._reminding)
+            or (cancel_on_zone and zone_changed)
         ):
             if not self._reminding:
                 self.hud.fade_hint()
@@ -4497,7 +4555,8 @@ class HudAppController(QObject):
         if new_key != self._last_context_key or pickups_changed:
             self._guide_generation += 1
             self._hidden_reply = None
-            self._last_altg_hint = None
+            if new_key[:4] != (self._last_context_key or ())[:4]:
+                self._last_altg_hint = None
             self._last_context_key = new_key
             self._progressive.reset()
             self._clear_bundle()
