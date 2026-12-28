@@ -9,12 +9,14 @@ import time
 from typing import Any
 from uuid import uuid4
 
+from core.runtime_paths import ROOT, RUNTIME
+
 from .evasion_copilot import compute_relative_bearing_deg_z_up
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
+ROOT_DIR = ROOT
 DEFAULT_ROUTE_PATH = Path(__file__).resolve().parent / "knowledge" / "long_stretch_escape_route.json"
-CUSTOM_ROUTE_PATH = ROOT_DIR / "data" / "runtime" / "long_stretch_escape_route.json"
-CONTROL_STATE_PATH = ROOT_DIR / "data" / "runtime" / "gta5_demo_route_state.json"
+CUSTOM_ROUTE_PATH = RUNTIME / "long_stretch_escape_route.json"
+CONTROL_STATE_PATH = RUNTIME / "gta5_demo_route_state.json"
 
 
 STAGE_PRESETS: dict[str, dict[str, Any]] = {

@@ -3,14 +3,14 @@ from PyInstaller.utils.hooks import collect_dynamic_libs, collect_submodules, co
 
 root = Path(SPECPATH).parent
 plugin_root = root / "games/gta5/mod"
+import sys
+sys.path.insert(0, str(root))
+from tools.plugin_manifest import validate as validate_plugin_manifest
 plugin_files = ["GTAVTelemetryServer.cs", "build_gtav_mod.ps1", "DEPLOYMENT.md"]
 if (plugin_root / "bin/GTAVTelemetryServer.dll").is_file():
     import hashlib
     import json
-    manifest = json.loads((plugin_root / "bin/build-manifest.json").read_text(encoding="utf-8-sig"))
-    for field, name in (("source_sha256", "GTAVTelemetryServer.cs"), ("artifact_sha256", "bin/GTAVTelemetryServer.dll")):
-        if hashlib.sha256((plugin_root / name).read_bytes()).hexdigest() != manifest[field]:
-            raise ValueError("Plugin DLL/source checksum mismatch; rebuild before packaging")
+    validate_plugin_manifest(plugin_root)
     plugin_files += ["bin/GTAVTelemetryServer.dll", "bin/build-manifest.json"]
 plugin_data = [(str(plugin_root / name), str(Path("plugins/gta5") / Path(name).parent))
                for name in plugin_files]

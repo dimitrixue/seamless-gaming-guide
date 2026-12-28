@@ -27,6 +27,7 @@ games/bannerlord2/tools/launch_live_guide.py
 games/bannerlord2/tools/setup_voice.py
 games/bannerlord2/ui_theme.json
 games/gta5/DEMO_SCRIPT.md
+games/gta5/PACKAGING.md
 games/gta5/README.md
 games/gta5/__init__.py
 games/gta5/adapter.py
@@ -40,6 +41,7 @@ games/gta5/fixtures/legacy_free_roam.json
 games/gta5/fixtures/wiki_tips.json
 games/gta5/fixtures/wiki_voices.json
 games/gta5/knowledge/cards.json
+games/gta5/knowledge/collectibles.LICENSE
 games/gta5/knowledge/config.json
 games/gta5/knowledge/curated_evasion_routes.json
 games/gta5/knowledge/enemies.json
@@ -127,6 +129,7 @@ games/slime_rancher2/tools/setup_voice.py
 games/slime_rancher2/treasure_pods.json
 games/slime_rancher2/ui_theme.json
 schemas/telemetry.schema.json
+packaging/voice-model.sha256.json
 skills/README.md
 skills/create-game-plugin/SKILL.md
 skills/create-game-plugin/references/genre-linear-chapter.md

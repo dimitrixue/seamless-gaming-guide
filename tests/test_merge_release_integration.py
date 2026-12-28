@@ -41,6 +41,17 @@ class MergedReleaseTests(unittest.TestCase):
             locks[name] = hashlib.sha256(data).hexdigest()
         self.real_model_locks = release.MODELS.copy()
         self.enterContext(patch.object(release, "MODELS", locks))
+        self.lock = self.root / 'packaging/voice-model.sha256.json'
+        self.lock.write_text(json.dumps({'sha256': locks}), 'utf8')
+        with (self.root / 'packaging/desktop-assets.txt').open('a') as manifest:
+            manifest.write('packaging/voice-model.sha256.json\n')
+        self.complete_stage()
+
+    def complete_stage(self):
+        for relative, source in release.plugin_sources(self.root).items():
+            target = self.stage / '_internal' / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read_bytes())
 
     def sources(self):
         return release.sources(self.root, stage=self.stage, voice_model_dir=self.models)
@@ -75,7 +86,9 @@ class MergedReleaseTests(unittest.TestCase):
         dll.write_bytes(b"reviewed fixture binary")
         manifest = {"source_sha256": release.digest(self.plugin / "GTAVTelemetryServer.cs").hex(),
                     "artifact_sha256": release.digest(dll).hex()}
+        manifest.update(schema_version='1.0', artifact='GTAVTelemetryServer.dll', framework='.NET Framework 4', reference_sha256='a'*64, reference_version='3.6.0.0')
         (binary / "build-manifest.json").write_text(json.dumps(manifest), "utf8")
+        self.complete_stage()
         self.assertIn(Path("plugins/gta5/bin/GTAVTelemetryServer.dll"), self.sources())
         for target in (dll, self.plugin / "GTAVTelemetryServer.cs"):
             original = target.read_bytes()
@@ -86,7 +99,7 @@ class MergedReleaseTests(unittest.TestCase):
 
     def test_frozen_plugin_copies_must_match_the_public_kit(self):
         frozen = self.stage / "_internal/plugins/gta5"
-        frozen.mkdir(parents=True)
+        frozen.mkdir(parents=True, exist_ok=True)
         source = frozen / "GTAVTelemetryServer.cs"
         source.write_bytes((self.plugin / source.name).read_bytes())
         self.assertIn(source.relative_to(self.stage), self.sources())
@@ -109,6 +122,33 @@ class MergedReleaseTests(unittest.TestCase):
             self.build()
         self.assertEqual(list(output.iterdir()), [sentinel])
         self.assertEqual(sentinel.read_bytes(), b"last known good")
+
+    def test_frozen_routes_must_match_reviewed_public_assets(self):
+        relative = Path("games/gta5/knowledge/curated_evasion_routes.json")
+        public = self.root / relative
+        public.parent.mkdir(parents=True, exist_ok=True)
+        public.write_text('{"routes": ["reviewed"]}', "utf8")
+        with (self.root / "packaging/desktop-assets.txt").open("a", encoding="utf8") as manifest:
+            manifest.write(relative.as_posix() + "\n")
+        frozen = self.stage / "_internal" / relative
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        frozen.write_bytes(public.read_bytes())
+        self.assertIn(frozen.relative_to(self.stage), self.sources())
+        frozen.write_text('{"routes": ["stale"]}', "utf8")
+        with self.assertRaisesRegex(ValueError, "Unverified frozen asset"):
+            self.sources()
+
+    def test_frozen_unlisted_game_data_and_runtime_overrides_are_rejected(self):
+        for relative in ("games/gta5/knowledge/unreviewed.json",
+                         "data/runtime/curated_evasion_routes.json",
+                         "data/runtime/long_stretch_escape_route.json"):
+            with self.subTest(path=relative):
+                frozen = self.stage / "_internal" / relative
+                frozen.parent.mkdir(parents=True, exist_ok=True)
+                frozen.write_text('{"routes": ["private override"]}', "utf8")
+                with self.assertRaisesRegex(ValueError, "Unverified frozen asset"):
+                    self.sources()
+                frozen.unlink()
 
     def test_failed_publish_restores_previous_release(self):
         output = self.root / "dist" / (release.NAME + "-release")

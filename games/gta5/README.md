@@ -1,5 +1,7 @@
 # GTA V 故事模式接入
 
+队长封装、资源归属与生产构建/实机验收边界见 [PACKAGING.md](PACKAGING.md)。
+
 使用主仓的 Python 环境和 `requirements.txt`。将 `mod/GTAVTelemetryServer.cs` 编译为 .NET Framework 脚本程序集，引用对应版游戏的 `ScriptHookVDotNet3.dll`、`System.Drawing.dll` 和 `System.Web.Extensions.dll`，然后把构建出的 `GTAVTelemetryServer.dll` 放入故事模式安装目录的 `scripts`。
 
 可复现构建命令：`./games/gta5/mod/build_gtav_mod.ps1 -Shvdn3Reference '<指定 SDK>/ScriptHookVDotNet3.dll'`，可用 `-Compiler` 指定 .NET Framework 编译器。产物和源码/引用/产物 SHA-256 清单位于 `mod/bin/`。桌面 App 将源码、脚本、说明和存在的已校验 DLL 收拢至独立的 `plugins/gta5/`；没有 DLL 时会明确提示需要先编译。部署/备份/回滚见 [mod/DEPLOYMENT.md](mod/DEPLOYMENT.md)。游戏根目录需要单独安装与版本匹配的 ScriptHookV、ASI loader、SHVDN 引导和 SHVDN3；其余 Python、模型、知识和 App 资源保留在 App 内。不要将同名 `.cs` 和 DLL 同时放入 `scripts`。

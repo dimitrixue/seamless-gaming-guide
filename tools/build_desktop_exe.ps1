@@ -32,13 +32,10 @@ if (!$PythonInterpreter) {
 if ($LASTEXITCODE) { throw "Python interpreter failed: $PythonInterpreter. Pass -PythonInterpreter explicitly." }
 if ($Shvdn3Reference) { & ./games/gta5/mod/build_gtav_mod.ps1 -Shvdn3Reference $Shvdn3Reference }
 if (Test-Path -LiteralPath 'games/gta5/mod/bin/GTAVTelemetryServer.dll') {
-    $manifestPath = 'games/gta5/mod/bin/build-manifest.json'
-    if (!(Test-Path -LiteralPath $manifestPath)) { throw 'Plugin DLL has no checksum manifest; rebuild it.' }
-    $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestPath | ConvertFrom-Json
-    if ($manifest.source_sha256 -ne (Get-FileHash 'games/gta5/mod/GTAVTelemetryServer.cs').Hash.ToLowerInvariant() -or
-        $manifest.artifact_sha256 -ne (Get-FileHash 'games/gta5/mod/bin/GTAVTelemetryServer.dll').Hash.ToLowerInvariant()) {
-        throw 'Plugin DLL/source checksum mismatch; rebuild against the matching SHVDN3 reference.'
-    }
+    $validationArgs = @('tools/plugin_manifest.py', '--plugin', 'games/gta5/mod')
+    if ($Shvdn3Reference) { $validationArgs += @('--reference', $Shvdn3Reference) }
+    & $PythonInterpreter @validationArgs
+    if ($LASTEXITCODE) { throw 'Invalid plugin build manifest; rebuild against the matching SHVDN3 reference.' }
 } else { Write-Warning 'Source-only plugin kit: compile with matching SHVDN3 before deploying to GTA.' }
 function Copy-GtaPluginKit([string]$Destination) {
     $sourceRoot = (Resolve-Path -LiteralPath 'games/gta5/mod').Path

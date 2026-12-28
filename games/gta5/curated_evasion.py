@@ -15,13 +15,15 @@ from pathlib import Path
 import time
 from typing import Any
 
+from core.runtime_paths import RUNTIME
+
 from .evasion_copilot import (
     bearing_to_direction_label,
     compute_relative_bearing_deg_z_up,
 )
 
 DEFAULT_CURATED_ROUTES_PATH = Path(__file__).resolve().parent / "knowledge" / "curated_evasion_routes.json"
-RUNTIME_CURATED_ROUTES_PATH = Path(__file__).resolve().parents[2] / "data" / "runtime" / "curated_evasion_routes.json"
+RUNTIME_CURATED_ROUTES_PATH = RUNTIME / "curated_evasion_routes.json"
 
 LOG = logging.getLogger(__name__)
 
@@ -511,6 +513,9 @@ class CuratedEvasionRouter:
         self.flashing_confirm_sec: float = 1.0
         self.arrived_exposed_sec: float = 4.0
         self._phase_re_exposed = False
+        self._last_sample_mono: float | None = None
+        self._sample_interrupted = False
+        self.sample_resumed = False
         self.degraded_reason: str | None = None
         self._had_broken_los: bool = False
         self._flashing_since_mono: float | None = None
@@ -544,6 +549,7 @@ class CuratedEvasionRouter:
         """A missing sample breaks continuous arrival and exposure evidence."""
         self.arrived_final = False
         self._reset_detection_leg()
+        self._sample_interrupted = True
 
     def deactivate(self) -> None:
         self._phase_re_exposed = False
@@ -812,6 +818,14 @@ class CuratedEvasionRouter:
     ) -> CuratedNavState | None:
         if not self.active:
             return None
+        sample_time = float(now_mono) if now_mono is not None else time.monotonic()
+        interrupted = self._sample_interrupted or (self._last_sample_mono is not None and sample_time - self._last_sample_mono > 5.0)
+        self.sample_resumed = interrupted
+        if interrupted:
+            self._reset_detection_leg()
+            self._phase_re_exposed = evasion_phase == "re_exposed"
+        self._sample_interrupted = False
+        self._last_sample_mono = sample_time
         if in_cutscene:
             self.deactivate()
             return None

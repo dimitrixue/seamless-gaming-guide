@@ -6,8 +6,12 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dotenv import dotenv_values
+from tools.plugin_manifest import validate as validate_plugin_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "引路人"
@@ -35,23 +39,20 @@ def inventory(root):
     return files
 
 
-def plugin_sources(root):
+def plugin_sources(root, reference=None):
     """Publish only the reviewed kit and a DLL tied to its exact source hash."""
     plugin = root / "games/gta5/mod"
     names = ["GTAVTelemetryServer.cs", "build_gtav_mod.ps1", "DEPLOYMENT.md"]
     dll = plugin / "bin/GTAVTelemetryServer.dll"
     if dll.is_file():
-        lock = json.loads((plugin / "bin/build-manifest.json").read_text("utf-8-sig"))
-        for field, name in (("source_sha256", names[0]), ("artifact_sha256", "bin/GTAVTelemetryServer.dll")):
-            if digest(plugin / name).hex() != lock[field]:
-                raise ValueError("Plugin DLL/source checksum mismatch; rebuild before packaging")
+        validate_plugin_manifest(plugin, reference)
         names += ["bin/GTAVTelemetryServer.dll", "bin/build-manifest.json"]
     return {Path("plugins/gta5") / name: plugin / name for name in names}
 
 
-def sources(root, *, stage=None, voice_model_dir=None):
+def sources(root, *, stage=None, voice_model_dir=None, shvdn3_reference=None):
     stage = stage or root / "build" / "stage" / NAME
-    kit = plugin_sources(root)
+    kit = plugin_sources(root, shvdn3_reference)
     files = {}
     for rel in inventory(stage):
         if rel != Path(NAME + ".exe") and rel.parts[0] != "_internal":
@@ -66,14 +67,33 @@ def sources(root, *, stage=None, voice_model_dir=None):
             raise ValueError(f"Invalid release asset: {rel}")
         files[rel] = root / rel
     files.update(kit)
-    # The spec bundles copies in _internal too. A stale freezer directory
-    # must not smuggle a different DLL or additional files into either copy.
+    lock_rel = Path('packaging/voice-model.sha256.json')
+    try:
+        if lock_rel not in files or json.loads((root / lock_rel).read_text('utf-8-sig'))['sha256'] != MODELS:
+            raise ValueError('lock must be listed with exactly the fixed four model digests')
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError('Invalid ASR model lock: ' + str(error)) from error
+    expected = {Path('_internal') / rel: source for rel, source in files.items()
+                if rel.parts[0] in {'games', 'schemas', 'skills'} or rel in kit}
+    missing = set(expected) - set(files)
+    if missing:
+        raise ValueError(f'Missing frozen assets: {missing}')
+    # Frozen modules can read _internal assets while desktop discovery reads
+    # the public copies. Both must use the same reviewed data and plugin kit.
     for rel, source in files.items():
         if (rel.is_relative_to("_internal/plugins/gta5")
                 or rel.is_relative_to("_internal/games/gta5/mod")):
             public = files.get(rel.relative_to("_internal"))
             if public is None or digest(source) != digest(public):
                 raise ValueError(f"Unverified frozen plugin file: {rel}")
+        elif rel.parts[0] == "_internal":
+            public_rel = rel.relative_to("_internal")
+            if public_rel.is_relative_to("data/runtime"):
+                raise ValueError(f"Unverified frozen asset (runtime data): {rel}")
+            if public_rel.parts[0] in {"games", "schemas", "skills"} or public_rel in files:
+                public = files.get(public_rel)
+                if public is None or digest(source) != digest(public):
+                    raise ValueError(f"Unverified frozen asset: {rel}")
     model_dir = voice_model_dir or root / "data/runtime/voice"
     for name in MODELS:
         rel = Path("data/runtime/voice") / name
@@ -115,8 +135,8 @@ def verify(folder, files, credentials=()):
         raise ValueError("Credential in environment template")
 
 
-def build(root=ROOT, *, stage=None, voice_model_dir=None):
-    files = sources(root, stage=stage, voice_model_dir=voice_model_dir)
+def build(root=ROOT, *, stage=None, voice_model_dir=None, shvdn3_reference=None):
+    files = sources(root, stage=stage, voice_model_dir=voice_model_dir, shvdn3_reference=shvdn3_reference)
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
     out = dist / (NAME + "-release")
@@ -144,5 +164,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path, help="Fresh PyInstaller application directory")
     parser.add_argument("--voice-model-directory", type=Path, help="Verified fixed-version ASR model directory")
+    parser.add_argument('--shvdn3-reference', type=Path, help='Optional authorized SDK reference for digest comparison')
     args = parser.parse_args()
-    build(stage=args.stage, voice_model_dir=args.voice_model_directory)
+    build(stage=args.stage, voice_model_dir=args.voice_model_directory, shvdn3_reference=args.shvdn3_reference)
