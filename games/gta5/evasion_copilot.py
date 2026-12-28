@@ -519,6 +519,20 @@ def _mission_interactables(raw: Any, position: dict | None) -> list[dict[str, An
     return sorted(entries, key=lambda item: item["distance"])[:12]
 
 
+def _extract_valid_meta(raw_meta: Any) -> dict[str, Any] | None:
+    """Pass through valid bridge/gateway meta fields without fabricating defaults."""
+    if not isinstance(raw_meta, dict):
+        return None
+    meta: dict[str, Any] = {}
+    raw_error = raw_meta.get("error")
+    if isinstance(raw_error, str) and raw_error.strip():
+        meta["error"] = raw_error
+    source_age = _parse_optional_float(raw_meta.get("source_age_sec"))
+    if source_age is not None and source_age >= 0.0:
+        meta["source_age_sec"] = source_age
+    return meta or None
+
+
 def to_unified_telemetry_frame(
     raw_telemetry: dict[str, Any],
     threats: list[PoliceThreat] | None = None,
@@ -671,6 +685,7 @@ def to_unified_telemetry_frame(
         if cleaned_weapons:
             weapons_val = cleaned_weapons
 
+    frame_meta = _extract_valid_meta(raw_telemetry.get("meta"))
     return {
         "schema_version": "1.0",
         "game_id": "gta5",
@@ -680,6 +695,7 @@ def to_unified_telemetry_frame(
             "transport": "file_poll",
             "engine": "RAGE",
         },
+        **({"meta": frame_meta} if frame_meta is not None else {}),
         "capabilities": {
             "position": pos is not None,
             "heading": heading is not None,

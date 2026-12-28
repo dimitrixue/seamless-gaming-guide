@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -14,12 +15,73 @@ if not __package__:
 from core.guide_ingestor import validate_progressive_diversity
 from core.knowledge import FileKnowledgeEngine
 from games.gta5.rag_retriever import ASSASSINATION_KEYS
+from games.gta5.curated_evasion import _parse_routes_payload, _load_json_routes, _parse_finite
+from games.gta5.tools.sync_curated_routes import derived_documents
 
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
 _RELATIVE_DIRECTION = re.compile(
     r"左转|右转|左手边|右手边|左前方|右前方|正前方|左后方|右后方|正后方|(?<!脱)身后|贴[左右]墙"
 )
+
+
+def audit_curated_routes(folder: Path) -> list[str]:
+    errors = []
+    try:
+        doc = json.loads((folder / "curated_evasion_routes.json").read_text(encoding="utf-8"))
+        routes = doc["routes"]
+        if not doc.get("schema_version") or _parse_routes_payload(doc) is None:
+            errors.append("Invalid curated route schema or coordinates")
+        if len(routes) != 9 or sum(len(r["stages"]) for r in routes) != 36:
+            errors.append("Expected nine routes and 36 stages")
+        if Counter(r.get("priority_tier") for r in routes) != {"highest": 2, "medium": 2, "low": 5}:
+            errors.append("Expected tier counts highest/medium/low = 2/2/5")
+        expected_stages = {"underground_garage": 7, "strawberry_light_rail": 11,
+                           "parking_garage_little_seoul": 5, "underground_garage_legion": 2}
+        aliases, ids = {}, set()
+        for route in routes:
+            rid = route["route_id"]
+            for field in ("display_name", "short_name", "priority_label", "priority_tier", "aliases", "stages", "hide_stage_counter"):
+                if field not in route:
+                    errors.append(f"{rid}: missing {field}")
+            if rid in expected_stages and len(route["stages"]) != expected_stages[rid]:
+                errors.append(f"{rid}: unexpected stage count")
+            for alias in route.get("aliases", []):
+                token = alias.casefold()
+                if token in aliases and aliases[token] != rid:
+                    errors.append(f"Ambiguous alias {alias}: {aliases[token]}/{rid}")
+                aliases[token] = rid
+            for idx, st in enumerate(route["stages"]):
+                key = st.get("id")
+                if not key or key in ids:
+                    errors.append(f"Duplicate/missing stage ID: {key}")
+                ids.add(key)
+                for field in ("id", "stage", "x", "y", "z", "radius_m", "max_dz", "label", "sub", "hud_title", "hud_body", "write_map_waypoint", "voice_prompt"):
+                    if field not in st:
+                        errors.append(f"{key}: missing {field}")
+                if st.get("stage") != idx + 1 or not isinstance(st.get("write_map_waypoint"), bool):
+                    errors.append(f"{key}: invalid stage ordinal/GPS flag")
+                for field in ("x", "y", "z", "radius_m", "max_dz"):
+                    val = st.get(field)
+                    if _parse_finite(val) is None or (field in ("radius_m", "max_dz") and val <= 0):
+                        errors.append(f"{key}: invalid {field}")
+                for field in ("require_interior_ids", "trigger_interior_ids"):
+                    if field in st and (not isinstance(st[field], list) or not st[field] or any(type(v) is not int or v <= 0 for v in st[field])):
+                        errors.append(f"{key}: invalid {field}")
+            if route.get("priority_tier") == "highest":
+                if not route["hide_stage_counter"] or not route["stages"][0]["write_map_waypoint"] or any(s["write_map_waypoint"] for s in route["stages"][1:]):
+                    errors.append(f"{rid}: invalid highest-tier hybrid GPS policy")
+                if not route["stages"][-1].get("require_interior_ids"):
+                    errors.append(f"{rid}: missing final interior gate")
+        seoul = next(r for r in routes if r["route_id"] == "parking_garage_little_seoul")["stages"][-1]
+        if seoul.get("require_interior_ids") != [15618] or seoul.get("trigger_interior_ids") != [15618]:
+            errors.append("Little Seoul final gate must be interior 15618")
+        for name, expected in derived_documents(doc).items():
+            if json.loads((folder / name).read_text(encoding="utf-8")) != expected:
+                errors.append(f"Derived route drift: {name}")
+    except (OSError, ValueError, KeyError, TypeError, StopIteration) as exc:
+        errors.append(f"Curated route audit failed: {exc}")
+    return errors
 
 
 def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
@@ -29,6 +91,9 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
 
     issues = {}
     conflicts = []
+    route_errors = audit_curated_routes(folder)
+    if route_errors:
+        issues["curated_evasion_routes"] = route_errors
     bindings = defaultdict(list)
     for kind, field in (("story_graph", "node_id"), ("cards", "card_id")):
         items = files[kind]
@@ -79,10 +144,12 @@ def audit_pack(folder: Path = KNOWLEDGE_DIR) -> dict:
                     continue
                 conflicts.append(f"Chapter {chapter}, objective {objective}: {item['node_id']} and {other['node_id']}")
 
+    loaded_routes = _load_json_routes(folder / "curated_evasion_routes.json") or ()
     return {
         "story_nodes": len(files["story_graph"]), "cards": len(files["cards"]),
         "stock_tickers": sorted(tickers), "letter_scrap_locations": len(scraps),
         "pois": len(files["pois"]), "enemies": len(files["enemies"]),
+        "curated_routes": len(loaded_routes), "curated_stages": sum(len(r.stages) for r in loaded_routes),
         "hint_issues": issues, "conflicting_bindings": conflicts,
     }
 

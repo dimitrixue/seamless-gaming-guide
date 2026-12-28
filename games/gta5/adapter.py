@@ -15,7 +15,7 @@ import aiohttp
 
 from core.adapter_base import BaseGameAdapter
 from core.file_bridge import bridge_file_candidates
-from core.interfaces import LocalAdvisory
+from core.interfaces import LocalAdvisory, safe_print
 from core.models import (
     Capabilities,
     CoordSystem,
@@ -33,6 +33,11 @@ from core.models import (
 )
 
 
+from .curated_evasion import (
+    CuratedEvasionRouter,
+    DEFAULT_CURATED_ROUTES_PATH,
+    RUNTIME_CURATED_ROUTES_PATH,
+)
 from .demo_routes import (
     CONTROL_STATE_PATH,
     CUSTOM_ROUTE_PATH,
@@ -42,10 +47,10 @@ from .demo_routes import (
 from . import evasion_copilot
 from .evasion_copilot import (
     _HEX32_SESSION_RE,
+    _extract_valid_meta,
     _parse_optional_bool,
     _parse_optional_float,
     compute_relative_bearing_deg_z_up,
-    nearest_shelter_guidance_from_frame,
     request_mission_evasion_waypoint,
     to_unified_telemetry_frame,
 )
@@ -219,59 +224,10 @@ def _build_objective_nav(
             nav["map_waypoint"] = map_waypoint
         return nav
 
-    # 1. Active police evasion takes priority when wanted
-    wanted = ext.get("wanted_level")
-    if isinstance(wanted, int) and wanted > 0 and coord and coord.evasion and coord.evasion.active:
-        ev = coord.evasion
-        ev_bearing = ev.relative_bearing_deg if ev.relative_bearing_deg is not None else ev.escape_bearing_deg
-        if ev_bearing is not None:
-            if ev.recommended_spot is not None:
-                spot = ev.recommended_spot
-                spot_hint = spot.entry_hint or ev.primary_action or "前往掩蔽点摆脱警方视线"
-                label = (
-                    f"最近避险点 · {spot.name}"
-                    if auto_waypoint_active
-                    else f"首选避险点 · {spot.name}"
-                )
-                backup_txt = ""
-                if (
-                    ev.backup_spot is not None
-                    and ev.backup_direction_label is not None
-                    and ev.backup_distance_m is not None
-                ):
-                    backup_txt = f"备选②: {ev.backup_spot.name}（{ev.backup_direction_label} {ev.backup_distance_m:.0f}m）"
-                if auto_waypoint_active and backup_txt:
-                    sub = f"已设地图导航 · {backup_txt}"
-                elif auto_waypoint_active:
-                    sub = f"已设地图导航 · {spot_hint[:32]}"
-                elif backup_txt:
-                    sub = backup_txt
-                else:
-                    sub = spot_hint[:40]
-                dz_spot = spot.z - pz
-                vertical = "上层" if dz_spot >= 2.5 else ("下层" if dz_spot <= -2.5 else "")
-                return {
-                    "label": label,
-                    "sub": sub,
-                    "category_label": "避险",
-                    "spot_id": spot.spot_id,
-                    "bearing_deg": round(float(ev_bearing), 1),
-                    "distance_m": round(float(ev.distance_m), 1) if ev.distance_m is not None else None,
-                    "vertical": vertical,
-                    "tone": "danger",
-                }
-            return {
-                "label": "脱警避险方向",
-                "sub": "朝远离警方视线方向转弯撤离",
-                "category_label": "避险",
-                "bearing_deg": round(float(ev_bearing), 1),
-                "distance_m": None,
-                "vertical": "",
-                "tone": "danger",
-            }
-
     is_mission = raw.get("is_mission_active") is True
     objs = _valid_objectives(raw, px, py) if is_mission else []
+    wanted = ext.get("wanted_level")
+    # Passive wanted standby: never surface automatic evasion compass/spot or freeroam waypoint during pursuit.
 
     # 2. Precision stage-aware landmarks for Complications (armenian3 / 节外生枝)
     if is_mission and mission_key == "armenian3":
@@ -521,7 +477,9 @@ def _build_objective_nav(
             min_tier=2,
         )
 
-    # 4. Freeroam player map waypoint fallback
+    # 4. Freeroam player map waypoint fallback (kept silent during active wanted pursuit until requested)
+    if isinstance(wanted, int) and wanted > 0 and not is_mission:
+        return None
     raw_wp = raw.get("waypoint")
     if isinstance(raw_wp, dict):
         wx = _parse_optional_float(raw_wp.get("x"))
@@ -640,6 +598,52 @@ class Gta5Adapter(BaseGameAdapter):
     """Bridge locally exported Story Mode telemetry into the common frame."""
 
     game_id = "gta5"
+    supports_voice_navigation = True
+
+    @staticmethod
+    def decode_legacy_telemetry(text: str) -> dict[str, Any] | None:
+        """Only repair the old raw bridge's waypoint.z F2 formatting defect."""
+        repaired, count = re.subn(r'("z"\s*:\s*)F2(?=\s*})', r'\g<1>null', text)
+        if count != 1:
+            return None
+        try:
+            payload = json.loads(repaired, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+        except ValueError:
+            return None
+        if not isinstance(payload, dict) or payload.get("adapter_game_id") != "gta5":
+            return None
+        raw = payload.get("raw")
+        if not isinstance(raw, dict) or not isinstance(raw.get("location"), dict) or not isinstance(raw.get("player_status"), dict):
+            return None
+        wp = raw.get("waypoint")
+        if not isinstance(wp, dict) or wp.get("z", "missing") is not None:
+            return None
+        # Ensure the replacement occurred in waypoint.z, not an unrelated nested object.
+        expected = dict(raw)
+        expected["waypoint"] = {**wp, "z": "__OLD_F2__"}
+        marked = re.sub(r'("z"\s*:\s*)F2(?=\s*})', r'\g<1>"__OLD_F2__"', text)
+        try:
+            return payload if json.loads(marked).get("raw") == expected else None
+        except ValueError:
+            return None
+
+    def navigation_side_effects_allowed(self, frame: TelemetryFrame | None) -> bool:
+        if not self._has_valid_pose_and_heading(frame):
+            return False
+        ext = frame.extensions or {}
+        sid = ext.get("waypoint_session") or ext.get("source_session")
+        return bool(
+            isinstance(sid, str) and _HEX32_SESSION_RE.fullmatch(sid)
+            and (self._source_session is None or sid == self._source_session)
+            and ext.get("telemetry_stale") is not True
+            and not (frame.meta and frame.meta.error)
+            and ext.get("is_cutscene_active") is not True
+            and ext.get("waypoint_write_blocked_cutscene") is not True
+            and ext.get("is_player_control_on") is not False
+            and ext.get("is_dead") is not True
+            and not (frame.vitals and frame.vitals.health is not None and frame.vitals.health <= 0)
+            and not (frame.session and (frame.session.in_cutscene or frame.session.paused or frame.session.in_menu))
+        )
 
     def __init__(
         self,
@@ -648,6 +652,8 @@ class Gta5Adapter(BaseGameAdapter):
         escape_route_path: Path | None = None,
         escape_state_path: Path | None = None,
         waypoint_dir: Path | None = None,
+        curated_routes_path: Path | None = None,
+        curated_custom_routes_path: Path | None = None,
     ) -> None:
         self.source = source
         self.coordinator = MissionCoordinator()
@@ -655,6 +661,14 @@ class Gta5Adapter(BaseGameAdapter):
             route_path=escape_route_path or CUSTOM_ROUTE_PATH,
             default_route_path=DEFAULT_ROUTE_PATH,
             state_path=escape_state_path or CONTROL_STATE_PATH,
+        )
+        self.curated_evasion = CuratedEvasionRouter(
+            default_path=curated_routes_path or DEFAULT_CURATED_ROUTES_PATH,
+            custom_path=(
+                curated_custom_routes_path
+                if curated_custom_routes_path is not None
+                else (None if curated_routes_path is not None else RUNTIME_CURATED_ROUTES_PATH)
+            ),
         )
         self._waypoint_dir = waypoint_dir
         self._last_briefing: tuple[str, str | None] | None = None
@@ -670,6 +684,7 @@ class Gta5Adapter(BaseGameAdapter):
         self._jewelry_visited_roof = False
         self._last_demo_stage_push: tuple[str | None, int, str] | None = None
         self._last_escape_push: tuple[str, int] | None = None
+        self._last_curated_stage_push: tuple[str, int] | None = None
         self._last_auto_evasion_wp: tuple[str, float, float, float] | None = None
         self._last_auto_wp_name: str | None = None
         self._last_recommended_spot_name: str | None = None
@@ -684,32 +699,57 @@ class Gta5Adapter(BaseGameAdapter):
         self._rejected_wp_token: str | None = None
         self._prev_stars_flashing: bool | None = None
         self._prev_evasion_phase: str | None = None
+        self._curated_authorized_session: str | None = None
+        self._wp_retry_count = 0
+        self._wp_retry_last_mono = -1e9
+        self._wp_retry_blocked = False
+        self._wp_failed = False
+        self._wp_target_matches = False
+        self._spoken_voice_cue_id: str | None = None
+        self._active_reroute_notice: tuple[int, str, str, str, str, str, str] | None = None
+        self._curated_native_sample: tuple[int, tuple[Any, ...]] | None = None
 
     def _clear_waypoint_authorizations(self, *, clear_exclusions: bool = False) -> None:
+        self._curated_authorized_session = None
+        self._curated_native_sample = None
+        self._wp_retry_count = 0
+        self._wp_retry_blocked = False
+        self._wp_retry_last_mono = -1e9
+        self._wp_failed = False
+        self._wp_target_matches = False
         self._last_auto_evasion_wp = None
         self._last_auto_wp_name = None
         self._last_evasion_wp_reminder = None
+        self._last_curated_stage_push = None
+        self._spoken_voice_cue_id = None
+        self._active_reroute_notice = None
         self._manual_shelter_override = None
         self._pending_wp_session = None
         self._pending_wp_token = None
         self._confirmed_wp_token = None
         self._rejected_wp_token = None
         if clear_exclusions:
+            self.curated_evasion.reset(clear_history=True)
             self._manual_excluded_spot_ids.clear()
             self._observed_auto_spot = None
+        else:
+            self.curated_evasion.deactivate()
 
     def _sync_receipt(self, session: str | None, receipt: Any) -> None:
         if (
-            not isinstance(receipt, str)
+            self._wp_retry_blocked
+            or not isinstance(receipt, str)
             or not self._pending_wp_token
             or not self._pending_wp_session
             or session != self._pending_wp_session
         ):
             return
         if receipt == f"sent:{self._pending_wp_token}":
+            self._wp_failed = False
             self._confirmed_wp_token = self._pending_wp_token
             self._rejected_wp_token = None
         elif receipt == f"rejected:{self._pending_wp_token}":
+            self._wp_failed = True
             self._rejected_wp_token = self._pending_wp_token
             self._confirmed_wp_token = None
 
@@ -771,8 +811,401 @@ class Gta5Adapter(BaseGameAdapter):
                                 return candidate.spot_id
         return None
 
+    def _waypoint_receipt_prefix(self) -> str:
+        if self._wp_retry_blocked:
+            return "地图自动恢复已取消"
+        if self._pending_wp_token and self._confirmed_wp_token == self._pending_wp_token and self._wp_target_matches:
+            return "已设地图导航"
+        if self._pending_wp_token and self._confirmed_wp_token == self._pending_wp_token:
+            return "当前地图目标未确认"
+        if self._wp_failed or (self._pending_wp_token and self._rejected_wp_token == self._pending_wp_token):
+            return "导航请求未生效"
+        if self._pending_wp_token:
+            return "已发送导航请求（待确认）"
+        return ""
+
+    def _observe_player_waypoint(self, ext: dict[str, Any]) -> None:
+        """Check every incoming sample, before receipt handling or retry throttles."""
+        self._wp_target_matches = False
+        prev = self._last_auto_evasion_wp
+        wp = ext.get("waypoint")
+        if prev is None or not isinstance(wp, dict):
+            return
+        x, y = _parse_optional_float(wp.get("x")), _parse_optional_float(wp.get("y"))
+        if x is None or y is None:
+            return
+        if math.hypot(x - prev[1], y - prev[2]) > 8.0:
+            self._wp_retry_blocked = True
+            self._confirmed_wp_token = None
+            self._pending_wp_token = self._pending_wp_session = None
+            self._rejected_wp_token = None
+            self._wp_failed = True
+        elif not self._wp_retry_blocked:
+            self._wp_target_matches = True
+
+    def _navigation_text(self, text: str, *, preview: bool = False) -> str:
+        confirmed = not preview and self._waypoint_receipt_prefix() == "已设地图导航"
+        if confirmed:
+            return text
+        return re.sub(r"(?:先)?(?:跟着|沿|跟随)?(?:地面)?紫线", "按引路人箭头指引", text)
+
+    @staticmethod
+    def _parse_interior_id(value: Any) -> int | None:
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        return None
+
+    @staticmethod
+    def _extract_nearby_police(frame: TelemetryFrame | None) -> list[dict[str, Any]]:
+        if frame is None:
+            return []
+        ext = frame.extensions or {}
+        raw_pol = ext.get("nearby_police")
+        if isinstance(raw_pol, list) and raw_pol:
+            return [p for p in raw_pol if isinstance(p, dict)]
+        entities = frame.entities
+        hostiles = entities.nearby_hostiles if entities is not None else None
+        if not hostiles:
+            return []
+        out: list[dict[str, Any]] = []
+        for h in hostiles:
+            pos = getattr(h, "position", None)
+            if pos is None:
+                continue
+            item: dict[str, Any] = {"x": float(pos.x), "y": float(pos.y), "z": float(pos.z)}
+            status = getattr(h, "status", None)
+            if status == "in_sight":
+                item["in_sight"] = True
+            elif status == "lost":
+                item["in_sight"] = False
+            out.append(item)
+        return out
+
+    def _curated_voice_cue(self, state: Any) -> tuple[str, str] | None:
+        notice = self._active_reroute_notice
+        if (
+            notice is not None
+            and not state.arrived_final
+            and notice[:3] == (self.curated_evasion.activation_seq, state.route.route_id, state.stage.stage_id)
+        ):
+            return notice[3], notice[4]
+        text = (
+            state.stage.arrived_voice_prompt
+            if state.arrived_final and state.stage.arrived_voice_prompt
+            else state.stage.voice_prompt
+        )
+        text = str(text or "").strip()
+        if not text:
+            return None
+        if not state.arrived_final and re.search(r"已到达|已到|已抵达|静待消星|到达安全点", text):
+            text = state.hud_body
+        phase = "arrived" if state.arrived_final else "stage"
+        cue_id = f"{self.game_id}:{self.curated_evasion.bound_session}:{self.curated_evasion.activation_seq}:{state.route.route_id}:{state.stage.stage_id}:{phase}"
+        return cue_id, self._navigation_text(text)
+
+    def _write_curated_stage(self, state: Any, ext: dict[str, Any], session: str | None, *, in_cutscene: bool) -> str | None:
+        self._observe_player_waypoint(ext)
+        if self.curated_evasion.degraded_reason:
+            return None
+        if not state.stage.write_map_waypoint:
+            self._pending_wp_session = self._pending_wp_token = None
+            self._confirmed_wp_token = self._rejected_wp_token = None
+            return None
+        if not session or session != self._curated_authorized_session or session != self.curated_evasion.bound_session:
+            return None
+        if in_cutscene or ext.get("is_cutscene_active") is True or ext.get("waypoint_write_blocked_cutscene") is True or ext.get("is_dead") is True or ext.get("telemetry_stale") is True:
+            return None
+        if ext.get("is_player_control_on") is False or ext.get("waypoint_ready") is not True:
+            self._wp_failed = True
+            return None
+        if not _HEX32_SESSION_RE.fullmatch(session) or self._wp_retry_blocked:
+            return None
+        target = (session, round(state.stage.x, 1), round(state.stage.y, 1))
+        prev = self._last_auto_evasion_wp
+        changed = prev is None or prev[:3] != target
+        now = time.monotonic()
+        if changed:
+            self._wp_retry_count = 0
+            self._wp_failed = False
+        else:
+            if self._pending_wp_token and self._confirmed_wp_token != self._pending_wp_token and now - prev[3] >= 15.0:
+                self._wp_failed = True
+            if not self._wp_failed or self._wp_retry_count >= 2 or now - self._wp_retry_last_mono < 2.0:
+                return self._pending_wp_token
+        self._last_auto_evasion_wp = (*target, now)
+        self._wp_retry_last_mono = now
+        try:
+            token = request_mission_evasion_waypoint(session, float(state.stage.x), float(state.stage.y), waypoint_dir=self._waypoint_dir)
+        except (OSError, ValueError):
+            self._wp_failed = True
+            self._wp_retry_last_mono = now
+            if not changed:
+                self._wp_retry_count += 1
+            return None
+        if not changed:
+            self._wp_retry_count += 1
+        self._wp_retry_last_mono = now
+        self._wp_failed = False
+        self._last_auto_evasion_wp = (*target, now)
+        self._last_auto_wp_name = state.stage.label
+        self._pending_wp_session, self._pending_wp_token = session, token
+        self._confirmed_wp_token = self._rejected_wp_token = None
+        self._wp_target_matches = False
+        return token
+
+    @staticmethod
+    def _telemetry_is_interrupted(
+        *,
+        extensions: dict[str, Any] | None = None,
+        raw: dict[str, Any] | None = None,
+        meta: dict[str, Any] | None = None,
+    ) -> bool:
+        ext = extensions or {}
+        src = raw or {}
+        meta_dict = meta if isinstance(meta, dict) else (
+            src.get("meta") if isinstance(src.get("meta"), dict) else {}
+        )
+        if (
+            ext.get("telemetry_stale") is True
+            or src.get("telemetry_stale") is True
+            or bool(ext.get("error"))
+            or bool(src.get("error"))
+            or bool(ext.get("telemetry_error"))
+            or bool(src.get("telemetry_error"))
+            or bool(meta_dict.get("error"))
+        ):
+            return True
+        source_age = _parse_optional_float(meta_dict.get("source_age_sec"))
+        seen_age = _parse_optional_float(ext.get("last_seen_age_sec"))
+        if seen_age is None:
+            seen_age = _parse_optional_float(src.get("last_seen_age_sec"))
+        return (max(0.0, source_age or 0.0) + max(0.0, seen_age or 0.0)) > 5.0
+
+    @staticmethod
+    def _curated_native_sample_key(frame: TelemetryFrame) -> tuple[Any, ...]:
+        ext = frame.extensions or {}
+        pos = frame.pose.position if frame.pose is not None else None
+        hdg = frame.pose.heading_yaw_deg if frame.pose is not None else None
+        ts = frame.timestamp
+        if hasattr(ts, "astimezone"):
+            ts_key = ts.astimezone(timezone.utc).isoformat()
+        elif hasattr(ts, "isoformat"):
+            ts_key = ts.isoformat()
+        else:
+            ts_key = str(ts)
+        police_entries = (frame.entities.nearby_hostiles or ()) if frame.entities is not None else ()
+        police_key = tuple(
+            json.dumps(
+                entry.model_dump(mode="json", exclude_none=True) if hasattr(entry, "model_dump") else entry,
+                sort_keys=True,
+                separators=(",", ":"),
+                default=str,
+            )
+            for entry in police_entries[:16]
+        )
+        wp_raw = ext.get("waypoint")
+        wp_key = (
+            json.dumps(wp_raw, sort_keys=True, separators=(",", ":"), default=str)
+            if isinstance(wp_raw, dict)
+            else (str(wp_raw) if wp_raw is not None else None)
+        )
+        return (
+            ext.get("waypoint_session") or ext.get("source_session"),
+            ts_key,
+            float(pos.x) if pos is not None and pos.x is not None else None,
+            float(pos.y) if pos is not None and pos.y is not None else None,
+            float(pos.z) if pos is not None and pos.z is not None else None,
+            float(hdg) if hdg is not None else None,
+            ext.get("wanted_level"),
+            ext.get("interior_id"),
+            ext.get("stars_flashing"),
+            ext.get("in_police_sight"),
+            ext.get("evasion_phase"),
+            ext.get("waypoint_receipt"),
+            ext.get("waypoint_ready"),
+            frame.session.in_cutscene if frame.session is not None else None,
+            police_key,
+            wp_key,
+        )
+
+    def _apply_curated_evasion(
+        self,
+        ext_f: dict[str, Any],
+        px: float | None,
+        py: float | None,
+        pz: float | None,
+        heading: float | None,
+        *,
+        session: str | None,
+        waypoint_ready: bool,
+        wanted_level: int | None,
+        in_cutscene: bool,
+        interior_id: int | None = None,
+        stars_flashing: bool | None = None,
+        in_police_sight: bool | None = None,
+        evasion_phase: str | None = None,
+        nearby_police: Any = None,
+        preserve_mission_guidance: bool = False,
+    ) -> tuple[dict[str, Any] | None, bool]:
+        if not self.curated_evasion.active:
+            return None, False
+        if self._telemetry_is_interrupted(extensions=ext_f):
+            self.curated_evasion.invalidate_position()
+            ext_f.pop("proactive_voice_prompt", None)
+            ext_f["proactive_voice_stage"] = "telemetry-unavailable"
+            ext_f["hud_objective_nav"] = None
+            return None, False
+        if type(wanted_level) is int and wanted_level == 0 and self.curated_evasion.activated_while_wanted:
+            has_evasion_fields = bool(ext_f.get("evasion_route_id") or ext_f.get("evasion_recommended_spot_id"))
+            self._clear_waypoint_authorizations(clear_exclusions=True)
+            drop_prefixes = (
+                ("proactive_voice_", "evasion_")
+                if preserve_mission_guidance
+                else ("proactive_voice_", "evasion_", "guidance_")
+            )
+            for key in list(ext_f):
+                if key.startswith(drop_prefixes):
+                    ext_f.pop(key, None)
+            if not preserve_mission_guidance:
+                ext_f.pop("local_advisory", None)
+            ext_f.pop("waypoint_receipt", None)
+            if not (preserve_mission_guidance and not has_evasion_fields):
+                ext_f["hud_objective_nav"] = None
+            return None, True
+        if in_cutscene:
+            self.curated_evasion.deactivate()
+            self._clear_waypoint_authorizations(clear_exclusions=False)
+            return None, False
+        if px is None or py is None or pz is None or heading is None:
+            self.curated_evasion.invalidate_position()
+            ext_f["hud_objective_nav"] = None
+            ext_f.pop("proactive_voice_prompt", None)
+            ext_f["proactive_voice_stage"] = "position-unavailable"
+            ext_f["guidance_title"] = "位置暂不可用"
+            for key in ("guidance_direction", "guidance_approach", "guidance_walkthrough", "guidance_reminder"):
+                ext_f[key] = "等待位置恢复后按箭头指引前进，重新确认到点状态。"
+            return None, False
+        state = self.curated_evasion.evaluate(
+            px,
+            py,
+            pz,
+            heading,
+            session=session,
+            wanted_level=wanted_level,
+            in_cutscene=in_cutscene,
+            interior_id=interior_id,
+            stars_flashing=stars_flashing,
+            in_police_sight=in_police_sight,
+            evasion_phase=evasion_phase,
+            nearby_police=nearby_police,
+        )
+        if state is None:
+            if self.curated_evasion.degraded_reason:
+                ext_f["guidance_title"] = "临时机动 · 暂无安全候选"
+                for key in ("guidance_direction", "guidance_approach", "guidance_walkthrough", "guidance_reminder"):
+                    ext_f[key] = self.curated_evasion.degraded_reason
+                ext_f["hud_objective_nav"] = None
+                ext_f.pop("proactive_voice_prompt", None)
+                ext_f["proactive_voice_stage"] = "degraded"
+                self._pending_wp_session = self._pending_wp_token = None
+                self._confirmed_wp_token = self._rejected_wp_token = None
+                self._active_reroute_notice = None
+                return None, False
+            self._clear_waypoint_authorizations(clear_exclusions=True)
+            return None, True
+
+        if state.rerouted_reason == "respotted":
+            cue_id = f"{self.game_id}:{session}:{self.curated_evasion.activation_seq}:{state.route.route_id}:{state.stage.stage_id}:respotted"
+            cue_text = f"被警察再次发现了，马上撤离，改去{state.route.short_name}，先跟着导航走。"
+            r_title = f"再次被发现 · 改去{state.route.short_name}"
+            r_body = f"当前藏身点已暴露，已自动改道前往「{state.route.short_name}」，先跟着导航撤离。"
+            self._active_reroute_notice = (
+                self.curated_evasion.activation_seq,
+                state.route.route_id,
+                state.stage.stage_id,
+                cue_id,
+                cue_text,
+                r_title,
+                r_body,
+            )
+            self._spoken_voice_cue_id = None
+            safe_print(
+                f"[gta5-evasion] re-spotted! rerouting {state.previous_route_id} -> {state.route.route_id} "
+                f"({state.route.short_name}) wanted={wanted_level} flashing={stars_flashing} "
+                f"in_sight={in_police_sight} phase={evasion_phase}"
+            )
+        elif (
+            self._active_reroute_notice is not None
+            and (
+                state.arrived_final
+                or self._active_reroute_notice[:3]
+                != (self.curated_evasion.activation_seq, state.route.route_id, state.stage.stage_id)
+            )
+        ):
+            self._active_reroute_notice = None
+
+        ext_f["waypoint_ready"] = waypoint_ready
+        self._write_curated_stage(state, ext_f, session, in_cutscene=in_cutscene)
+        confirmed = self._waypoint_receipt_prefix() == "已设地图导航"
+        wp_prefix = self._waypoint_receipt_prefix() if state.stage.write_map_waypoint else ""
+
+        active_notice = self._active_reroute_notice
+        eff_title = active_notice[5] if active_notice is not None else state.hud_title
+        eff_body = active_notice[6] if active_notice is not None else state.hud_body
+        safe_arrival = state.arrived_final and (wanted_level == 0 or (in_police_sight is not True and (stars_flashing is True or in_police_sight is False)))
+        if state.arrived_final and not safe_arrival:
+            eff_title = f"{state.route.short_name} · 已到达点位但仍被目击"
+            eff_body = "已到达点位但仍被目击，注意遮蔽或准备撤离。"
+        if self.curated_evasion.degraded_reason:
+            eff_title, eff_body = "临时机动 · 暂无安全候选", self.curated_evasion.degraded_reason
+        if not confirmed:
+            eff_body = self._navigation_text(eff_body)
+        nav = dict(state.nav)
+        nav["tone"] = "safe" if safe_arrival else "danger"
+        if not confirmed:
+            nav["sub"] = self._navigation_text(str(nav.get("sub", "")))
+        if active_notice is not None:
+            nav["label"] = f"被发现改道 · {state.route.short_name}"
+            ext_f["evasion_rerouted_reason"] = "respotted"
+        else:
+            ext_f.pop("evasion_rerouted_reason", None)
+        if wp_prefix:
+            nav["sub"] = f"{wp_prefix} · {nav.get('sub', '')}"
+        ext_f["evasion_route_id"] = state.route.route_id
+        ext_f["evasion_stage_id"] = state.stage.stage_id
+        ext_f["evasion_stage_index"] = state.stage_index + 1
+        ext_f["evasion_stage_total"] = state.total_stages
+        ext_f["evasion_recommended_spot_id"] = state.stage.stage_id
+        ext_f["guidance_title"] = eff_title
+        ext_f["guidance_direction"] = eff_body
+        ext_f["guidance_l1_gold"] = None
+        ext_f["guidance_approach"] = eff_body
+        ext_f["guidance_walkthrough"] = eff_body
+        ext_f["guidance_bearing"] = state.bearing_deg
+        ext_f["guidance_has_evidence"] = True
+        ext_f["guide_tier_sticky"] = False
+        cue = self._curated_voice_cue(state)
+        ext_f["proactive_voice_context"] = f"{self.game_id}:{session}:{self.curated_evasion.activation_seq}"
+        arrival_phase = "safe" if safe_arrival else ("exposed" if state.arrived_final else "approach")
+        ext_f["proactive_voice_stage"] = f"{state.stage.stage_id}:{arrival_phase}"
+        if (state.arrived_final and not safe_arrival) or self.curated_evasion.sample_resumed:
+            cue = None
+        if cue is not None:
+            ext_f["proactive_voice_prompt"] = {"id": cue[0], "text": cue[1], "context": ext_f["proactive_voice_context"], "priority": "urgent" if active_notice is not None else "normal"}
+        else:
+            ext_f.pop("proactive_voice_prompt", None)
+        cur_sig = (self.curated_evasion.activation_seq, state.route.route_id, state.stage_index, state.arrived_final, safe_arrival)
+        if cur_sig != self._last_curated_stage_push:
+            self._last_curated_stage_push = cur_sig
+            ext_f["guidance_reminder_title"] = eff_title
+            ext_f["guidance_reminder"] = eff_body
+        if self.curated_evasion.degraded_reason:
+            ext_f.pop("proactive_voice_prompt", None)
+            return None, False
+        return nav, False
+
     def observe_frame(self, frame: TelemetryFrame) -> None:
-        """Sync session changes, cutscenes, receipt ownership, displayed auto spot, and manual wanted nav."""
+        """Sync session changes, cutscenes, receipt ownership, and active curated multi-stage evasion nav."""
         ext = frame.extensions or {}
         raw_sid = ext.get("waypoint_session") or ext.get("source_session")
         sid = raw_sid.strip() if isinstance(raw_sid, str) and raw_sid.strip() else None
@@ -786,14 +1219,104 @@ class Gta5Adapter(BaseGameAdapter):
         )
         if in_cutscene:
             self._clear_waypoint_authorizations(clear_exclusions=False)
+        self._observe_player_waypoint(ext)
         self._sync_receipt(sid, ext.get("waypoint_receipt"))
 
         wanted_val = ext.get("wanted_level")
+        meta = frame.meta.model_dump() if hasattr(frame.meta, "model_dump") else (frame.meta or {})
+        if self._telemetry_is_interrupted(extensions=ext, meta=meta):
+            ext["telemetry_stale"] = True
+        native_sample = getattr(self, "_curated_native_sample", None)
+        self._curated_native_sample = None
+        preserve_mission = bool(
+            ext.get("mission_key")
+            and ext.get("guidance_has_evidence")
+            and not ext.get("evasion_route_id")
+            and not ext.get("evasion_recommended_spot_id")
+        )
+        if self.curated_evasion.active and ((wanted_val == 0 and self.curated_evasion.activated_while_wanted) or ext.get("telemetry_stale") is True):
+            nav, cleared = self._apply_curated_evasion(
+                ext,
+                None,
+                None,
+                None,
+                None,
+                session=sid,
+                waypoint_ready=False,
+                wanted_level=wanted_val,
+                in_cutscene=in_cutscene,
+                preserve_mission_guidance=preserve_mission,
+            )
+            if cleared or ext.get("telemetry_stale") is True:
+                frame.extensions = ext
+                return
+        if (
+            self.curated_evasion.active
+            and native_sample is not None
+            and native_sample == (self.curated_evasion.activation_seq, self._curated_native_sample_key(frame))
+        ):
+            # Native transform already evaluated this very sample (including after JSON/model reconstruction).
+            return
+        if self.curated_evasion.active and not in_cutscene:
+            if self._has_valid_pose_and_heading(frame):
+                pos = frame.pose.position
+                updated_ext = dict(ext)
+                prev_reminder = updated_ext.get("guidance_reminder")
+                nav_payload, just_cleared = self._apply_curated_evasion(
+                    updated_ext,
+                    float(pos.x),
+                    float(pos.y),
+                    float(pos.z),
+                    float(frame.pose.heading_yaw_deg),
+                    session=sid,
+                    waypoint_ready=(ext.get("waypoint_ready") is True),
+                    wanted_level=wanted_val if isinstance(wanted_val, int) and not isinstance(wanted_val, bool) else None,
+                    in_cutscene=in_cutscene,
+                    interior_id=self._parse_interior_id(ext.get("interior_id")),
+                    stars_flashing=_parse_optional_bool(ext.get("stars_flashing")),
+                    in_police_sight=_parse_optional_bool(ext.get("in_police_sight")),
+                    evasion_phase=ext.get("evasion_phase") if isinstance(ext.get("evasion_phase"), str) else None,
+                    nearby_police=self._extract_nearby_police(frame),
+                )
+                if just_cleared:
+                    updated_ext["hud_objective_nav"] = None
+                    updated_ext.pop("evasion_route_id", None)
+                    updated_ext.pop("evasion_stage_id", None)
+                    updated_ext.pop("evasion_stage_index", None)
+                    updated_ext.pop("evasion_stage_total", None)
+                    updated_ext.pop("proactive_voice_prompt", None)
+                    if not updated_ext.get("guide_context_reset_hint"):
+                        updated_ext["guide_context_reset_hint"] = {
+                            "title": "通缉已解除 · 自由探索",
+                            "body": "通缉已解除，追击已结束。可以继续自由探索，或打开地图选择下一个目的地。",
+                        }
+                    frame.extensions = updated_ext
+                elif nav_payload is not None:
+                    updated_ext["hud_objective_nav"] = nav_payload
+                    frame.extensions = updated_ext
+                    if updated_ext.get("guidance_reminder") and updated_ext.get("guidance_reminder") != prev_reminder:
+                        adv = self.build_local_advisory(frame)
+                        if adv is not None:
+                            updated_ext["local_advisory"] = adv.model_dump(exclude_none=True)
+                            frame.extensions = updated_ext
+                else:
+                    updated_ext["hud_objective_nav"] = None
+                    frame.extensions = updated_ext
+            else:
+                self._apply_curated_evasion(frame.extensions, None, None, None, None,
+                    session=sid, waypoint_ready=False, wanted_level=wanted_val, in_cutscene=False)
+            return
+
         if self._manual_shelter_override is None and not in_cutscene:
             auto_spot_id = self._resolve_observed_auto_spot_id(frame)
             if auto_spot_id:
                 self._observed_auto_spot = (auto_spot_id, sid)
-            elif isinstance(wanted_val, int) and not isinstance(wanted_val, bool) and wanted_val == 0:
+            elif (
+                isinstance(wanted_val, int)
+                and not isinstance(wanted_val, bool)
+                and wanted_val == 0
+                and ext.get("telemetry_stale") is not True
+            ):
                 self._observed_auto_spot = None
 
         if self._manual_shelter_override is None or in_cutscene:
@@ -858,49 +1381,407 @@ class Gta5Adapter(BaseGameAdapter):
         )
 
     @staticmethod
-    def _classify_shelter_intent(question: str) -> tuple[Literal["none", "find", "backup", "switch"], bool]:
-        """Classify shelter queries into (mode, allow_waypoint); read-only inquiries never authorize writes."""
-        cleaned = re.sub(r"[\s，,。\.！!？\?：:；;、\"'“”‘’（）()\[\]【】]+", "", question.casefold())
-        if not cleaned:
-            return "none", False
-        shelter_noun = r"(?:藏身点|避险点|躲避点|消星点|藏身处|避险处|躲避处|躲避隧道|消星隧道|安全隧道|避险隧道|掩蔽点)"
+    def _normalize_evasion_asr_text(cleaned: str) -> str:
+        """Normalize common offline Chinese ASR homophones for GTA V wanted-evasion phrases."""
+        replacements = (
+            ("被统计", "被通缉"),
+            ("被通鸡", "被通缉"),
+            ("被同级", "被通缉"),
+            ("被通机", "被通缉"),
+            ("被通气", "被通缉"),
+            ("被通牢", "被通缉"),
+            ("被冲击", "被通缉"),
+            ("被终极", "被通缉"),
+            ("被通牵", "被通缉"),
+            ("通牵", "通缉"),
+            ("终极了", "通缉了"),
+            ("通鸡", "通缉"),
+            ("通牢", "通缉"),
+            ("小星", "消星"),
+            ("消心", "消星"),
+            ("销星", "消星"),
+            ("肖星", "消星"),
+            ("晓星", "消星"),
+            ("笑星", "消星"),
+            ("消兴", "消星"),
+            ("消行", "消星"),
+            ("削星", "消星"),
+            ("帮我相信", "帮我消星"),
+            ("给我相信", "给我消星"),
+            ("去相信", "去消星"),
+            ("网友消息", "帮我消星"),
+            ("甩井", "甩警"),
+            ("闭险点", "避险点"),
+            ("地跌", "地铁"),
+            ("施工洞", "施工隧道"),
+            ("帮我消息", "帮我消星"),
+            ("消消息", "消星"),
+            ("降声", "藏身"),
+            ("藏分", "藏身"),
+            ("藏神", "藏身"),
+            ("藏生", "藏身"),
+            ("藏声", "藏身"),
+            ("藏升", "藏身"),
+            ("藏身店", "藏身点"),
+            ("藏身地", "藏身点"),
+            ("避险店", "避险点"),
+            ("躲避店", "躲避点"),
+            ("消星店", "消星点"),
+            ("小时候都曾停车场", "小首尔多层停车场"),
+            ("小时候多层停车场", "小首尔多层停车场"),
+        )
+        out = cleaned
+        for wrong, right in replacements:
+            if wrong in out:
+                out = out.replace(wrong, right)
+        return out
+
+    @staticmethod
+    def _normalize_query_text(question: str) -> str:
+        raw_cleaned = re.sub(
+            r"[\s，,。\.！!？\?：:；;、\"'“”‘’（）()\[\]【】]+",
+            "",
+            question.casefold(),
+        )
+        return Gta5Adapter._normalize_evasion_asr_text(raw_cleaned)
+
+    @staticmethod
+    def _split_query_clauses(question: str) -> list[tuple[str, bool]]:
+        """Split a query into normalized clauses while preserving trailing question marks."""
+        raw = question.casefold()
+        raw = re.sub(r"[\"'“”‘’（）()\[\]【】]+", "", raw)
+        clauses: list[tuple[str, bool]] = []
+        for piece in re.finditer(r"([^，,。\.！!？\?；;：:\n]+)([，,。\.！!？\?；;：:\n]*)", raw):
+            body = re.sub(r"\s+", "", piece.group(1))
+            if not body:
+                continue
+            punct = piece.group(2)
+            ends_qmark = ("?" in punct) or ("？" in punct)
+            # Sub-split contrastive conjunctions so a resolved clause vetoes an earlier wanted clause.
+            sub_parts = re.split(r"(?=(?:但是|不过|然而|幸好|还好|可是|但现在|但已经|但其实))", body)
+            for idx, sub in enumerate(sub_parts):
+                cleaned = Gta5Adapter._normalize_evasion_asr_text(sub)
+                if cleaned:
+                    clauses.append((cleaned, ends_qmark and idx == len(sub_parts) - 1))
+        return clauses
+
+    @staticmethod
+    def _analyze_evasion_utterance(
+        question: str,
+        *,
+        wanted_level: int | None = None,
+        active: bool = False,
+        route_matched: bool = False,
+    ) -> tuple[str | None, Literal["none", "find", "backup", "switch"], bool]:
+        """Clause-scoped speech-act analyzer for GTA V wanted-evasion commands.
+
+        Returns (guard_label, intent, allow_waypoint).
+        No bare keyword or route alias alone authorizes a waypoint write.
+        """
+        clauses = Gta5Adapter._split_query_clauses(question)
+        if not clauses:
+            return "reject", "none", False
+
+        shelter_noun = (
+            r"(?:藏身点|避险点|躲避点|消星点|藏身处|避险处|躲避处|躲避隧道|消星隧道|安全隧道|避险隧道|"
+            r"掩蔽点|躲藏点|藏身地|安全点|藏身|躲藏)"
+        )
+        spot_noun = (
+            r"(?:地下停车库|地下停车场|停车库|停车场|排洪水道|排洪涵洞|河道|下水道|水道|"
+            r"地铁洞口|地铁隧道|地铁口|隧道|车库)"
+        )
         nav_noun = r"(?:避险导航|藏身导航|躲避导航|消星导航)"
-
-        # Explicit imperative waypoint-write SWITCH commands
-        switch_write_patterns = (
-            rf"^(?:请|帮我|给我|快|再|麻烦)?(?:换一个|换个|切到下一个|换下一个|换另一个|切到另一个|改去另一个|找下一个|找另一个|切换){shelter_noun}$",
-            r"^(?:请|帮我|给我|快|再|麻烦)?(?:换一个|换个|切到|切换|设|设置|导航到|导航去|带我去)备选(?:躲避点|藏身点|避险点|消星点|点)$",
-            r"^(?:请|帮我|给我|快|再)?(?:换一个|换个)(?:地方)?(?:躲|藏|消星)$",
+        evade_place = (
+            rf"(?:能(?:掉星|消星|甩警|躲警察|藏身|避险)的地方|躲警察的地方|消星的地方|避险的地方|"
+            rf"躲避的地方|藏身的地方|{shelter_noun}|{spot_noun})"
         )
-        if any(re.fullmatch(pat, cleaned) for pat in switch_write_patterns):
-            return "switch", True
 
-        # Explicit imperative waypoint-write FIND/NAV commands
-        find_write_patterns = (
-            rf"^(?:请|帮我|给我|快|麻烦)?(?:标|标出|标记|设|设置|开启|打开|导航到|导航去|带我去|开导航到|定位)(?:一下)?(?:最近的?|附近的?|一个)?(?:{shelter_noun}|{nav_noun})$",
-            rf"^(?:请|帮我|给我|快|麻烦)(?:找|查找)(?:一下)?(?:最近的?|附近的?|一个)?(?:{shelter_noun}|躲藏点|隧道|掩体)$",
-            rf"^(?:请|帮我|给我|快|麻烦)?(?:定位|导航到|导航去|带我去)(?:最近的?|附近的?)(?:躲藏点|隧道|掩体)$",
+        # Discourse-level non-command vetoes (apply across the entire utterance).
+        hypo_re = re.compile(
+            r"(?:如果|假如|假设|要是|万一|一旦|倘若|假装|假使|设想|譬如|比如|打比方|比方说)"
         )
-        if any(re.fullmatch(pat, cleaned) for pat in find_write_patterns):
-            return "find", True
-
-        # Read-only BACKUP inquiries (MUST NOT write waypoint or mutate exclusions)
-        backup_readonly_patterns = (
-            r"^(?:请问)?(?:还有什么|有什么|看看|看下|查一下)?备选(?:躲避点|藏身点|避险点|消星点|点)(?:在哪|在哪里|在哪儿|是什么|吗)?$",
+        defer_re = re.compile(
+            r"(?:等会(?:儿)?|等一下|等下|过会(?:儿)?|过一下|过阵子|待会(?:儿)?|晚点|晚些|回头|以后|改天|明天|下次|下回|之后|等.{1,4}|晚.{1,3})(?:再|才)"
+            r"|先(?:缓|放着|等等|等下|歇会|歇一歇|不管|别管|放一边|继续开|开着|跑着|逛|玩|走)"
+            r"|缓一缓|缓会儿|暂缓|推迟|延后|慢点消|慢慢消|慢慢来"
+            r"|先不(?:消|去|换|找|躲|藏|导航|开|设)|暂不(?:消|去|换|找|躲|藏|导航|开|设)"
+            r"|不着急|不用急|别急|急什么|不急(?:着)?|算了|罢了|还是继续|继续开|开什么玩笑|逗你玩"
         )
-        if any(re.fullmatch(pat, cleaned) for pat in backup_readonly_patterns):
-            return "backup", False
-
-        # Read-only FIND inquiries (MUST NOT write waypoint or mutate exclusions)
-        find_readonly_patterns = (
-            rf"^(?:请问|现在|我现在)?(?:最近的?|附近的?){shelter_noun}(?:在哪|在哪里|在哪儿|怎么走|方向|是什么)?$",
-            r"^(?:我现在|现在|请问)?(?:去哪|去哪里|去哪儿|往哪|往哪里)(?:躲|藏|躲避|消星|甩警|避险)$",
-            rf"^(?:请|帮我|给我|请问)?(?:推荐|指一下|指引|查一下|看看)(?:一下)?(?:最近的?|附近的?|一个)?{shelter_noun}$",
+        rhetorical_re = re.compile(
+            r"(?:谁|哪(?:个|位))(?:让|叫|要|请|准|求|跟|说)?(?:你|我|他|她)?(?:帮|给|带|去|消|换|导航)"
+            r"|关你(?:什么|啥|屁)?事|轮不到|用不到|用不着|无需你|不需要你|不用你|不要你|没你事|不用你管|别管我|少管闲事|多管闲事|自作多情|别管"
+            r"|(?:什么时候|几时|何时|哪有)(?:说过|提过|让你|叫你|请你|要你|想过|帮我)"
+            r"|(?:并|从|也|还|可)?(?:没|没有|并未|并没有|未)(?:有)?(?:说过?|提过?|让|叫|请|要求|授权|打算|准备|希望|愿意|想(?!不到)|需要)"
+            r"|(?:并不|并没|绝不|并|也|还)?不是(?:要你|让你|叫你|说要|说我|想去|要去|去|想|要|帮|给|带|来|找|换|消|开|设|导航|被通缉|被追)"
+            r"|拒绝|放弃|不希望|不期望|不打算|不准备|不愿意|不愿|不想让你|不想叫你|不想要|不要求|不授权|不乐意|不需要|无需|无须|不必|不用|取消|暂停|停止|关闭|关掉|退出"
+            r"|请勿|切勿|严禁|禁止|不许|莫要|勿"
         )
-        if any(re.fullmatch(pat, cleaned) for pat in find_readonly_patterns):
-            return "find", False
+        # Negation scoped to evasion/navigation/assistant actions (NOT "不想被警察抓"/"不要被抓"/"别让警察抓到我").
+        action_neg_re = re.compile(
+            r"(?:请勿|切勿|严禁|禁止|不许|莫|勿|不要(?!紧)|别(?!的|人|处)|不想|不用|无需|无须|不必|先不|先别|暂不|暂别|不)"
+            r"(?:再|继续)?"
+            r"(?:让你|让我|给我|帮我|带我|为我|替我|推荐|看|消星|消一下星|消个星|掉星|甩警|脱警|逃跑|躲避|避险|藏身|躲藏|导航|设置|设|开启|打开|定位|标出|标记|找|换|切|前往|"
+            r"去(?:阿尔塔|卡森|小首尔|军团|伯顿|密申|利通|排水|地铁|隧道|车库|停车场|水道|河道|下水道|那|这|避险|藏身|躲避|消星|备选)|"
+            r"帮你|来)"
+        )
+        self_action_re = re.compile(
+            r"我自己(?!.*(?:甩不掉|躲不开|找不到|进不去|开不进|没法|没办法|搞不定|办不到|太难|不行|追上|快被抓|要被抓))"
+            r"|我(?:自己)?(?:能|可以)?(?:搞定|处理|解决|应付)(?:就行|就好|得了|啦|吧|了)?$"
+            r"|我(?:先)?(?:自己)?(?:消星|去|开|跑|躲|藏|甩|避)(?:就行|就好|好了|就可以|能行|吧)"
+            r"|靠我自己|我自己来|我单干"
+        )
+        info_re = re.compile(
+            r"(?:多久|多长(?:时间|时)?|几(?:分|秒|小时|个钟头|刻钟)(?:多|半|几)?(?:钟|秒)?|多少(?:的)?(?:时间|时长|分钟|秒钟?|钱|星|血|距离)|耗时|耗费|(?:要|得|需要)等(?:多|几|好几|很久|半天)|花(?:多|几)|倒计时|持续(?:多久|多长|几)|什么时候|什么时间|几时|保释金|(?:扣|罚)(?:多少|钱))"
+            r"|(?:机制|原理|规则|逻辑|设定|定义|概念|后果|惩罚|处罚|代价|影响|坏处|好处|作用|效果|意义|区别|差异|利弊|优缺点|代表什么|是什么意思|什么意思|是(?:什么|啥)|(?:发生|出现|导致|造成|带来|遇到|触发)(?:什么|啥|哪些)|为什么|为何|凭什么|有什么(?:用|好处|坏处|区别|惩罚|后果|方法|技巧|攻略|特点))"
+            r"|(?:(?:跟|和|与|比|相比|对比|比较).*(?:哪个|哪条|哪一个|哪边|哪处|更好|更难|更快|更近|更远|更安全|难|好|快|安全|适合|值得|区别|差异)|(?:哪个|哪条|哪一个)(?:最|更)?(?:好|难|快|安全|近|远|划算|靠谱|适合|推荐)|去哪个|选哪个|走哪条|还是.*(?:好|快|难|安全|近|远|靠谱|推荐)|你觉得)"
+            r"|(?:(?:故事|单机|线上|剧情)模式|gta5|gta|这游戏|游戏里)(?:里)?(?:怎么|如何|咋|怎样)"
+            r"|(?:怎么|如何|咋|怎样)(?:消星|掉星|甩警|脱警|甩开|甩掉|躲开|摆脱|查看|看|查|算|判|判定|触发|计算|用|玩|设置|快速|才能|避免|降低|解除)"
+            r"|(?:讲讲|说说|聊聊|介绍|解释|科普|分析|教教|教我|请教|问问|想问|问一下|想知道|想了解|想查|了解一下|查查|查看|查询|总结|盘点|列举|对比|比较|推荐哪)"
+            r"|(?:(?:消星|脱警|躲警察|甩警)(?:的)?(?:方法|攻略|教程|技巧|步骤|流程|方式|指南)|(?:有哪些|有几种|有多少种|多少种|(?:什么|啥)(?:方法|技巧|攻略|模式)))"
+            r"|(?:有多(?:远|大|高|长|难|危险|安全|厉害|猛|快|强|凶|烦|坑))"
+            r"|(?:会|能|将)(?:怎样|怎么样|如何|不会|扣|罚|刷|死吗|被抓吗|掉多少|掉几|来(?:直升机|特警|坦克|军队|警察|几)|触发|出现)"
+            r"|(?:哪|哪里|哪儿|什么地方|什么位置|哪边|哪个方向)(?:能找到|有|能看到|刷|刷出|出没|出现|遇得到|容易遇到|聚集)?(?:警察|警车|条子|直升机|特警|军队)"
+            r"|(?:是不是|是否|还有没有|有没有|还有|还在|算不算|对不对|真不真|有几星|几星了|真的吗|是真的吗|对吗|是吗)"
+            r"|(?:平时|一般(?:情况|来说)?|通常|正常情况|按理说|理论上|按游戏设定|在剧情里|在攻略里)"
+            r"|武器店|换车|换枪|换武器|换角色|切枪|切换武器|切角色|换衣服|切换视角|换电台|收集点|收集品|碎片|股票|暗杀|掩体怎么用|使用掩体"
+        )
+        preview_re = re.compile(
+            r"在哪里|在哪儿|在哪|什么位置|哪边|哪个方向|怎么走|怎么用|是什么"
+            r"|(?:请|帮我|给我|请问)?(?:推荐|指一下|指引|查一下|看看)(?:一下)?(?:最近的?|附近的?|一个)?(?:藏身点|避险点|躲避点|消星点)"
+        )
+        readonly_go_where_re = re.compile(
+            r"^(?:我现在|现在|请问)?(?:去哪|去哪里|去哪儿|往哪|往哪里)(?:躲|藏|躲避|消星|甩警|避险)(?:警察)?$"
+        )
 
-        return "none", False
+        # Clause-scoped discourse & speech-act markers.
+        hearsay_re = re.compile(
+            r"(?:听说|据说|听(?:人|朋友|别人|网友|大家|大佬|主播|室友|同事|玩家)说|"
+            r"(?:朋友|网友|别人|他们|有人|攻略|视频|网上|贴吧|论坛|评论区|百科|教程|书上|文档|帖子|主播|大佬|室友|wiki)(?:里|上|中)?(?:都|也|老|常)?(?:说|讲|写|提|教)|"
+            r"我记得|记得(?:以前|上次|之前|那次|好像)|好像听说|听说过|看攻略说|看网上说|听别人讲)"
+        )
+        hearsay_lead_re = re.compile(r"(?:听说|据说|说|讲|提到|记得|写着|告诉我)$")
+        third_person_re = re.compile(
+            r"(?:我?(?:朋友|队友|室友|同学|哥哥|弟弟|姐姐|妹妹|别人|他们|她们|人家|主播|(?<!其)他|她|它|npc|路人|ai))(?:正)?(?:被通缉|被警察追|被警车追|被条子追|[一二两三四五1-5]星|有警星|在.*消星)"
+        )
+        past_time_re = re.compile(
+            r"(?:刚才|刚刚|昨(?:天|晚|日)|前(?:天|晚|日)|上(?:次|回|周|个月|一把|一局|一轮)|之前|以前|从前|早先|早前|那(?:次|波|回|时候)|当时|曾经)"
+        )
+        past_aspect_re = re.compile(
+            r"(?:(?:被|遭)?(?:警察|警车|条子)?追了(?:一路|好久|半天|很久|几条街|两次|三次|好几次)|"
+            r"被通缉了(?:两次|三次|好几次|很久|半天|一路)|"
+            r"(?:被通缉|被追|去.*消星|去.*躲)过|"
+            r"挺刺激|真刺激|好刺激|真吓人|吓死我了|真险|好险|挺快|真快|好快|挺好玩|真好玩|真难|很难|挺难|挺安全|很安全|挺远|挺近|不错|真不错|真厉害|很厉害|太难了|真麻烦)"
+        )
+        resolved_re = re.compile(
+            r"(?:(?:已经|早已|早就|终于|已|都|也|现在)?(?:脱警|脱身|脱困|安全|没事|没星|没有星|没警星|没有警星|没通缉|没有通缉|清零|清掉|消完星?|消了|掉完|掉了|消失|解除|结束)(?:了|啦|咯|吧|哈)?$)"
+            r"|(?:(?<!没)(?<!没有)(?:(?:已经|早已|早就|终于|已|都|刚|刚刚|刚才)(?:甩掉|摆脱|甩开|逃脱|躲过|避开)(?:了)?(?:警察|警车|条子|追捕|追击|通缉)|(?:甩掉|摆脱|甩开|逃脱|躲过|避开)(?:了(?:警察|警车|条子|追捕|追击|通缉)|(?:警察|警车|条子|追捕|追击|通缉)了)))"
+            r"|(?:(?:警星|通缉|追击|追捕)(?:已经|早已|都|已|也|刚刚|刚才)?(?:没了|没有了|消了|清了|掉了|消失了?|解除了?|结束了?|散了))"
+            r"|(?:(?:星|警星)(?:已经|都|已)?(?:掉了|没了|消了|消完了|清了|清完了|消失了))"
+            r"|(?:(?:已经|早就|刚刚|刚才|终于)?(?:脱警了?|消完星了?|消完了|安全了|没事了))"
+            r"|(?:(?:并|现在|已经|早已|暂时|目前|都|还|早就|又)?(?:没|没有|并未|未|不再|不)(?:有|再|在|曾)?(?:被)?(?:警察|警车|条子)?(?:通缉|追|警星))"
+            r"|(?:(?:警察|警车|条子)(?:并|现在|已经|早已|都|还|早就)?(?:没|没有|未|不再|不|已经不)(?:再|在)?追)"
+            r"|(?:(?:警察|警车|条子)(?:已经|都|早)?(?:走了|撤了|散了|不见了|没影了|放弃了))"
+            r"|(?:没(?:有)?(?:警察|警车|条子)(?:了|追))"
+            r"|(?:从.+出来(?:了)?)"
+            r"|(?:没事了|安全了|解除通缉|脱离通缉|通缉解除)"
+        )
+        not_resolved_re = re.compile(r"(?:还)?没(?:有)?(?:脱警|消|掉|甩|摆脱|解除|结束|安全|没事)")
+
+        # Check whole-utterance non-command vetoes first.
+        full_joined = "".join(c for c, _ in clauses)
+        if any(hypo_re.search(c) for c, _ in clauses):
+            return "information", "none", False
+        if any(defer_re.search(c) for c, _ in clauses):
+            return "reject", "none", False
+        if any(rhetorical_re.search(c) for c, _ in clauses):
+            return "reject", "none", False
+        if any(action_neg_re.search(c) for c, _ in clauses):
+            return "reject", "none", False
+        if any(self_action_re.search(c) for c, _ in clauses):
+            return "reject", "none", False
+
+        # Live pursuit short imperative fallback (exact bare "怎么消星" only when actively wanted and unpunctuated).
+        if (
+            isinstance(wanted_level, int)
+            and wanted_level > 0
+            and len(clauses) == 1
+            and not clauses[0][1]
+            and re.fullmatch(r"(?:怎么消星|怎么甩警|怎么逃|怎么甩|怎么办)", clauses[0][0])
+        ):
+            return None, "find", True
+
+        if any(info_re.search(c) for c, _ in clauses):
+            return "information", "none", False
+
+        # Read-only location / backup inquiries (never write).
+        if (
+            "备选" in full_joined
+            and (
+                re.search(r"(?:还有|有什么|有哪些|看看|看下|查一下|吗|么|嘛|在哪|在哪里|在哪儿)", full_joined)
+                or re.fullmatch(r"(?:请问)?备选(?:躲避点|藏身点|避险点|消星点|点)", full_joined)
+            )
+        ):
+            return "preview", "backup", False
+        if any(readonly_go_where_re.fullmatch(c) for c, _ in clauses):
+            return "preview", "find", False
+        if any(preview_re.search(c) for c, _ in clauses):
+            if re.search(r"藏身|避险|消星|躲避|停车|车库|隧道|地铁|下水道|阿尔塔|卡森|军团广场|小首尔|备选", full_joined) or route_matched:
+                return "preview", "find", False
+            return "information", "none", False
+
+        # Positive speech-act patterns (explicit authorization required).
+        polite_prefix = r"(?:(?:请问|麻烦|请|快|赶紧|赶快|马上|立刻|迅速|现在|再|你|您|能|可以|能不能|可不可以|方便|帮我|给我|为我|带我|领我|替我|帮|给|带)(?:们)?)*"
+        polite_lead_re = re.compile(
+            r"^(?:请问|麻烦|请|你|您|能|可以|能不能|可不可以|方便)"
+            r"(?:你|您|能|可以|能不能|可不可以|方便|帮我|给我|带我|为我|领我|请|麻烦)*"
+            r"(?:帮我|给我|带我|为我|领我|帮|给|带|导航|换|切|改去|改到|设|设置|标|定位|找)"
+        )
+        polite_tag_re = re.compile(r"(?:好吗|行吗|可以吗|成吗|中吗|好不好|行不行|可不可以|可以不)[啊呀呢吧啦]*$")
+        polar_end_re = re.compile(r"(?:吗|么|嘛)[啊呀吧呢啦呐]*$")
+        dir_prefix = r"(?:帮我|给我|为我|带我|领我|替我|请你?|麻烦你?|你?(?:能|可以|能不能|可不可以)(?:帮我|给我|带我|为我)?|导航(?:去|到)?|标出|标记|设置|开启|打开|定位|快帮我|快给我|快带我|赶紧帮我|赶紧带我|马上帮我|马上带我)"
+
+        switch_core_re = re.compile(
+            rf"^{polite_prefix}"
+            rf"(?:(?:换|切|切换|改去|改到)(?:一下|一换|个|一个|成|到|条)?(?:下个|下一个|另一个|其他|别的|不同|新)?(?:的)?(?:备选|地方|地点|位置|路线|路|{evade_place}|点)"
+            rf"|(?:下个|下一个|另一个|别的|其他)(?:一个)?(?:备选|藏身点|避险点|躲避点|消星点|避险处|藏身处|躲避处)"
+            rf"|(?:换一个|换个|换点|切换藏身点|切换消星点|切换避险点|换地方|改去别处|改去别的|换条路线|换条路))"
+            rf"(?:躲警察|躲警车|消星|避险|藏身|躲避|甩警|躲|藏)?"
+            rf"(?:吧|啊|呀|哦|呢|呗|了|好吗|行吗|可以吗|成吗|中吗|好不好|行不行|可不可以|可以不|吗|么|嘛)*$"
+        )
+        switch_backup_cmd_re = re.compile(
+            rf"^{polite_prefix}(?:设|设置|导航到|导航去|带我去|前往)备选(?:躲避点|藏身点|避险点|消星点|路线|点)"
+            r"(?:吧|啊|呀|哦|呢|呗|了|好吗|行吗|可以吗|成吗|中吗|好不好|行不行|可不可以|可以不|吗|么|嘛)*$"
+        )
+        active_switch_re = re.compile(
+            r"^(?:这个|这里|我)?(?:找不到|进不去|开不进|换一个|换个|换点|切换藏身点|下一个|另一个|换个地方)(?:吧|啊|呀|呢|了)?$"
+        )
+        evade_cmd_re = re.compile(
+            rf"^{polite_prefix}"
+            rf"(?:(?:去)?(?:消星|消一下星|消个星|把星消(?:掉|了)?|掉星|去警星|清警星|甩掉警察|甩开警察|甩警|甩掉警车|甩开警车|摆脱警察|摆脱警车|躲开警察|躲警察|躲警车|避开警察|脱警|逃脱警察|逃避警察|逃跑|躲一下|藏起来|躲一躲|藏一藏)"
+            rf"|(?:那我|我)?(?:标|标出|标记|设|设置|开启|打开|导航|带我去|带我|定位|找一下|帮我找|给我找|找个|找一个|找|去|前往|指路去|领我去)(?:一下|到|去)?(?:最近的?|最新的?|附近的?|一个|个|安全的地方)?(?:{evade_place}|{nav_noun}|掩体|躲一下|藏起来|逃跑))"
+            r"(?:吧|啊|呀|哦|呢|呗|了|好吗|行吗|可以吗|成吗|中吗|好不好|行不行|可不可以|可以不|吗|么|嘛)*$"
+        )
+        assistant_evade_re = re.compile(
+            rf"(?:{dir_prefix}).*(?:消星|消一下星|消个星|把星消|掉星|去警星|清警星|甩掉警察|甩开警察|甩警|甩掉警车|甩开警车|摆脱警察|摆脱警车|躲开警察|躲警察|躲警车|避开警察|脱警|逃脱|逃避警察|避险|藏身|躲避|躲一下|藏起来|{evade_place}|{nav_noun})"
+        )
+        need_evade_re = re.compile(
+            rf"^(?:我)?(?:需要|想要|想)(?:去)?(?:消星|消一下星|消个星|甩警|甩掉警察|脱警|躲警察|躲一下|藏起来|避险|躲避|{evade_place})$"
+        )
+        named_route_cmd_re = re.compile(
+            r"(?:带我去|导航去|导航到|导航|前往|领我去|带我到|指路去|帮我找|给我找|帮我标|换到|改去)"
+        )
+        present_distress_re = re.compile(
+            r"^(?:(?:哎呀|糟糕|糟了|完了|完蛋了|救命|救命啊|不好了|快|赶紧|现在|目前|我|又|正|正在|已经|还是|啊|哎)+)?"
+            r"(?:(?:我|现在|正|正在|又)被通缉了?|被通缉了|通缉了|(?:我)?被警察追(?:了|着|着呢)?|警察(?:在|正|马上)?追(?:着)?我(?:了|呢)?|(?:我)?被警车追(?:了|着|着呢)?|警车(?:在|正)?追(?:着)?我(?:了|呢)?|(?:我)?被条子追(?:了|着|着呢)?|条子(?:在|正)?追(?:着)?我(?:了|呢)?|触发通缉了|有通缉了|(?:我)?[一二两三四五1-5]星通缉了|(?:我)?[一二两三四五1-5]星了|(?:我)?(?:有|亮了?)警星了)"
+            r"[呀啊啦呢哇]*$"
+        )
+        wanted_short_re = re.compile(
+            r"^(?:帮我导航|给我导航|开导航|开启导航|开始导航|直接导航|导航导航|导航|带路|带我走|带我跑|带我逃|带我躲|帮我躲|帮我消|给我消|带我消|帮我|给我|帮帮我|救救我|救救|快跑|快点)$"
+        )
+
+        # Strip optional leading clause-internal urgency/distress phrasing for unpunctuated ASR requests.
+        inline_context_prefix_re = re.compile(
+            r"^(?:我?(?:被通缉了?|被警察追了?|警察在追我|被警车追了?|[一二两三四五1-5]星(?:通缉)?了?|我不想被(?:警察|条子)?抓(?:住|到)?|不要被(?:警察|条子)?抓(?:住|到)?|别让(?:警察|条子)抓(?:住|到)?我|快被抓了|警察会来抓我|再不跑会被抓了?))"
+            r"(?=(?:请问|麻烦|请|你|您|能|可以|能不能|可不可以|帮我|给我|带我|导航|换|切|改去))"
+        )
+
+        in_hearsay = False
+        saw_resolved = False
+        saw_polar_info = False
+        saw_hearsay = False
+        found_switch = False
+        found_command = False
+        found_distress = False
+
+        for clause, ends_qmark in clauses:
+            if hearsay_re.search(clause):
+                saw_hearsay = True
+                if hearsay_lead_re.search(clause):
+                    in_hearsay = True
+                continue
+            if in_hearsay:
+                saw_hearsay = True
+                continue
+            if third_person_re.search(clause):
+                continue
+            if past_time_re.search(clause) or past_aspect_re.search(clause):
+                continue
+            if resolved_re.search(clause) and not not_resolved_re.search(clause):
+                saw_resolved = True
+                continue
+
+            core = inline_context_prefix_re.sub("", clause, count=1)
+            is_polar = bool(ends_qmark or polar_end_re.search(core))
+            has_polite_frame = bool(polite_lead_re.search(core) or polite_tag_re.search(core))
+            clause_has_route = bool(route_matched and named_route_cmd_re.search(core))
+
+            if is_polar and not has_polite_frame:
+                saw_polar_info = True
+                continue
+
+            # Bare imperatives require explicit assistant verb or strict full-clause pattern (no bare noun/alias).
+            if (
+                switch_core_re.fullmatch(core)
+                or switch_backup_cmd_re.fullmatch(core)
+                or (active and not is_polar and active_switch_re.fullmatch(core))
+            ):
+                found_switch = True
+                continue
+            if (
+                evade_cmd_re.fullmatch(core)
+                or (re.search(r"帮我|给我|带我|领我|为我|请你?|麻烦你?|你?(?:能|可以|能不能|可不可以)|导航|标出|标记|设置|开启|打开|定位", core) and (assistant_evade_re.search(core) or clause_has_route))
+                or (not is_polar and need_evade_re.fullmatch(core))
+            ):
+                # Do not treat a bare verb-less "消星" or "躲避" with unknown framing as a command unless prefixed.
+                if (
+                    core in ("消星", "掉星", "脱警", "躲避", "逃跑", "藏身", "躲藏")
+                    and not (isinstance(wanted_level, int) and wanted_level > 0)
+                ):
+                    continue
+                found_command = True
+                continue
+            if not is_polar and present_distress_re.fullmatch(clause):
+                found_distress = True
+                continue
+            if (
+                not is_polar
+                and isinstance(wanted_level, int)
+                and wanted_level > 0
+                and wanted_short_re.fullmatch(core)
+            ):
+                found_command = True
+                continue
+
+        if found_switch:
+            return None, "switch", True
+        if found_command:
+            return None, "find", True
+        if found_distress and not saw_resolved and not saw_polar_info and not saw_hearsay:
+            return None, "find", True
+        if saw_polar_info or saw_hearsay:
+            return "information", "none", False
+        if saw_resolved:
+            return "reject", "none", False
+        if re.fullmatch(r"藏身点|避险点|躲避点|消星点|逃跑路线", full_joined):
+            return "preview", "find", False
+        return None, "none", False
+
+    @staticmethod
+    def _evasion_query_guard(question: str) -> str | None:
+        return Gta5Adapter._analyze_evasion_utterance(question)[0]
+
+    @staticmethod
+    def _classify_shelter_intent(
+        question: str,
+        *,
+        wanted_level: int | None = None,
+    ) -> tuple[Literal["none", "find", "backup", "switch"], bool]:
+        """Classify shelter/evasion queries into (mode, allow_waypoint); read-only inquiries never authorize writes."""
+        _, mode, allow_write = Gta5Adapter._analyze_evasion_utterance(
+            question,
+            wanted_level=wanted_level,
+        )
+        return mode, allow_write
 
     def _reset_demo_progress(self) -> None:
         self._armenian3_inside_yard = False
@@ -915,6 +1796,212 @@ class Gta5Adapter(BaseGameAdapter):
         self._prev_stars_flashing = None
         self._prev_evasion_phase = None
 
+    def _handle_curated_evasion_query(
+        self,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool,
+        is_voice: bool,
+    ) -> tuple[HudHint, str | None] | None:
+        q = self._normalize_query_text(question)
+        ext_pre = (frame.extensions or {}) if frame is not None else {}
+        wanted_pre = ext_pre.get("wanted_level")
+        wanted_hint = wanted_pre if isinstance(wanted_pre, int) and not isinstance(wanted_pre, bool) else None
+        named_route_id = self.curated_evasion.match_route_id(q)
+        guard, shelter_intent, wants_waypoint = self._analyze_evasion_utterance(
+            question,
+            wanted_level=wanted_hint,
+            active=self.curated_evasion.active,
+            route_matched=bool(named_route_id),
+        )
+        if guard in ("reject", "information"):
+            return None
+        if is_voice:
+            safe_print(
+                f"[gta5-voice] q={question!r} intent={shelter_intent} write={wants_waypoint} "
+                f"allow_side_effects={allow_side_effects} wanted={wanted_hint}"
+            )
+        if shelter_intent == "none":
+            return None
+        if not self._has_valid_pose_and_heading(frame):
+            return (
+                HudHint(
+                    game_id="gta5",
+                    title="遥测位置数据不足",
+                    body="暂未收到有效的玩家坐标或朝向，无法定位或切换避险点，请待游戏遥测恢复后重试。",
+                    ttl_sec=8,
+                ),
+                None,
+            )
+
+        assert frame is not None and frame.pose is not None and frame.pose.position is not None
+        pos = frame.pose.position
+        px, py, pz = float(pos.x), float(pos.y), float(pos.z)
+        heading = float(frame.pose.heading_yaw_deg)
+        ext = frame.extensions or {}
+        raw_sid = ext.get("waypoint_session") or ext.get("source_session")
+        sid = raw_sid.strip() if isinstance(raw_sid, str) and raw_sid.strip() else None
+        wanted_raw = ext.get("wanted_level")
+        wanted_level = wanted_raw if isinstance(wanted_raw, int) and not isinstance(wanted_raw, bool) else None
+        can_write = bool(wants_waypoint and allow_side_effects and self.navigation_side_effects_allowed(frame))
+
+        if not can_write:
+            preview = self.curated_evasion.preview_route(
+                px,
+                py,
+                pz,
+                heading,
+                backup=(shelter_intent == "backup"),
+                route_id=named_route_id,
+                nearby_police=self._extract_nearby_police(frame),
+            )
+            if preview is None:
+                return (
+                    HudHint(
+                        game_id="gta5",
+                        title="暂无可用消星点",
+                        body="当前未找到备选消星点，请先按小地图拉开距离。",
+                        ttl_sec=8,
+                    ),
+                    None,
+                )
+            label_prefix = "备选消星点" if shelter_intent == "backup" else "最近藏身点"
+            vert_note = f"（{preview.vertical_label}）" if preview.vertical_label else ""
+            body = (
+                f"{preview.route.display_name}：{preview.direction_label}约 {preview.distance_m:.0f} 米{vert_note}。"
+                f"{self._navigation_text(preview.hud_body, preview=True)}"
+            )
+            if wants_waypoint and not allow_side_effects:
+                body += "\n（未校验当前实时上下文，未写入游戏地图路点。）"
+            return (
+                HudHint(
+                    game_id="gta5",
+                    title=f"{label_prefix} · {preview.route.short_name}",
+                    body=body,
+                    direction_deg=preview.bearing_deg,
+                    ttl_sec=12,
+                ),
+                None,
+            )
+
+        wants_switch = shelter_intent == "switch"
+        target_route_id = named_route_id
+        if (
+            target_route_id is None
+            and not wants_switch
+            and self.curated_evasion.active
+            and self.curated_evasion.active_route_id
+            and not re.search(r"(?:最近|重新|重选|再选|换|别的|另一个|其他)", q)
+        ):
+            # Repeated "帮我消星"/"导航" while already evading keeps the currently chosen hideout.
+            target_route_id = self.curated_evasion.active_route_id
+        interior_id = self._parse_interior_id(ext.get("interior_id"))
+        nearby_police = self._extract_nearby_police(frame)
+        self._active_reroute_notice = None
+        self._curated_authorized_session = sid
+        self._wp_retry_blocked = False
+        state = (
+            self.curated_evasion.switch_next(
+                px, py, pz, heading, session=sid, wanted_level=wanted_level, exhaust_without_cycle=False,
+                route_id=target_route_id, interior_id=interior_id, nearby_police=nearby_police,
+            )
+            if wants_switch
+            else self.curated_evasion.activate(
+                px, py, pz, heading, session=sid, wanted_level=wanted_level, route_id=target_route_id,
+                interior_id=interior_id, nearby_police=nearby_police,
+            )
+        )
+        if state is None:
+            return (
+                HudHint(
+                    game_id="gta5",
+                    title="附近避险点已遍历",
+                    body="当前精选消星点已全部遍历，未再重选旧点；请先拉开距离或按小地图盲区机动。",
+                    ttl_sec=8,
+                ),
+                None,
+            )
+
+        # A new explicit command is fresh authorization, including a deliberate retry.
+        self._last_auto_evasion_wp = None
+        self._pending_wp_session = self._pending_wp_token = None
+        self._confirmed_wp_token = self._rejected_wp_token = None
+        self._wp_target_matches = False
+        wp_token = self._write_curated_stage(state, ext, sid, in_cutscene=False)
+        if is_voice:
+            safe_print(
+                f"[gta5-voice-wp] route={state.route.route_id} stage={state.stage_index + 1}/{state.total_stages} "
+                f"target=({state.stage.x:.1f},{state.stage.y:.1f},{state.stage.z:.1f}) "
+                f"waypoint={'sent:' + wp_token if wp_token else ('SKIP_ARROW_ONLY' if not state.stage.write_map_waypoint else 'NOT_SENT')} "
+                f"session={sid} waypoint_ready={ext.get('waypoint_ready')!r}",
+                flush=True,
+            )
+        safe_arrival = state.arrived_final and (wanted_level == 0 or (ext.get("in_police_sight") is not True and (ext.get("stars_flashing") is True or ext.get("in_police_sight") is False)))
+        self._last_curated_stage_push = (
+            self.curated_evasion.activation_seq,
+            state.route.route_id,
+            state.stage_index,
+            state.arrived_final,
+            safe_arrival,
+        )
+        cue = self._curated_voice_cue(state) if not state.arrived_final or safe_arrival else None
+        if is_voice and cue is not None:
+            context = f"{self.game_id}:{sid}:{self.curated_evasion.activation_seq}"
+            frame.extensions["proactive_voice_context"] = context
+            frame.extensions["proactive_voice_prompt"] = {"id": cue[0], "text": cue[1], "context": context, "priority": "normal"}
+        display_title = state.hud_title if not state.arrived_final else (f"{state.route.short_name} · 已到达安全点" if safe_arrival else f"{state.route.short_name} · 已到达点位但仍被目击")
+        display_body = state.hud_body if not state.arrived_final else ("已到达安全点，静待消星。" if safe_arrival else "已到达点位但仍被目击，注意遮蔽或准备撤离。")
+        display_body = self._navigation_text(display_body)
+
+        vert_note = f"（{state.vertical_label}）" if state.vertical_label else ""
+        if state.route.hide_stage_counter:
+            body = (
+                f"{state.route.display_name}：{state.direction_label}约 {state.distance_m:.0f} 米{vert_note}。\n{display_body}"
+            )
+        else:
+            body = (
+                f"{state.route.display_name}，第 {state.stage_index + 1}/{state.total_stages} 段："
+                f"{state.direction_label}约 {state.distance_m:.0f} 米{vert_note}。\n{display_body}"
+            )
+        if not state.stage.write_map_waypoint:
+            body += "\n当前路段由引路人语音与屏幕箭头直接指引。"
+            spoken = (cue[1] if cue is not None else "跟着屏幕箭头和语音指引走。") if is_voice else None
+        elif wp_token:
+            body += "\n已发送地图导航请求，请在游戏内确认生效。"
+            spoken = (cue[1] if cue is not None else "收到，跟着导航走。") if is_voice else None
+        else:
+            if ext.get("waypoint_ready") is not True:
+                body += "\n当前遥测未开放路点写入，请先按 HUD 箭头前往入口。"
+            else:
+                body += "\n地图路点请求未能写入，请先按 HUD 箭头前往入口。"
+            spoken = (cue[1] if cue is not None else "已找到藏身点，请跟着屏幕箭头走。") if is_voice else None
+        hint = HudHint(
+            game_id="gta5",
+            title=display_title,
+            body=body,
+            direction_deg=state.bearing_deg,
+            ttl_sec=14,
+        )
+        return hint, spoken
+
+    def answer_voice_question(
+        self,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool = True,
+    ) -> tuple[HudHint, str | None] | HudHint | None:
+        curated_reply = self._handle_curated_evasion_query(
+            question,
+            frame,
+            allow_side_effects=allow_side_effects,
+            is_voice=True,
+        )
+        if curated_reply is not None:
+            return curated_reply
+        return self.answer_question(question, frame, allow_side_effects=allow_side_effects)
+
     def answer_question(
         self,
         question: str,
@@ -922,88 +2009,15 @@ class Gta5Adapter(BaseGameAdapter):
         *,
         allow_side_effects: bool = True,
     ) -> HudHint | None:
-        if frame is not None:
-            self.observe_frame(frame)
+        curated_reply = self._handle_curated_evasion_query(
+            question,
+            frame,
+            allow_side_effects=allow_side_effects,
+            is_voice=False,
+        )
+        if curated_reply is not None:
+            return curated_reply[0]
         q = question.casefold().strip()
-        shelter_intent, wants_waypoint = self._classify_shelter_intent(q)
-        if shelter_intent != "none":
-            if not self._has_valid_pose_and_heading(frame):
-                return HudHint(
-                    game_id="gta5",
-                    title="遥测位置数据不足",
-                    body="暂未收到有效的玩家坐标或朝向，无法定位或切换避险点，请待游戏遥测恢复后重试。",
-                    ttl_sec=8,
-                )
-            can_write = bool(wants_waypoint and allow_side_effects)
-            wants_switch = shelter_intent == "switch"
-            if can_write and wants_switch:
-                ext_cur = (frame.extensions or {}) if frame is not None else {}
-                raw_cur_sid = ext_cur.get("waypoint_session") or ext_cur.get("source_session")
-                cur_sid = raw_cur_sid.strip() if isinstance(raw_cur_sid, str) and raw_cur_sid.strip() else None
-                if self._manual_shelter_override is not None:
-                    old_spot = self._manual_shelter_override[0]
-                    self.coordinator.evasion_tracker.mark_spot_compromised(old_spot.spot_id)
-                    self._manual_excluded_spot_ids.add(old_spot.spot_id)
-                if (
-                    self.coordinator.evasion_tracker._last_guidance is not None
-                    and self.coordinator.evasion_tracker._last_guidance.recommended_spot is not None
-                ):
-                    old_spot = self.coordinator.evasion_tracker._last_guidance.recommended_spot
-                    self.coordinator.evasion_tracker.mark_spot_compromised(old_spot.spot_id)
-                    self._manual_excluded_spot_ids.add(old_spot.spot_id)
-                if self._manual_shelter_override is None:
-                    if self._observed_auto_spot is not None:
-                        obs_spot_id, obs_sid = self._observed_auto_spot
-                        if obs_sid is None or cur_sid is None or obs_sid == cur_sid:
-                            self.coordinator.evasion_tracker.mark_spot_compromised(obs_spot_id)
-                            self._manual_excluded_spot_ids.add(obs_spot_id)
-                    frame_spot_id = self._resolve_observed_auto_spot_id(frame)
-                    if frame_spot_id:
-                        self.coordinator.evasion_tracker.mark_spot_compromised(frame_spot_id)
-                        self._manual_excluded_spot_ids.add(frame_spot_id)
-                exclude_ids = (
-                    set(self._manual_excluded_spot_ids)
-                    | self.coordinator.evasion_tracker.active_compromised_spot_ids()
-                )
-            elif can_write:
-                self._manual_excluded_spot_ids.clear()
-                self._observed_auto_spot = None
-                exclude_ids = self.coordinator.evasion_tracker.active_compromised_spot_ids()
-            else:
-                exclude_ids = (
-                    set(self._manual_excluded_spot_ids)
-                    | self.coordinator.evasion_tracker.active_compromised_spot_ids()
-                )
-            resolved = nearest_shelter_guidance_from_frame(
-                frame,
-                waypoint_dir=self._waypoint_dir,
-                exclude_spot_ids=exclude_ids or None,
-                allow_waypoint=can_write,
-                prefer_backup=(shelter_intent == "backup"),
-                unverified_scope_note=(wants_waypoint and not allow_side_effects),
-            )
-            if resolved is None and wants_switch:
-                return HudHint(
-                    game_id="gta5",
-                    title="附近避险点已遍历",
-                    body="附近可用避险点已全部排除，未再重选旧点；建议先拉开距离或按小地图盲区机动。",
-                    ttl_sec=8,
-                )
-            if resolved is not None:
-                hint_dict, spot, _, _, wp_token = resolved
-                if can_write:
-                    ext = (frame.extensions or {}) if frame else {}
-                    raw_sid = ext.get("waypoint_session") or ext.get("source_session")
-                    sid = raw_sid.strip() if isinstance(raw_sid, str) and raw_sid.strip() else ""
-                    if wp_token:
-                        self._last_auto_evasion_wp = (sid, round(spot.x, 1), round(spot.y, 1), time.monotonic())
-                        self._last_auto_wp_name = spot.name
-                        self._pending_wp_session = sid
-                        self._pending_wp_token = wp_token
-                        self._confirmed_wp_token = None
-                        self._rejected_wp_token = None
-                    self._manual_shelter_override = (spot, time.monotonic() + 25.0, wp_token, sid or None)
-                return HudHint.model_validate(hint_dict)
         data = story_knowledge()
         market = data["stock_market"]
         missions = data["missions"]
@@ -1085,6 +2099,11 @@ class Gta5Adapter(BaseGameAdapter):
                 frame.extensions["waypoint_note"] = f"信件碎片已收集 {letters}/50。列表已隐藏确认完成的点位。"
         elif raw.get("waypoint_ready") is False and native:
             frame.extensions["waypoint_ready"] = False
+        self._curated_native_sample = (
+            (self.curated_evasion.activation_seq, self._curated_native_sample_key(frame))
+            if native and self.curated_evasion.active
+            else None
+        )
         return frame
 
     def _transform_shvdn(self, raw: dict[str, Any]) -> TelemetryFrame:
@@ -1112,7 +2131,8 @@ class Gta5Adapter(BaseGameAdapter):
         active = raw.get("is_mission_active") is True
         key = resolve_catalog_key(script) if active else None
         entry = story_knowledge().get("missions", {}).get(key, {})
-        # Legacy plugins can report a loaded cutscene during normal driving.
+        raw_cutscene_active = raw.get("is_cutscene_active") is True
+        # Keep legacy presentation compatibility, but contradictory flags never grant writes.
         if raw.get("is_cutscene_active") is True and raw.get("is_player_control_on") is True:
             raw = dict(raw, is_cutscene_active=False)
         paused = raw.get("is_cutscene_active") is True
@@ -1159,6 +2179,7 @@ class Gta5Adapter(BaseGameAdapter):
             raw, chapter=entry.get("chapter") or self.coordinator.story_chapter, mission_key=key,
             objective_id=objective_id, objective_text=title,
         )
+        frame["extensions"]["waypoint_write_blocked_cutscene"] = raw_cutscene_active
         if raw.get("transport") == "http_push":
             frame["source"]["transport"] = "http_push"
         route = SCRIPT_TO_APPROACH.get(script.lower())
@@ -1223,7 +2244,7 @@ class Gta5Adapter(BaseGameAdapter):
                 ),
                 guidance_approach=coord.l2_text,
                 guidance_walkthrough=coord.l3_text,
-                guidance_bearing=coord.evasion.relative_bearing_deg if coord.primary_source != "mission" else None,
+                guidance_bearing=None,
                 guidance_source=mission.source_ref,
                 guidance_has_evidence=active or not mission.knowledge_gap or coord.evasion.wanted_level > 0 or bool(reminder),
                 guidance_reminder=reminder,
@@ -1244,6 +2265,8 @@ class Gta5Adapter(BaseGameAdapter):
         frame["extensions"]["hud_accent_key"] = accent_key
 
         # Update waypoint receipt state with strict (session, token) ownership before formatting nav text
+        frame["extensions"]["waypoint"] = _legacy_extension(raw.get("waypoint"))
+        self._observe_player_waypoint(frame["extensions"])
         self._sync_receipt(source_session, raw.get("waypoint_receipt"))
 
         # Sync external escape-route state first so cutscene invalidation also clears newly armed disk state
@@ -1271,12 +2294,14 @@ class Gta5Adapter(BaseGameAdapter):
                 stars_flashing=(raw.get("player_status") or {}).get("stars_flashing"),
             )
 
-        # Read-only evasion recommendation tracking; map waypoints are written ONLY on explicit user requests
-        # (e.g. explicitly activated fixed escape route, explicit shelter/switch query, or explicit L3 tier nav).
+        # Passive wanted standby: DO NOT auto-recommend spots, auto-write waypoints, or emit proactive voice reminders.
+        # Only explicitly activated escape routes or curated voice-triggered evasion routes show navigation & write waypoints.
         ext_f = frame["extensions"]
         wanted_val = ext_f.get("wanted_level")
+        raw_meta = raw.get("meta") if isinstance(raw.get("meta"), dict) else {}
+        if self._telemetry_is_interrupted(extensions=ext_f, raw=raw, meta=raw_meta):
+            ext_f["telemetry_stale"] = True
         escape_wp_status: str | None = None
-        spot_switched_voice: str | None = None
         if not paused and isinstance(wanted_val, int) and wanted_val > 0:
             if escape_state is not None and not escape_state.get("cleared"):
                 target_xy = escape_state.get("target_xy")
@@ -1285,6 +2310,9 @@ class Gta5Adapter(BaseGameAdapter):
                     isinstance(target_xy, (tuple, list))
                     and len(target_xy) == 2
                     and raw.get("waypoint_ready") is True
+                    and raw.get("is_player_control_on") is not False
+                    and not raw_cutscene_active
+                    and (raw.get("player_status") or {}).get("is_dead") is not True
                     and isinstance(session_id, str)
                     and _HEX32_SESSION_RE.fullmatch(session_id)
                 ):
@@ -1317,64 +2345,58 @@ class Gta5Adapter(BaseGameAdapter):
                             escape_wp_status = "rejected"
                         else:
                             escape_wp_status = "pending"
-            elif coord and coord.evasion and coord.evasion.recommended_spot is not None:
-                spot = coord.evasion.recommended_spot
-                ext_f["evasion_recommended_spot_id"] = spot.spot_id
-                prev_spot_name = self._last_recommended_spot_name
-                if prev_spot_name and prev_spot_name != spot.name:
-                    spot_switched_voice = spot.name
-                self._last_recommended_spot_name = spot.name
             else:
                 ext_f["evasion_recommended_spot_id"] = None
                 self._last_recommended_spot_name = None
         else:
-            self._last_auto_evasion_wp = None
-            self._last_auto_wp_name = None
+            if not self.curated_evasion.active:
+                self._last_auto_evasion_wp = None
+                self._last_auto_wp_name = None
             self._last_recommended_spot_name = None
             self._last_evasion_wp_reminder = None
 
-        # 0ms proactive voice coaching on key wanted evasion transitions
+        # Track wanted phase solely for clean wanted->0 reset hint; NEVER emit proactive voice reminders.
+        curated_just_cleared = False
         if coord and not paused and isinstance(wanted_val, int) and wanted_val > 0:
-            curr_flashing = (raw.get("player_status") or {}).get("stars_flashing") is True
-            curr_ev_phase = coord.evasion.phase
-            voice_rem = None
-            if curr_ev_phase == "vehicle_critical" and self._prev_evasion_phase != "vehicle_critical":
-                voice_rem = {
-                    "key": "evasion_veh_critical",
-                    "text": "车快报废了，减速换车或步行钻巷子。",
-                    "cooldown_sec": 20.0,
-                }
-            elif curr_ev_phase == "re_exposed" and self._prev_evasion_phase != "re_exposed":
-                voice_rem = {
-                    "key": "evasion_reexposed",
-                    "text": "被重新发现了，立刻拐弯切视线。",
-                    "cooldown_sec": 18.0,
-                }
-            elif curr_flashing and self._prev_stars_flashing is False:
-                voice_rem = {
-                    "key": "evasion_flashing",
-                    "text": "已脱离视线，找掩体别回大路。",
-                    "cooldown_sec": 18.0,
-                }
-            elif spot_switched_voice:
-                voice_rem = {
-                    "key": "evasion_spot_switched",
-                    "text": f"已切换新避险点，前往{spot_switched_voice}。",
-                    "cooldown_sec": 12.0,
-                }
-            self._prev_stars_flashing = curr_flashing
-            self._prev_evasion_phase = curr_ev_phase
-            if voice_rem is not None:
-                ext_f["voice_reminder"] = voice_rem
+            self._prev_stars_flashing = (raw.get("player_status") or {}).get("stars_flashing") is True
+            self._prev_evasion_phase = coord.evasion.phase
         else:
-            if (not active and not paused and wanted_val == 0 and self._prev_evasion_phase
-                    and escape_state is None):
+            had_wanted = bool(self._prev_evasion_phase)
+            is_stale = ext_f.get("telemetry_stale") is True
+            if (not is_stale and not active and not paused and wanted_val == 0 and had_wanted and escape_state is None):
                 ext_f["guide_context_reset_hint"] = {
                     "title": "通缉已解除 · 自由探索",
                     "body": "通缉已解除，追击已结束。可以继续自由探索，或打开地图选择下一个目的地。",
                 }
-            self._prev_stars_flashing = None
-            self._prev_evasion_phase = None
+            if (
+                not is_stale
+                and not paused
+                and wanted_val == 0
+                and self.curated_evasion.active
+                and self.curated_evasion.activated_while_wanted
+            ):
+                pos_f = (frame.get("pose") or {}).get("position") or {}
+                _, curated_just_cleared = self._apply_curated_evasion(
+                    ext_f,
+                    _parse_optional_float(pos_f.get("x")),
+                    _parse_optional_float(pos_f.get("y")),
+                    _parse_optional_float(pos_f.get("z")),
+                    _parse_optional_float((frame.get("pose") or {}).get("heading_yaw_deg")),
+                    session=source_session,
+                    waypoint_ready=(raw.get("waypoint_ready") is True),
+                    wanted_level=0,
+                    in_cutscene=paused,
+                    interior_id=self._parse_interior_id(raw.get("interior_id")),
+                    preserve_mission_guidance=bool(active),
+                )
+                if curated_just_cleared and not active and escape_state is None and not ext_f.get("guide_context_reset_hint"):
+                    ext_f["guide_context_reset_hint"] = {
+                        "title": "通缉已解除 · 自由探索",
+                        "body": "通缉已解除，追击已结束。可以继续自由探索，或打开地图选择下一个目的地。",
+                    }
+            if not is_stale:
+                self._prev_stars_flashing = None
+                self._prev_evasion_phase = None
 
         nav_payload = _build_objective_nav(
             raw,
@@ -1387,6 +2409,33 @@ class Gta5Adapter(BaseGameAdapter):
             jewelry_visited_roof=self._jewelry_visited_roof,
             auto_waypoint_active=(escape_wp_status == "confirmed"),
         )
+
+        # Active curated nine-hideout multi-stage evasion navigation (explicitly triggered via voice/command)
+        if escape_state is None and not paused and self.curated_evasion.active:
+            pos_f = (frame.get("pose") or {}).get("position") or {}
+            raw_ps = raw.get("player_status") if isinstance(raw.get("player_status"), dict) else {}
+            curated_nav, cleared_now = self._apply_curated_evasion(
+                ext_f,
+                _parse_optional_float(pos_f.get("x")),
+                _parse_optional_float(pos_f.get("y")),
+                _parse_optional_float(pos_f.get("z")),
+                _parse_optional_float((frame.get("pose") or {}).get("heading_yaw_deg")),
+                session=source_session,
+                waypoint_ready=(raw.get("waypoint_ready") is True),
+                wanted_level=wanted_val if isinstance(wanted_val, int) and not isinstance(wanted_val, bool) else None,
+                in_cutscene=paused,
+                interior_id=self._parse_interior_id(raw.get("interior_id")),
+                stars_flashing=_parse_optional_bool(raw_ps.get("stars_flashing")),
+                in_police_sight=_parse_optional_bool(raw_ps.get("in_police_sight")),
+                evasion_phase=(coord.evasion.phase if coord and getattr(coord, "evasion", None) else None),
+                nearby_police=raw.get("nearby_police"),
+            )
+            if cleared_now and not active and wanted_val == 0 and not ext_f.get("guide_context_reset_hint"):
+                ext_f["guide_context_reset_hint"] = {
+                    "title": "通缉已解除 · 自由探索",
+                    "body": "通缉已解除，追击已结束。可以继续自由探索，或打开地图选择下一个目的地。",
+                }
+            nav_payload = curated_nav
 
         if escape_state is None and self._manual_shelter_override is not None:
             spot_ov, exp_mono, ov_token, ov_session = self._manual_shelter_override
@@ -1520,6 +2569,7 @@ class Gta5Adapter(BaseGameAdapter):
         currencies = {key: value for key in ("cash", "bank")
                       if (value := _parse_optional_float(raw.get(key))) is not None}
 
+        frame_meta = _extract_valid_meta(raw.get("meta"))
         frame_dict: dict[str, Any] = {
             "schema_version": "1.0",
             "game_id": self.game_id,
@@ -1529,6 +2579,7 @@ class Gta5Adapter(BaseGameAdapter):
                 transport=raw.get("transport") or "http_push",
                 engine="RAGE",
             ).model_dump(mode="json"),
+            **({"meta": frame_meta} if frame_meta is not None else {}),
             "capabilities": Capabilities(
                 position=pos is not None,
                 heading=heading is not None,
@@ -1566,6 +2617,7 @@ class Gta5Adapter(BaseGameAdapter):
                 "vehicle_name": raw.get("vehicle_name"),
                 "waypoint": _legacy_extension(raw.get("waypoint")),
                 "stocks": _legacy_extension(raw.get("stocks")),
+                **({"telemetry_stale": True} if self._telemetry_is_interrupted(raw=raw) else {}),
             },
         }
         return validate_telemetry_dict(frame_dict)

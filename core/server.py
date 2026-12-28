@@ -181,12 +181,22 @@ def create_app(
         return state_hub.latest_frames.get(game_id)
 
     async def handle_post_telemetry(request: web.Request) -> web.Response:
+        raw_text = ""
         try:
-            payload = await request.json()
+            raw_text = await request.text()
+            payload = json.loads(raw_text, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
         except web.HTTPException:
             raise
-        except Exception as exc:
-            return web.json_response({"error": f"invalid_json: {exc}"}, status=400)
+        except (ValueError, UnicodeError):
+            payload = None
+            for adapter in push_adapters.values():
+                decoder = getattr(adapter, "decode_legacy_telemetry", None)
+                if callable(decoder):
+                    payload = decoder(raw_text)
+                    if payload is not None:
+                        break
+            if payload is None:
+                return web.json_response({"error": "invalid_json"}, status=400)
         try:
             frame = _adapt_telemetry(payload)
         except (JsonSchemaValidationError, PydanticValidationError, ValueError, TypeError, OverflowError) as exc:

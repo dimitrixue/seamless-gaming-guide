@@ -93,6 +93,7 @@
       }
     },
     "auto_show_briefing_panel": true,
+    "cancel_voice_on_zone_change": false,
     "status_line_extension": "hud_status_line",
     "status_chips_extension": "hud_status_chips",
     "accent_extension": "hud_accent_key",
@@ -188,5 +189,62 @@
         "question": "被警方搜索时怎么安全脱离视线？"
       }
     ]
+  },
+  "voice_vocabulary": {
+    "corrections": {
+      "小星": "消星",
+      "消心": "消星",
+      "销星": "消星",
+      "肖星": "消星",
+      "晓星": "消星",
+      "笑星": "消星",
+      "消兴": "消星",
+      "消行": "消星",
+      "削星": "消星",
+      "被统计": "被通缉",
+      "被通鸡": "被通缉",
+      "被同级": "被通缉",
+      "被通机": "被通缉",
+      "被通气": "被通缉",
+      "被通牢": "被通缉",
+      "被冲击": "被通缉",
+      "被终极": "被通缉",
+      "被通牵": "被通缉",
+      "通牵": "通缉",
+      "终极了": "通缉了",
+      "通鸡": "通缉",
+      "通牢": "通缉",
+      "甩井": "甩警",
+      "闭险点": "避险点",
+      "地跌": "地铁",
+      "帮我消息": "帮我消星",
+      "消消息": "消星",
+      "帮我相信": "帮我消星",
+      "给我相信": "给我消星",
+      "去相信": "去消星",
+      "网友消息": "帮我消星",
+      "施工洞": "施工隧道",
+      "降声": "藏身",
+      "藏分": "藏身",
+      "藏神": "藏身",
+      "藏生": "藏身",
+      "藏声": "藏身",
+      "藏升": "藏身",
+      "藏身店": "藏身点",
+      "藏身地": "藏身点",
+      "避险店": "避险点",
+      "躲避店": "躲避点",
+      "消星店": "消星点",
+      "小时候都曾停车场": "小首尔多层停车场",
+      "小时候多层停车场": "小首尔多层停车场"
+    }
+  },
+  "plugin_distribution": {
+    "app_directory": "plugins/gta5",
+    "build_script": "plugins/gta5/build_gtav_mod.ps1",
+    "game_target": "scripts/GTAVTelemetryServer.dll",
+    "prerequisites": "plugins/gta5/DEPLOYMENT.md",
+    "reference_parameter": "Shvdn3Reference",
+    "source_artifact_checksums": "plugins/gta5/bin/build-manifest.json"
   }
 }

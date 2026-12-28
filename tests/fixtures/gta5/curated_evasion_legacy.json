@@ -1,0 +1,324 @@
+{
+  "schema_version": "1.0",
+  "description": "GTA V curated multi-spot drivable evasion navigation routes across Los Santos. Place a calibrated copy at data/runtime/curated_evasion_routes.json to hot-override coordinates without editing code.",
+  "routes": [
+    {
+      "route_id": "underground_garage",
+      "display_name": "地下停车库（皮尔博克斯山西侧）",
+      "short_name": "皮尔博克斯地下车库",
+      "aliases": [
+        "地下停车场",
+        "地下停车库",
+        "停车库",
+        "阿卡迪乌斯地下车库",
+        "皮尔博克斯地下车库"
+      ],
+      "source_notes": "MLO anchor dt1_02_carpark from DurtyFree/gta-v-data-dumps mloInteriors.json & live PBOX playtest.",
+      "stages": [
+        {
+          "id": "garage_ramp",
+          "stage": 1,
+          "x": -143.05,
+          "y": -579.51,
+          "z": 31.42,
+          "radius_m": 24.0,
+          "max_dz": 8.0,
+          "hold_spot": false,
+          "label": "地下停车库 · 入口坡道",
+          "sub": "沿路面拐进皮尔博克斯地下停车库入口坡道",
+          "hud_title": "消星导航 · 地下停车库 (1/2)",
+          "hud_body": "沿游戏地图紫线开到皮尔博克斯山地下停车库入口坡道，驶入后自动切至深处遮蔽待机点。"
+        },
+        {
+          "id": "garage_deep",
+          "stage": 2,
+          "x": -164.38,
+          "y": -619.09,
+          "z": 33.33,
+          "radius_m": 22.0,
+          "max_dz": 8.0,
+          "hold_spot": true,
+          "label": "地下停车库 · 深处遮蔽待机",
+          "sub": "深入地下车库靠柱停稳，等待警星熄灭",
+          "hud_title": "消星导航 · 地下停车库 (2/2)",
+          "hud_body": "已进入地下停车库！继续往深处靠墙停稳，混凝土顶棚可隔绝直升机视线，静待警星归零。"
+        }
+      ]
+    },
+    {
+      "route_id": "underground_garage_legion",
+      "display_name": "军团广场地下停车场",
+      "short_name": "军团广场地下车库",
+      "aliases": [
+        "军团广场",
+        "军团广场停车场",
+        "军团广场地下车库"
+      ],
+      "source_notes": "MLO anchor dt1_05_carpark from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "legion_garage_deep",
+          "stage": 1,
+          "x": 141.2,
+          "y": -717.22,
+          "z": 34.77,
+          "radius_m": 24.0,
+          "max_dz": 8.0,
+          "hold_spot": true,
+          "label": "军团广场地下停车场",
+          "sub": "驶入军团广场地下车库遮蔽顶棚，靠柱停稳等消星",
+          "hud_title": "消星导航 · 军团广场地下车库",
+          "hud_body": "沿紫线驶入军团广场地下停车场，绕柱遮挡地面警力与直升机视野，静待警星归零。"
+        }
+      ]
+    },
+    {
+      "route_id": "parking_garage_burton",
+      "display_name": "伯顿多层停车场",
+      "short_name": "伯顿多层停车场",
+      "aliases": [
+        "伯顿停车场",
+        "伯顿多层停车场"
+      ],
+      "source_notes": "MLO anchor bt1_04_carpark from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "burton_garage_deep",
+          "stage": 1,
+          "x": -179.31,
+          "y": -180.22,
+          "z": 46.32,
+          "radius_m": 24.0,
+          "max_dz": 10.0,
+          "hold_spot": true,
+          "label": "伯顿多层停车场",
+          "sub": "开进伯顿多层停车楼中层，靠内侧遮蔽等待消星",
+          "hud_title": "消星导航 · 伯顿多层停车场",
+          "hud_body": "沿紫线驶入伯顿多层停车场，停在带顶棚的中低层内侧避开直升机，等待警星归零。"
+        }
+      ]
+    },
+    {
+      "route_id": "parking_garage_little_seoul",
+      "display_name": "小首尔多层停车场",
+      "short_name": "小首尔多层停车场",
+      "aliases": [
+        "小首尔停车场",
+        "小首尔多层停车场"
+      ],
+      "source_notes": "MLO anchor kt1_03_carpark_int from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "little_seoul_garage_deep",
+          "stage": 1,
+          "x": -675.78,
+          "y": -606.41,
+          "z": 26.75,
+          "radius_m": 24.0,
+          "max_dz": 10.0,
+          "hold_spot": true,
+          "label": "小首尔多层停车场",
+          "sub": "沿路面驶入小首尔多层停车楼内层遮蔽消星",
+          "hud_title": "消星导航 · 小首尔多层停车场",
+          "hud_body": "沿紫线直接开进小首尔多层停车场，进楼绕柱脱离地面警力与直升机视线，静待消星。"
+        }
+      ]
+    },
+    {
+      "route_id": "parking_garage_del_perro",
+      "display_name": "佩罗海滩多层停车场",
+      "short_name": "佩罗多层停车场",
+      "aliases": [
+        "佩罗停车场",
+        "佩罗海滩停车场",
+        "西区停车场"
+      ],
+      "source_notes": "MLO anchor hei_sm_15_carpark from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "del_perro_garage_deep",
+          "stage": 1,
+          "x": -1387.31,
+          "y": -475.35,
+          "z": 33.85,
+          "radius_m": 24.0,
+          "max_dz": 10.0,
+          "hold_spot": true,
+          "label": "佩罗海滩多层停车场",
+          "sub": "驶入佩罗多层停车楼中低层避开警车和直升机",
+          "hud_title": "消星导航 · 佩罗多层停车场",
+          "hud_body": "沿紫线驶入佩罗海滩多层停车场，停在带顶棚的内侧车位遮挡直升机视野，静待警星归零。"
+        }
+      ]
+    },
+    {
+      "route_id": "river_drain_tunnel",
+      "display_name": "洛圣都河排洪水道（东好麦坞涵洞）",
+      "short_name": "洛圣都河水道",
+      "aliases": [
+        "河道",
+        "河下面的水道",
+        "排洪水道",
+        "排洪涵洞",
+        "洛圣都河",
+        "下水道"
+      ],
+      "source_notes": "MLO anchors v_31_newtun4 (portal) -> v_31_newtun3 (deep tunnel) from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "river_ramp",
+          "stage": 1,
+          "x": 1015.0,
+          "y": -76.0,
+          "z": 41.2,
+          "radius_m": 32.0,
+          "max_dz": 12.0,
+          "hold_spot": false,
+          "label": "河床水道 · 下河斜坡入口",
+          "sub": "沿斜坡开下洛圣都河床，切勿停在桥面",
+          "hud_title": "消星导航 · 洛圣都河水道 (1/3)",
+          "hud_body": "先沿路面开到东好麦坞下河斜坡入口，开下河床后自动切至排洪涵洞大洞口。"
+        },
+        {
+          "id": "river_mouth",
+          "stage": 2,
+          "x": 963.55,
+          "y": -136.53,
+          "z": 33.1,
+          "radius_m": 28.0,
+          "max_dz": 10.0,
+          "hold_spot": false,
+          "label": "河床水道 · 排洪涵洞大洞口",
+          "sub": "沿河床冲进前方巨型排洪涵洞洞口",
+          "hud_title": "消星导航 · 洛圣都河水道 (2/3)",
+          "hud_body": "已到下河斜坡口！沿水泥河床直冲前方排洪涵洞洞口，进洞后自动切至深处待机点。"
+        },
+        {
+          "id": "river_deep",
+          "stage": 3,
+          "x": 823.63,
+          "y": -300.0,
+          "z": 6.23,
+          "radius_m": 26.0,
+          "max_dz": 10.0,
+          "hold_spot": true,
+          "label": "河床水道 · 涵洞深处待机",
+          "sub": "深入地下水道停稳等待消星",
+          "hud_title": "消星导航 · 洛圣都河水道 (3/3)",
+          "hud_body": "已进入排洪涵洞！继续深入地下水道远离洞口停稳，警车与直升机均无法进入，静待消星。"
+        }
+      ]
+    },
+    {
+      "route_id": "subway_tunnel",
+      "display_name": "地铁隧道洞口（拉普埃尔塔土路入口）",
+      "short_name": "地铁隧道洞口",
+      "aliases": [
+        "地铁洞口",
+        "地铁隧道",
+        "铁路隧道",
+        "拉普埃尔塔隧道"
+      ],
+      "source_notes": "Verified drivable dirt-road -> rail -> tunnel route from games/gta5/knowledge/long_stretch_escape_route.json.",
+      "stages": [
+        {
+          "id": "subway_dirt_entry",
+          "stage": 1,
+          "x": -542.0,
+          "y": -1650.0,
+          "z": 19.0,
+          "radius_m": 24.0,
+          "max_dz": 10.0,
+          "hold_spot": false,
+          "label": "地铁隧道洞口 · 工厂旁土路入口",
+          "sub": "拐入工厂旁宽敞土路，准备接入铁轨",
+          "hud_title": "消星导航 · 地铁隧道洞口 (1/4)",
+          "hud_body": "沿紫线拐进拉普埃尔塔工厂旁土路入口，进入后自动指引接入铁轨与洞口。"
+        },
+        {
+          "id": "subway_rail_join",
+          "stage": 2,
+          "x": -472.0,
+          "y": -1596.0,
+          "z": 22.0,
+          "radius_m": 24.0,
+          "max_dz": 10.0,
+          "hold_spot": false,
+          "label": "地铁隧道洞口 · 土路接铁轨",
+          "sub": "顺土路开上铁轨并车头对准前方洞口",
+          "hud_title": "消星导航 · 地铁隧道洞口 (2/4)",
+          "hud_body": "已上土路！前方右前方接入铁轨，车头顺铁轨直冲前方大洞口。"
+        },
+        {
+          "id": "subway_portal",
+          "stage": 3,
+          "x": -430.0,
+          "y": -1555.0,
+          "z": 22.0,
+          "radius_m": 22.0,
+          "max_dz": 8.0,
+          "hold_spot": false,
+          "label": "地铁隧道洞口 · 冲入大洞口",
+          "sub": "沿铁轨穿过隧道正洞口往深处推进",
+          "hud_title": "消星导航 · 地铁隧道洞口 (3/4)",
+          "hud_body": "直冲进前方铁路/地铁隧道大洞口，进洞后继续往深处开远离警车视线。"
+        },
+        {
+          "id": "subway_deep",
+          "stage": 4,
+          "x": -365.0,
+          "y": -1490.0,
+          "z": 22.0,
+          "radius_m": 22.0,
+          "max_dz": 8.0,
+          "hold_spot": true,
+          "label": "地铁隧道洞口 · 深处待机消星",
+          "sub": "在隧道深处停稳，静待警星归零",
+          "hud_title": "消星导航 · 地铁隧道洞口 (4/4)",
+          "hud_body": "已抵达隧道深处盲区！靠边停稳熄火，警车与直升机均无法发现，静待消星。"
+        }
+      ]
+    },
+    {
+      "route_id": "road_tunnel_cypress",
+      "display_name": "赛普拉斯平地地下公路隧道",
+      "short_name": "赛普拉斯公路隧道",
+      "aliases": [
+        "赛普拉斯隧道",
+        "公路隧道",
+        "东区隧道"
+      ],
+      "source_notes": "MLO anchors id1_11_tunnel1_int -> id1_11_tunnel3_int from DurtyFree/gta-v-data-dumps mloInteriors.json.",
+      "stages": [
+        {
+          "id": "cypress_portal",
+          "stage": 1,
+          "x": 826.99,
+          "y": -1617.15,
+          "z": 21.7,
+          "radius_m": 28.0,
+          "max_dz": 10.0,
+          "hold_spot": false,
+          "label": "赛普拉斯隧道 · 北口入口",
+          "sub": "沿主干道直接驶入赛普拉斯地下通道北口",
+          "hud_title": "消星导航 · 赛普拉斯隧道 (1/2)",
+          "hud_body": "沿紫线走主干道直接驶入赛普拉斯平地地下通道北口，进洞后自动切至中段盲区。"
+        },
+        {
+          "id": "cypress_deep",
+          "stage": 2,
+          "x": 815.85,
+          "y": -1832.2,
+          "z": 24.56,
+          "radius_m": 26.0,
+          "max_dz": 10.0,
+          "hold_spot": true,
+          "label": "赛普拉斯隧道 · 深处遮蔽待机",
+          "sub": "深入隧道中段遮挡直升机视野，等待消星",
+          "hud_title": "消星导航 · 赛普拉斯隧道 (2/2)",
+          "hud_body": "已进入赛普拉斯地下隧道！靠边停稳避开隧道两端出口视野，静待警星熄灭。"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ from __future__ import annotations
 import asyncio
 from contextlib import aclosing
 import math
+import inspect
 import json
 import re
 import time
@@ -1379,10 +1380,62 @@ class LlmGuideAgent:
         *,
         allow_side_effects: bool,
     ) -> HudHint | None:
-        try:
-            return adapter.answer_question(question, frame, allow_side_effects=allow_side_effects)
-        except TypeError:
-            return adapter.answer_question(question, frame)
+        hook = adapter.answer_question
+        allowed = bool(allow_side_effects and getattr(adapter, "supports_voice_navigation", False)
+                       and adapter.navigation_side_effects_allowed(frame))
+        # Inspect the hook before invoking it: business TypeError must never replay it.
+        if "allow_side_effects" in inspect.signature(hook).parameters:
+            return hook(question, frame, allow_side_effects=allowed)
+        return hook(question, frame)
+
+    @staticmethod
+    def _adapter_voice_answer(
+        adapter: BaseGameAdapter,
+        question: str,
+        frame: TelemetryFrame | None,
+        *,
+        allow_side_effects: bool,
+    ) -> tuple[HudHint, str | None] | None:
+        hook = getattr(adapter, "answer_voice_question", None)
+        result: Any
+        if callable(hook):
+            allowed = bool(allow_side_effects and getattr(adapter, "supports_voice_navigation", False)
+                           and adapter.navigation_side_effects_allowed(frame))
+            if "allow_side_effects" in inspect.signature(hook).parameters:
+                result = hook(question, frame, allow_side_effects=allowed)
+            else:
+                result = hook(question, frame)
+        else:
+            result = LlmGuideAgent._adapter_answer(adapter, question, frame, allow_side_effects=allow_side_effects)
+        if result is None:
+            return None
+        if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], HudHint):
+            spoken = result[1].strip() if isinstance(result[1], str) and result[1].strip() else None
+            return result[0], spoken
+        if isinstance(result, HudHint):
+            return result, None
+        return None
+
+    @staticmethod
+    def _voice_side_effects_allowed(frame: TelemetryFrame | None) -> bool:
+        if frame is None:
+            return False
+        scope = guide_scope(frame)
+        if not isinstance(scope, str) or not scope.strip():
+            return False
+        if frame.session and (frame.session.in_cutscene or frame.session.in_menu or frame.session.paused):
+            return False
+        ext = frame.extensions or {}
+        if ext.get("telemetry_stale") is True:
+            return False
+        pose = frame.pose
+        pos = pose.position if pose is not None else None
+        if pos is None:
+            return False
+        return all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+            for v in (pos.x, pos.y, pos.z)
+        )
 
     @staticmethod
     def _location_answer(context: dict[str, Any], session_id: str) -> GuideAnswer | None:
@@ -1666,18 +1719,36 @@ class LlmGuideAgent:
                 and not correction
                 and not re.search(r"截图|截屏|识图|屏幕|画面|看图|图片|screen", request.question, re.I)
             ):
-                direct_hint = self._adapter_answer(adapter, request.question, frame, allow_side_effects=False)
-                if direct_hint is not None:
+                allow_voice_side_effects = self._voice_side_effects_allowed(frame)
+                direct_reply = self._adapter_voice_answer(
+                    adapter,
+                    request.question,
+                    frame,
+                    allow_side_effects=allow_voice_side_effects,
+                )
+                if direct_reply is not None:
+                    direct_hint, spoken_override = direct_reply
                     metrics["fast_path"] = True
                     direct_hint = direct_hint.model_copy(update={"hint_level": request.hint_level})
+                    summary: dict[str, Any] = {
+                        "zone_display_name": context.get("zone_display_name"),
+                        "source": "local_knowledge",
+                    }
+                    if spoken_override:
+                        summary["spoken_text"] = spoken_override
+                        cue = (frame.extensions or {}).get("proactive_voice_prompt") if frame else None
+                        if isinstance(cue, dict) and cue.get("text") == spoken_override:
+                            summary["spoken_prompt_id"] = cue.get("id")
+                            summary["spoken_prompt_context"] = cue.get("context")
+                    spoken_text = spoken_override or direct_hint.body
                     ans = GuideAnswer(
                         game_id=request.game_id,
                         session_id=session,
                         hint_level=request.hint_level,
                         hud_hint=direct_hint,
-                        context_summary={"zone_display_name": context.get("zone_display_name"), "source": "local_knowledge"},
+                        context_summary=summary,
                     )
-                    yield direct_hint.body
+                    yield spoken_text
                     self._record_turn(session, request.question, direct_hint.body)
                     yield ans
                     return

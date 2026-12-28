@@ -2,15 +2,27 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_dynamic_libs, collect_submodules, collect_data_files
 
 root = Path(SPECPATH).parent
+plugin_root = root / "games/gta5/mod"
+import sys
+sys.path.insert(0, str(root))
+from tools.plugin_manifest import validate as validate_plugin_manifest
+plugin_files = ["GTAVTelemetryServer.cs", "build_gtav_mod.ps1", "DEPLOYMENT.md"]
+if (plugin_root / "bin/GTAVTelemetryServer.dll").is_file():
+    import hashlib
+    import json
+    validate_plugin_manifest(plugin_root)
+    plugin_files += ["bin/GTAVTelemetryServer.dll", "bin/build-manifest.json"]
+plugin_data = [(str(plugin_root / name), str(Path("plugins/gta5") / Path(name).parent))
+               for name in plugin_files]
+game_data = [(str(root / line), str(Path(line).parent))
+             for line in (root / "packaging/desktop-assets.txt").read_text(encoding="utf-8").splitlines()
+             if Path(line).parts[0] in {"games", "schemas", "skills"}]
+
 a = Analysis(
     [str(root / "packaging/desktop_entry.py")],
     pathex=[str(root)],
-    binaries=(
-        collect_dynamic_libs("sherpa_onnx")
-        + collect_dynamic_libs("webview")
-        + collect_dynamic_libs("miniaudio")
-    ),
-    datas=collect_data_files("webview") + collect_data_files("certifi"),
+    binaries=collect_dynamic_libs("sherpa_onnx") + collect_dynamic_libs("webview") + collect_dynamic_libs("miniaudio"),
+    datas=collect_data_files("webview") + collect_data_files("certifi") + game_data + plugin_data,
     hiddenimports=(
         collect_submodules("sherpa_onnx")
         + collect_submodules("webview")

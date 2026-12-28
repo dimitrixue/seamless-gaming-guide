@@ -21,6 +21,20 @@ from games.gta5.tools.audit_knowledge import audit_pack
 
 GAME_DIR = Path(__file__).resolve().parents[1] / "games" / "gta5"
 
+# Tests must stay hermetic: ignore any local data/runtime hot-override (e.g. the 2-spot demo config).
+_ISOLATE_RUNTIME_CURATED = patch(
+    "games.gta5.adapter.RUNTIME_CURATED_ROUTES_PATH",
+    GAME_DIR / "__no_runtime_curated_override__.json",
+)
+
+
+def setUpModule() -> None:
+    _ISOLATE_RUNTIME_CURATED.start()
+
+
+def tearDownModule() -> None:
+    _ISOLATE_RUNTIME_CURATED.stop()
+
 
 def route_frame(script="agency_heist3b"):
     return {
@@ -1540,11 +1554,9 @@ class Gta5ServerTests(AioHTTPTestCase):
                     "active_objectives": [],
                 }
 
-            # Passive wanted telemetry provides read-only HUD shelter recommendation without overwriting player waypoint
+            # Passive wanted telemetry stays silent (no auto evasion nav, no unrequested waypoint file)
             f1 = adapter.transform(mk_lamar(3))
-            nav = f1.extensions["hud_objective_nav"]
-            self.assertIn("首选避险点", nav["label"])
-            self.assertIn("拉普埃尔塔", nav["label"])
+            self.assertIsNone(f1.extensions.get("hud_objective_nav"))
             wp_file = wp_dir / f"sgg-waypoint-{session}.json"
             self.assertFalse(wp_file.exists())
 
@@ -1628,10 +1640,10 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.assertEqual(pack.config.currency_names.get("cash"), "美元")
             self.assertIn("destination_route", pack.config.progression_item_kinds)
 
-            # Direct shelter query answers immediately at 0ms and writes explicitly authorized allow_mission waypoint
+            # Direct shelter query answers immediately at 0ms using curated 3-spot routes and writes authorized allow_mission waypoint
             hint = adapter.answer_question("帮我找最近的藏身点", frame)
             self.assertIsNotNone(hint)
-            self.assertIn("拉普埃尔塔", hint.title)
+            self.assertIn("地铁隧道洞口", hint.title)
             wp_file = wp_dir / f"sgg-waypoint-{session}.json"
             self.assertTrue(wp_file.is_file())
             wp_data = json.loads(wp_file.read_text(encoding="utf-8"))
@@ -1669,16 +1681,12 @@ class Gta5ServerTests(AioHTTPTestCase):
                     "active_objectives": [],
                 }
 
-            # Freeroam wanted chase near La Puerta (z=27 -> underground z=7.85 => vertical="下层")
-            # Passive wanted telemetry stays read-only (no unrequested waypoint file)
+            # Passive wanted telemetry stays completely silent (no auto nav, no voice reminder, no unrequested waypoint file)
             f1 = adapter.transform(mk_free_wanted(-590.0, -1640.0, 27.0, stars_flashing=True))
-            nav1 = f1.extensions["hud_objective_nav"]
-            self.assertIn("拉普埃尔塔", nav1["label"])
-            self.assertIn("备选②:", nav1["sub"])
-            self.assertEqual(nav1["vertical"], "下层")
+            self.assertIsNone(f1.extensions.get("hud_objective_nav"))
+            self.assertNotIn("voice_reminder", f1.extensions)
             self.assertFalse(wp_file.exists())
 
-            # Police swarm La Puerta entrance -> adapter switches read-only HUD spot & fires voice cue (still no unrequested wp)
             f2 = adapter.transform(
                 mk_free_wanted(
                     -670.0, -1700.0, 12.0,
@@ -1686,13 +1694,11 @@ class Gta5ServerTests(AioHTTPTestCase):
                     police=[{"kind": "cruiser", "x": -678.0, "y": -1710.0, "z": 8.0, "dist": 10.0}],
                 )
             )
-            nav2 = f2.extensions["hud_objective_nav"]
-            self.assertNotIn("拉普埃尔塔", nav2["label"])
-            self.assertIn("备选②:", nav2["sub"])
-            self.assertEqual((f2.extensions.get("voice_reminder") or {}).get("key"), "evasion_spot_switched")
+            self.assertIsNone(f2.extensions.get("hud_objective_nav"))
+            self.assertNotIn("voice_reminder", f2.extensions)
             self.assertFalse(wp_file.exists())
 
-            # Explicit user request writes authorized waypoint, and consecutive "换一个躲避点" excludes all previous spots
+            # Explicit user request writes authorized waypoint, and consecutive "换一个躲避点" rotates through the 3 curated spots
             hint_first = adapter.answer_question("帮我找最近的藏身点", f2)
             self.assertIsNotNone(hint_first)
             self.assertTrue(wp_file.is_file())
@@ -2012,7 +2018,10 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.assertNotIn("已设地图导航", f_rejected.extensions["hud_objective_nav"]["sub"])
             self.assertIn("未生效", f_rejected.extensions["hud_objective_nav"]["sub"])
 
-            f_sent = adapter.transform(mk_frame(s1, wanted=3, receipt=f"sent:{tok}"))
+            sent_raw = mk_frame(s1, wanted=3, receipt=f"sent:{tok}")
+            current_wp = json.loads(wp_s1.read_text(encoding="utf-8"))
+            sent_raw["waypoint"] = {"x": current_wp["x"], "y": current_wp["y"], "z": 30.}
+            f_sent = adapter.transform(sent_raw)
             self.assertIn("已设地图导航", f_sent.extensions["hud_objective_nav"]["sub"])
 
             # 3) Escape-route authorization clears on session switch AND cutscene so expired waypoints never replay
@@ -2036,32 +2045,57 @@ class Gta5ServerTests(AioHTTPTestCase):
             adapter.transform(mk_frame(s2, wanted=3, cutscene=False))
             self.assertFalse(wp_s2.exists())
 
-            # 4) 0-star cross-frame switch preserves exclusion, exhaustion never re-selects, and session switch clears it
-            two_spots = [
-                EvasionSpot("sp_a", "测试点甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
-                EvasionSpot("sp_b", "测试点乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
-            ]
-            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
-                f_zero_1 = adapter.transform(mk_frame(s1, wanted=0))
-                h_a = adapter.answer_question("帮我找最近的藏身点", f_zero_1)
-                self.assertIn("测试点甲", h_a.title)
+            # 4) 0-star cross-frame switch preserves exclusion, single-spot exhaustion never re-selects, and session switch clears it
+            two_routes_path = Path(tmp) / "two_routes.json"
+            two_routes_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_a", "display_name": "测试点甲", "short_name": "测试点甲",
+                        "stages": [{"id": "a1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "测试点甲", "sub": "甲", "hud_title": "测试点甲"}],
+                    },
+                    {
+                        "route_id": "sp_b", "display_name": "测试点乙", "short_name": "测试点乙",
+                        "stages": [{"id": "b1", "stage": 1, "x": -650.0, "y": -1700.0, "z": 20.0, "radius_m": 15.0, "label": "测试点乙", "sub": "乙", "hud_title": "测试点乙"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            adapter.curated_evasion.default_path = two_routes_path
+            adapter.curated_evasion.custom_path = None
+            adapter.curated_evasion.reset(clear_history=True)
 
-                # Another 0-star frame arrives -> must NOT wipe exclusion state before switching!
-                f_zero_2 = adapter.transform(mk_frame(s1, wanted=0))
-                h_b = adapter.answer_question("换一个躲避点", f_zero_2)
-                self.assertIn("测试点乙", h_b.title)
+            f_zero_1 = adapter.transform(mk_frame(s1, wanted=0))
+            h_a = adapter.answer_question("帮我找最近的藏身点", f_zero_1)
+            self.assertIn("测试点甲", h_a.title)
 
-                # Exhausted -> must NOT re-select 测试点甲 or 测试点乙 and must NOT write waypoint
-                wp_s1.unlink(missing_ok=True)
-                f_zero_3 = adapter.transform(mk_frame(s1, wanted=0))
-                h_end = adapter.answer_question("再换一个躲避点", f_zero_3)
-                self.assertIn("已遍历", h_end.title)
-                self.assertFalse(wp_s1.exists())
+            # Another 0-star frame arrives -> must NOT wipe exclusion state before switching!
+            f_zero_2 = adapter.transform(mk_frame(s1, wanted=0))
+            h_b = adapter.answer_question("换一个躲避点", f_zero_2)
+            self.assertIn("测试点乙", h_b.title)
 
-                # Switching session clears exclusions cleanly
-                f_new_sess = adapter.transform(mk_frame(s2, wanted=0))
-                h_reset = adapter.answer_question("帮我找最近的藏身点", f_new_sess)
-                self.assertIn("测试点甲", h_reset.title)
+            # Switching session clears exclusions cleanly back to nearest spot
+            f_new_sess = adapter.transform(mk_frame(s2, wanted=0))
+            h_reset = adapter.answer_question("帮我找最近的藏身点", f_new_sess)
+            self.assertIn("测试点甲", h_reset.title)
+
+            # Single-route config -> switching reports exhaustion and writes NO waypoint
+            one_route_path = Path(tmp) / "one_route.json"
+            one_route_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_only", "display_name": "测试孤点", "short_name": "测试孤点",
+                        "stages": [{"id": "o1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "测试孤点", "sub": "孤", "hud_title": "测试孤点"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            adapter.curated_evasion.default_path = one_route_path
+            adapter.curated_evasion.reset(clear_history=True)
+            wp_s2.unlink(missing_ok=True)
+            f_zero_3 = adapter.transform(mk_frame(s2, wanted=0))
+            h_end = adapter.answer_question("再换一个躲避点", f_zero_3)
+            self.assertIn("已遍历", h_end.title)
+            self.assertFalse(wp_s2.exists())
 
     async def test_l1_no_spoiler_across_native_push_and_file_bridge_with_local_advisory(self) -> None:
         import os
@@ -2194,29 +2228,42 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.assertNotIn("已发送地图导航请求", hint_nr.body)
 
             # Gap 5: Missing frame or missing heading -> report insufficient data, MUST NOT consume candidates or falsely say exhausted
-            two_spots = [
-                EvasionSpot("sp_a", "测试点甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
-                EvasionSpot("sp_b", "测试点乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
-            ]
-            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
-                h_first = adapter.answer_question("帮我找最近的藏身点", f_ready)
-                self.assertIn("测试点甲", h_first.title)
-                wp_s1.unlink(missing_ok=True)
+            two_routes_path = Path(tmp) / "r3_two_routes.json"
+            two_routes_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_a", "display_name": "测试点甲", "short_name": "测试点甲",
+                        "stages": [{"id": "a1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "测试点甲", "sub": "甲", "hud_title": "测试点甲"}],
+                    },
+                    {
+                        "route_id": "sp_b", "display_name": "测试点乙", "short_name": "测试点乙",
+                        "stages": [{"id": "b1", "stage": 1, "x": -650.0, "y": -1700.0, "z": 20.0, "radius_m": 15.0, "label": "测试点乙", "sub": "乙", "hud_title": "测试点乙"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            adapter.curated_evasion.default_path = two_routes_path
+            adapter.curated_evasion.custom_path = None
+            adapter.curated_evasion.reset(clear_history=True)
 
-                h_none = adapter.answer_question("换一个躲避点", None)
-                self.assertIsNotNone(h_none)
-                self.assertIn("不足", h_none.title)
-                self.assertNotIn("已遍历", h_none.title)
-                self.assertFalse(wp_s1.exists())
-                self.assertEqual(adapter._manual_excluded_spot_ids, set())
+            h_first = adapter.answer_question("帮我找最近的藏身点", f_ready)
+            self.assertIn("测试点甲", h_first.title)
+            wp_s1.unlink(missing_ok=True)
 
-                f_no_heading = adapter.transform(mk_raw(s1, waypoint_ready=True, heading=None))
-                h_no_hdg = adapter.answer_question("换一个躲避点", f_no_heading)
-                self.assertIsNotNone(h_no_hdg)
-                self.assertIn("不足", h_no_hdg.title)
-                self.assertNotIn("已遍历", h_no_hdg.title)
-                self.assertFalse(wp_s1.exists())
-                self.assertEqual(adapter._manual_excluded_spot_ids, set())
+            h_none = adapter.answer_question("换一个躲避点", None)
+            self.assertIsNotNone(h_none)
+            self.assertIn("不足", h_none.title)
+            self.assertNotIn("已遍历", h_none.title)
+            self.assertFalse(wp_s1.exists())
+            self.assertEqual(adapter._manual_excluded_spot_ids, set())
+
+            f_no_heading = adapter.transform(mk_raw(s1, waypoint_ready=True, heading=None))
+            h_no_hdg = adapter.answer_question("换一个躲避点", f_no_heading)
+            self.assertIsNotNone(h_no_hdg)
+            self.assertIn("不足", h_no_hdg.title)
+            self.assertNotIn("已遍历", h_no_hdg.title)
+            self.assertFalse(wp_s1.exists())
+            self.assertEqual(adapter._manual_excluded_spot_ids, set())
 
             # Gap 2b: AutoAnalyzer & demo_routes reject missing frame/session, and legacy sessionless file MUST NOT bind to new session
             with patch("games.gta5.auto_analysis.OpenAICompatibleLlmClient") as mock_llm:
@@ -2257,10 +2304,28 @@ class Gta5ServerTests(AioHTTPTestCase):
             server_adapter._waypoint_dir = wp_dir
             self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
 
-            two_spots = [
-                EvasionSpot("sp_a", "双实例甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
-                EvasionSpot("sp_b", "双实例乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
-            ]
+            two_routes_path = Path(tmp) / "r3_dual_two.json"
+            two_routes_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_a", "display_name": "双实例甲", "short_name": "双实例甲",
+                        "stages": [{"id": "a1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "双实例甲", "sub": "甲", "hud_title": "双实例甲"}],
+                    },
+                    {
+                        "route_id": "sp_b", "display_name": "双实例乙", "short_name": "双实例乙",
+                        "stages": [{"id": "b1", "stage": 1, "x": -650.0, "y": -1700.0, "z": 20.0, "radius_m": 15.0, "label": "双实例乙", "sub": "乙", "hud_title": "双实例乙"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            old_default = server_adapter.curated_evasion.default_path
+            old_custom = server_adapter.curated_evasion.custom_path
+            server_adapter.curated_evasion.default_path = two_routes_path
+            server_adapter.curated_evasion.custom_path = None
+            server_adapter.curated_evasion.reset(clear_history=True)
+            self.addCleanup(server_adapter.curated_evasion.reset, clear_history=True)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "custom_path", old_custom)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "default_path", old_default)
 
             def mk_raw(sid: str, *, receipt: str | None = None) -> dict:
                 return {
@@ -2288,32 +2353,31 @@ class Gta5ServerTests(AioHTTPTestCase):
                     self.assertEqual(r.status, 200)
                 return guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
 
-            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
-                scope_s1 = await post_via_file_bridge(mk_raw(s1))
-                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
-                    ans_a = await r.json()
-                self.assertIn("双实例甲", ans_a["hud_hint"]["title"])
+            scope_s1 = await post_via_file_bridge(mk_raw(s1))
+            async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
+                ans_a = await r.json()
+            self.assertIn("双实例甲", ans_a["hud_hint"]["title"])
 
-                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
-                    ans_b = await r.json()
-                self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
-                tok_b = json.loads((wp_dir / f"sgg-waypoint-{s1}.json").read_text(encoding="utf-8"))["id"]
+            async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s1}) as r:
+                ans_b = await r.json()
+            self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
+            tok_b = json.loads((wp_dir / f"sgg-waypoint-{s1}.json").read_text(encoding="utf-8"))["id"]
 
-                # Foreign token receipt on s1 MUST NOT confirm server_adapter's tok_b
-                await post_via_file_bridge(mk_raw(s1, receipt="sent:00000000000000000000000000000000"))
-                self.assertIsNone(server_adapter._confirmed_wp_token)
+            # Foreign token receipt on s1 MUST NOT confirm server_adapter's tok_b
+            await post_via_file_bridge(mk_raw(s1, receipt="sent:00000000000000000000000000000000"))
+            self.assertIsNone(server_adapter._confirmed_wp_token)
 
-                # Matching token receipt on s1 DOES confirm server_adapter's tok_b
-                await post_via_file_bridge(mk_raw(s1, receipt=f"sent:{tok_b}"))
-                self.assertEqual(server_adapter._confirmed_wp_token, tok_b)
+            # Matching token receipt on s1 DOES confirm server_adapter's tok_b
+            await post_via_file_bridge(mk_raw(s1, receipt=f"sent:{tok_b}"))
+            self.assertEqual(server_adapter._confirmed_wp_token, tok_b)
 
-                # File bridge switches to new save s2 -> server_adapter MUST reset exclusions and token ownership!
-                scope_s2 = await post_via_file_bridge(mk_raw(s2, receipt=f"sent:{tok_b}"))
-                self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
-                self.assertIsNone(server_adapter._confirmed_wp_token)
-                async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s2}) as r:
-                    ans_s2 = await r.json()
-                self.assertIn("双实例甲", ans_s2["hud_hint"]["title"])
+            # File bridge switches to new save s2 -> server_adapter MUST reset exclusions and token ownership!
+            scope_s2 = await post_via_file_bridge(mk_raw(s2, receipt=f"sent:{tok_b}"))
+            self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
+            self.assertIsNone(server_adapter._confirmed_wp_token)
+            async with self.client.post("/api/v1/guide/ask", json={"game_id": "gta5", "question": "帮我找最近的藏身点", "screen_mode": "never", "guide_scope": scope_s2}) as r:
+                ans_s2 = await r.json()
+            self.assertIn("双实例甲", ans_s2["hud_hint"]["title"])
 
     def test_round3_hud_l3_tier_waypoint_token_dedupe_and_user_retry_only(self) -> None:
         import os
@@ -2414,10 +2478,29 @@ class Gta5ServerTests(AioHTTPTestCase):
             server_adapter._waypoint_dir = wp_dir
             self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
 
-            two_spots = [
-                EvasionSpot("sp_a", "测试首点", "subway_tunnel", -595.0, -1645.0, 20.0, True),
-                EvasionSpot("sp_b", "测试备选点", "road_tunnel", -650.0, -1700.0, 20.0, True),
-            ]
+            two_routes_path = Path(tmp) / "r4_two.json"
+            two_routes_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_a", "display_name": "测试首点", "short_name": "测试首点",
+                        "stages": [{"id": "a1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "测试首点", "sub": "首", "hud_title": "测试首点"}],
+                    },
+                    {
+                        "route_id": "sp_b", "display_name": "测试备选点", "short_name": "测试备选点",
+                        "stages": [{"id": "b1", "stage": 1, "x": -650.0, "y": -1700.0, "z": 20.0, "radius_m": 15.0, "label": "测试备选点", "sub": "备", "hud_title": "测试备选点"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            old_default = server_adapter.curated_evasion.default_path
+            old_custom = server_adapter.curated_evasion.custom_path
+            server_adapter.curated_evasion.default_path = two_routes_path
+            server_adapter.curated_evasion.custom_path = None
+            server_adapter.curated_evasion.reset(clear_history=True)
+            self.addCleanup(server_adapter.curated_evasion.reset, clear_history=True)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "custom_path", old_custom)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "default_path", old_default)
+
             raw = {
                 "timestamp": 1796997000000,
                 "source_session": sid,
@@ -2434,46 +2517,46 @@ class Gta5ServerTests(AioHTTPTestCase):
             }
             wp_path = wp_dir / f"sgg-waypoint-{sid}.json"
 
-            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
-                async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as r:
-                    self.assertEqual(r.status, 200)
-                live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+            async with self.client.post("/api/v1/telemetry", json={"adapter_game_id": "gta5", "raw": raw}) as r:
+                self.assertEqual(r.status, 200)
+            live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
 
-                # Read-only queries MUST return guidance WITHOUT writing waypoints or mutating exclusions/override
-                for ro_q in ("请问去哪躲", "最近藏身点在哪", "备选点"):
-                    async with self.client.post(
-                        "/api/v1/guide/ask",
-                        json={"game_id": "gta5", "question": ro_q, "screen_mode": "never", "guide_scope": live_scope},
-                    ) as resp:
-                        self.assertEqual(resp.status, 200)
-                        data = await resp.json()
-                    self.assertFalse(wp_path.exists(), f"Read-only query {ro_q!r} must NOT write waypoint")
-                    self.assertNotIn("已发送地图导航请求", data["hud_hint"]["body"])
-                    self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
-                    self.assertIsNone(server_adapter._manual_shelter_override)
-                    if ro_q == "备选点":
-                        self.assertIn("测试备选点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
-                    else:
-                        self.assertIn("测试首点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
+            # Read-only queries MUST return guidance WITHOUT writing waypoints or activating curated evasion
+            for ro_q in ("请问去哪躲", "最近藏身点在哪", "备选点"):
+                async with self.client.post(
+                    "/api/v1/guide/ask",
+                    json={"game_id": "gta5", "question": ro_q, "screen_mode": "never", "guide_scope": live_scope},
+                ) as resp:
+                    self.assertEqual(resp.status, 200)
+                    data = await resp.json()
+                self.assertFalse(wp_path.exists(), f"Read-only query {ro_q!r} must NOT write waypoint")
+                self.assertNotIn("已发送地图导航请求", data["hud_hint"]["body"])
+                self.assertFalse(server_adapter.curated_evasion.active)
+                self.assertEqual(server_adapter._manual_excluded_spot_ids, set())
+                self.assertIsNone(server_adapter._manual_shelter_override)
+                if ro_q == "备选点":
+                    self.assertIn("测试备选点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
+                else:
+                    self.assertIn("测试首点", data["hud_hint"]["title"] + data["hud_hint"]["body"])
 
-                # Explicit waypoint-write commands with valid guide_scope DO write authorized waypoints
-                for exp_q, expected_spot in (
-                    ("帮我导航到最近藏身点", "测试首点"),
-                    ("设避险导航", "测试首点"),
-                    ("换一个躲避点", "测试备选点"),
-                ):
-                    wp_path.unlink(missing_ok=True)
-                    async with self.client.post(
-                        "/api/v1/guide/ask",
-                        json={"game_id": "gta5", "question": exp_q, "screen_mode": "never", "guide_scope": live_scope},
-                    ) as resp:
-                        self.assertEqual(resp.status, 200)
-                        data = await resp.json()
-                    self.assertIn(expected_spot, data["hud_hint"]["title"])
-                    self.assertTrue(wp_path.is_file(), f"Explicit command {exp_q!r} must write waypoint")
-                    wp_data = json.loads(wp_path.read_text(encoding="utf-8"))
-                    self.assertTrue(wp_data["explicit_request"])
-                    self.assertTrue(wp_data["allow_mission"])
+            # Explicit waypoint-write commands with valid guide_scope DO write authorized waypoints
+            for exp_q, expected_spot in (
+                ("帮我导航到最近藏身点", "测试首点"),
+                ("设避险导航", "测试首点"),
+                ("换一个躲避点", "测试备选点"),
+            ):
+                wp_path.unlink(missing_ok=True)
+                async with self.client.post(
+                    "/api/v1/guide/ask",
+                    json={"game_id": "gta5", "question": exp_q, "screen_mode": "never", "guide_scope": live_scope},
+                ) as resp:
+                    self.assertEqual(resp.status, 200)
+                    data = await resp.json()
+                self.assertIn(expected_spot, data["hud_hint"]["title"])
+                self.assertTrue(wp_path.is_file(), f"Explicit command {exp_q!r} must write waypoint")
+                wp_data = json.loads(wp_path.read_text(encoding="utf-8"))
+                self.assertTrue(wp_data["explicit_request"])
+                self.assertTrue(wp_data["allow_mission"])
 
     async def test_round4_dual_adapter_wanted_manual_switch_updates_hud_display_and_receipts(self) -> None:
         import os
@@ -2495,10 +2578,28 @@ class Gta5ServerTests(AioHTTPTestCase):
             server_adapter._waypoint_dir = wp_dir
             self.addCleanup(setattr, server_adapter, "_waypoint_dir", old_wp_dir)
 
-            two_spots = [
-                EvasionSpot("sp_a", "双实例甲", "subway_tunnel", -595.0, -1645.0, 20.0, True),
-                EvasionSpot("sp_b", "双实例乙", "road_tunnel", -650.0, -1700.0, 20.0, True),
-            ]
+            two_routes_path = Path(tmp) / "r4_dual_two.json"
+            two_routes_path.write_text(json.dumps({
+                "schema_version": "1.0",
+                "routes": [
+                    {
+                        "route_id": "sp_a", "display_name": "双实例甲", "short_name": "双实例甲",
+                        "stages": [{"id": "a1", "stage": 1, "x": -595.0, "y": -1645.0, "z": 20.0, "radius_m": 15.0, "label": "双实例甲", "sub": "甲", "hud_title": "双实例甲"}],
+                    },
+                    {
+                        "route_id": "sp_b", "display_name": "双实例乙", "short_name": "双实例乙",
+                        "stages": [{"id": "b1", "stage": 1, "x": -650.0, "y": -1700.0, "z": 20.0, "radius_m": 15.0, "label": "双实例乙", "sub": "乙", "hud_title": "双实例乙"}],
+                    },
+                ],
+            }, ensure_ascii=False), encoding="utf-8")
+            old_default = server_adapter.curated_evasion.default_path
+            old_custom = server_adapter.curated_evasion.custom_path
+            server_adapter.curated_evasion.default_path = two_routes_path
+            server_adapter.curated_evasion.custom_path = None
+            server_adapter.curated_evasion.reset(clear_history=True)
+            self.addCleanup(server_adapter.curated_evasion.reset, clear_history=True)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "custom_path", old_custom)
+            self.addCleanup(setattr, server_adapter.curated_evasion, "default_path", old_default)
 
             def mk_wanted_raw(*, receipt: str | None = None) -> dict:
                 return {
@@ -2525,7 +2626,11 @@ class Gta5ServerTests(AioHTTPTestCase):
                 }
 
             async def bridge_push_and_get_state(*, receipt: str | None = None) -> dict:
-                frame = bridge_adapter.transform(mk_wanted_raw(receipt=receipt))
+                raw = mk_wanted_raw(receipt=receipt)
+                if receipt and receipt.startswith("sent:"):
+                    target = json.loads((wp_dir / f"sgg-waypoint-{sid}.json").read_text(encoding="utf-8"))
+                    raw["waypoint"] = {"x": target["x"], "y": target["y"], "z": 20.}
+                frame = bridge_adapter.transform(raw)
                 adv = bridge_adapter.build_local_advisory(frame)
                 if adv is not None:
                     frame.extensions["local_advisory"] = adv.model_dump(exclude_none=True)
@@ -2540,49 +2645,48 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.addCleanup(ctrl.hud.hide)
             self.addCleanup(ctrl.collectibles_hud.hide)
 
-            with patch("games.gta5.evasion_copilot.load_evasion_spots", return_value=two_spots):
-                state0 = await bridge_push_and_get_state()
-                ctrl._on_telemetry(state0)
-                app.processEvents()
-                live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
+            state0 = await bridge_push_and_get_state()
+            ctrl._on_telemetry(state0)
+            app.processEvents()
+            live_scope = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
 
-                # First pick spot A then manually switch to spot B via server
-                async with self.client.post(
-                    "/api/v1/guide/ask",
-                    json={"game_id": "gta5", "question": "帮我导航到最近藏身点", "screen_mode": "never", "guide_scope": live_scope},
-                ) as r:
-                    self.assertEqual(r.status, 200)
-                async with self.client.post(
-                    "/api/v1/guide/ask",
-                    json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": live_scope},
-                ) as r:
-                    self.assertEqual(r.status, 200)
-                    ans_b = await r.json()
-                self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
-                tok_b = json.loads((wp_dir / f"sgg-waypoint-{sid}.json").read_text(encoding="utf-8"))["id"]
+            # First pick spot A then manually switch to spot B via server
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "帮我导航到最近藏身点", "screen_mode": "never", "guide_scope": live_scope},
+            ) as r:
+                self.assertEqual(r.status, 200)
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": live_scope},
+            ) as r:
+                self.assertEqual(r.status, 200)
+                ans_b = await r.json()
+            self.assertIn("双实例乙", ans_b["hud_hint"]["title"])
+            tok_b = json.loads((wp_dir / f"sgg-waypoint-{sid}.json").read_text(encoding="utf-8"))["id"]
 
-                # Bridge pushes next wanted frame (pending receipt) -> HUD must display 双实例乙 + 待确认!
-                state_pending = await bridge_push_and_get_state(receipt=None)
-                ctrl._on_telemetry(state_pending)
-                app.processEvents()
-                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
-                self.assertIn("待确认", ctrl.hud._nav_sub_label.text())
-                self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+            # Bridge pushes next wanted frame (pending receipt) -> HUD must display 双实例乙 + 待确认!
+            state_pending = await bridge_push_and_get_state(receipt=None)
+            ctrl._on_telemetry(state_pending)
+            app.processEvents()
+            self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+            self.assertIn("待确认", ctrl.hud._nav_sub_label.text())
+            self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
 
-                # Bridge pushes wanted frame with rejected:<tok_b> -> HUD must display 未生效 (NOT 已设地图导航)
-                state_rej = await bridge_push_and_get_state(receipt=f"rejected:{tok_b}")
-                ctrl._on_telemetry(state_rej)
-                app.processEvents()
-                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
-                self.assertIn("未生效", ctrl.hud._nav_sub_label.text())
-                self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+            # Bridge pushes wanted frame with rejected:<tok_b> -> HUD must display 未生效 (NOT 已设地图导航)
+            state_rej = await bridge_push_and_get_state(receipt=f"rejected:{tok_b}")
+            ctrl._on_telemetry(state_rej)
+            app.processEvents()
+            self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+            self.assertIn("未生效", ctrl.hud._nav_sub_label.text())
+            self.assertNotIn("已设地图导航", ctrl.hud._nav_sub_label.text())
 
-                # Bridge pushes wanted frame with sent:<tok_b> -> HUD must display 已设地图导航
-                state_sent = await bridge_push_and_get_state(receipt=f"sent:{tok_b}")
-                ctrl._on_telemetry(state_sent)
-                app.processEvents()
-                self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
-                self.assertIn("已设地图导航", ctrl.hud._nav_sub_label.text())
+            # Bridge pushes wanted frame with sent:<tok_b> -> HUD must display 已设地图导航
+            state_sent = await bridge_push_and_get_state(receipt=f"sent:{tok_b}")
+            ctrl._on_telemetry(state_sent)
+            app.processEvents()
+            self.assertIn("双实例乙", ctrl.hud._nav_title_label.text())
+            self.assertIn("已设地图导航", ctrl.hud._nav_sub_label.text())
 
     def test_round4_hud_l3_receipt_oneshot_consumption_no_l1_l2_overwrite_and_no_sent_spam(self) -> None:
         import contextlib
@@ -2746,14 +2850,23 @@ class Gta5ServerTests(AioHTTPTestCase):
             self.addCleanup(ctrl.hud.hide)
             self.addCleanup(ctrl.collectibles_hud.hide)
 
-            # Frame 1 via file-bridge: HUD auto-preferred spot is 拉普埃尔塔地铁
+            # Frame 1 via file-bridge: passive wanted MUST stay silent (no auto nav bar/compass)
             state1 = await push_bridge_frame(s1)
             ctrl._on_telemetry(state1)
             app.processEvents()
-            self.assertIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            self.assertIsNone(state1["extensions"].get("hud_objective_nav"))
+            self.assertFalse(ctrl.hud._nav_bar.isVisible())
             scope_s1 = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
 
-            # FIRST "换一个躲避点" MUST immediately exclude 拉普埃尔塔地铁 and switch to a different spot!
+            # Explicit activation picks nearest curated spot (地铁隧道洞口), then "换一个躲避点" switches away!
+            async with self.client.post(
+                "/api/v1/guide/ask",
+                json={"game_id": "gta5", "question": "帮我消星", "screen_mode": "never", "guide_scope": scope_s1},
+            ) as r:
+                self.assertEqual(r.status, 200)
+                ans0 = await r.json()
+            self.assertIn("地铁隧道洞口", ans0["hud_hint"]["title"])
+
             async with self.client.post(
                 "/api/v1/guide/ask",
                 json={"game_id": "gta5", "question": "换一个躲避点", "screen_mode": "never", "guide_scope": scope_s1},
@@ -2761,21 +2874,21 @@ class Gta5ServerTests(AioHTTPTestCase):
                 self.assertEqual(r.status, 200)
                 ans1 = await r.json()
             new_title = ans1["hud_hint"]["title"]
-            self.assertNotIn("拉普埃尔塔", new_title)
+            self.assertNotIn("地铁隧道洞口", new_title)
             self.assertTrue((wp_dir / f"sgg-waypoint-{s1}.json").is_file())
 
-            # Next bridge frame updates HUD to the new spot (not 拉普埃尔塔) + 待确认
+            # Next bridge frame updates HUD to the new spot + 待确认
             state2 = await push_bridge_frame(s1)
             ctrl._on_telemetry(state2)
             app.processEvents()
-            self.assertNotIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            self.assertNotIn("地铁隧道洞口", ctrl.hud._nav_title_label.text())
             self.assertIn("待确认", ctrl.hud._nav_sub_label.text())
 
-            # Also verify fallback label-name resolution when bridge frame omits explicit spot_id fields
+            # On new session s2, passive frame is silent again; direct "换一个躲避点" skips nearest curated spot!
             state_s2 = await push_bridge_frame(s2, strip_spot_id=True)
             ctrl._on_telemetry(state_s2)
             app.processEvents()
-            self.assertIn("拉普埃尔塔", ctrl.hud._nav_title_label.text())
+            self.assertIsNone(state_s2["extensions"].get("hud_objective_nav"))
             scope_s2 = guide_scope(self.app[HUB_KEY].latest_frames["gta5"])
 
             async with self.client.post(
@@ -2784,7 +2897,7 @@ class Gta5ServerTests(AioHTTPTestCase):
             ) as r:
                 self.assertEqual(r.status, 200)
                 ans_s2 = await r.json()
-            self.assertNotIn("拉普埃尔塔", ans_s2["hud_hint"]["title"])
+            self.assertNotIn("地铁隧道洞口", ans_s2["hud_hint"]["title"])
 
     def test_round5_hud_l3_reject_on_l1_and_timeout_on_l2_preserve_current_tier_and_retry(self) -> None:
         import os
@@ -2963,7 +3076,7 @@ class Gta5ServerTests(AioHTTPTestCase):
                 self.assertEqual(resp.status, 200)
                 ask_data = await resp.json()
             self.assertIn("最近藏身点", ask_data["hud_hint"]["title"])
-            self.assertIn("拉普埃尔塔", ask_data["hud_hint"]["title"] + ask_data["hud_hint"]["body"])
+            self.assertIn("地铁隧道洞口", ask_data["hud_hint"]["title"] + ask_data["hud_hint"]["body"])
 
             async with self.client.post(
                 "/api/v1/guide/log",
@@ -3001,7 +3114,7 @@ class Gta5ServerTests(AioHTTPTestCase):
             ) as resp:
                 self.assertEqual(resp.status, 200)
                 ask_utf8 = await resp.json()
-            self.assertIn("拉普埃尔塔", ask_utf8["hud_hint"]["title"])
+            self.assertIn("地铁隧道洞口", ask_utf8["hud_hint"]["title"])
 
             with patch("core.hud_overlay.QSystemTrayIcon.isSystemTrayAvailable", return_value=False):
                 ctrl_u8 = HudAppController(app, "http://127.0.0.1:17899", "gta5", pinned=True)
@@ -3014,7 +3127,7 @@ class Gta5ServerTests(AioHTTPTestCase):
             utf8_out.flush()
 
         utf8_text = utf8_raw.getvalue().decode("utf-8")
-        self.assertIn("拉普埃尔塔", utf8_text)
+        self.assertIn("地铁隧道洞口", utf8_text)
         self.assertIn("侦察珠宝店 · 金牌目标", utf8_text)
 
         # 3) Non-encoding exceptions (e.g. OSError) MUST still propagate visibly

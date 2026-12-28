@@ -1,6 +1,20 @@
 # GTA V 故事模式接入
 
+队长封装、资源归属与生产构建/实机验收边界见 [PACKAGING.md](PACKAGING.md)。
+
 使用主仓的 Python 环境和 `requirements.txt`。将 `mod/GTAVTelemetryServer.cs` 编译为 .NET Framework 脚本程序集，引用对应版游戏的 `ScriptHookVDotNet3.dll`、`System.Drawing.dll` 和 `System.Web.Extensions.dll`，然后把构建出的 `GTAVTelemetryServer.dll` 放入故事模式安装目录的 `scripts`。
+
+可复现构建命令：`./games/gta5/mod/build_gtav_mod.ps1 -Shvdn3Reference '<指定 SDK>/ScriptHookVDotNet3.dll'`，可用 `-Compiler` 指定 .NET Framework 编译器。产物和源码/引用/产物 SHA-256 清单位于 `mod/bin/`。桌面 App 将源码、脚本、说明和存在的已校验 DLL 收拢至独立的 `plugins/gta5/`；没有 DLL 时会明确提示需要先编译。部署/备份/回滚见 [mod/DEPLOYMENT.md](mod/DEPLOYMENT.md)。游戏根目录需要单独安装与版本匹配的 ScriptHookV、ASI loader、SHVDN 引导和 SHVDN3；其余 Python、模型、知识和 App 资源保留在 App 内。不要将同名 `.cs` 和 DLL 同时放入 `scripts`。
+
+语音版构建：`./tools/build_desktop_exe.ps1 -PythonInterpreter '<Python 3.11+ 路径>'`。也可指定 `-VoiceModelDirectory` 和 `-Shvdn3Reference`。没有 `.venv` 时使用显式解释器或当前 `python`；构建前必须通过 `packaging/voice-model.sha256.json` 对固定版本模型四件套的完整性和 SHA-256 校验，缺件或损坏立即停止。`-ValidateOnly` 可单独执行这些前置检查。
+
+正式导航唯一真源为 `knowledge/curated_evasion_routes.json`：默认包含 9 条、36 段，最高/中/低优先级为 2/2/5；阿尔塔 7 段、卡森 11 段、小首尔 5 段、军团广场 2 段。两条最高路线采用入口 GPS 与后续箭头/语音的混合引导，室内与高程必须匹配才判到达，小首尔终点要求室内 ID 15618。到点后仍被警方直视时保持危险提示；离开终点会撤销到达状态。运行时 `data/runtime/curated_evasion_routes.json` 仍可热覆盖整个默认包，加载日志会明确提示覆盖来源、版本、条数和整包替换关系，升级不会移除用户热覆盖。
+
+两份 `highest_hideout_*.json` 与最高路线合集均为派生视图，用 `python -m games.gta5.tools.sync_curated_routes` 从真源生成；`--check` 和知识审计负责检测漂移。采点器默认输出 `data/runtime/evasion_drafts/` 草稿；审核后只能按稳定阶段 ID 合并坐标，不会覆盖室内门控、GPS 开关、语音和隐藏段号等元数据。历史 8 路线仅用于 `tests/fixtures/gta5/curated_evasion_legacy.json` 的兼容回归。
+
+只读位置问询和普通机制、时长问答不会启动或推进导航；“别给我导航”“我不需要消星”“我没有被通缉”等否定语句不会写地图。地点别名只解析位置，写入需要肯定求助或命令。明确授权导航后，仅新遥测入站可推进阶段；失去控制权暂停写入，拒绝或超时最多重发两次，耗尽后显示未生效。每帧先检查玩家地图目标，一旦手动选择其他目标就锁定取消自动恢复并撤销旧确认，之后即使清掉目标也不重发，直到新的明确消星或换点命令。只有当前地图目标匹配且已收到本会话的 `sent:<token>` 回执，才提示紫线；预览、首发待确认、失败和纯箭头路段统一按引路人箭头指引。
+
+接近时只提示继续前往遮蔽点；到点仍暴露时明确提示注意遮蔽或准备撤离；到点且闪星、脱视或零星练习时才显示“已到达安全点，静待消星”。缺坐标（包括缺 Z）立即撤销到达与连续暴露计时，恢复后重新计满 4 秒。单路线覆盖同样执行暴露拉黑 60 秒，无可用候选时停止旧路线导航和播报并提示临时机动，期满可重新选取。主动提示在首帧音频实际写入后去重，忙时保留最新有效提示，跨到静默新阶段会取消过期自动播报并拒绝旧回调重试；紧急改道可抢占自动播报，玩家按住说话始终优先。
 
 从主仓根目录启动统一服务、悬浮窗和终端攻略。
 
