@@ -1,0 +1,39 @@
+name: 游戏插件需求
+description: 提议为单机游戏新增或扩展只读指引
+title: "[Plugin] "
+body:
+  - type: input
+    id: game
+    attributes:
+      label: 游戏名称、平台和版本
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: 希望使用的插件类型
+      options:
+        - Tier-1 零代码主题与知识库
+        - Tier-2 开源只读遥测
+        - 暂不确定
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 游玩场景与需要的帮助
+      description: 请描述希望何时得到哪种提示，避免提前透露剧情。
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: 可用资料与协助方式
+      description: 可提供公开文档链接、官方接口说明或测试意愿。请勿上传游戏文件、存档或密钥。
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 适用范围
+      options:
+        - label: 需求仅限单机只读，不涉及绕过反作弊或 DRM。
+          required: true

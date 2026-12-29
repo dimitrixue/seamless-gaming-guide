@@ -1,4 +1,5 @@
 .env.example
+LICENSE
 assets/community.json
 assets/yinluren.ico
 games/__init__.py

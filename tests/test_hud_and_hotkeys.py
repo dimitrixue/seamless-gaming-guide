@@ -2174,6 +2174,76 @@ class TestEnemyTacticsAndHudPanel(unittest.TestCase):
         finally:
             ctrl.shutdown()
 
+    def test_voice_loading_clears_dynamic_l3_state_no_telemetry_overwrite(self) -> None:
+        app = QApplication.instance() or QApplication([])
+        ctrl = HudAppController(app=app, server_url="http://127.0.0.1:17899", initial_game_id="re4_remake")
+        try:
+            frame1 = _make_re4_frame("40200", 1104)
+            anchors = {
+                "shotgun": {
+                    "poi_id": "shotgun",
+                    "name": "W-870",
+                    "zone_id": "40200",
+                    "position": {"x": 80.0, "y": 6.5, "z": -79.38},
+                }
+            }
+            ctrl.hud.render_hint(
+                HudHint(
+                    game_id="re4_remake",
+                    hint_level="walkthrough",
+                    title="村庄广场行动顺序",
+                    body="1. 先到二楼取霰弹枪。",
+                ),
+                missables=["绿色草药"],
+                body_template="1. 先到 {{loc:shotgun}} 二楼取霰弹枪。",
+                spatial_anchors=anchors,
+                target_poi_id="shotgun",
+                live_frame=frame1,
+            )
+            self.assertIn("取霰弹枪", ctrl.hud._body_label.text())
+            self.assertIn("28m", ctrl.hud._body_label.text())
+            self.assertTrue(ctrl.hud._missables_label.isVisible())
+            self.assertIsNotNone(ctrl.hud._compass._bearing_deg)
+
+            ctrl._voice_active = True
+            turn = ctrl._turn
+            for step, (kind, payload, expected) in enumerate(
+                [
+                    ("opening", "请稍候，麦克风就绪后开始说话", "请稍候"),
+                    ("partial", "哪里有草药", "哪里有草药"),
+                    ("thinking", "哪里有草药", "哪里有草药"),
+                    ("text_delta", "左前方十五米有绿色草药", "左前方十五米有绿色草药"),
+                ],
+                start=1,
+            ):
+                ctrl._on_turn_event(turn, kind, payload)
+                moved = copy.deepcopy(frame1)
+                moved.pose.position.x += step * 3.0
+                ctrl.hud.refresh_dynamic_state(
+                    moved,
+                    supplies_nav=None,
+                    collectibles_nav=None,
+                    hide_collectible_missables=False,
+                )
+                self.assertIn(expected, ctrl.hud._body_label.text())
+                self.assertNotIn("取霰弹枪", ctrl.hud._body_label.text())
+                self.assertFalse(ctrl.hud._missables_label.isVisible())
+                self.assertIsNone(ctrl.hud._compass._bearing_deg)
+
+            ctrl.hud.show_standby("村庄广场", "待命")
+            moved_standby = copy.deepcopy(frame1)
+            moved_standby.pose.position.x += 15.0
+            ctrl.hud.refresh_dynamic_state(
+                moved_standby,
+                supplies_nav=None,
+                collectibles_nav=None,
+                hide_collectible_missables=False,
+            )
+            self.assertTrue(ctrl.hud.standby)
+            self.assertFalse(ctrl.hud._missables_label.isVisible())
+        finally:
+            ctrl.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

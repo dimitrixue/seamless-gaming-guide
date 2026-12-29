@@ -1141,7 +1141,21 @@ class HudOverlayWindow(_OverlayWindow):
         self._title_label.setVisible(not compact)
         self._refresh_footer_text()
 
+    def _clear_active_hint_state(self) -> None:
+        self._active_raw_body = ""
+        self._active_body_template = None
+        self._active_follow_up = None
+        self._active_anchors = {}
+        self._active_target_poi_id = None
+        self._live_location_title = False
+        self._legacy_bearing_deg = None
+        self._active_story_missables = []
+        self._active_has_enemies = False
+        self._last_body_html = ""
+        self._last_missables_html = ""
+
     def show_standby(self, region=None, status="待命"):
+        self._clear_active_hint_state()
         self._ttl_timer.stop()
         self._show_ttl_bar = False
         self._set_compact(True)
@@ -1528,6 +1542,7 @@ class HudOverlayWindow(_OverlayWindow):
 
     def show_loading(self, level: HintLevel, message: str, *, used_screen: bool = False) -> None:
         tier_labels = {"direction": "L1 · 方向", "approach": "L2 · 思路", "walkthrough": "L3 · 步骤"}
+        self._clear_active_hint_state()
         self._set_compact(False)
         self._tier_badge.setText(tier_labels.get(level, level.upper()))
         self._vlm_badge.setVisible(used_screen)
@@ -1875,7 +1890,7 @@ class HudOverlayWindow(_OverlayWindow):
         zone_group_divisor: int | None = None,
     ) -> None:
         """Dynamically refresh compass, inline {{loc:...}} tokens, and L1-L3 missables on telemetry update."""
-        if not self.isVisible() or not self._active_raw_body:
+        if not self.isVisible() or self.standby or not self._active_raw_body:
             return
         changed = False
         if self._active_target_poi_id and self._active_target_poi_id in self._active_anchors:
@@ -1914,7 +1929,7 @@ class HudOverlayWindow(_OverlayWindow):
         zone_group_divisor: int | None = None,
     ) -> None:
         """Silently refresh follow-up hint, enemy panel, or missables without replacing visible L1 body/title."""
-        if not self.isVisible():
+        if not self.isVisible() or self.standby or not self._active_raw_body:
             return
         changed = False
         if follow_up is not None and follow_up != self._active_follow_up:

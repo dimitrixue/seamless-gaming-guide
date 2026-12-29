@@ -153,6 +153,32 @@ def save_llm_config(config, path=None):
     atomic_text(target, "\n".join(lines) + "\n")
 
 
+def _apply_400_compat_fallback(
+    payload: dict[str, Any], detail: str
+) -> dict[str, Any] | None:
+    """Adapt rejected parameters without changing the caller's request."""
+    updated = payload.copy()
+    detail_lower = (detail or "").lower()
+    rejected = any(
+        token in detail_lower for token in ("unsupported", "not supported", "invalid", "unknown")
+    )
+    if "max_tokens" in payload and (
+        "max_completion_tokens" in detail_lower or ("max_tokens" in detail_lower and rejected)
+    ):
+        updated["max_completion_tokens"] = updated.pop("max_tokens")
+    if "temperature" in payload and "temperature" in detail_lower and (
+        rejected or "only the default" in detail_lower or "deprecated" in detail_lower
+    ):
+        updated.pop("temperature")
+
+    # Keep the legacy retry for providers that return an opaque 400.
+    optional = ("thinking", "reasoning_effort")
+    if updated == payload or any(key in detail_lower for key in optional):
+        for key in optional:
+            updated.pop(key, None)
+    return updated if updated != payload else None
+
+
 async def test_connection(config):
     start = time.monotonic()
     try:
@@ -160,37 +186,39 @@ async def test_connection(config):
         headers = (
             {"Authorization": "Bearer " + config.api_key} if config.api_key else {}
         )
+        endpoint = config.base_url.rstrip("/") + "/chat/completions"
+        payload = {
+            "model": config.model,
+            "messages": [{"role": "user", "content": "Hi"}],
+            "max_tokens": 8,
+        }
         async with aiohttp.ClientSession(
             connector=http_connector(), timeout=aiohttp.ClientTimeout(total=12)
         ) as session:
-            async with session.post(
-                config.base_url.rstrip("/") + "/chat/completions",
-                headers=headers,
-                json={
-                    "model": config.model,
-                    "messages": [{"role": "user", "content": "Hi"}],
-                    "max_tokens": 8,
-                },
-                allow_redirects=False,
-            ) as response:
-                if response.status != 200:
-                    message = {
-                        401: "密钥无效",
-                        403: "无权限",
-                        404: "检查地址和模型",
-                        429: "限流或额度不足",
-                    }.get(response.status, "检查服务与模型")
-                    return (
-                        False,
-                        round((time.monotonic() - start) * 1000),
-                        f"HTTP {response.status} · {message}",
-                    )
-                ok = bool((await response.json()).get("choices"))
-                return (
-                    ok,
-                    round((time.monotonic() - start) * 1000),
-                    "连接成功" if ok else "缺少对话响应",
-                )
+            for attempt in range(2):
+                async with session.post(
+                    endpoint, headers=headers, json=payload, allow_redirects=False
+                ) as response:
+                    status = response.status
+                    if status == 400 and attempt == 0:
+                        retry = _apply_400_compat_fallback(payload, await response.text())
+                        if retry is not None:
+                            retry["max_completion_tokens"] = max(16, retry["max_completion_tokens"])
+                            payload = retry
+                            continue
+                    if status == 200:
+                        ok = bool((await response.json()).get("choices"))
+                        message = "连接成功" if ok else "缺少对话响应"
+                    else:
+                        ok = False
+                        reason = {
+                            401: "密钥无效",
+                            403: "无权限",
+                            404: "检查地址和模型",
+                            429: "限流或额度不足",
+                        }.get(status, "检查服务与模型")
+                        message = f"HTTP {status} · {reason}"
+                    return ok, round((time.monotonic() - start) * 1000), message
     except (
         ValueError,
         AttributeError,
@@ -552,7 +580,7 @@ class OpenAICompatibleLlmClient:
         self, session, endpoint, headers, payload, *, timeout=None
     ):
         timeout = timeout or session.timeout
-        for attempt in range(2):
+        for attempt in range(3):
             async with session.post(
                 endpoint,
                 json=payload,
@@ -564,8 +592,9 @@ class OpenAICompatibleLlmClient:
                     yield resp
                     return
                 detail = await resp.text()
-                optional = {"thinking", "reasoning_effort"}.intersection(payload)
-                if attempt == 0 and resp.status == 400 and optional:
-                    payload = {k: v for k, v in payload.items() if k not in optional}
-                    continue
+                if resp.status == 400 and attempt < 2:
+                    retry = _apply_400_compat_fallback(payload, detail)
+                    if retry is not None:
+                        payload = retry
+                        continue
                 raise LlmClientError(f"HTTP {resp.status}: {detail[:400]}")

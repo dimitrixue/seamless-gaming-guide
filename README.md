@@ -4,6 +4,16 @@
 
 ---
 
+## 开源试玩快速上手（Windows 便携版）
+
+[MIT License](LICENSE) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [软件与社区路线图](docs/SOFTWARE_AND_COMMUNITY_ROADMAP.md)
+
+1. 从 [GitHub Releases](https://github.com/dimitrixue/seamless-gaming-guide/releases) 下载 Windows 便携版 ZIP，完整解压后双击 `引路人.exe`。
+2. **零 API Key 试玩**。打开「随行百科」（Wiki），选择游戏和当前进度，点击示例问题即可离线查询。
+3. **自带模型（BYOM）**。打开「设置中心 → 模型与 API」，选择 OpenAI、Gemini 或 DeepSeek，核对服务地址和模型名，填入该服务的 API Key。使用本地 Ollama 时，先启动服务并选择已下载的模型，密钥可留空。测试连接成功后保存。
+
+密钥以明文保存在本机 `.env` 中，请勿提交或随便携目录分享。
+
 ## 桌面客户端与四游戏巡演
 
 双击 `dist/引路人/引路人.exe`，携带时复制整个 `dist/引路人/` 目录。根目录 `start_guide_unified.bat` 优先打开打包版，没有构建产物时使用项目 `.venv` 的 pythonw 启动源码版。直接运行源码可用 `python -m core.desktop_app`。桌面窗口使用 WebView2，透明悬浮窗由独立的 PyQt6 进程负责。关闭主窗口会退出本次启动的网关和悬浮窗。
@@ -154,10 +164,10 @@ python -m unittest tests.test_voice -v
 python -m core.server --host 127.0.0.1 --port 17890
 
 # 单次转换验证 RE4 遥测（不推送）
-python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry_state.json --once
+python -m games.re4_remake.adapter --source "<RE4_GAME_DIR>\reframework\data\telemetry_state.json" --once
 
 # 持续推流到统一接入服务
-python -m games.re4_remake.adapter --source E:\RE\RE4\reframework\data\telemetry_state.json --server http://127.0.0.1:17890 --interval 0.25
+python -m games.re4_remake.adapter --source "<RE4_GAME_DIR>\reframework\data\telemetry_state.json" --server http://127.0.0.1:17890 --interval 0.25
 ```
 
 ### 4. 查看实时状态与接口

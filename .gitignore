@@ -14,9 +14,14 @@ telemetry_state.json
 /build/
 /dist/
 
-# Video motion-graphics heavy exports (keep video_demo source/scripts/docs)
-video_demo/exports/
-video_demo/qa/
-video_demo/audio/rendered/
-video_demo/.tmp/
-video_demo/node_modules/
+# Internal / course / demo workspace files (not for public release)
+docs/CODEX_CROSS_AUDIT_BRIEF.md
+docs/CODEX_VIDEO_UPGRADE_BRIEF.md
+docs/TEAM_KNOWLEDGE_EXPANSION_PROMPTS.md
+docs/cloud_outsourcing/
+docs/pre_sprint/
+docs/team_handoff/
+presentation.html
+sprint_meeting.html
+video_demo/
+video_demo_codex/
