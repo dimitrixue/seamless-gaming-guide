@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Validate YinLuRen game plugins and package Tier-1 .ylr.zip packs."
     )
     parser.add_argument("plugin_dir", nargs="?", help="Path to games/<game_id> directory")
-    parser.add_argument("--all", action="store_true", help="Validate all games under games/")
+    parser.add_argument("--all", action="store_true", help="Validate all games under games/ (default)")
     parser.add_argument(
         "--pack-tier1",
         metavar="OUT_ZIP",
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  ERROR: {err}")
         return 1
 
-    if args.all:
+    if args.all or (args.plugin_dir is None and args.pack_tier1 is None):
         games_dir = ROOT / "games"
         targets = sorted(
             p for p in games_dir.iterdir() if p.is_dir() and (p / "manifest.json").is_file()

@@ -78,14 +78,14 @@ PROVIDER_PRESETS: list[dict[str, Any]] = [
         "name": "OpenAI",
         "base_url": "https://api.openai.com/v1",
         "model": "gpt-4o-mini",
-        "note": "标准 OpenAI 兼容接口",
+        "note": "标准 OpenAI 接口（兼容 GPT-4o / GPT-5 / 推理系列）",
     },
     {
         "id": "gemini",
         "name": "Gemini (OpenAI 兼容)",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-2.5-flash",
-        "note": "支持图文多模态",
+        "model": "gemini-3.8-flash",
+        "note": "支持图文多模态（可切换 gemini-4-hydrogen 等）",
     },
     {
         "id": "siliconflow",

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全政策与私密报告
+    url: https://github.com/dimitrixue/seamless-gaming-guide/security/policy
+    about: 请私下报告漏洞，避免公开敏感信息。
+  - name: 游戏插件制作指南
+    url: https://github.com/dimitrixue/seamless-gaming-guide/blob/main/skills/create-game-plugin/SKILL.md
+    about: 查看插件分级、制作步骤与验证方法。
